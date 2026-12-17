@@ -6208,6 +6208,37 @@
     .pledge-btn{font-size:12.5px;padding:6px 1px;}
     #wp-row{font-size:11px;gap:5px;}
     #cond-chip{padding:1px 5px;}}
+
+  /* ===== 무료 배포 구조 추가 2차 (2026-12-17) =====
+     다운로드 가능하고 라이선스가 확인되는 무료 배포에서 구조만 배웠다.
+     그림·로고·문구·코드는 복사하지 않았고, 새 화면 없이 설정에 녹였다.
+     · Ren'Py(MIT) 접근성 메뉴: 고대비·큰 자막·색약 배합 게이지
+     · Mindustry(GPL-3.0) 그래픽·효과 설정: 효과 줄이기(배터리)
+     · Anki(AGPL-3.0-or-later) 간격 반복: 약점 구종 복습 */
+  body.a11y-on #gauge{background:linear-gradient(90deg,
+    #374151 0%,#374151 var(--bz1,18%),#f97316 var(--bz1,18%),#f97316 var(--nz1,30%),
+    #2563eb var(--nz1,30%),#2563eb var(--gz1,38%),#facc15 var(--gz1,38%),#facc15 var(--pz1,43%),
+    #ffffff var(--pz1,43%),#ffffff var(--pz2,46%),
+    #facc15 var(--pz2,46%),#facc15 var(--gz2,52%),#2563eb var(--gz2,52%),#2563eb var(--nz2,64%),
+    #f97316 var(--nz2,64%),#f97316 var(--bz2,78%),#374151 var(--bz2,78%),#374151 100%);
+    border:3px solid #fff;}
+  body.a11y-on #needle{background:#000;border-color:#fff;
+    box-shadow:0 0 0 2px #000,0 0 14px #fff;}
+  body.a11y-on #banner{background:#000;border:3px solid #fff;}
+  body.a11y-on #banner .praise{font-size:17px;color:#fff;}
+  body.a11y-on #banner .sub{font-size:16px;color:#fff;}
+  body.a11y-on #call-strip{background:#000;border-color:#fff;color:#fff;font-size:17px;}
+  body.a11y-on .gauge-labels,body.a11y-on .gauge-hint{color:#fff;}
+  body.a11y-on .gauge-labels .gl-mid b{color:#7dd3fc;}
+  body.a11y-on .zone{outline:3px solid #fff;outline-offset:2px;}
+  body.a11y-on #ball{filter:drop-shadow(0 0 3px #000) drop-shadow(0 0 6px #fff);}
+  body.a11y-on .free-credits{color:#dbe9ff;}
+  body.lite-on *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
+  body.lite-on .lb-bg,body.lite-on .badge-dot{animation:none !important;}
+  .review-line{margin:10px 0 0;padding:10px 12px;border-radius:13px;
+    border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);
+    color:#dbe9ff;font-size:13.5px;font-weight:800;line-height:1.5;word-break:keep-all;}
+  .review-line b{color:#ffe9a3;}
 </style>
 </head>
 <body>
@@ -6464,6 +6495,7 @@
         <li><b>승률</b> 프로(중상)는 강화·뽑기 카드가 없으면 10판 중 1판 정도, 운이 좋아야 이겨요. 카드·강화·세트·전설을 갖추면 승률이 30~40%까지 올라가요.</li>
         <li><b>등급 기준</b> 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설 카드만이에요. 현역 선수는 A가 최고 등급이에요.</li>
         <li><b>편의 기능</b> 경기 중 화면이 꺼지지 않게 막고, 진동은 설정에서 끄고 켤 수 있어요. 내 정보 설정에서 기록 백업 코드를 복사해 다른 기기로 옮길 수 있고(로그인 정보는 빠집니다), 결과 화면에서는 QR이 찍힌 인스타그램용 결과 카드 이미지를 저장할 수 있고, 기록 공유 링크를 받은 친구는 내 점수 깨기 도전으로 바로 들어와요. 설정에서 QR 포스터도 저장할 수 있고, 채널별 홍보 링크와 홍보 문구도 복사할 수 있어요. 결과 카드는 저장 없이 바로 공유할 수도 있어요. 설정에서는 인스타 스토리·유튜브 쇼츠용 세로 포스터와 매일 바뀌는 오늘의 매치업 도전 문구도 만들 수 있고, 홈 화면에 추가한 아이콘에는 받을 보상이 있을 때 숫자 배지가 떠요. 카카오톡 안에서 열면 외부 브라우저로 여는 안내가 떠요. 게임패드를 연결하면 A 버튼으로 스윙, 방향 버튼으로 수비 송구, Start로 일시정지해요.</li>
+        <li><b>접근성·효과·약점 복습</b> 설정에서 고대비·큰 자막(색약 배합 게이지·흰 테두리·큰 판정 자막)과 효과 줄이기(컨페티·불꽃·흐림 효과를 꺼 배터리 절약)를 켤 수 있어요. 약점 복습은 구종별 헛스윙·지켜본 스트라이크를 세어, 10구 이상에서 약한 구종이 있으면 설정에 표시하고 다음 경기부터 그 구종이 조금 더 자주 나와요(더비 제외). 구조는 다운로드 가능한 무료 배포 <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴, <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 그래픽·효과 설정, <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 간격 반복을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>경기 방식</b> 빠른 경기 3이닝·풀 경기 9이닝·홈런 더비는 아웃 10개까지 홈런 개수로 승부해요. 홈런이 아닌 타격 결과는 아웃 1개로 세고, 홈런 5개 이상이면 승리예요.</li>
       </ul>
     </details>
@@ -6496,6 +6528,11 @@
         <button class="free-toggle" id="toggle-wake" type="button" aria-pressed="true"><b>화면 꺼짐 방지</b><span id="toggle-wake-state">켜짐 · 경기 중 유지</span></button>
         <button class="free-toggle" id="toggle-vibe" type="button" aria-pressed="true"><b>진동</b><span id="toggle-vibe-state">켜짐</span></button>
       </div>
+      <div class="free-toggle-row">
+        <button class="free-toggle" id="toggle-a11y" type="button" aria-pressed="false"><b>고대비·큰 자막</b><span id="toggle-a11y-state">꺼짐 · 색약 배합</span></button>
+        <button class="free-toggle" id="toggle-lite" type="button" aria-pressed="false"><b>효과 줄이기</b><span id="toggle-lite-state">꺼짐 · 배터리 절약</span></button>
+      </div>
+      <p class="review-line" id="review-line"><b>약점 복습</b> · 구종별 10구부터 표시돼요</p>
       <div class="calib-row">
         <span id="calib-status">타이밍 보정 0ms</span>
         <button id="btn-calib-reset" type="button">타이밍 보정 초기화</button>
@@ -6551,7 +6588,7 @@
         </div>
         <p id="backup-status" role="status" aria-live="polite"></p>
       </div>
-      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대</p>
+      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대 · <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴 · <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 효과 설정 · <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 약점 복습</p>
       <div class="panel-btns">
         <button class="btn-small danger" id="btn-my-logout" type="button">로그아웃</button>
       </div>
@@ -9652,6 +9689,7 @@
   function sizeCanvas(){ cv.width = window.innerWidth; cv.height = window.innerHeight; }
   window.addEventListener("resize", sizeCanvas); sizeCanvas();
   function burst(n){
+    if(typeof liteOn === "function" && liteOn()) return;
     if(reduceMotion) n = Math.min(n, 30);
     if(typeof fxLow !== "undefined" && fxLow) n = Math.ceil(n / 2);
     var colors = [my().color, my().uniform, my().trim, "#ffffff", "#ffc72c"];
@@ -9667,6 +9705,7 @@
   }
   function fireworks(shots){
     if(reduceMotion) return;
+    if(typeof liteOn === "function" && liteOn()) return;
     shots = shots || 3;
     var colors = [my().color, my().trim, "#ffffff", "#ffc72c", my().uniform];
     for(var b=0;b<shots;b++){
@@ -10359,6 +10398,10 @@
         w *= 1 + Math.min(0.45, adapt.chase * 0.12);
       if(adapt.takeStrike >= 2 && t.name === "직구")
         w *= 1 + Math.min(0.4, adapt.takeStrike * 0.1);
+      /* 약점 복습(Anki 간격 반복 구조): 약한 구종을 조금 더 자주
+         만나게 한다. 더비는 같은 조건 비교를 위해 제외한다. */
+      if(!derbyMode && typeof reviewWeakType === "function" &&
+         reviewWeakType() === t.name) w *= 1.25;
       return w; });
     var total = weights.reduce(function(s,w){ return s + w; }, 0);
     var r = gameRandom() * total, type = pool[0];
@@ -10684,7 +10727,8 @@
       var low = frameEma > 27;
       if(low !== fxLow){
         fxLow = low;
-        document.body.classList.toggle("fx-low", fxLow);
+        document.body.classList.toggle("fx-low",
+          fxLow || (typeof liteOn === "function" && liteOn()));
       }
     }
     lastFrameAt = now;
@@ -10710,7 +10754,7 @@
       {transform:"scale(" + (1.9 * power) + ")", opacity:0}
     ], {duration: kind === "hr" ? 520 : 380, easing:"cubic-bezier(.16,.84,.3,1)"})
       .onfinish = function(){ ring.remove(); };
-    if(fxLow) return;
+    if(fxLow || (typeof liteOn === "function" && liteOn())) return;
     var n = kind === "hr" ? 16 : kind === "foul" ? 6 : 11;
     for(var i = 0; i < n; i++){
       var sp = document.createElement("div");
@@ -10898,6 +10942,10 @@
     else if(tier === "contact") timingStats.contact++;
     else if(tier === "foul") timingStats.foul++;
     else timingStats.miss++;
+    if(typeof recordPitchReview === "function")
+      recordPitchReview(pitch.type.name,
+        tier === "perfect" || tier === "good" ? "good" :
+        tier === "miss" ? "miss" : "seen");
     if(tier === "perfect"){
       if(chase) resolve(Math.random() < chaseFoulP ? "foul" : "swingStrike", p, dt);
       else resolve(fieldingCatch(perfectOutcome(), "perfect"), p, dt);
@@ -10920,6 +10968,8 @@
   }
   function takePitch(){
     if(pitch.isStrike) adapt.takeStrike++;
+    if(typeof recordPitchReview === "function")
+      recordPitchReview(pitch.type.name, pitch.isStrike ? "miss" : "seen");
     resolve(pitch.isStrike ? "calledStrike" : "ball", 0.6);
   }
 
@@ -17972,11 +18022,13 @@
      · Pretendard (SIL OFL 1.1): 기기마다 다른 한글 글꼴을 하나로 맞춘다.
      · 게임패드: A 스윙 · 방향 버튼 수비 송구 · Start 일시정지. */
   var FREE_KEY = "rapakpick-lions-free-tools-v1";
-  var freePrefs = {wake:true, vibe:true};
+  var freePrefs = {wake:true, vibe:true, a11y:false, lite:false};
   try{
     var freeSaved = JSON.parse(window.localStorage.getItem(FREE_KEY) || "null");
     if(freeSaved){ freePrefs.wake = freeSaved.wake !== false;
-      freePrefs.vibe = freeSaved.vibe !== false; }
+      freePrefs.vibe = freeSaved.vibe !== false;
+      freePrefs.a11y = freeSaved.a11y === true;
+      freePrefs.lite = freeSaved.lite === true; }
   }catch(e){}
   function saveFreePrefs(){
     try{ window.localStorage.setItem(FREE_KEY, JSON.stringify(freePrefs)); }catch(e){}
@@ -18019,12 +18071,26 @@
     if(document.hidden) wakeOn = false; else setTimeout(syncWake, 120);
   });
   setInterval(syncWake, 2500);
+  function liteOn(){ return !!(typeof freePrefs !== "undefined" && freePrefs.lite); }
+  function applyFreePrefs(){
+    document.body.classList.toggle("a11y-on", !!freePrefs.a11y);
+    document.body.classList.toggle("lite-on", !!freePrefs.lite);
+    document.body.classList.toggle("fx-low",
+      !!freePrefs.lite || (typeof fxLow !== "undefined" && fxLow));
+  }
   function renderFreeToggles(){
     var w = $("toggle-wake"), v = $("toggle-vibe");
     if(w){ w.setAttribute("aria-pressed", freePrefs.wake ? "true" : "false");
       $("toggle-wake-state").textContent = freePrefs.wake ? "켜짐 · 경기 중 유지" : "꺼짐"; }
     if(v){ v.setAttribute("aria-pressed", freePrefs.vibe ? "true" : "false");
       $("toggle-vibe-state").textContent = freePrefs.vibe ? "켜짐" : "꺼짐"; }
+    var a = $("toggle-a11y"), l = $("toggle-lite");
+    if(a){ a.setAttribute("aria-pressed", freePrefs.a11y ? "true" : "false");
+      $("toggle-a11y-state").textContent = freePrefs.a11y ? "켜짐 · 색약 배합" : "꺼짐 · 색약 배합"; }
+    if(l){ l.setAttribute("aria-pressed", freePrefs.lite ? "true" : "false");
+      $("toggle-lite-state").textContent = freePrefs.lite ? "켜짐 · 컨페티 끔" : "꺼짐 · 배터리 절약"; }
+    applyFreePrefs();
+    if(typeof renderReviewLine === "function") renderReviewLine();
   }
   $("toggle-wake").addEventListener("click", function(){
     freePrefs.wake = !freePrefs.wake; saveFreePrefs(); renderFreeToggles();
@@ -18036,6 +18102,66 @@
     if(freePrefs.vibe) buzz(25);
     beep(880, .1, "triangle", .08);
   });
+  $("toggle-a11y").addEventListener("click", function(){
+    freePrefs.a11y = !freePrefs.a11y; saveFreePrefs(); renderFreeToggles();
+    beep(880, .1, "triangle", .08);
+  });
+  $("toggle-lite").addEventListener("click", function(){
+    freePrefs.lite = !freePrefs.lite; saveFreePrefs(); renderFreeToggles();
+    beep(880, .1, "triangle", .08);
+  });
+
+  /* 약점 복습: Anki(AGPL-3.0-or-later, 다운로드 가능) 간격 반복처럼
+     자주 틀리는 구종을 더 자주 만나게 한다. 구종별 본 공·헛스윙/
+     지켜본 스트라이크만 세고, 80구가 넘으면 절반으로 줄여 최근
+     폼이 반영되게 한다. 보상은 없고 표시와 배합만 바뀐다. */
+  var REVIEW_KEY = "rapakpick-pitch-review-v1";
+  var pitchReview = {};
+  try{
+    var reviewSaved = JSON.parse(window.localStorage.getItem(REVIEW_KEY) || "null");
+    if(reviewSaved && typeof reviewSaved === "object") pitchReview = reviewSaved;
+  }catch(e){}
+  function savePitchReview(){
+    try{ window.localStorage.setItem(REVIEW_KEY, JSON.stringify(pitchReview)); }catch(e){}
+  }
+  function reviewWeak(){
+    var best = null;
+    Object.keys(pitchReview).forEach(function(name){
+      var r = pitchReview[name] || {};
+      var seen = r.seen || 0, miss = r.miss || 0;
+      if(seen >= 10 && miss / seen >= 0.3 &&
+         (!best || miss / seen > best.rate))
+        best = {name:name, seen:seen, miss:miss, rate:miss / seen};
+    });
+    return best;
+  }
+  function reviewWeakType(){
+    var w = reviewWeak();
+    return w ? w.name : "";
+  }
+  function renderReviewLine(){
+    var el = $("review-line"); if(!el) return;
+    var w = reviewWeak();
+    el.innerHTML = w
+      ? "<b>약점 복습</b> · " + w.name + " 약점 비율 " +
+        Math.round(w.rate * 100) + "% (" + w.miss + "/" + w.seen +
+        "구) · 다음 경기부터 조금 더 자주 나와요"
+      : "<b>약점 복습</b> · 구종별 10구부터 표시돼요";
+  }
+  function recordPitchReview(name, result){
+    if(!name || typeof pitchReview === "undefined") return;
+    var r = pitchReview[name] || {seen:0, miss:0, good:0};
+    r.seen++; if(result === "miss") r.miss++;
+    if(result === "good") r.good++;
+    if(r.seen >= 80){
+      r.seen = Math.round(r.seen / 2);
+      r.miss = Math.round(r.miss / 2);
+      r.good = Math.round(r.good / 2);
+    }
+    pitchReview[name] = r;
+    savePitchReview();
+    renderReviewLine();
+  }
   renderFreeToggles();
 
   /* 홈 화면 추가: 브라우저가 설치를 허용할 때만 설정에 버튼을 보여준다 */
@@ -18078,7 +18204,7 @@
   });
 
   /* 기록 백업: 허용한 저장 키만 담고, 복원할 때도 그 키만 덮어쓴다 */
-  var BACKUP_KEYS = [PROFILE_KEY, SEASON_KEY, ITEMS_KEY, DIFF_KEY, FREE_KEY, "rapakpick-stage-v1"];
+  var BACKUP_KEYS = [PROFILE_KEY, SEASON_KEY, ITEMS_KEY, DIFF_KEY, FREE_KEY, "rapakpick-stage-v1", "rapakpick-pitch-review-v1"];
   function backupStatus(text){ $("backup-status").textContent = text || ""; }
   function makeBackupCode(){
     var data = {};
