@@ -5555,6 +5555,36 @@
   body:has(#rep-picker:not([hidden])) #reward-pop,
   body:has(#rep-picker:not([hidden])) #lobby-toast{
     opacity:0 !important;visibility:hidden !important;}
+
+  /* ===== 내 정보 중복 제거 (2026-12-17) =====
+     이미 다른 화면에 있는 정보는 내 정보에서 뺀다.
+     선수단·대표 선수는 대표 선수 선택/선수단 화면, 리그 정보는 리그 탭,
+     재화는 로비·뽑기, 랭킹은 랭킹 탭, 라인업은 선수단 카드,
+     구장·경기 안내는 경기 준비/결과에 이미 있다.
+     내 정보에는 여기에서만 볼 수 있는 출석·미션, 시즌 기록 상세,
+     설정(볼륨·로그아웃) 세 가지만 남긴다. */
+  body[data-tab="my"] #screen-hero>#squad-panel,
+  body[data-tab="my"] #screen-hero>#lineup-panel,
+  body[data-tab="my"] #screen-hero>#collection-panel,
+  body[data-tab="my"] #screen-hero>.hero-guide,
+  body[data-tab="my"] #screen-hero>#stadium-panel{display:none !important;}
+  body[data-tab="my"] #reward-panel{order:1;}
+  body[data-tab="my"] #season-panel-hero{order:2;}
+  body[data-tab="my"] #settings-panel{order:3;}
+  /* 시즌·설정은 접힌 제목만 보이고, 눌러야 펼쳐진다 */
+  body[data-tab="my"] #season-panel-hero>summary,
+  body[data-tab="my"] #settings-panel>summary{display:flex !important;}
+  body[data-tab="my"] #reward-panel>summary{display:none !important;}
+  body[data-tab="my"] .season-head{display:none !important;}
+  /* 합성 후보 고르기 */
+  .combine-pick{display:block;width:100%;text-align:left;margin-top:8px;
+    min-height:56px;padding:10px 14px;border-radius:14px;cursor:pointer;
+    border:2px solid rgba(255,217,94,.75);color:#fff;
+    background:linear-gradient(180deg,rgba(10,42,96,.9),rgba(4,18,46,.95));
+    font-size:17px;font-weight:900;word-break:keep-all;}
+  .combine-pick small{display:block;margin-top:2px;font-size:13px;
+    color:#bcd7ff;font-weight:800;}
+  .combine-pick:active{transform:translateY(1px);}
 </style>
 </head>
 <body>
@@ -5763,8 +5793,8 @@
       <summary>리그 모드</summary>
       <div id="league-body"></div>
     </details>
-    <details class="panel" id="reward-panel" aria-label="보상">
-      <summary> <span class="gold">보상</span> <span style="font-size:14px;color:#9db9e8">출석·미션·승리 보상</span></summary>
+    <details class="panel" id="reward-panel" aria-label="출석과 미션">
+      <summary> <span class="gold">출석·미션</span></summary>
       <div id="reward-body"></div>
     </details>
     <details class="panel" id="gacha-panel" aria-label="뽑기와 강화">
@@ -5796,15 +5826,9 @@
     </details>
     <details class="panel" id="season-panel-hero" aria-label="시즌 기록">
       <summary>내 <span class="gold">시즌 기록</span></summary>
-      <div class="season-head">
-        <img class="season-face" src="data:image/png;base64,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" alt="주인공 아기 사자 얼굴" />
-        <h3>내 <span class="gold">시즌 기록</span> <span style="font-size:14px;color:#9db9e8">이 기기에 저장</span></h3>
-      </div>
       <div class="season-grid" id="season-hero"></div>
-      <p class="season-save-note" id="season-save-note">3이닝·9이닝·홈런 더비 결과가 끝날 때마다 이 기기에 누적 저장돼 다음 접속에도 이어집니다.</p>
       <div class="season-detail" id="season-detail"></div>
       <div class="panel-btns">
-        <button class="btn-small" id="btn-rank-hero" type="button">랭킹 보기</button>
         <button class="btn-small danger" id="btn-season-reset" type="button">시즌 기록 초기화</button>
       </div>
     </details>
@@ -5812,77 +5836,14 @@
       <summary> <span class="gold" id="collection-title">삼성 컬렉션</span> <span style="font-size:14px;color:#9db9e8">안타 치면 카드 수집 · 이번 접속 동안</span></summary>
       <div class="collection-row" id="collection-row"></div>
     </details>
-    <details class="panel voice-check" aria-label="음성 대조표">
-        <summary> 음성 대조표 (녹음 215개 · 파일 연결 확인)</summary>
-        <p>녹음 파일 215개가 모두 있고, 아래 문구·사용 위치로 연결돼 있습니다. 전 구단 타자 등장(intro)·별명/특징 외침(nick)은 무료 TTS로 만든 녹음으로 불러줍니다 — 이름·등번호·포지션과 별명(없으면 특징)을 함께 말합니다. 확인된 별명(문보경 문보물·정수빈 베중정·양의지 빛의지·최주환 최주딱)은 별명으로 부릅니다. 재생에 실패하면 같은 문구를 음성 합성(TTS)으로 읽습니다. 수비 칭찬(defcatch)·경기 시작·승리 멘트는 삼성 전용 녹음이라 비삼성 팀은 TTS로 읽고, 지명타자는 수비 송구 로테이션에 들어가지 않아 defcatch4는 수비 송구에서 재생되지 않습니다.</p>
-        <div class="voice-scroll"><table class="voice-table">
-          <tr><th>파일</th><th>문구</th><th>사용 위치</th><th>길이</th><th>폴백</th></tr>
-          <tr><td>start.mp3</td><td>경기 시작 멘트(삼성)</td><td>경기 시작</td><td>2.96초</td><td>다른 팀은 TTS</td></tr>
-          <tr><td>homerun.mp3</td><td>홈런입니다!</td><td>홈런 판정</td><td>1.04초</td><td>실패 시 TTS</td></tr>
-          <tr><td>hit.mp3</td><td>안타입니다!</td><td>안타 판정 (번트 안타는 자막과 같은 문구를 TTS로)</td><td>1.08초</td><td>실패 시 TTS</td></tr>
-          <tr><td>double.mp3</td><td>2루타입니다!</td><td>2루타 판정</td><td>0.96초</td><td>실패 시 TTS</td></tr>
-          <tr><td>triple.mp3</td><td>3루타입니다!</td><td>3루타 판정</td><td>1.20초</td><td>실패 시 TTS</td></tr>
-          <tr><td>walk.mp3</td><td>볼넷입니다!</td><td>볼넷 판정</td><td>1.00초</td><td>실패 시 TTS</td></tr>
-          <tr><td>ball.mp3</td><td>볼입니다!</td><td>볼 판정</td><td>1.04초</td><td>실패 시 TTS</td></tr>
-          <tr><td>strike.mp3</td><td>스트라이크입니다!</td><td>스트라이크 판정</td><td>1.12초</td><td>실패 시 TTS</td></tr>
-          <tr><td>strikeout.mp3</td><td>삼진입니다!</td><td>삼진 판정</td><td>1.04초</td><td>실패 시 TTS</td></tr>
-          <tr><td>foul.mp3</td><td>파울입니다!</td><td>파울 판정</td><td>0.92초</td><td>실패 시 TTS</td></tr>
-          <tr><td>flyout.mp3</td><td>플라이 아웃입니다!</td><td>플라이 아웃</td><td>1.64초</td><td>실패 시 TTS</td></tr>
-          <tr><td>groundout.mp3</td><td>땅볼 아웃입니다!</td><td>땅볼 아웃</td><td>1.68초</td><td>실패 시 TTS</td></tr>
-          <tr><td>doubleplay.mp3</td><td>병살타입니다!</td><td>병살 판정</td><td>1.24초</td><td>실패 시 TTS</td></tr>
-          <tr><td>lineout.mp3</td><td>라인드라이브 아웃입니다!</td><td>라인드라이브 아웃</td><td>1.88초</td><td>실패 시 TTS</td></tr>
-          <tr><td>sacfly.mp3</td><td>희생플라이입니다!</td><td>희생플라이</td><td>1.60초</td><td>실패 시 TTS</td></tr>
-          <tr><td>sacbunt.mp3</td><td>희생번트입니다!</td><td>희생번트</td><td>1.52초</td><td>실패 시 TTS</td></tr>
-          <tr><td>win.mp3</td><td>승리 멘트(삼성)</td><td>경기 승리</td><td>2.85초</td><td>다른 팀은 TTS</td></tr>
-          <tr><td>intro1.mp3</td><td>1번 타자 등번호 58번 중견수, 빠른 발의 리드오프 김지찬!</td><td>삼성 타자 등장 · 특징 외침</td><td>3.09초</td><td>실패 시 TTS</td></tr>
-          <tr><td>intro2.mp3</td><td>2번 타자 등번호 39번 우익수, 정교한 교타자 김성윤!</td><td>삼성 타자 등장 · 특징 외침</td><td>3.16초</td><td>실패 시 TTS</td></tr>
-          <tr><td>intro3.mp3</td><td>3번 타자 등번호 0번 1루수, 장타자 거포 디아즈!</td><td>삼성 타자 등장 · 특징 외침</td><td>3.68초</td><td>실패 시 TTS</td></tr>
-          <tr><td>intro4.mp3</td><td>4번 타자 등번호 34번 지명타자, 베테랑 거포 최형우!</td><td>삼성 타자 등장 · 특징 외침</td><td>3.05초</td><td>실패 시 TTS</td></tr>
-          <tr><td>intro5.mp3</td><td>5번 타자 등번호 7번 유격수, 내야 사령관 이재현!</td><td>삼성 타자 등장 · 특징 외침</td><td>2.90초</td><td>실패 시 TTS</td></tr>
-          <tr><td>intro6.mp3</td><td>6번 타자 등번호 30번 3루수, 파워 히터 김영웅!</td><td>삼성 타자 등장 · 특징 외침</td><td>3.78초</td><td>실패 시 TTS</td></tr>
-          <tr><td>intro7.mp3</td><td>7번 타자 등번호 66번 2루수, 컨택 히터 박승규!</td><td>삼성 타자 등장 · 특징 외침</td><td>3.57초</td><td>실패 시 TTS</td></tr>
-          <tr><td>intro8.mp3</td><td>8번 타자 등번호 47번 포수, 안방마님 강민호!</td><td>삼성 타자 등장 · 특징 외침</td><td>2.64초</td><td>실패 시 TTS</td></tr>
-          <tr><td>intro9.mp3</td><td>9번 타자 등번호 16번 좌익수, 유틸리티 플레이어 류지혁!</td><td>삼성 타자 등장 · 특징 외침</td><td>3.05초</td><td>실패 시 TTS</td></tr>
-          <tr><td>nick1.mp3</td><td>빠른 발의 리드오프 김지찬!</td><td>삼성 안타·홈런 특징 외침</td><td>2.35초</td><td>실패 시 TTS</td></tr>
-          <tr><td>nick2.mp3</td><td>정교한 교타자 김성윤!</td><td>삼성 안타·홈런 특징 외침</td><td>2.12초</td><td>실패 시 TTS</td></tr>
-          <tr><td>nick3.mp3</td><td>장타자 거포 디아즈!</td><td>삼성 안타·홈런 특징 외침</td><td>2.15초</td><td>실패 시 TTS</td></tr>
-          <tr><td>nick4.mp3</td><td>베테랑 거포 최형우!</td><td>삼성 안타·홈런 특징 외침</td><td>2.28초</td><td>실패 시 TTS</td></tr>
-          <tr><td>nick5.mp3</td><td>내야 사령관 이재현!</td><td>삼성 안타·홈런 특징 외침</td><td>1.85초</td><td>실패 시 TTS</td></tr>
-          <tr><td>nick6.mp3</td><td>파워 히터 김영웅!</td><td>삼성 안타·홈런 특징 외침</td><td>1.91초</td><td>실패 시 TTS</td></tr>
-          <tr><td>nick7.mp3</td><td>컨택 히터 박승규!</td><td>삼성 안타·홈런 특징 외침</td><td>2.12초</td><td>실패 시 TTS</td></tr>
-          <tr><td>nick8.mp3</td><td>안방마님 강민호!</td><td>삼성 안타·홈런 특징 외침</td><td>1.76초</td><td>실패 시 TTS</td></tr>
-          <tr><td>nick9.mp3</td><td>유틸리티 플레이어 류지혁!</td><td>삼성 안타·홈런 특징 외침</td><td>2.20초</td><td>실패 시 TTS</td></tr>
-          <tr><td>defcatch1.mp3</td><td>빠른 발의 리드오프 김지찬 수비 칭찬</td><td>삼성 수비 아웃</td><td>3.23초</td><td>실패 시 TTS</td></tr>
-          <tr><td>defcatch2.mp3</td><td>정교한 교타자 김성윤 수비 칭찬</td><td>삼성 수비 아웃</td><td>3.26초</td><td>실패 시 TTS</td></tr>
-          <tr><td>defcatch3.mp3</td><td>장타자 거포 디아즈 수비 칭찬</td><td>삼성 수비 아웃</td><td>3.16초</td><td>실패 시 TTS</td></tr>
-          <tr><td>defcatch4.mp3</td><td>베테랑 거포 최형우! 멋진 수비입니다!</td><td>지명타자 제외로 현재 수비 송구에서 재생 안 함</td><td>2.79초</td><td>실패 시 TTS</td></tr>
-          <tr><td>defcatch5.mp3</td><td>내야 사령관 이재현 수비 칭찬</td><td>삼성 수비 아웃</td><td>2.98초</td><td>실패 시 TTS</td></tr>
-          <tr><td>defcatch6.mp3</td><td>파워 히터 김영웅 수비 칭찬</td><td>삼성 수비 아웃</td><td>2.76초</td><td>실패 시 TTS</td></tr>
-          <tr><td>defcatch7.mp3</td><td>컨택 히터 박승규 수비 칭찬</td><td>삼성 수비 아웃</td><td>3.09초</td><td>실패 시 TTS</td></tr>
-          <tr><td>defcatch8.mp3</td><td>안방마님 강민호 수비 칭찬</td><td>삼성 수비 아웃</td><td>2.76초</td><td>실패 시 TTS</td></tr>
-          <tr><td>defcatch9.mp3</td><td>유틸리티 플레이어 류지혁 수비 칭찬</td><td>삼성 수비 아웃</td><td>3.16초</td><td>실패 시 TTS</td></tr>
-          <tr><td>defstart.mp3</td><td>수비 시작입니다!</td><td>수비 이닝 시작</td><td>3.12초</td><td>실패 시 TTS</td></tr>
-          <tr><td>defsuccess.mp3</td><td>수비 성공입니다!</td><td>무실점 수비·공 잡기 성공</td><td>2.52초</td><td>실패 시 TTS</td></tr>
-          <tr><td>deffail.mp3</td><td>수비 아쉽습니다.</td><td>실점 수비·공 잡기 실패</td><td>2.36초</td><td>실패 시 TTS</td></tr>
-          <tr><td>defmiss.mp3</td><td>놓쳤습니다!</td><td>수비 실패·공 놓침</td><td>1.16초</td><td>실패 시 TTS</td></tr>
-          <tr><td>playball.mp3</td><td>플레이 볼!</td><td>경기 시작</td><td>1.0초</td><td>실패 시 TTS</td></tr>
-          <tr><td>league.mp3</td><td>리그 경기 시작합니다!</td><td>리그 경기 시작</td><td>1.8초</td><td>실패 시 TTS</td></tr>
-          <tr><td>pass.mp3</td><td>시즌 패스 보상입니다!</td><td>시즌 패스 보상</td><td>1.6초</td><td>실패 시 TTS</td></tr>
-          <tr><td>intro-팀1~9.mp3</td><td>타순·등번호·포지션·별명/특징·이름</td><td>전 구단 타자 등장</td><td>약 4초</td><td>실패 시 TTS</td></tr>
-          <tr><td>nick-팀1~9.mp3</td><td>별명/특징·이름</td><td>전 구단 안타·홈런</td><td>약 1.7초</td><td>실패 시 TTS</td></tr>
-        </table></div>
-        <p>판정·특징 외침·득점·점수·이닝·수비 상황·결과 음성은 자막과 같은 문구로 나옵니다. 라인드라이브 아웃도 녹음(lineout.mp3)으로 나옵니다. 응원 음악은 실제 응원가 녹음이 아니라 구단마다 다른 오리지널 패턴입니다.</p>
-    </details>
     <details class="panel" id="settings-panel" aria-label="설정">
       <summary> <span class="gold">설정</span></summary>
-      <p class="reward-note" id="settings-account">게스트 로그인됨</p>
       <div class="settings-row">
         <label for="volume-range"> 볼륨</label>
         <input id="volume-range" type="range" min="10" max="100" step="5" value="100"
           aria-label="해설과 효과음 볼륨" />
         <output id="volume-out" for="volume-range">100%</output>
       </div>
-      <p class="reward-note">해설·응원가·효과음 볼륨을 조절해요. 소리는 항상 켜져 있어요.</p>
       <div class="panel-btns">
         <button class="btn-small danger" id="btn-my-logout" type="button">로그아웃</button>
       </div>
@@ -12872,7 +12833,6 @@
     });
     btn.addEventListener("contextmenu", function(e){ e.preventDefault(); });
   });
-  $("btn-rank-hero").addEventListener("click", function(){ goTab("rank"); });
   function twoTap(btn, label, action){
     if(btn.dataset.armed === "1"){
       btn.dataset.armed = ""; btn.textContent = label; action();
@@ -13245,7 +13205,7 @@
       pass:{points:0, claimed:{}},
       volume:100, onboarded:false, repKey:"", repMode:"rep",
       myTeamId:"", oppTeamId:"",
-      lastReward:""};
+      lastReward:"", pendingCombine:null};
   }
   function cleanProfile(data){
     var base = emptyProfile();
@@ -13370,6 +13330,26 @@
         });
     }
     base.lastReward = typeof data.lastReward === "string" ? data.lastReward.slice(0, 160) : "";
+    if(data.pendingCombine && typeof data.pendingCombine === "object" &&
+       Array.isArray(data.pendingCombine.candidates)){
+      var pcands = data.pendingCombine.candidates.slice(0, 3).filter(function(c){
+        return c && typeof c === "object" && c.key && c.label;
+      }).map(function(c){
+        return {key:String(c.key).slice(0, 60),
+          grade:["A","B"].indexOf(c.grade) >= 0 ? c.grade : "B",
+          name:String(c.name || "").slice(0, 30),
+          label:String(c.label || "").slice(0, 20),
+          teamId:String(c.teamId || "").slice(0, 16),
+          teamName:String(c.teamName || "").slice(0, 24),
+          pos:String(c.pos || "").slice(0, 20),
+          score:Math.max(0, Math.min(999, Math.floor(Number(c.score)) || 0))};
+      });
+      if(pcands.length)
+        base.pendingCombine = {
+          tier:data.pendingCombine.tier === "high" ? "high" : "normal",
+          cost:data.pendingCombine.tier === "high" ? 15 : 6,
+          candidates:pcands};
+    }
     base.repKey = typeof data.repKey === "string" ? data.repKey.slice(0, 60) : "";
     var teamIds = TEAMS.map(function(t){ return t.id; });
     base.myTeamId = teamIds.indexOf(data.myTeamId) >= 0 ? data.myTeamId : "";
@@ -13528,7 +13508,7 @@
       }).join("") + "</div></div>";
   }
   function renderLeague(){
-    ["league-box-rank", "league-box-my"].forEach(function(id){
+    ["league-box-rank"].forEach(function(id){
       var el = $(id); if(el) el.innerHTML = leagueHTML();
     });
     renderLeagueMode();
@@ -14010,47 +13990,18 @@
         m.label + " <span class='" + (done ? "m-done" : "") + "'>(" +
         Math.min(1, profile.missions[m.id]) + "/1)</span> · " + rewardText(m.reward) +
         "<span class='mission-bar'><i style='width:" +
-        (done ? 100 : 0) + "%'></i></span></span>" +
-        "<button class='claim-btn' type='button' data-mission='" + m.id + "'" +
-        (done && !claimed ? "" : " disabled") + ">" +
-        (claimed ? "지급 완료" : "자동 지급") + "</button></li>";
+        (done ? 100 : 0) + "%'></i></span></span></li>";
     }).join("");
-    body.innerHTML = walletHTML() + "<div id='league-box-my'></div>" +
-      "<div class='reward-sec'><h4> 출석 보상 <span>7일 · 로비 입장 시 자동 지급</span></h4>" +
-      "<div class='attend-row'>" + attend + "</div>" +
-      "<p class='reward-note'><button class='claim-btn' id='btn-attend' type='button'" +
-      (claimedToday ? " disabled" : "") + ">" +
-      (claimedToday ? "오늘 출석 보상 지급 완료" : nextDay + "일차 보상 자동 지급 예정") + "</button></p></div>" +
-      "<div class='reward-sec'><h4> 일일 미션 <span>완료 즉시 자동 지급 · 전부 완료하면 티켓 1장 추가</span></h4>" +
-      "<ul class='mission-list'>" + missions + "</ul></div>" +
-      "<div class='gacha-menu menu-tiles' style='grid-template-columns:1fr 1fr'>" +
-      "<button type='button' data-popup='rewardWin'><span class='gm-num display'>" +
-      (season.streak > 0 ? season.streak + "연승" : "승리") +
-      "</span><span class='gm-name'>승리·연승 보상</span>" +
-      "<span class='gm-sub'>눌러서 보기</span></button>" +
-      "<button type='button' data-popup='rewardRank'><span class='gm-num display'>TOP 10</span>" +
-      "<span class='gm-name'>랭킹 보상</span><span class='gm-sub'>눌러서 보기</span></button>" +
-      "</div>" +
-      (profile.lastReward ? "<p class='reward-log'>최근 보상: " + esc(profile.lastReward) + "</p>" : "");
-    uiPopups.rewardWin = {title:"승리·연승 보상", html:
-      "<p class='reward-note'>경기 승리 시 코인 120개 × 난이도 배율(루키 1배·프로 1.5배·레전드 2배), " +
-      "2연승부터 연승 보너스가 붙어요 (최대 +150개 × 배율). 하루 최대 600코인까지예요. 지금 " +
-      (season.streak > 0 ? season.streak + "연승 중이에요." : "연승 기록이 없어요.") + "</p>" +
-      "<p class='reward-note'>" + storageNoteText() + "</p>"};
-    uiPopups.rewardRank = {title:"랭킹 보상", html:
-      "<p class='reward-note'>전체 랭킹 1위 티켓 3장 · 2~3위 2장 · 4~10위 1장. " +
-      "서버 랭킹이 연결되면 기간 종료 후 게스트 계정으로 지급돼요.</p>"};
-    var attendBtn = $("btn-attend");
-    if(attendBtn) attendBtn.addEventListener("click", function(){
-      ensureAudio(); claimAttendance();
-    });
+    /* 재화(로비·뽑기)·리그(리그 탭)·승리/랭킹 보상 안내는 다른 화면에
+       이미 있어 내 정보에서는 빼고, 출석·미션만 남긴다. 보상은 자동 지급이라
+       받을 버튼도 두지 않는다. */
+    body.innerHTML =
+      "<div class='reward-sec'><h4>출석</h4>" +
+      "<div class='attend-row'>" + attend + "</div></div>" +
+      "<div class='reward-sec'><h4>미션</h4>" +
+      "<ul class='mission-list'>" + missions + "</ul></div>";
     renderLeague();
     if(typeof syncLobbyUI === "function") syncLobbyUI();
-    body.querySelectorAll("[data-mission]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        ensureAudio(); claimMission(btn.getAttribute("data-mission"));
-      });
-    });
   }
 
   /* 뽑기 확률: 타 모바일 야구 게임 기준(일반팩은 대부분 하위 등급,
@@ -14477,13 +14428,10 @@
     var pl = buildRepPlayer(entry);
     var cur = currentRepEntry();
     var sel = cur && cur.key === entry.key;
-    var cost = entry.level + 1;
-    var enhance = entry.drawn && entry.level < 5
-      ? "<button class='squad-pick' type='button' data-enhance='" +
-        esc(entry.key) + "'" +
-        (profile.materials >= cost ? "" : " disabled") +
-        ">강화 재료 " + cost + "</button>"
-      : entry.drawn ? "<span class='squad-meta'>강화 최대</span>" : "";
+    /* 강화는 뽑기 탭 '강화·합성' 한곳에서만 한다. 선수단에서는
+       강화 단계만 이름 옆에 보여준다. */
+    var enhance = entry.drawn && entry.level > 0
+      ? "<span class='squad-meta'>+" + entry.level + "강</span>" : "";
     return "<div class='squad-card" + (sel ? " sel" : "") +
       (entry.kind === "legend" ? " legend" : "") +
       "' role='button' tabindex='0' data-rep='" + esc(entry.key) +
@@ -14527,18 +14475,7 @@
     body.innerHTML =
       "<div class='squad-head'><span class='squad-portrait'>" +
       playerPortraitHTML(pl) + "</span><span class='lb-rep-info'>" +
-      "<b>" + esc(entry.name) + "</b>" +
-      "<span class='rep-mode' role='group' aria-label='타격 방식'>" +
-      "<button type='button' data-rep-mode='rep' class='" +
-      (repModeOn() ? "sel" : "") + "'>대표 전담</button>" +
-      "<button type='button' data-rep-mode='lineup' class='" +
-      (!repModeOn() ? "sel" : "") + "'>타선 전체</button>" +
-      "</span><span class='rep-mode'>" +
-      "<button type='button' data-go-match='1' class='sel'>경기 준비</button>" +
-      "</span></span></div>" +
-      "<div class='gacha-menu menu-tiles' style='grid-template-columns:1fr'>" +
-      "<button type='button' data-popup='squadGuide' style='min-height:52px'>" +
-      "<span class='gm-name'>선수단 안내</span></button></div>" +
+      "<b>" + esc(entry.name) + "</b></span></div>" +
        "<div class='reward-sec'><h4>" + esc(my().name) + " 선수단</h4>" +
       "<div class='squad-grid'>" + baseCards + "</div></div>" +
       "<div class='reward-sec'><h4>뽑은 카드 <span>전설 " +
@@ -14765,41 +14702,94 @@
     if(one.grade === "S"){ burst(190); chant(); if(navigator.vibrate) navigator.vibrate([40,60,40,60,90]); }
     else if(one.grade === "A") burst(110);
   }
-  /* 카드 조합: 중복 카드에서 모은 강화 재료 6개로 B등급 이상
-     카드 1장과 교환한다 (A 20%·B 80%, 확률 공개). */
-  function combineCards(){
-    if(profile.materials < 6) return;
-    profile.materials -= 6;
-    var grade = Math.random() < 0.2 ? "A" : "B";
-    var one = drawOnce("normal", grade);
-    lastGachaGrade = one.grade;
-    lastGachaResult = "<span class='grade'>카드 조합 · " + one.grade + "등급</span>" +
-      esc(one.name) + "<small>강화 재료 6개 사용 · " + one.dupText + "</small>";
-    saveProfile(); renderRewards(); renderGacha(); renderSquad(); renderRepUI();
-    beep(1040, .14, "triangle", .08);
-    if(one.grade === "A") burst(90);
+  /* 카드 합성: 다른 모바일 야구 게임의 카드 조합처럼 후보 3장을
+     보여주고 1장을 고른다. 재료는 합성을 시작할 때 차감하고, 후보를
+     고르기 전에는 팝업을 닫았다 열어도 같은 후보가 남아 다시 뽑을 수 없다.
+     일반 합성 재료 6개 = B등급 이상 후보 (각 A 20%·B 80%),
+     고급 합성 재료 15개 = A등급 후보. 확률은 그대로 공개한다. */
+  function combineCandidates(tier){
+    var out = [], seen = {};
+    for(var i = 0; i < 3; i++){
+      var grade = tier === "high" ? "A" : (Math.random() < 0.2 ? "A" : "B");
+      var pool = gachaPool(grade), pick = null;
+      for(var t = 0; t < 12; t++){
+        var cand = pool[Math.floor(Math.random() * pool.length)];
+        if(cand && !seen[cand.key]){ pick = cand; break; }
+        pick = cand;
+      }
+      if(!pick) continue;
+      seen[pick.key] = true;
+      out.push({key:pick.key, grade:grade, name:pick.name, label:pick.label,
+        teamId:pick.teamId, teamName:pick.teamName, pos:pick.pos,
+        score:pick.score});
+    }
+    return out;
   }
+  function startCombine(tier){
+    if(profile.pendingCombine) return;
+    var cost = tier === "high" ? 15 : 6;
+    if(profile.materials < cost) return;
+    profile.materials -= cost;
+    profile.pendingCombine = {tier:tier, cost:cost,
+      candidates:combineCandidates(tier)};
+    saveProfile(); renderRewards(); renderGacha();
+    beep(880, .12, "triangle", .08);
+  }
+  function pickCombine(idx){
+    if(!profile.pendingCombine) return;
+    var pick = profile.pendingCombine.candidates[idx];
+    if(!pick) return;
+    var cost = profile.pendingCombine.cost;
+    profile.pendingCombine = null;
+    var owned = profile.gacha.owned[pick.key], dupText = "";
+    if(owned){
+      owned.count++;
+      var mats = GACHA_DUP_MATERIALS[pick.grade];
+      profile.materials += mats;
+      dupText = "이미 가진 카드라 강화 재료 " + mats + "개로 전환됐어요.";
+    }else{
+      profile.gacha.owned[pick.key] = {kind:"player", name:pick.name,
+        grade:pick.grade, level:0, count:1, teamId:pick.teamId || "",
+        teamName:pick.teamName || "", pos:pick.pos || "", legendName:""};
+      dupText = pick.teamName + " · " + pick.pos + " · 실력 " + pick.score +
+        "점, " + pick.grade + "등급 선수예요. 선수단에서 대표로 선택할 수 있어요.";
+    }
+    lastGachaGrade = pick.grade;
+    lastGachaResult = "<span class='grade'>카드 합성 · " + pick.grade +
+      "등급</span>" + esc(pick.name) + "<small>강화 재료 " + cost +
+      "개 사용 · " + dupText + "</small>";
+    saveProfile(); renderRewards(); renderSquad(); renderRepUI();
+    closeUiPopup(); renderGacha();
+    beep(pick.grade === "A" ? 1180 : 1040, .14, "triangle", .08);
+    if(pick.grade === "A") burst(90);
+  }
+  /* 강화: 확정 강화에 크리티컬을 더한다 (컴투스프로야구 동일 선수
+     재료 크리티컬 모티브). 15% 확률로 재료는 그대로, 2단계 오른다.
+     실패·하락은 넣지 않는다. */
   function enhanceCard(key){
     var owned = profile.gacha.owned[key];
     if(!owned || owned.level >= 5) return;
     var cost = owned.level + 1; /* +1은 재료 1개 … +5는 재료 5개 */
     if(profile.materials < cost) return;
     profile.materials -= cost;
-    owned.level++;
+    var crit = owned.level <= 3 && Math.random() < 0.15;
+    owned.level = Math.min(5, owned.level + (crit ? 2 : 1));
     var lgEnh = owned.kind === "legend" ? legendByKey(key) : null;
     lastGachaGrade = owned.grade;
+    var critText = crit ? "강화 크리티컬! 2단계 상승 · " : "";
     lastGachaResult = lgEnh
       ? "<span class='grade'>+" + owned.level + " 강화</span>" +
         legendCardHTML(lgEnh, owned.level) +
-        "<small>전설 효과 +" + legendEffectPct(owned.level) +
+        "<small>" + critText + "전설 효과 +" + legendEffectPct(owned.level) +
         "% (최대 +5%) · 재료 " + cost + "개 사용</small>"
       : "<span class='grade'>+" + owned.level + "</span>" +
-        esc(owned.name) + " 강화 완료<small>등급 기본 + 강화 효과 +" +
+        esc(owned.name) + " 강화 완료<small>" + critText +
+        "등급 기본 + 강화 효과 +" +
         cardEffectPct(owned, key) + "% (최대 +5%) · 재료 " + cost + "개 사용</small>";
     saveProfile(); renderRewards(); renderGacha(); renderSquad(); renderRepUI();
-    beep(1040, .14, "triangle", .08);
-    burst(owned.grade === "S" ? 130 : 70);
-    if(navigator.vibrate) navigator.vibrate(30);
+    beep(crit ? 1320 : 1040, .14, "triangle", .08);
+    burst(crit || owned.grade === "S" ? 130 : 70);
+    if(navigator.vibrate) navigator.vibrate(crit ? [30, 40, 60] : 30);
   }
   /* ===== UI 팝업: 클릭하면 화면 위에 뜨는 공통 팝업 ===== */
   var gachaPopups = {}, uiPopups = {}, uiPopupKey = null;
@@ -14855,7 +14845,7 @@
     if(!e.target.closest) return;
     var summary = e.target.closest(
       ".hero-guide>summary,#lineup-panel>summary,#collection-panel>summary," +
-      "#stadium-panel>summary,.voice-check>summary");
+      "#stadium-panel>summary");
     if(!summary) return;
     e.preventDefault();
     var panel = summary.parentElement;
@@ -14896,8 +14886,17 @@
     if(bookBtn && !bookBtn.disabled){
       ensureAudio(); claimBookReward(bookBtn.getAttribute("data-book")); return;
     }
-    if(t.closest("#btn-gacha-combine")){
-      ensureAudio(); combineCards(); return;
+    var combinePick = t.closest("[data-combine-pick]");
+    if(combinePick){
+      ensureAudio();
+      pickCombine(Number(combinePick.getAttribute("data-combine-pick")));
+      return;
+    }
+    if(t.closest("#btn-combine-normal")){
+      ensureAudio(); startCombine("normal"); return;
+    }
+    if(t.closest("#btn-combine-high")){
+      ensureAudio(); startCombine("high"); return;
     }
     var ownedRow = t.closest("[data-owned-key]");
     if(ownedRow && !t.closest("button")){
@@ -14991,7 +14990,7 @@
         expectedWinPct(currentRepEntry() ? currentRepEntry().name : "") + "%예요.</li>" +
         "<li><b>등급</b> · 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만. S는 은퇴 전설만이에요.</li>" +
         "<li><b>카드 효과</b> · 보유 즉시 접촉 창이 넓어져요 (C +0.5% · B +1% · A +1.5% · S +3%). 강화로 최대 +5%까지 올려요.</li>" +
-        "<li><b>중복</b> · 강화 재료로 바뀌고, 재료 6개로 B등급 이상 카드와 조합할 수 있어요.</li>" +
+        "<li><b>강화·합성</b> · 중복 카드는 강화 재료로 바뀌어요. 강화는 확정이고 15% 확률로 2단계 크리티컬이 터져요. 합성은 재료 6개로 B등급 이상 후보 3장 중 1장, 재료 15개로 A등급 후보 3장 중 1장을 골라요.</li>" +
         "</ul>"},
       packNormal: {title:"일반 선수팩 확률", html:
         "<p class='reward-note'>전 구단 선수가 실력 등급대로 등장해요.</p>" +
@@ -15022,15 +15021,28 @@
             "<span class='lc-name'>" + esc(lg.name) + (has ? " ✓" : "") + "</span>" +
             "<span class='lc-team'>" + esc(lg.teamShort) + " · " + esc(lg.pos) + "</span></button>";
         }).join("") + "</div>"},
-      owned: {title:"내 카드·강화", html:
-        "<p class='reward-note'>등급 기본 + 강화 · 최대 +5% · 카드를 누르면 크게 봐요.</p>" +
-        ownedHTML +
-        "<button class='combine-btn' id='btn-gacha-combine' type='button'" +
-        (profile.materials >= 6 ? "" : " disabled") +
-        "> 카드 조합 · 강화 재료 6개<small>B등급 이상 1장 확정 (A 20% · B 80%) · 보유 재료 " +
-        profile.materials + "개</small></button>" +
-        "<p class='reward-note'>강화는 실력을 뒤집지 않게 작게만 작용해요. " +
-        storageNoteText() + "</p>"}
+      owned: {title:"강화·합성", html:
+        "<p class='reward-note'>강화 재료 " + profile.materials +
+        "개 · 강화는 확정, 15% 확률로 2단계 크리티컬 · 최대 +5%</p>" +
+        (profile.pendingCombine
+          ? "<p class='reward-note'><b>합성 후보 3장 중 1장을 고르세요.</b> " +
+            "재료 " + profile.pendingCombine.cost + "개 사용했어요.</p>" +
+            profile.pendingCombine.candidates.map(function(c, i){
+              return "<button class='combine-pick' type='button' " +
+                "data-combine-pick='" + i + "'>" + c.grade + "등급 · " +
+                esc(c.label) + "<small>" + esc(c.teamName) + " · " +
+                esc(c.pos) + " · 실력 " + c.score + "점" +
+                (profile.gacha.owned[c.key]
+                  ? " · 보유 중 (재료로 전환)" : "") + "</small></button>";
+            }).join("")
+          : "<button class='combine-btn' id='btn-combine-normal' type='button'" +
+            (profile.materials >= 6 ? "" : " disabled") +
+            ">일반 합성 · 재료 6개<small>B등급 이상 후보 3장 중 1장 선택 " +
+            "(후보마다 A 20% · B 80%)</small></button>" +
+            "<button class='combine-btn' id='btn-combine-high' type='button'" +
+            (profile.materials >= 15 ? "" : " disabled") +
+            ">고급 합성 · 재료 15개<small>A등급 후보 3장 중 1장 선택</small></button>") +
+        ownedHTML}
     };
     body.innerHTML = walletHTML() +
       "<div class='pack-grid'>" +
@@ -15066,8 +15078,8 @@
       legendCount + "/" + LEGENDS.length + "</span><span class='gm-name'>전설 카드</span>" +
       "<span class='gm-sub'>눌러서 크게 보기</span></button>" +
       "<button type='button' data-popup='owned'><span class='gm-num display'>" +
-      ownedKeys.length + "장</span><span class='gm-name'>내 카드·강화</span>" +
-      "<span class='gm-sub'>재료 " + profile.materials + "개</span></button>" +
+      profile.materials + "개</span><span class='gm-name'>강화·합성</span>" +
+      "<span class='gm-sub'>내 카드 " + ownedKeys.length + "장</span></button>" +
       "<button type='button' data-popup='set'><span class='gm-num display'>+" +
       setPct + "%</span><span class='gm-name'>팀 세트덱</span>" +
       "<span class='gm-sub'>" + setCount + "장 모음</span></button>" +
@@ -15097,10 +15109,6 @@
       btn.addEventListener("click", function(){
         setRep(btn.getAttribute("data-rep-pick")); renderGacha();
       });
-    });
-    var combineBtn = $("btn-gacha-combine");
-    if(combineBtn) combineBtn.addEventListener("click", function(){
-      ensureAudio(); combineCards();
     });
     body.querySelectorAll("[data-book]").forEach(function(btn){
       btn.addEventListener("click", function(){
@@ -16282,8 +16290,6 @@
     $("lobby-level-badge").textContent = "Lv." + lv;
     $("lobby-exp-fill").style.width =
       Math.round((lvPoints % 6) / 6 * 100) + "%";
-    var acct = $("settings-account");
-    if(acct) acct.textContent = name + " 님 · " + loginState;
     $("lobby-coins").textContent = profile.coins.toLocaleString();
     $("lobby-tickets").textContent = profile.tickets.toLocaleString();
     try{
@@ -16374,10 +16380,12 @@
          접속 때 한 번 실패하면 계속 비어 보이던 문제 방지. */
       serverLoadTop(); serverLoadToday(); serverLoadMyRank();
     }else if(tab === "my"){
-      $("squad-panel").open = true;
+      /* 내 정보는 출석·미션만 펼치고, 시즌 기록·설정은 접어 둔다.
+         선수단·리그·재화·랭킹은 각 화면에 이미 있어 여기 넣지 않는다. */
       $("reward-panel").open = true;
-      $("season-panel-hero").open = true;
-      renderRewards(); renderSeason(); renderSquad();
+      $("season-panel-hero").open = false;
+      $("settings-panel").open = false;
+      renderRewards(); renderSeason();
     }
     syncLobbyUI();
   }
