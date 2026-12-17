@@ -6508,11 +6508,22 @@
   /* 주자는 왼쪽 위 작은 표시만: 필드 위 이름표·노란 타원·점선
      다이아몬드는 투수를 가려 전부 없앤다. 안타 때 베이스를 도는
      주자 캐릭터만 작게 남기고 2루 지점은 투수 왼쪽으로 비킨다. */
-  /* 왼쪽 상단에는 몇 루인지만 작게: 이름·콤보·난이도·고스트 없음 */
+  /* 왼쪽 상단 주자 미니맵: 1회 옆에 있던 다이아몬드를 여기로 옮겼다.
+     이름·콤보·난이도·고스트 없음. 주자 있는 베이스만 금색으로 켜진다. */
   #runner-chip{position:absolute;top:8px;left:8px;z-index:6;
-    padding:2px 7px;border-radius:999px;
-    background:rgba(2,11,36,.72);color:#ffe9a3;font-size:11.5px;
-    font-weight:900;line-height:1.3;white-space:nowrap;pointer-events:none;}
+    width:46px;height:40px;border-radius:10px;
+    background:rgba(2,11,36,.62);pointer-events:none;}
+  #runner-chip i{position:absolute;width:11px;height:11px;
+    transform:rotate(45deg);border-radius:2px;
+    background:rgba(255,255,255,.16);
+    border:1.5px solid rgba(255,255,255,.55);}
+  #runner-chip .mb2{left:17.5px;top:4px;}
+  #runner-chip .mb1{right:5px;top:15px;}
+  #runner-chip .mb3{left:5px;top:15px;}
+  #runner-chip .mhome{left:19px;bottom:3px;width:8px;height:8px;
+    background:rgba(255,255,255,.75);border:0;}
+  #runner-chip i.on{background:var(--gold);border-color:#ffe9a3;
+    box-shadow:0 0 9px rgba(255,199,44,.95);}
   #runner-chip[hidden]{display:none !important;}
   #stage.call-on #runner-chip,#stage.banner-on #runner-chip,
   #stage:has(#pitch-chip.show) #runner-chip{
@@ -6921,9 +6932,6 @@
         </div>
         <div class="sb-mid">
           <div class="sb-inning display" id="sb-inning">1회<b>초</b></div>
-          <div class="diamond" id="sb-diamond" aria-label="주자 상황">
-            <i class="b2" id="base2"></i><i class="b3" id="base3"></i><i class="b1" id="base1"></i>
-          </div>
         </div>
         <div class="sb-team away" id="sb-away">
           <span class="tscore display" id="sb-away-score">0</span>
@@ -7036,7 +7044,7 @@
         <div class="sr-labels"><span>너무 빠름</span><span>좋음</span><span>너무 늦음</span></div>
         <div class="sr-data" id="sr-data"></div>
       </div>
-      <div id="runner-chip" hidden aria-hidden="true"></div>
+      <div id="runner-chip" hidden aria-hidden="true"><i class="mb2"></i><i class="mb3"></i><i class="mb1"></i><i class="mhome"></i></div>
       <div id="runners" aria-hidden="true"></div>
       <div id="hr-cutscene" aria-hidden="true">
         <div id="hr-face"></div>
@@ -9100,7 +9108,6 @@
     /* 매치업 한 줄은 이름만: 대표/타순 접두사는 빼서 잘리지 않게 한다 */
     return batter().name;
   }
-  function numLabel(pl){ return pl.num === "★" ? "전설" : "#" + pl.num; }
   function inningLabel(){ return (inning > totalInnings ? "연장 " : "") + inning + "회"; }
   function currentPitcher(){ return opp().pitchers[pitcherIdx]; }
   /* 투수별 직구 상한: 기교파는 낮게, 파워형·마무리는 높게 차등을 둔다.
@@ -10362,7 +10369,7 @@
     var i = batterSlot(), pl = batter();
     var head = (i+1) + "번";
     /* 경기 중 타자 카드에는 등급 표시를 넣지 않는다 */
-    $("bc-name").innerHTML = "<b>" + head + "</b> " + pl.name + " <span style='color:#7db8ff;font-size:14px'>" + numLabel(pl) + "</span>";
+    $("bc-name").innerHTML = "<b>" + head + "</b> " + pl.name;
     $("bc-sub").textContent = pl.pos + " · " + nickLabel(pl) + (tag ? " · " + tag : "");
     $("bc-stat").innerHTML = "오늘 <b>" + todayAB[i] + "타수 " + todayH[i] + "안타</b> · <span class='keep'>타점 <b>" + todayRBI[i] + "</b></span>";
     if(animate){
@@ -10376,7 +10383,7 @@
     $("bi-portrait").innerHTML = player3dHTML(pl, "front", {badge:false, role:"bat"});
     $("bi-order").textContent = (i+1) + "번 타자";
     $("bi-name").textContent = pl.name;
-    $("bi-meta").textContent = numLabel(pl) + " · " + pl.pos;
+    $("bi-meta").textContent = pl.pos;
     $("bi-nick").textContent = nickLabel(pl);
     $("bi-team").textContent = (pl.teamId && pl.teamId !== my().id)
       ? pl.teamName + " 카드 · " + my().name +
@@ -10466,9 +10473,6 @@
     $("sb-inning").innerHTML = derbyMode ? "더비" : inningLabel() + "<b>" + (half === "top" ? "▲" : "▼") + "</b>";
     $("sb-home").classList.toggle("batting", half === "bottom");
     $("sb-away").classList.toggle("batting", half === "top");
-    $("base1").className = "b1" + (bases[0] ? " on" : "");
-    $("base2").className = "b2" + (bases[1] ? " on" : "");
-    $("base3").className = "b3" + (bases[2] ? " on" : "");
     $("count-b-num").textContent = balls;
     $("count-s-num").textContent = strikes;
     $("count-o-num").textContent = outs;
@@ -10478,8 +10482,7 @@
         "<span class='vs'>·</span><b>" + batterLabel() + "</b>"
       : half === "top"
       ? "<b>" + opp().name + " 공격 자동 진행</b><span class='vs'>·</span><b>타격 준비</b>"
-      : "<b class='matchup-batter'>" + batterLabel() +
-        (batter().num === "★" ? "" : " " + numLabel(batter())) + "</b>" +
+      : "<b class='matchup-batter'>" + batterLabel() + "</b>" +
         "<span class='vs'>vs</span><b class='matchup-pitcher'>" +
         currentPitcher().name + "</b>";
     $("screen-game").classList.toggle("derby-on", derbyMode);
@@ -11655,7 +11658,7 @@
         later(function(){ standsEl.classList.remove("crowd-up"); }, 3400); }
       // 노다웃 컷신: 표정 클로즈업 → 공 추적 → 타이포/불꽃 → 덕아웃 하이파이브+재킷 → 리플레이
       $("hr-face").innerHTML = batterSVG(batter(), "58 2 104 116");
-      $("hr-cut-text").innerHTML = name + "<br />" + (curBatter.call ? curBatter.call + "!" : "#" + curBatter.num + " " + curBatter.pos);
+      $("hr-cut-text").innerHTML = name + "<br />" + (curBatter.call ? curBatter.call + "!" : curBatter.pos);
       later(function(){ $("hr-cutscene").classList.add("show"); }, 140); /* 컷신 중에도 call-strip 자막은 음성 끝까지 유지 */
       later(function(){
         $("hr-cutscene").classList.remove("show");
@@ -12449,7 +12452,7 @@
         "<th style='width:24%'>타율</th></tr>";
       batters.forEach(function(r){
         html += "<tr><td><b>" + esc(r.name || "-") + "</b>" +
-          "<span class='sub'>" + esc(r.team || "") + " · #" + r.num + " " + esc(r.pos || "") +
+          "<span class='sub'>" + esc(r.team || "") + " · " + esc(r.pos || "") +
           " · " + r.ab + "타수 · 타점 " + r.rbi + "</span></td>" +
           "<td><b>" + r.h + "</b></td><td><b>" + r.hr + "</b></td>" +
           "<td><b>" + seasonAvg(r.ab, r.h) + "</b></td></tr>";
@@ -12868,7 +12871,7 @@
     $("dbi-portrait").innerHTML = player3dHTML(pl, "front", {badge:false, role:"bat"});
     $("dbi-order").textContent = (orderIdx + 1) + "번 타자";
     $("dbi-name").textContent = pl.name;
-    $("dbi-meta").textContent = "#" + pl.num + " · " + pl.pos + " · " + nickLabel(pl);
+    $("dbi-meta").textContent = pl.pos + " · " + nickLabel(pl);
     $("dbi-team").textContent = teamTraitText(opp());
     el.style.background = "linear-gradient(90deg," + opp().uniform + "," + opp().color + ")";
     el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
@@ -12926,8 +12929,7 @@
     if(def && def.fielder){
       var pl = def.fielder;
       $("def-card-name").innerHTML = "<b>" +
-        (pl.pos === "지명타자" ? "수비" : pl.pos) + "</b> " + pl.name +
-        " <span style='color:#7db8ff;font-size:14px'>#" + pl.num + "</span>";
+        (pl.pos === "지명타자" ? "수비" : pl.pos) + "</b> " + pl.name;
       $("def-card-sub").textContent = nickLabel(pl); /* 특징까지만, 수치 제거 */
       $("def-card-stat").innerHTML = "송구 <b>" + defStats.throws + "번</b> · 아웃 <b>" +
         defStats.outs + "개</b> · 수비 포인트 <b>" + defStats.points +
@@ -13990,7 +13992,7 @@
     $("lineup-list").innerHTML = LINEUP.map(function(pl, i){
       return "<li data-lu='" + i + "' tabindex='0' role='button' aria-label='" + pl.name +
         " 선수 카드 보기'><span class='lu-avatar'>" + playerSVG(pl, "58 2 104 116") + "</span><b>" + (i+1) + "</b>" +
-        "<span>" + pl.name + " <span class='num'>#" + pl.num + " " + pl.pos + " · " + nickLabel(pl) + "</span></span></li>";
+        "<span>" + pl.name + " <span class='num'>" + pl.pos + " · " + nickLabel(pl) + "</span></span></li>";
     }).join("");
   }
   $("btn-info").addEventListener("click", function(){ goTab("my"); });
@@ -14037,7 +14039,7 @@
     }
     $("pm-body").innerHTML =
       "<div class='pm-face'>" + playerSVG(pl, "16 0 198 262") + "</div>" +
-      "<div class='pm-name display'>" + (pl.isRep ? "대표 선수" : (i+1) + "번") + " " + pl.name + " <span style='color:#7db8ff;font-size:14px'>" + numLabel(pl) + "</span></div>" +
+      "<div class='pm-name display'>" + (pl.isRep ? "대표 선수" : (i+1) + "번") + " " + pl.name + "</div>" +
       "<div class='pm-sub'>" + (pl.teamName || my().full) + " · " + pl.pos + " · " + nickLabel(pl) +
       (pl.isRep ? " · " + repGradeShort(currentRepEntry()) + " · " +
         repEffectText(currentRepEntry()) : "") + "</div>" +
@@ -19940,16 +19942,21 @@
     for(var j = 0; j < 3; j++) if(!bases[j]) next[j] = null;
     baseRunners = next;
   }
-  /* 주자는 왼쪽 상단에 몇 루인지만 작게: 이름 없이 베이스만 둔다. */
+  /* 주자는 왼쪽 상단 미니맵으로만: 이름 없이 베이스 점등만 둔다.
+     마크업은 고정이고 상태가 바뀔 때만 클래스 토글(최적화). */
+  var runnerChipState = "";
   function updateRunnerChip(){
     var chip = $("runner-chip"); if(!chip) return;
-    if(derbyMode || half !== "bottom" ||
-       (!bases[0] && !bases[1] && !bases[2])){ chip.hidden = true; return; }
-    var parts = [];
-    for(var i = 0; i < 3; i++)
-      if(bases[i]) parts.push((i + 1) + "루");
-    var text = parts.join("·");
-    if(chip.textContent !== text) chip.textContent = text;
+    if(derbyMode){ chip.hidden = true; runnerChipState = ""; return; }
+    var state = (bases[0] ? "1" : "") + (bases[1] ? "2" : "") +
+      (bases[2] ? "3" : "");
+    if(state !== runnerChipState){
+      runnerChipState = state;
+      var dots = chip.children;
+      dots[0].classList.toggle("on", !!bases[1]); /* 2루 위 */
+      dots[1].classList.toggle("on", !!bases[2]); /* 3루 왼쪽 */
+      dots[2].classList.toggle("on", !!bases[0]); /* 1루 오른쪽 */
+    }
     chip.hidden = false;
   }
   function renderBaseRunners(){
