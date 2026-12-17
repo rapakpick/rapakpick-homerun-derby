@@ -4748,6 +4748,135 @@
     #rank-panel-hero .server-top-list .s-score{font-size:16px;}
     #rank-panel-hero .server-top-list li.top1 .s-name,
     #rank-panel-hero .server-top-list li.top1 .s-score{font-size:18px;}}
+
+  /* ===== 인스타 인앱 기준 수정 (2026-12-17) =====
+     인스타 인앱(WebView)은 브라우저보다 글자 배율이 커서 매치업 한 줄이
+     양쪽으로 넘쳐 잘렸다. 매치업은 등급 점수를 빼고 이름·등번호·등급
+     칩·투수 이름만 남기며, JS(fitMatchup)가 실제 렌더 폭을 재서
+     글자 크기를 줄여 어떤 배율에서도 잘리지 않게 한다. */
+  html{-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  #screen-game #scoreboard .matchup{display:flex;align-items:center;
+    justify-content:center;gap:5px;flex:1 1 100%;width:100%;max-width:100%;
+    box-sizing:border-box;margin-left:0;padding:4px 8px;font-size:15px;
+    letter-spacing:-.02em;white-space:nowrap;overflow:hidden;}
+  #screen-game #scoreboard .matchup>*{flex:none;white-space:nowrap;}
+  #screen-game #scoreboard .matchup .vs{margin:0;}
+  #screen-game.derby-on #scoreboard .matchup{font-size:14px;}
+  .matchup-grade{padding:1px 7px;border-radius:999px;color:#231a00;
+    background:linear-gradient(180deg,#ffe9a3,#ffc72c 60%,#d99a00);
+    font-size:.82em;font-weight:900;line-height:1.35;}
+  /* 타자: 홈플레이트에 붙이고, 인앱처럼 세로가 짧은 화면에서는
+     화면 높이 기준으로 크기를 눌러 게이지·존을 가리지 않는다 */
+  #stage #batter{left:calc(58% - 54px - clamp(70px,19.5vw,80px));bottom:1.2%;
+    width:min(clamp(142px,39vw,160px),calc(var(--app-h,100dvh)*.21));
+    height:auto;aspect-ratio:220/262;z-index:6;}
+  #stage .batter-box{left:calc(58% - 98px);bottom:1.2%;width:84px;height:96px;}
+  #stage #catcher-ump{left:calc(58% + 2px);bottom:.4%;
+    width:min(clamp(80px,22vw,94px),calc(var(--app-h,100dvh)*.125));}
+  /* 옆자세 타자: 손잡이(88,96)를 축으로 배트를 뒤로 젖혔다가
+     존을 지나 휘두른다 (접촉 약 120ms) */
+  .bat-arm{transform-box:view-box;transform-origin:88px 96px;
+    animation:batWaggle .58s ease-in-out infinite alternate;}
+  @keyframes batWaggle{from{transform:rotate(-3deg);}to{transform:rotate(4deg);}}
+  #batter.swing .bat-arm{animation:batSwing .32s linear forwards;}
+  @keyframes batSwing{0%{transform:rotate(0deg);}15%{transform:rotate(-13deg);}
+    38%{transform:rotate(118deg);}70%{transform:rotate(178deg);}
+    100%{transform:rotate(188deg);}}
+  .char-body{transform-box:view-box;transform-origin:112px 170px;}
+  #batter.swing .char-body{transform:rotate(5deg) translateX(4px);}
+  @media (prefers-reduced-motion:reduce){.bat-arm{animation:none;}}
+
+  /* ===== 뽑기 상업 게임식 재구성 + UI 팝업 (2026-12-17) =====
+     인스타 인앱 기준: 뽑기 화면은 재화·팩 카드·천장·메뉴 타일만 남기고
+     긴 설명·세트덱·도감·전설·내 카드는 눌렀을 때 위 팝업으로 뜬다. */
+  #ui-popup{position:fixed;inset:0;z-index:95;display:flex;align-items:flex-end;
+    justify-content:center;background:rgba(1,5,18,.78);
+    padding:14px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  #ui-popup[hidden]{display:none !important;}
+  .ui-popup-sheet{width:min(100%,460px);max-height:calc(var(--app-h,100dvh) - 28px);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:22px;
+    border:2px solid rgba(255,217,94,.8);padding:16px 14px 14px;color:#fff;
+    background:linear-gradient(180deg,#0d2c63,#020b24 72%);
+    box-shadow:0 28px 70px rgba(0,0,0,.75);
+    animation:uiPopUp .22s cubic-bezier(.2,1.3,.4,1);}
+  @keyframes uiPopUp{from{transform:translateY(26px);opacity:.4;}to{transform:none;opacity:1;}}
+  .ui-popup-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+  .ui-popup-head h2{margin:0;font-size:23px;line-height:1.2;color:#fff;word-break:keep-all;}
+  #btn-ui-popup-x{margin-left:auto;flex:none;width:46px;height:46px;min-height:46px;
+    border-radius:50%;border:1.5px solid rgba(255,255,255,.5);
+    background:rgba(255,255,255,.1);color:#fff;font-size:17px;font-weight:900;}
+  .ui-popup-body .reward-sec{margin-top:0;}
+  .ui-popup-body .reward-note{font-size:13.5px;line-height:1.55;}
+  .ui-popup-back{width:100%;min-height:50px;margin-top:12px;border-radius:14px;
+    border:1.5px solid rgba(255,217,94,.75);background:rgba(255,199,44,.14);
+    color:#ffe9a3;font-size:15px;font-weight:900;}
+  @media (prefers-reduced-motion:reduce){.ui-popup-sheet{animation:none;}}
+  /* 팩 카드 크게, 확률은 한 줄 칩으로 */
+  #gacha-body .pack-grid{gap:9px;margin:10px 0 9px;}
+  #gacha-body .pack-card{padding:14px 11px 12px;border-radius:18px;gap:9px;cursor:pointer;}
+  #gacha-body .pack-name{font-size:23px;}
+  #gacha-body .pack-sub{font-size:12.5px;line-height:1.35;}
+  .pack-rates-line{display:flex;flex-wrap:wrap;gap:4px;}
+  .pack-rates-line .gm-grade{min-width:0;padding:3px 7px;font-size:12.5px;border-radius:999px;}
+  #gacha-body .pack-card button{min-height:54px;font-size:16px;border-radius:14px;}
+  #gacha-body .pack-card button small{font-size:12px;}
+  /* 천장: 한 줄 + 게이지, 설명은 팝업 */
+  #gacha-body .pity-box{width:100%;text-align:left;cursor:pointer;margin:0 0 10px;
+    padding:11px 13px 12px;color:#fff;font-family:inherit;}
+  #gacha-body .pity-head{font-size:15px;}
+  #gacha-body .pity-bar{margin:8px 0 0;}
+  /* 메뉴 타일: 큰 숫자 + 이름, 누르면 팝업 */
+  .gacha-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+  .gacha-menu button{min-height:78px;padding:10px 4px 8px;border-radius:16px;
+    border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;
+    background:linear-gradient(180deg,rgba(10,42,96,.92),rgba(3,12,34,.97));
+    box-shadow:0 12px 26px rgba(0,0,0,.45);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;}
+  .gacha-menu button:active{transform:translateY(1px);}
+  .gacha-menu .gm-num{font-size:21px;line-height:1.15;color:#ffd95e;}
+  .gacha-menu .gm-name{font-size:14px;font-weight:900;line-height:1.25;word-break:keep-all;}
+  .gacha-menu .gm-sub{font-size:11.5px;font-weight:800;color:#9db9e8;line-height:1.3;word-break:keep-all;}
+  /* 팝업 안 카드 크게 */
+  .ui-popup-body .legend-preview{grid-template-columns:repeat(3,minmax(0,1fr));
+    max-height:none;overflow:visible;gap:8px;}
+  .ui-popup-body .legend-chip{padding:8px 3px 7px;border-radius:15px;cursor:pointer;
+    font-family:inherit;width:100%;}
+  .ui-popup-body .legend-chip .lc-portrait{height:88px;}
+  .ui-popup-body .legend-chip .lc-portrait:has(.legend-art){width:66px;height:88px;}
+  .ui-popup-body .legend-chip .lc-name{font-size:15.5px;margin-top:4px;}
+  .ui-popup-body .legend-chip .lc-team{font-size:12.5px;}
+  .ui-popup-body .owned-list{gap:8px;}
+  .ui-popup-body .owned-list li{font-size:14.5px;padding:9px 10px;cursor:pointer;}
+  .ui-popup-body .owned-list .o-portrait{width:58px;height:70px;}
+  .legend-detail{text-align:center;}
+  .legend-detail .ld-portrait{height:230px;display:flex;align-items:flex-end;
+    justify-content:center;border-radius:18px;overflow:hidden;
+    background:radial-gradient(85% 90% at 50% 18%,rgba(255,233,163,.4),transparent 60%),
+      linear-gradient(180deg,rgba(74,52,4,.55),rgba(4,18,46,.94));
+    box-shadow:inset 0 0 0 2px rgba(255,217,94,.7);}
+  .legend-detail .ld-portrait svg{height:100%;width:auto;display:block;}
+  .legend-detail .ld-portrait .legend-art{width:100%;height:100%;object-fit:cover;object-position:50% 12%;}
+  .legend-detail .ld-name{margin-top:12px;font-size:30px;line-height:1.15;color:#fff;}
+  .legend-detail .ld-meta{margin-top:4px;font-size:15px;font-weight:900;color:#ffe9a3;word-break:keep-all;}
+  .legend-detail .ld-note{margin-top:8px;font-size:13.5px;font-weight:800;color:#cfe2ff;line-height:1.55;word-break:keep-all;}
+  .guide-short{list-style:none;margin:0;padding:0;display:grid;gap:9px;}
+  .guide-short li{font-size:14.5px;font-weight:800;color:#d7e6ff;line-height:1.55;word-break:keep-all;}
+  .guide-short b{color:#ffe9a3;}
+
+  /* 전체 UI 팝업 확장: 리그·보상·선수단도 타일+팝업, 카드 크게 */
+  .ui-popup-body .lg-table{width:100%;font-size:14px;}
+  .ui-popup-body .lg-rules,.ui-popup-body .guide-list{margin:0;padding-left:18px;
+    font-size:14px;font-weight:800;color:#d7e6ff;line-height:1.6;word-break:keep-all;}
+  .ui-popup-body .lineup-list{margin:0;padding-left:22px;font-size:15px;
+    font-weight:800;line-height:1.7;color:#eaf2ff;}
+  .ui-popup-body .stadium-list{margin:0;padding-left:18px;font-size:14px;
+    font-weight:800;color:#d7e6ff;line-height:1.65;word-break:keep-all;}
+  .ui-popup-body .voice-scroll{overflow-x:auto;}
+  .ui-popup-body .voice-table{font-size:12.5px;}
+  #squad-body .squad-portrait{height:96px;}
+  #squad-body .squad-portrait svg{height:96px;}
+  #squad-body .squad-card{padding:12px 4px 10px;}
+  .menu-tiles{margin-top:10px;}
 </style>
 </head>
 <body>
@@ -4962,7 +5091,7 @@
       <div id="reward-body"></div>
     </details>
     <details class="panel" id="gacha-panel" aria-label="뽑기와 강화">
-      <summary> <span class="gold">뽑기·강화</span> <span style="font-size:14px;color:#9db9e8">실력 등급·팀 세트덱·도감 · 고급팩 30회 천장</span></summary>
+      <summary> <span class="gold">뽑기·강화</span> <span style="font-size:14px;color:#9db9e8">팩 · 천장 30회</span></summary>
       <div id="gacha-body"></div>
     </details>
     <details class="panel" id="squad-panel" aria-label="선수단과 대표 선수 선택">
@@ -5471,6 +5600,15 @@
         <button id="btn-rep-picker-squad" type="button">선수단 전체 보기</button>
         <button id="btn-rep-picker-close" type="button">닫기</button>
       </div>
+    </div>
+  </div>
+  <div id="ui-popup" hidden role="dialog" aria-modal="true" aria-labelledby="ui-popup-title">
+    <div class="ui-popup-sheet">
+      <div class="ui-popup-head">
+        <h2 class="display" id="ui-popup-title"></h2>
+        <button id="btn-ui-popup-x" type="button" aria-label="팝업 닫기">✕</button>
+      </div>
+      <div class="ui-popup-body" id="ui-popup-body"></div>
     </div>
   </div>
   <div id="pause-ready" hidden aria-hidden="true"><span class="display">준비</span></div>
@@ -6130,48 +6268,84 @@
     return out;
   }
   function batterSVG(pl, vb){
-    var hw = 37 * pl.build, spread = Math.round(34 * (pl.stance || 1));
-    var legL = '<path d="M' + (110-15) + ' 164 L' + (110-spread) + ' 238 L' + (110-spread+19) + ' 238 L104 176 Z" fill="#eef3fb" stroke="#b9cbe8" stroke-width="2"/>' +
-               '<path d="M' + (110-spread-4) + ' 238 h27 q7 7-3 10 h-26 q-7-4 2-10 Z" fill="'+pl.tu+'"/>' +
-               '<rect x="' + (110-spread+1) + '" y="226" width="17" height="9" fill="'+pl.tc+'"/>';
-    var legR = '<path d="M' + (110+15) + ' 164 L' + (110+spread) + ' 238 L' + (110+spread-19) + ' 238 L116 176 Z" fill="#e2ebfa" stroke="#b9cbe8" stroke-width="2"/>' +
-               '<path d="M' + (110+spread-23) + ' 238 h27 q7 7-3 10 h-26 q-7-4 2-10 Z" fill="'+pl.tu+'"/>' +
-               '<rect x="' + (110+spread-18) + '" y="226" width="17" height="9" fill="'+pl.tc+'"/>';
-    var torso = '<path d="M' + (110-hw) + ' 114 Q110 100 ' + (110+hw) + ' 114 L' + (110+hw-5) + ' 170 Q110 179 ' + (110-hw+5) + ' 170 Z" fill="#f7faff" stroke="#a9c2e4" stroke-width="2.4"/>' +
-      '<path d="M96 106 L110 126 L124 106" fill="none" stroke="'+pl.tc+'" stroke-width="5" stroke-linejoin="round"/>' +
-      '<path d="M110 126 V166" stroke="#c7d4ea" stroke-width="2.4"/>' +
-      '<text x="110" y="156" text-anchor="middle" font-size="33" font-family="Black Han Sans,sans-serif" fill="'+pl.tc+'">' + pl.num + '</text>' +
-      '<rect x="' + (110-hw+3) + '" y="165" width="' + (hw*2-6) + '" height="10" rx="4" fill="'+pl.tu+'"/>' +
-      '<rect x="102" y="166.5" width="16" height="7" rx="2" fill="'+pl.trim+'"/>';
-    var head = '<rect x="99" y="92" width="22" height="18" rx="7" fill="' + pl.skin + '"/>' +
-      hairSides(pl, 110, 64, 35) +
-      '<circle cx="76" cy="68" r="7" fill="' + pl.skin + '"/><circle cx="144" cy="68" r="7" fill="' + pl.skin + '"/>' +
-      '<circle cx="110" cy="64" r="35" fill="' + pl.skin + '"/>' +
-      faceSVG(pl, 110, 64, 35, pl.mouth) +
-      // 헬멧
-      '<path d="M73 58 Q74 22 110 21 Q146 22 147 58 Q110 45 73 58 Z" fill="' + pl.helmet + '"/>' +
-      '<path d="M86 30 Q110 20 134 30" fill="none" stroke="'+pl.trim+'" stroke-width="4" stroke-linecap="round"/>' +
-      '<ellipse cx="136" cy="56" rx="27" ry="7.5" fill="' + pl.helmet + '" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>' +
-      '<circle cx="79" cy="72" r="12.5" fill="' + pl.helmet + '" stroke="rgba(255,255,255,.7)" stroke-width="2"/>' +
-      '<circle cx="79" cy="72" r="5" fill="rgba(255,255,255,.35)"/>' +
-      '<text x="110" y="45" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">'+pl.tl+'</text>';
-    var arms = '<path d="M' + (110-hw+7) + ' 120 Q124 116 137 103" stroke="'+pl.tc+'" stroke-width="17" fill="none" stroke-linecap="round"/>' +
-      '<path d="M' + (110+hw-7) + ' 120 Q140 112 147 96" stroke="'+pl.tu+'" stroke-width="17" fill="none" stroke-linecap="round"/>' +
-      '<path d="M128 110 L139 101" stroke="' + pl.skin + '" stroke-width="11" stroke-linecap="round"/>' +
-      '<path d="M140 104 L147 95" stroke="' + pl.skin + '" stroke-width="11" stroke-linecap="round"/>';
-    var batTilt = Math.round((50 - (pl.batAngle || 50)) * 0.65);
-    var bat = '<g class="bat-arm"><g transform="rotate(' + batTilt + ' 148 94)">' +
-      '<path class="bat-trail" d="M205 31 A88 88 0 1 1 78 158" fill="none" stroke="' + pl.accent + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="4 14"/>' +
-      '<path d="M143 97 L186 20 Q193 5 204 11 Q214 17 205 31 L157 103 Z" fill="#d9a45b" stroke="#8a5a24" stroke-width="2.4"/>' +
-      '<path d="M145 95 L159 71" stroke="#5b3a17" stroke-width="9" stroke-linecap="round"/>' +
-      '<circle cx="139" cy="101" r="10.5" fill="' + pl.accent + '" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/>' +
-      '<circle cx="148" cy="93" r="10.5" fill="' + pl.accent + '" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/>' +
+    /* 옆자세 타자: 투수(오른쪽)를 바라보고 서서 배트를 뒤쪽 어깨 위로
+       젖힌 자세. 정면을 보고 배트를 투수 쪽으로 들던 옛 자세를 바꿨다.
+       선수마다 체형·스탠스·배트 각도·피부·헤어·수염·안경·입 모양이 다르다. */
+    var hw = 27 * pl.build, spread = Math.round(37 * (pl.stance || 1));
+    var footB = 112 - spread, footF = 112 + spread;
+    function leg(hipX, kneeX, footX, fill){
+      var d = 'M' + hipX + ' 164 L' + kneeX + ' 204 L' + footX + ' 238';
+      return '<path d="' + d + '" fill="none" stroke="#a9c2e4" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="' + d + '" fill="none" stroke="' + fill + '" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M' + footX + ' 224 L' + footX + ' 235" stroke="' + pl.tc + '" stroke-width="19" stroke-linecap="round"/>' +
+        '<path d="M' + (footX-13) + ' 240 h30 q9 2 7 8 h-35 q-7-4 1-8 Z" fill="' + pl.tu + '"/>' +
+        '<path d="M' + (footX-13) + ' 247 h36" stroke="rgba(255,255,255,.75)" stroke-width="2.4" stroke-linecap="round"/>';
+    }
+    var legs = leg(100, footB + 10, footB, "#eef3fb") +
+               leg(124, footF - 7, footF, "#e2ebfa");
+    var torso = '<path d="M' + (112-hw) + ' 120 Q112 104 ' + (112+hw) + ' 112 L' +
+        (112+hw-4) + ' 168 Q112 177 ' + (112-hw+4) + ' 168 Z" fill="#f7faff" stroke="#a9c2e4" stroke-width="2.4"/>' +
+      '<path d="M' + (112+hw-16) + ' 110 L' + (112+hw-4) + ' 168 L' + (112+hw-20) + ' 170 Q' +
+        (112+hw-14) + ' 138 ' + (112+hw-16) + ' 110 Z" fill="rgba(0,71,160,.10)"/>' +
+      '<path d="M100 108 L112 126 L126 107" fill="none" stroke="' + pl.tc + '" stroke-width="5" stroke-linejoin="round"/>' +
+      '<text x="112" y="155" text-anchor="middle" font-size="31" font-family="Black Han Sans,sans-serif" fill="' + pl.tc + '">' + pl.num + '</text>' +
+      '<rect x="' + (112-hw+3) + '" y="164" width="' + (hw*2-6) + '" height="10" rx="4" fill="' + pl.tu + '"/>' +
+      '<rect x="104" y="165.5" width="16" height="7" rx="2" fill="' + pl.trim + '"/>';
+    /* 뒤쪽 팔: 팔꿈치를 내리고 손은 뒤쪽 어깨 옆 손잡이 아래쪽 */
+    var armBack = '<path d="M' + (112-hw+8) + ' 124 Q76 132 79 113" fill="none" stroke="' + pl.tu + '" stroke-width="17" stroke-linecap="round"/>' +
+      '<path d="M79 113 Q83 105 89 100" fill="none" stroke="' + pl.skin + '" stroke-width="11" stroke-linecap="round"/>' +
+      '<circle cx="79" cy="115" r="8" fill="' + pl.accent + '" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/>';
+    /* 앞쪽 팔: 가슴을 가로질러 손잡이 위쪽을 잡는다 */
+    var armFront = '<path d="M' + (112+hw-8) + ' 119 Q126 135 109 129" fill="none" stroke="' + pl.tc + '" stroke-width="17" stroke-linecap="round"/>' +
+      '<path d="M109 129 Q95 111 84 94" fill="none" stroke="' + pl.skin + '" stroke-width="11" stroke-linecap="round"/>';
+    var hairBack = "";
+    if(pl.style === "long")
+      hairBack = '<path d="M97 46 Q88 86 94 120 L109 120 Q102 84 105 50 Z" fill="' + pl.hair + '"/>';
+    else if(pl.style === "curly")
+      hairBack = '<circle cx="95" cy="52" r="9" fill="' + pl.hair + '"/><circle cx="93" cy="68" r="8.5" fill="' + pl.hair + '"/><circle cx="97" cy="83" r="8" fill="' + pl.hair + '"/>';
+    else if(pl.style !== "buzz")
+      hairBack = '<path d="M95 50 Q90 72 95 92 L104 92 Q100 70 102 52 Z" fill="' + pl.hair + '" opacity=".9"/>';
+    var beard = pl.beard
+      ? '<path d="M103 76 Q119 95 140 83 Q147 73 145 61 Q139 82 120 84 Q108 84 103 76 Z" fill="' + pl.hair +
+        '" opacity="' + (pl.beard === 2 ? 0.95 : 0.45) + '"/>' : "";
+    var mouth = pl.mouth === "grit"
+      ? '<rect x="126" y="77" width="17" height="7.5" rx="3" fill="#fff" stroke="#7a4a3a" stroke-width="1.8"/>' +
+        '<path d="M131.5 77 v7.5 M137 77 v7.5" stroke="#c9a" stroke-width="1.2"/>'
+      : '<path d="M128 80 Q136 84 142 79" fill="none" stroke="#7a4a3a" stroke-width="3" stroke-linecap="round"/>';
+    var glasses = pl.glasses
+      ? '<g fill="none" stroke="#14141a" stroke-width="2.6"><rect x="127" y="53" width="18" height="16" rx="4"/>' +
+        '<path d="M127 59 L105 57"/></g>' : "";
+    var head = '<rect x="107" y="86" width="21" height="22" rx="7" fill="' + pl.skin + '"/>' +
+      hairBack +
+      '<circle cx="120" cy="62" r="27" fill="' + pl.skin + '"/>' + beard +
+      '<ellipse cx="127" cy="72" rx="6" ry="4.4" fill="#ff9d8a" opacity=".45"/>' +
+      '<path d="M143 63 Q150 69 143 74" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="2.8" stroke-linecap="round"/>' +
+      '<path d="M115 51 L128 55 M130 51 L142 55" stroke="#26221e" stroke-width="3.4" stroke-linecap="round"/>' +
+      '<ellipse cx="122" cy="62" rx="3" ry="4.6" fill="#1d1a16"/>' +
+      '<ellipse cx="136" cy="62" rx="3.4" ry="5" fill="#1d1a16"/>' +
+      '<circle cx="123.6" cy="60" r="1.3" fill="#fff"/><circle cx="137.8" cy="60" r="1.4" fill="#fff"/>' +
+      mouth + glasses +
+      /* 헬멧: 챙은 투수 쪽(오른쪽), 귀덮개는 보는 쪽 귀에 */
+      '<path d="M92 58 Q94 28 121 27 Q148 28 149 56 Q121 44 92 58 Z" fill="' + pl.helmet + '"/>' +
+      '<path d="M100 36 Q121 27 141 35" fill="none" stroke="' + pl.trim + '" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M130 49 Q157 48 164 56 Q158 63 132 60 Z" fill="' + pl.helmet + '" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>' +
+      '<circle cx="104" cy="68" r="10.5" fill="' + pl.helmet + '" stroke="rgba(255,255,255,.7)" stroke-width="2"/>' +
+      '<circle cx="104" cy="68" r="4.2" fill="rgba(255,255,255,.35)"/>' +
+      '<text x="118" y="44" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">' + pl.tl + '</text>';
+    var batTilt = Math.round((50 - (pl.batAngle || 50)) * 0.5);
+    var bat = '<g class="bat-arm"><g transform="rotate(' + batTilt + ' 88 96)">' +
+      '<path class="bat-trail" d="M50 13 A95 95 0 0 1 182 108" fill="none" stroke="' + pl.accent + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="4 14"/>' +
+      '<path d="M84 102 L42 28 Q38 13 50 11 Q61 10 62 24 L96 94 Z" fill="#d9a45b" stroke="#8a5a24" stroke-width="2.4"/>' +
+      '<path d="M52 22 L82 84" stroke="rgba(255,255,255,.4)" stroke-width="4" stroke-linecap="round"/>' +
+      '<path d="M86 100 L74 76" stroke="#5b3a17" stroke-width="9" stroke-linecap="round"/>' +
+      '<circle cx="89" cy="99" r="10" fill="' + pl.accent + '" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/>' +
+      '<circle cx="82" cy="88" r="9.5" fill="' + pl.accent + '" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/>' +
       '</g></g>';
     return '<svg viewBox="' + (vb || "0 0 220 262") + '" aria-hidden="true">' +
-      '<ellipse cx="110" cy="252" rx="58" ry="8" fill="rgba(0,0,0,.35)"/>' +
-      '<g transform="translate(110 252) scale(1 ' + (pl.height || 1) + ') translate(-110 -252)">' +
-      '<g class="char-bob">' + legL + legR +
-      '<g class="char-body">' + torso + head + arms + bat + '</g></g></g></svg>';
+      '<ellipse cx="112" cy="254" rx="62" ry="8" fill="rgba(0,0,0,.35)"/>' +
+      '<g transform="translate(112 252) scale(1 ' + (pl.height || 1) + ') translate(-112 -252)">' +
+      '<g class="char-bob">' + legs +
+      '<g class="char-body">' + torso + armBack + head + armFront + bat + '</g></g></g></svg>';
   }
   /* 수비수 캐릭터: 타자 캐릭터와 같은 얼굴·체형·등번호를 쓰되, 배트 대신
      글러브를 높이 든 수비 자세 + 삼성 모자로 그린다. 선수마다 다르다. */
@@ -7980,9 +8154,11 @@
         "<span class='vs'>·</span><b>" + batterLabel() + "</b>"
       : half === "top"
       ? "<b>" + opp().name + " 공격 자동 진행</b><span class='vs'>·</span><b>타격 준비</b>"
-      : "<b class='matchup-batter'>" + batterLabel() + " " + numLabel(batter()) +
-        (repModeOn() ? " · " + repGradeTiny(currentRepEntry()) : "") +
-        "</b><span class='vs'>vs</span><b class='matchup-pitcher'>" +
+      : "<b class='matchup-batter'>" + batterLabel() +
+        (batter().num === "★" ? "" : " " + numLabel(batter())) + "</b>" +
+        (repModeOn() ? "<span class='matchup-grade'>" +
+          repGradeTiny(currentRepEntry()) + "</span>" : "") +
+        "<span class='vs'>vs</span><b class='matchup-pitcher'>" +
         currentPitcher().name + "</b>";
     var diffChip = $("diff-chip");
     if(diffChip) diffChip.disabled =
@@ -7992,7 +8168,31 @@
       half === "top" && state !== "hero" && state !== "result");
     var coach = $("base-coach");
     if(coach) coach.classList.toggle("show", half === "bottom" && (bases[1] || bases[2]));
+    fitMatchup();
   }
+  /* 매치업 한 줄이 어떤 글자 배율(인스타 인앱 포함)에서도 잘리지 않게:
+     자식들의 실제 렌더 폭을 재서 넘치면 글자 크기를 줄인다. */
+  function fitMatchup(){
+    var el = $("matchup");
+    if(!el || !el.clientWidth) return;
+    el.style.fontSize = "";
+    var base = parseFloat(window.getComputedStyle(el).fontSize) || 15;
+    function contentWidth(){
+      var total = 16, kids = el.children, i;
+      for(i = 0; i < kids.length; i++) total += kids[i].offsetWidth;
+      if(kids.length > 1) total += 5 * (kids.length - 1);
+      return total;
+    }
+    var size = base, guard = 0;
+    while(contentWidth() > el.clientWidth && size > 11 && guard++ < 12){
+      size = Math.max(11, size - 0.5);
+      el.style.fontSize = size + "px";
+    }
+  }
+  window.addEventListener("resize", fitMatchup);
+  window.addEventListener("orientationchange", function(){ setTimeout(fitMatchup, 80); });
+  if(document.fonts && document.fonts.ready)
+    document.fonts.ready.then(function(){ fitMatchup(); });
   function runnersText(){
     var r = [];
     if(bases[0]) r.push("1루"); if(bases[1]) r.push("2루"); if(bases[2]) r.push("3루");
@@ -12101,17 +12301,27 @@
       "부터</span></div></div>" +
       fixtureHTML +
       (lg.last ? "<div class='lg-last'>" + esc(lg.last) + "</div>" : "") +
-      "<div class='lg-sec'><h4>리그 순위 <span>10개 구단 · 같은 라운드 다른 경기는 자동 진행</span></h4>" +
-      tableHTML + "</div>" +
-      "<div class='lg-sec'><h4>보상 상자 <span>3·6·9라운드 완료마다 자동 지급</span></h4>" +
-      "<div class='lg-rewards'>" + boxesHTML + "</div></div>" +
-      "<div class='lg-sec'><h4>리그 규칙</h4><ul class='lg-rules'>" +
-      "<li><b>일정</b> 상대 9팀과 한 번씩, 총 9라운드를 치러요. 내 팀은 시즌 동안 고정돼요.</li>" +
-      "<li><b>진행 방식</b> 하이라이트 3이닝 또는 풀 플레이 9이닝 중 골라 직접 타격해요.</li>" +
-      "<li><b>승급·강등</b> 시즌 종료 시 상위 3팀은 위 리그로, 하위 3팀은 아래 리그로 이동해요. 브론즈는 강등이 없고 다이아는 최고 리그예요.</li>" +
-      "<li><b>보상</b> 승리 보상, 라운드 보상 상자, 최종 순위·등급 보상이 코인·뽑기 티켓·강화 재료로 지급돼 뽑기와 강화에 이어져요.</li>" +
-      "<li><b>난이도</b> 브론즈 루키 · 실버/골드 프로 · 다이아 레전드로 등급이 오를수록 어려워져요.</li>" +
-      "</ul></div>";
+      "<div class='gacha-menu menu-tiles'>" +
+      "<button type='button' data-popup='leagueTable'><span class='gm-num display'>" +
+      leagueRankLabel(mine) + "</span><span class='gm-name'>리그 순위</span>" +
+      "<span class='gm-sub'>10개 구단</span></button>" +
+      "<button type='button' data-popup='leagueBoxes'><span class='gm-num display'>3·6·9</span>" +
+      "<span class='gm-name'>보상 상자</span><span class='gm-sub'>자동 지급</span></button>" +
+      "<button type='button' data-popup='leagueRules'><span class='gm-num display'>?</span>" +
+      "<span class='gm-name'>리그 규칙</span><span class='gm-sub'>승급·강등</span></button>" +
+      "</div>";
+    uiPopups.leagueTable = {title:"리그 순위", html:
+      "<p class='reward-note'>같은 라운드 다른 경기는 자동 진행돼요.</p>" + tableHTML};
+    uiPopups.leagueBoxes = {title:"보상 상자", html:
+      "<p class='reward-note'>3·6·9라운드 완료마다 자동 지급돼요.</p>" +
+      "<div class='lg-rewards'>" + boxesHTML + "</div>"};
+    uiPopups.leagueRules = {title:"리그 규칙", html:
+      "<ul class='lg-rules'>" +
+      "<li><b>일정</b> 상대 9팀과 한 번씩, 총 9라운드. 내 팀은 시즌 동안 고정돼요.</li>" +
+      "<li><b>진행</b> 하이라이트 3이닝 또는 풀 플레이 9이닝 중 골라 직접 타격해요.</li>" +
+      "<li><b>승급·강등</b> 상위 3팀 승급, 하위 3팀 강등. 브론즈는 강등 없고 다이아는 최고 리그예요.</li>" +
+      "<li><b>보상</b> 승리·상자·최종 순위 보상이 코인·티켓·강화 재료로 지급돼요.</li>" +
+      "<li><b>난이도</b> 브론즈 루키 · 실버/골드 프로 · 다이아 레전드.</li></ul>"};
     body.querySelectorAll("[data-lg-style]").forEach(function(btn){
       btn.addEventListener("click", function(){
         profile.league.style = Number(btn.getAttribute("data-lg-style")) === 9 ? 9 : 3;
@@ -12426,15 +12636,23 @@
       (claimedToday ? "오늘 출석 보상 지급 완료" : nextDay + "일차 보상 자동 지급 예정") + "</button></p></div>" +
       "<div class='reward-sec'><h4> 일일 미션 <span>완료 즉시 자동 지급 · 전부 완료하면 티켓 1장 추가</span></h4>" +
       "<ul class='mission-list'>" + missions + "</ul></div>" +
-      "<div class='reward-sec'><h4> 승리·연승 보상</h4>" +
-      "<p class='reward-note'>경기 승리 시  코인 120개 × 난이도 배율(루키 1배·프로 1.5배·레전드 2배), " +
-      "2연승부터 연승 보너스가 붙어요 (최대 +150개 × 배율). 승리 보상은 하루 최대 600코인까지예요. 지금 " +
-      (season.streak > 0 ? season.streak + "연승 중이에요." : "연승 기록이 없어요.") + "</p></div>" +
-      "<div class='reward-sec'><h4> 랭킹 보상 <span>서버 연결 후 지급 자리</span></h4>" +
-      "<p class='reward-note'>전체 랭킹 1위  티켓 3장 · 2~3위  2장 · 4~10위  1장. " +
-      "서버 랭킹이 연결되면 기간 종료 후 게스트 계정으로 지급돼요.</p></div>" +
-      (profile.lastReward ? "<p class='reward-log'>최근 보상: " + esc(profile.lastReward) + "</p>" : "") +
-      "<p class='reward-note'>" + storageNoteText() + "</p>";
+      "<div class='gacha-menu menu-tiles' style='grid-template-columns:1fr 1fr'>" +
+      "<button type='button' data-popup='rewardWin'><span class='gm-num display'>" +
+      (season.streak > 0 ? season.streak + "연승" : "승리") +
+      "</span><span class='gm-name'>승리·연승 보상</span>" +
+      "<span class='gm-sub'>눌러서 보기</span></button>" +
+      "<button type='button' data-popup='rewardRank'><span class='gm-num display'>TOP 10</span>" +
+      "<span class='gm-name'>랭킹 보상</span><span class='gm-sub'>눌러서 보기</span></button>" +
+      "</div>" +
+      (profile.lastReward ? "<p class='reward-log'>최근 보상: " + esc(profile.lastReward) + "</p>" : "");
+    uiPopups.rewardWin = {title:"승리·연승 보상", html:
+      "<p class='reward-note'>경기 승리 시 코인 120개 × 난이도 배율(루키 1배·프로 1.5배·레전드 2배), " +
+      "2연승부터 연승 보너스가 붙어요 (최대 +150개 × 배율). 하루 최대 600코인까지예요. 지금 " +
+      (season.streak > 0 ? season.streak + "연승 중이에요." : "연승 기록이 없어요.") + "</p>" +
+      "<p class='reward-note'>" + storageNoteText() + "</p>"};
+    uiPopups.rewardRank = {title:"랭킹 보상", html:
+      "<p class='reward-note'>전체 랭킹 1위 티켓 3장 · 2~3위 2장 · 4~10위 1장. " +
+      "서버 랭킹이 연결되면 기간 종료 후 게스트 계정으로 지급돼요.</p>"};
     var attendBtn = $("btn-attend");
     if(attendBtn) attendBtn.addEventListener("click", function(){
       ensureAudio(); claimAttendance();
@@ -12753,8 +12971,8 @@
   }
   function repGradeTiny(entry){
     if(!entry) return "";
-    if(entry.kind === "legend") return "S 전설";
-    return entry.grade + " " + entry.score + "점";
+    if(entry.kind === "legend") return "S";
+    return entry.grade;
   }
   function repEffectText(entry){
     if(!entry) return "";
@@ -12946,10 +13164,8 @@
       playerPortraitHTML(pl) + "</span><span class='lb-rep-info'>" +
       "<small>대표 선수</small><b>" + esc(entry.name) + " " + numLabel(pl) +
       "</b><span>" + repGradeShort(entry) + " · " + repEffectText(entry) +
-      "</span><span>현재 전력 보너스 +" + totalPct +
-      "% (카드 최대 +5 · 전설 최대 +5 · 세트 최대 +2 = 합산 +12%)</span>" +
-      "<span>프로(중상) 예상 승률 약 " + expectedWinPct(entry.name) +
-      "% · 강화·뽑기 없으면 약 10% (10판 중 1판)</span>" +
+      "</span><span>전력 +" + totalPct + "% · 예상 승률 약 " +
+      expectedWinPct(entry.name) + "%</span>" +
       "<span class='rep-mode' role='group' aria-label='타격 방식'>" +
       "<button type='button' data-rep-mode='rep' class='" +
       (repModeOn() ? "sel" : "") + "'>대표 전담 · 모든 타석</button>" +
@@ -12959,20 +13175,22 @@
       "<button type='button' data-go-match='1' class='sel'>" +
       esc(entry.name) + " 선수로 경기 준비</button>" +
       "</span></span></div>" +
+      "<div class='gacha-menu menu-tiles' style='grid-template-columns:1fr'>" +
+      "<button type='button' data-popup='squadGuide' style='min-height:52px'>" +
+      "<span class='gm-name'>선수단 안내 · 등급·효과·대표 선택</span></button></div>" +
       "<div class='reward-sec'><h4>" + esc(my().name) +
-      " 기본 선수단 <span>9명 전원 지급 · 실력 등급 A 80점↑ · B 70점↑ · C 그 미만</span></h4>" +
-      "<p class='reward-note'>꼭 삼성이 아니에요. 어느 팀을 골라도 그 팀 " +
-      "기본 선수 9명은 바로 지급돼요. 등급은 파워·컨택·선구·스피드 " +
-      "실력 점수로 정해지고, 기본 선수만으로는 효과가 없어요. 뽑기에서 " +
-      "그 선수가 나오면 등급 효과와 능력치 보너스가 붙어요. " +
-      "카드를 누르면 대표 선수로 바로 선택돼요.</p>" +
+      " 기본 선수단 <span>9명 전원 지급 · 카드 누르면 대표 선택</span></h4>" +
       "<div class='squad-grid'>" + baseCards + "</div></div>" +
-      "<div class='reward-sec'><h4>뽑은 카드 · 은퇴 전설 카드 <span>전설 " +
+      "<div class='reward-sec'><h4>뽑은 카드 · 은퇴 전설 <span>전설 " +
       legendOwned + "/" + LEGENDS.length + "명 보유</span></h4>" +
-      "<p class='reward-note'>S등급은 옛날 은퇴 선수만이에요. 전설 카드를 대표로 선택하면 그 선수가 " +
-      "타자로 나오고 전설 효과(접촉 창 +3%, 강화 최대 +5%)가 바로 " +
-      "적용돼요. 다른 팀 전설도 대표로 출전할 수 있어요.</p>" +
       drawnHTML + "</div>";
+    uiPopups.squadGuide = {title:"선수단 안내", html:
+      "<ul class='guide-short'>" +
+      "<li><b>기본 9명 지급</b> · 어느 팀이든 그 팀 기본 선수 9명은 바로 지급돼요. 카드를 누르면 대표로 선택돼요.</li>" +
+      "<li><b>등급</b> · 실력 점수 A 80점↑ · B 70점↑ · C 그 미만. 기본 선수만으로는 효과가 없고, 뽑기에서 나오면 등급 효과가 붙어요.</li>" +
+      "<li><b>전설</b> · S등급은 은퇴 선수만이에요. 대표로 선택하면 전설 효과(접촉 창 +3%, 강화 최대 +5%)가 적용돼요. 다른 팀 전설도 출전할 수 있어요.</li>" +
+      "<li><b>전력</b> · 카드 최대 +5% · 전설 최대 +5% · 세트 최대 +2% = 합산 최대 +12%. 프로 예상 승률은 강화·뽑기 없으면 약 10%예요.</li>" +
+      "</ul>"};
     /* 카드 클릭은 아래 문서 위임 핸들러가 받는다. 선수단을 다시
        그려도(선택 직후 포함) 클릭이 끊기지 않게 하기 위해서다. */
     body.querySelectorAll("[data-enhance]").forEach(function(btn){
@@ -13223,6 +13441,112 @@
     burst(owned.grade === "S" ? 130 : 70);
     if(navigator.vibrate) navigator.vibrate(30);
   }
+  /* ===== UI 팝업: 클릭하면 화면 위에 뜨는 공통 팝업 ===== */
+  var gachaPopups = {}, uiPopups = {}, uiPopupKey = null;
+  function openUiPopup(title, html, key){
+    uiPopupKey = key || null;
+    $("ui-popup-title").textContent = title;
+    $("ui-popup-body").innerHTML = html;
+    $("ui-popup").hidden = false;
+    $("btn-ui-popup-x").focus();
+  }
+  function closeUiPopup(){
+    $("ui-popup").hidden = true;
+    uiPopupKey = null;
+  }
+  function openGachaPopup(key){
+    var entry = gachaPopups[key] || uiPopups[key];
+    if(entry) openUiPopup(entry.title, entry.html, key);
+  }
+  function openLegendPopup(key){
+    var lg = legendByKey(key);
+    if(!lg) return;
+    var owned = profile.gacha.owned[key];
+    openUiPopup("S등급 은퇴 전설",
+      "<div class='legend-detail'>" +
+      "<div class='ld-portrait'>" + legendPortrait(lg) + "</div>" +
+      "<div class='ld-name display'>" + esc(lg.name) + (owned ? " ✓" : "") + "</div>" +
+      "<div class='ld-meta'>" + esc(lg.teamName || lg.teamShort) + " · " + esc(lg.pos) + "</div>" +
+      "<p class='ld-note'>" + (owned
+        ? "보유 중 · +" + owned.level + "강 · 효과 +" + cardEffectPct(owned, key) +
+          "% · 내 카드에서 대표로 선택할 수 있어요."
+        : "아직 없어요. 고급 선수팩에서 S등급으로 등장해요.") + "</p>" +
+      "<button type='button' class='ui-popup-back' data-popup='legend'>전설 목록으로</button>" +
+      "</div>", null);
+  }
+  function openOwnedPopup(key){
+    var o = profile.gacha.owned[key];
+    if(!o) return;
+    var lg = o.kind === "legend" ? legendByKey(key) : null;
+    openUiPopup("내 카드",
+      "<div class='legend-detail'>" +
+      (lg ? "<div class='ld-portrait'>" + legendPortrait(lg) + "</div>" : "") +
+      "<div class='ld-name display'>" + esc(o.name) + " +" + o.level + "</div>" +
+      "<div class='ld-meta'>" + ownedGrade(key, o) + "등급" +
+      (lg ? " · " + esc(lg.teamName || lg.teamShort) + " · " + esc(lg.pos) : "") +
+      (o.count > 1 ? " · " + o.count + "장" : "") + "</div>" +
+      "<p class='ld-note'>효과 +" + cardEffectPct(o, key) +
+      "% · 강화하면 접촉 창이 더 넓어져요 (최대 +5%).</p>" +
+      "<button type='button' class='ui-popup-back' data-popup='owned'>내 카드 목록으로</button>" +
+      "</div>", null);
+  }
+  /* 안내·라인업·컬렉션·구장·음성 패널: 펼치지 않고 위 팝업으로 연다 */
+  document.addEventListener("click", function(e){
+    if(!e.target.closest) return;
+    var summary = e.target.closest(
+      ".hero-guide>summary,#lineup-panel>summary,#collection-panel>summary," +
+      "#stadium-panel>summary,.voice-check>summary");
+    if(!summary) return;
+    e.preventDefault();
+    var panel = summary.parentElement;
+    var html = "";
+    Array.prototype.forEach.call(panel.children, function(child){
+      if(child !== summary) html += child.outerHTML;
+    });
+    openUiPopup(summary.textContent.trim(), html, null);
+  });
+  /* 팝업 안 라인업 선수 클릭 -> 선수 카드 팝업 */
+  document.addEventListener("click", function(e){
+    if(!e.target.closest) return;
+    var li = e.target.closest("#ui-popup .lineup-list [data-lu]");
+    if(!li) return;
+    var i = Number(li.getAttribute("data-lu"));
+    if(LINEUP[i]){ closeUiPopup(); openPlayerCard(LINEUP[i], i); }
+  });
+  $("btn-ui-popup-x").addEventListener("click", closeUiPopup);
+  $("ui-popup").addEventListener("click", function(e){
+    if(e.target === this) closeUiPopup();
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && !$("ui-popup").hidden) closeUiPopup();
+  });
+  /* 팝업·뽑기 화면 안 클릭 위임: 타일/팩/카드/버튼 */
+  document.addEventListener("click", function(e){
+    var t = e.target;
+    if(!t.closest || !t.closest("#ui-popup,#gacha-body,#league-body,#reward-body,#squad-body")) return;
+    var legendBtn = t.closest("[data-legend-key]");
+    if(legendBtn){ openLegendPopup(legendBtn.getAttribute("data-legend-key")); return; }
+    var enhanceBtn = t.closest("[data-enhance]");
+    if(enhanceBtn && !enhanceBtn.disabled){
+      ensureAudio(); enhanceCard(enhanceBtn.getAttribute("data-enhance")); return;
+    }
+    var repBtn = t.closest("[data-rep-pick]");
+    if(repBtn){ setRep(repBtn.getAttribute("data-rep-pick")); renderGacha(); return; }
+    var bookBtn = t.closest("[data-book]");
+    if(bookBtn && !bookBtn.disabled){
+      ensureAudio(); claimBookReward(bookBtn.getAttribute("data-book")); return;
+    }
+    if(t.closest("#btn-gacha-combine")){
+      ensureAudio(); combineCards(); return;
+    }
+    var ownedRow = t.closest("[data-owned-key]");
+    if(ownedRow && !t.closest("button")){
+      openOwnedPopup(ownedRow.getAttribute("data-owned-key")); return;
+    }
+    var pop = t.closest("[data-popup]");
+    if(pop && !t.closest("#btn-gacha-free,#btn-gacha-ticket,#btn-gacha-coin,#btn-gacha-coin10"))
+      openGachaPopup(pop.getAttribute("data-popup"));
+  });
   function renderGacha(){
     var body = $("gacha-body"); if(!body) return;
     var today = profileToday();
@@ -13237,7 +13561,7 @@
       var cost = o.level + 1;
       var lg = o.kind === "legend" ? legendByKey(key) : null;
       var effect = cardEffectPct(o, key);
-      return "<li><span class='o-grade'>" + ownedGrade(key, o) + (lg ? " 은퇴 전설" : "") + "</span>" +
+      return "<li data-owned-key='" + esc(key) + "'><span class='o-grade'>" + ownedGrade(key, o) + (lg ? " 은퇴 전설" : "") + "</span>" +
         (lg ? "<span class='o-portrait'>" + legendPortrait(lg) + "</span>" : "") +
         "<span class='o-text'>" + esc(o.name) + " <b>+" + o.level + "</b>" +
         (lg ? "<br />" + esc(lg.teamName) + " · " + esc(lg.pos) : "") +
@@ -13287,83 +13611,106 @@
       lineupCount + "/" + LINEUP.length + "장</span></h4>" +
       "<p class='reward-note'>카드를 모은 기록은 그대로 남아요. 단계마다 보상을 한 번씩 받아요.</p>" +
       "<ul class='book-list'>" + bookRows + "</ul></div>";
+    function rateLine(packId){
+      return "<div class='pack-rates-line'>" + GACHA_PACKS[packId].rates.map(function(r){
+        return "<b class='gm-grade gm-" + r[0].toLowerCase() + "'>" + r[0] + " " + r[1] + "%</b>";
+      }).join("") + "</div>";
+    }
     function rateRows(packId){
-      return GACHA_PACKS[packId].rates.map(function(r){
+      return "<ul class='pack-rates'>" + GACHA_PACKS[packId].rates.map(function(r){
         return "<li><b class='gm-grade gm-" + r[0].toLowerCase() + "'>" + r[0] +
           "등급</b><span>" + r[1] + "%</span></li>";
-      }).join("");
+      }).join("") + "</ul>";
     }
+    /* 설명·세트덱·도감·전설·내 카드는 팝업 내용으로만 만들고,
+       화면에는 재화·팩·천장·메뉴 타일만 남긴다 (상업 게임식). */
+    gachaPopups = {
+      guide: {title:"뽑기 안내", html:
+        "<ul class='guide-short'>" +
+        "<li><b>기본 9명 지급</b> · 어느 팀이든 기본 선수 9명은 바로 지급돼요. 타팀 선수·등급 효과·은퇴 전설은 뽑기로 얻어요.</li>" +
+        "<li><b>승률</b> · 프로(중상)는 카드 없으면 약 10%, 갖추면 30~40%까지 올라가요. 지금 예상 승률은 약 " +
+        expectedWinPct(currentRepEntry() ? currentRepEntry().name : "") + "%예요.</li>" +
+        "<li><b>등급</b> · 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만. S는 은퇴 전설만이에요.</li>" +
+        "<li><b>카드 효과</b> · 보유 즉시 접촉 창이 넓어져요 (C +0.5% · B +1% · A +1.5% · S +3%). 강화로 최대 +5%까지 올려요.</li>" +
+        "<li><b>중복</b> · 강화 재료로 바뀌고, 재료 6개로 B등급 이상 카드와 조합할 수 있어요.</li>" +
+        "</ul>"},
+      packNormal: {title:"일반 선수팩", html:
+        "<p class='reward-note'>전 구단 선수가 실력 등급대로 등장해요.</p>" + rateRows("normal")},
+      packPremium: {title:"고급 선수팩", html:
+        "<p class='reward-note'>S등급 은퇴 전설이 등장하고 대표로 출전할 수 있어요. 10연차는 A등급 이상 1장이 확정이에요.</p>" +
+        rateRows("premium")},
+      pity: {title:"S등급 천장", html:
+        "<p class='reward-note'>고급팩에서 S등급이 안 나오면 30번째 고급팩에서 S등급 은퇴 전설 카드가 확정돼요. " +
+        "전력 보너스는 카드 최대 +5% · 전설 최대 +5% · 세트 최대 +2%, 합쳐도 총 +12%를 넘지 않아요. " +
+        "S등급 전설은 10개 구단을 균등하게 뽑아요.</p>"},
+      set: {title:esc(my().name) + " 팀 세트덱", html:setHTML},
+      book: {title:"도감 보상", html:bookHTML},
+      legend: {title:"S등급 은퇴 전설", html:
+        "<p class='reward-note'>이승엽·양준혁·오승환·이만수 등 " + LEGENDS.length +
+        "명 · 카드를 누르면 크게 봐요.</p><div class='legend-preview'>" +
+        LEGENDS.map(function(lg){
+          var has = !!profile.gacha.owned[lg.key];
+          return "<button type='button' class='legend-chip" + (has ? " owned" : "") +
+            "' data-legend-key='" + esc(lg.key) + "' aria-label='" + esc(lg.name) +
+            " 전설 카드 크게 보기'>" +
+            "<span class='lc-portrait'>" + legendPortrait(lg) + "</span>" +
+            "<span class='lc-name'>" + esc(lg.name) + (has ? " ✓" : "") + "</span>" +
+            "<span class='lc-team'>" + esc(lg.teamShort) + " · " + esc(lg.pos) + "</span></button>";
+        }).join("") + "</div>"},
+      owned: {title:"내 카드·강화", html:
+        "<p class='reward-note'>등급 기본 + 강화 · 최대 +5% · 카드를 누르면 크게 봐요.</p>" +
+        ownedHTML +
+        "<button class='combine-btn' id='btn-gacha-combine' type='button'" +
+        (profile.materials >= 6 ? "" : " disabled") +
+        "> 카드 조합 · 강화 재료 6개<small>B등급 이상 1장 확정 (A 20% · B 80%) · 보유 재료 " +
+        profile.materials + "개</small></button>" +
+        "<p class='reward-note'>강화는 실력을 뒤집지 않게 작게만 작용해요. " +
+        storageNoteText() + "</p>"}
+    };
     body.innerHTML = walletHTML() +
-      "<div class='reward-sec'><h4> 뽑으면 뭐가 좋아요?</h4>" +
-      "<ul class='gacha-why'>" +
-      "<li><b>기본 선수 지급 · 나머지 뽑기</b><span>어느 팀을 골라도 그 팀 " +
-      "기본 선수 9명은 바로 지급돼요. 타팀 선수·등급 효과·은퇴 전설은 " +
-      "뽑기로 얻어요.</span></li>" +
-      "<li><b>승률</b><span>프로(중상)는 카드·강화가 없으면 승률 약 10%, " +
-      "10판 중 1판 정도 운이 좋아야 이겨요. 카드·강화·세트·전설을 " +
-      "갖추면 30~40%까지 올라가요. 지금 예상 승률은 약 " +
-      expectedWinPct(currentRepEntry() ? currentRepEntry().name : "") +
-      "%예요.</span></li>" +
-      "<li><b>대표 선수</b><span>뽑은 카드와 전설 카드는 선수단에서 대표로 " +
-      "선택해 그 캐릭터로 경기할 수 있어요.</span></li>" +
-      "<li><b>실력 등급</b><span>파워·컨택·선구·스피드로 매긴 실력 점수 " +
-      "A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설만이에요. " +
-      "확률은 그 등급 선수가 나올 확률이에요.</span></li>" +
-      "<li><b>카드 효과·강화</b><span>선수 카드는 보유 즉시 그 타자 접촉 창이 넓어져요 " +
-      "(C +0.5% · B +1% · A +1.5% · S 전설 +3%). 강화 재료로 +1%씩, 최대 +5%까지 올려요.</span></li>" +
-      "<li><b>팀 세트덱</b><span>같은 팀 카드를 3·5·7·9장 모으면 전 타자 접촉 창 " +
-      "+0.5~+2%가 붙어요. 내 팀 전설은 2장으로 계산돼요.</span></li>" +
-      "<li><b>도감 보상</b><span>전설 카드와 타선 카드를 모으면 단계마다 코인·티켓·" +
-      "강화 재료를 받아요.</span></li>" +
-      "<li><b>중복 처리</b><span>중복 카드는 강화 재료로 바뀌고, 재료 6개로 " +
-      "B등급 이상 카드와 조합할 수 있어요.</span></li>" +
-      "</ul></div>" +
       "<div class='pack-grid'>" +
-      "<div class='pack-card'>" +
+      "<div class='pack-card' data-popup='packNormal'>" +
       "<div class='pack-name display'>일반 선수팩</div>" +
-      "<div class='pack-sub'>전 구단 선수 · 실력 등급대로 등장</div>" +
-      "<ul class='pack-rates'>" + rateRows("normal") + "</ul>" +
+      "<div class='pack-sub'>전 구단 선수</div>" + rateLine("normal") +
       "<button id='btn-gacha-free' type='button'" + (freeLeft ? "" : " disabled") + ">" +
-      (freeLeft ? "무료 뽑기 · 1일 1회" : "무료 뽑기 · 내일 다시") + "</button>" +
+      (freeLeft ? "무료 뽑기" : "무료 · 내일 다시") + "</button>" +
       "<button id='btn-gacha-ticket' type='button'" + (profile.tickets >= 1 ? "" : " disabled") +
-      ">티켓 뽑기 ·  1장</button></div>" +
-      "<div class='pack-card premium'>" +
+      ">티켓 뽑기 · 1장</button></div>" +
+      "<div class='pack-card premium' data-popup='packPremium'>" +
       "<div class='pack-name display'>고급 선수팩</div>" +
-      "<div class='pack-sub'>S등급 은퇴 전설 등장 · 대표로 출전 가능</div>" +
-      "<ul class='pack-rates'>" + rateRows("premium") + "</ul>" +
+      "<div class='pack-sub'>S등급 은퇴 전설 등장</div>" + rateLine("premium") +
       "<button id='btn-gacha-coin' type='button'" + (profile.coins >= 300 ? "" : " disabled") +
-      ">1회 뽑기 ·  300개</button>" +
+      ">1회 뽑기 · 300</button>" +
       "<button id='btn-gacha-coin10' type='button'" + (profile.coins >= 2700 ? "" : " disabled") +
-      ">10연차 ·  2,700개<small>A등급 이상 1장 확정</small></button></div>" +
+      ">10연차 · 2,700<small>A등급 이상 1장 확정</small></button></div>" +
       "</div>" +
-      "<div class='pity-box" + (profile.gacha.pity >= 20 ? " hot" : "") + "'><div class='pity-head'><span>S등급 천장</span><b>" +
-      profile.gacha.pity + " / 30</b></div>" +
-      "<div class='pity-bar' aria-hidden='true'><i style='width:" +
-      Math.round(profile.gacha.pity / 30 * 100) + "%'></i></div>" +
-      "<p>고급팩에서 S등급이 안 나오면 30번째 고급팩에서 S등급 은퇴 전설 카드가 확정돼요. " +
-      "10연차는 A등급 이상 1장이 확정이에요. 전력 보너스는 카드 최대 +5% · " +
-      "전설 최대 +5% · 세트 최대 +2%, 합쳐도 총 +12%를 넘지 않아요. " +
-      "S등급 전설은 10개 구단을 균등하게 뽑아요.</p></div>" +
+      "<button type='button' class='pity-box" + (profile.gacha.pity >= 20 ? " hot" : "") +
+      "' data-popup='pity' aria-label='S등급 천장 안내 보기'>" +
+      "<span class='pity-head'><span>S등급 천장</span><b>" +
+      profile.gacha.pity + " / 30</b></span>" +
+      "<span class='pity-bar' aria-hidden='true'><i style='display:block;width:" +
+      Math.round(profile.gacha.pity / 30 * 100) + "%'></i></span></button>" +
       (lastGachaResult ? "<div class='gacha-result grade-" +
         String(lastGachaGrade || "c").toLowerCase() + "'>" + lastGachaResult + "</div>" : "") +
-      setHTML + bookHTML +
-      "<div class='reward-sec'><h4>★ S등급 은퇴 전설 선수 카드 <span>이승엽·양준혁·오승환·이만수 등 " +
-      LEGENDS.length + "명</span></h4><div class='legend-preview'>" +
-      LEGENDS.map(function(lg){
-        var has = !!profile.gacha.owned[lg.key];
-        return "<div class='legend-chip" + (has ? " owned" : "") + "'>" +
-          "<span class='lc-portrait'>" + legendPortrait(lg) + "</span>" +
-          "<span class='lc-name'>" + esc(lg.name) + (has ? " ✓" : "") + "</span>" +
-          "<span class='lc-team'>" + esc(lg.teamShort) + " · " + esc(lg.pos) + "</span></div>";
-      }).join("") + "</div></div>" +
-      "<div class='reward-sec'><h4> 내 카드·강화 <span>등급 기본 + 강화 · 최대 +5%</span></h4>" +
-      ownedHTML +
-      "<button class='combine-btn' id='btn-gacha-combine' type='button'" +
-      (profile.materials >= 6 ? "" : " disabled") +
-      "> 카드 조합 · 강화 재료 6개<small>B등급 이상 1장 확정 (A 20% · B 80%) · 보유 재료 " +
-      profile.materials + "개</small></button></div>" +
-      "<p class='reward-note'>강화는 실력을 뒤집지 않게 작게만 작용해요. " +
-      storageNoteText() + "</p>";
+      "<div class='gacha-menu'>" +
+      "<button type='button' data-popup='legend'><span class='gm-num display'>" +
+      legendCount + "/" + LEGENDS.length + "</span><span class='gm-name'>전설 카드</span>" +
+      "<span class='gm-sub'>눌러서 크게 보기</span></button>" +
+      "<button type='button' data-popup='owned'><span class='gm-num display'>" +
+      ownedKeys.length + "장</span><span class='gm-name'>내 카드·강화</span>" +
+      "<span class='gm-sub'>재료 " + profile.materials + "개</span></button>" +
+      "<button type='button' data-popup='set'><span class='gm-num display'>+" +
+      setPct + "%</span><span class='gm-name'>팀 세트덱</span>" +
+      "<span class='gm-sub'>" + setCount + "장 모음</span></button>" +
+      "<button type='button' data-popup='book'><span class='gm-num display'>" +
+      legendCount + "명</span><span class='gm-name'>도감 보상</span>" +
+      "<span class='gm-sub'>단계 보상 받기</span></button>" +
+      "<button type='button' data-popup='guide'><span class='gm-num display'>?</span>" +
+      "<span class='gm-name'>뽑기 안내</span><span class='gm-sub'>등급·승률·효과</span></button>" +
+      "<button type='button' data-popup='pity'><span class='gm-num display'>" +
+      profile.gacha.pity + "/30</span><span class='gm-name'>천장 안내</span>" +
+      "<span class='gm-sub'>S등급 확정</span></button>" +
+      "</div>";
     [["btn-gacha-free","free"],["btn-gacha-ticket","ticket"],["btn-gacha-coin","coin"],["btn-gacha-coin10","coin10"]]
       .forEach(function(pair){
         var btn = $(pair[0]);
@@ -13391,6 +13738,10 @@
         ensureAudio(); claimBookReward(btn.getAttribute("data-book"));
       });
     });
+    /* 팝업이 열려 있으면 최신 내용으로 갈아 끼운다 (강화·보상 후) */
+    var openEntry = uiPopupKey && (gachaPopups[uiPopupKey] || uiPopups[uiPopupKey]);
+    if(openEntry && !$("ui-popup").hidden)
+      $("ui-popup-body").innerHTML = openEntry.html;
   }
   function toggleFoldPanel(panelId, btnId){
     var panel = $(panelId), btn = $(btnId);
@@ -14465,13 +14816,13 @@
   }
   var TAB_TITLES = {
     league:[" <span class='gold'>리그 모드</span>",
-      "9라운드 시즌 · 순위와 승급·강등, 보상 상자를 확인해요"],
+      "9라운드 시즌 · 승급·강등"],
     gacha:[" <span class='gold'>뽑기</span>",
-      "일반팩 A 2% · B 18% · C 80% / 고급팩 S 3% · A 12% · B 40% · C 45% · 30회 천장 · 등급은 실제 실력 기준"],
+      "일반팩 A2·B18·C80 / 고급팩 S3·A12·B40·C45"],
     rank:[" <span class='gold'>랭킹</span>", ""],
-    my:["내 <span class='gold'>정보</span>", "보상 · 시즌 기록 · 설정 · 라인업을 한곳에서 봐요"],
+    my:["내 <span class='gold'>정보</span>", "보상 · 시즌 기록 · 설정"],
     squad:["<span class='gold'>선수단 · 대표 선수</span>",
-      "내 팀 기본 9명 지급 · 나머지는 뽑기 · 대표를 골라 그 선수로 경기해요"]
+      "기본 9명 지급 · 대표 선택"]
   };
   function goTab(tab){
     if(typeof closeRepPicker === "function") closeRepPicker();
