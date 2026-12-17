@@ -6001,6 +6001,85 @@
   #combo-chip[hidden]{display:none !important;}
   #combo-chip.fever{background:#ffc72c;color:#231a00;border-color:#fff3c4;}
   .gauge-wrap.fever #gauge{box-shadow:0 0 0 2px #ffd95e,0 0 18px rgba(255,199,44,.75);}
+  /* 보스 예고구·각성 (2026-12-17): 예고구는 보스바 자체가 알린다 */
+  #boss-bar .bb-label span:first-child{min-width:0;overflow:hidden;
+    text-overflow:ellipsis;white-space:nowrap;}
+  #boss-hp-text{flex:none;margin-left:8px;}
+  #boss-bar.warn{border-color:#ffd95e;background:rgba(74,52,4,.88);}
+  #boss-bar.phase2{border-color:#ff5a6e;background:rgba(80,4,18,.88);}
+  #boss-bar.phase2 #boss-hp-fill{background:linear-gradient(90deg,#ff2d55,#ff9500);}
+  @media (prefers-reduced-motion:no-preference){
+    #boss-bar.warn{animation:bossWarn .55s ease-in-out infinite alternate;}
+    @keyframes bossWarn{from{box-shadow:0 0 0 0 rgba(255,217,94,0);}
+      to{box-shadow:0 0 0 4px rgba(255,217,94,.55);}}}
+  #catch-ball.wave3 svg circle{fill:#ffe27a;}
+  .lb-stage-row #btn-catch{flex:1 1 0;width:auto;height:auto;min-width:0;
+    border:2px solid rgba(94,234,170,.85);
+    background:rgba(4,42,34,.78);color:#c9ffe4;}
+  #btn-catch small{display:block;font-size:11.5px;color:#a7e8c8;font-weight:800;}
+  /* 주자 이동 크게: 안타 1루·2루타 2루·3루타 3루·홈런 홈까지
+     다이아몬드 경로와 도착 베이스 링·이름표로 구분해 보여준다 */
+  #runners{z-index:12;}
+  .runner{width:64px;height:82px;margin:-74px 0 0 -32px;
+    transform-origin:50% 100%;}
+  #stage.runners-on #base-diamond{display:block !important;opacity:.95;}
+  #stage.runners-on #base-diamond polygon{stroke:#ffd95e;stroke-width:1;
+    fill:rgba(255,217,94,.10);}
+  #stage.runners-on #base-diamond circle{fill:#ffd95e;}
+  .runner-dest{position:absolute;width:42px;height:42px;margin:-21px 0 0 -21px;
+    border:3px solid #ffd95e;border-radius:50%;pointer-events:none;
+    background:rgba(255,199,44,.16);
+    box-shadow:0 0 0 3px rgba(35,26,0,.35),0 0 18px rgba(255,199,44,.65);}
+  .runner-dest span{position:absolute;left:50%;top:-27px;
+    transform:translateX(-50%);background:#ffc72c;color:#231a00;
+    font-size:13px;font-weight:900;padding:2px 9px;border-radius:999px;
+    white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.45);}
+  @media (prefers-reduced-motion:no-preference){
+    .runner-dest{animation:destPulse .6s ease-in-out infinite alternate;}
+    @keyframes destPulse{from{transform:scale(.92);}to{transform:scale(1.08);}}}
+  /* 시작 9명: 경기 준비 스트립 + 선수단 슬롯·잠금 카드 */
+  #btn-start9{display:block;width:100%;text-align:left;cursor:pointer;
+    border:1.5px solid rgba(255,217,94,.65);border-radius:15px;
+    background:rgba(4,22,58,.72);color:#fff;padding:9px 12px;}
+  #btn-start9 .s9-head{display:flex;align-items:center;gap:8px;
+    font-size:15px;font-weight:900;}
+  #start9-count{color:#ffd95e;font-size:13px;}
+  #btn-start9 .s9-go{margin-left:auto;flex:none;font-size:12.5px;
+    font-weight:900;color:#231a00;background:#ffc72c;
+    padding:5px 10px;border-radius:999px;}
+  #start9-names{display:block;margin-top:4px;font-size:13px;font-weight:800;
+    color:#dbe9ff;line-height:1.45;word-break:keep-all;}
+  .start9-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;margin-top:8px;}
+  .start9-slot{display:flex;flex-direction:column;align-items:center;gap:1px;
+    min-width:0;padding:7px 3px;border-radius:13px;cursor:pointer;color:#fff;
+    border:1.5px solid rgba(255,217,94,.75);
+    background:linear-gradient(180deg,rgba(74,52,4,.55),rgba(4,18,46,.94));}
+  .start9-slot .s9-order{font-size:11px;font-weight:900;color:#ffd95e;}
+  .start9-slot .squad-portrait{height:46px;}
+  .start9-slot .squad-portrait svg{height:46px;}
+  .start9-slot .s9-name{font-size:13.5px;font-weight:900;white-space:nowrap;}
+  .start9-slot .s9-team{font-size:10.5px;font-weight:800;color:#bcd7ff;
+    white-space:nowrap;}
+  .start9-slot.empty{cursor:default;border-style:dashed;
+    border-color:rgba(157,185,232,.45);background:rgba(255,255,255,.04);
+    color:#9db9e8;justify-content:center;min-height:104px;
+    font-size:13px;font-weight:900;}
+  .start9-actions{display:flex;gap:8px;margin-top:8px;}
+  .start9-actions button{flex:1;min-height:46px;border-radius:13px;
+    cursor:pointer;font-size:14px;font-weight:900;color:#ffe9a3;
+    border:1.5px solid rgba(255,217,94,.65);background:rgba(4,22,58,.72);}
+  .squad-card.locked{opacity:.62;cursor:default;}
+  .squad-card.locked .squad-portrait{filter:grayscale(1);}
+  .squad-card.locked .squad-pick{cursor:default;}
+  .locked-details{margin-top:14px;}
+  .locked-details>summary{cursor:pointer;font-weight:900;color:#dbe9ff;
+    padding:10px 12px;border-radius:13px;
+    border:1.5px solid rgba(157,185,232,.45);background:rgba(4,22,58,.72);}
+  .locked-group{margin-top:8px;}
+  .locked-group>summary{cursor:pointer;font-weight:900;color:#bcd7ff;
+    padding:9px 12px;border-radius:12px;font-size:14px;
+    border:1px solid rgba(157,185,232,.35);background:rgba(255,255,255,.05);}
 
   /* ===== 리그 최적화 2차 (2026-12-17 실기 스크린샷) =====
      인스타 인앱 837x2047 + 큰 글자 설정에서 상단 카드와 아래 4타일이
@@ -6167,6 +6246,7 @@
         <div class="lb-stage-row">
           <button id="btn-lobby-resume" type="button" hidden>이어하기<small id="lobby-resume-sub"></small></button>
           <button id="btn-lobby-stage" type="button">스테이지 도전<small id="lobby-stage-sub">1단계부터 · 갈수록 어려워요</small></button>
+          <button id="btn-catch" type="button" aria-label="공잡기 수비 미니게임 시작. 떨어지는 공 10개를 웨이브마다 빨라지는 속도로 잡습니다. 본 경기와 별도예요">공잡기 수비<small>10개 · 웨이브 미니게임</small></button>
         </div>
         <nav class="lb-menu" aria-label="로비 메뉴">
           <button id="btn-lobby-gacha" type="button" aria-label="뽑기 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="m12 7 1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.5-2.5 1.5.6-2.8L8 10.2l2.8-.3z"/></svg><span class="q-name">뽑기</span><small id="lobby-gacha-sub">무료 1일 1회</small><span class="badge-dot" id="lobby-gacha-badge" aria-hidden="true" hidden>1</span></button>
@@ -6244,6 +6324,10 @@
         </span>
         <button id="btn-prep-rep" class="lb-rep-go" type="button" aria-haspopup="dialog" aria-label="대표 선수 바꾸기. 눌러서 선수를 바로 고릅니다">선수 바꾸기</button>
       </div>
+      <button id="btn-start9" type="button" aria-label="시작 9명 구성 보기. 눌러서 선수단 카드로 고릅니다">
+        <span class="s9-head"><b>시작 9명</b><span id="start9-count">내 팀 기본 9명</span><span class="s9-go">카드로 고르기</span></span>
+        <span id="start9-names"></span>
+      </button>
       <details class="item-box" aria-label="아이템 인벤토리. 타격 승리 보상으로 획득하고 최대 2개까지 장착합니다. 이 기기에 저장됩니다">
         <summary><b> 아이템 장착</b><span id="item-equip-note">승리 보상 획득 · 최대 2개 · 기기 저장</span></summary>
         <div class="item-row" id="item-row"></div>
@@ -6300,8 +6384,8 @@
       <summary> <span class="gold">뽑기·강화</span> <span style="font-size:14px;color:#9db9e8">팩 · 천장 30회</span></summary>
       <div id="gacha-body"></div>
     </details>
-    <details class="panel" id="squad-panel" aria-label="선수단과 대표 선수 선택">
-      <summary><span class="gold">선수단 · 대표 선수</span> <span style="font-size:14px;color:#9db9e8">내 팀 기본 9명 지급 · 나머지는 뽑기 · 눌러서 대표 선택</span></summary>
+    <details class="panel" id="squad-panel" aria-label="선수단과 시작 9명 구성">
+      <summary><span class="gold">선수단 · 시작 9명</span> <span style="font-size:14px;color:#9db9e8">카드 눌러 넣고 빼기 · 보유만 선택</span></summary>
       <div id="squad-body"></div>
     </details>
     <details class="panel hero-guide" aria-label="구장 안내와 경기 방법">
@@ -6312,10 +6396,11 @@
         <li><b>물리 시스템</b> 투구 궤적은 회전량·회전축으로 계산해요. 커브는 늦게 뚝 떨어지고 슬라이더는 늦게 옆으로 휘며, 투구 뒤 휘어짐(cm)이 표시돼요. 타구 방향은 타이밍으로 정해져요. 빠르면 당겨치고 늦으면 밀어쳐요. 비거리는 타구속도·발사각·방향으로 계산해요. 공기역학 모델은 MIT 라이선스 무료 배포 <a href="https://pypi.org/project/pitchphys/0.2.0/" target="_blank" rel="noopener noreferrer">pitchphys</a>와 <a href="https://github.com/Abhisheksinha1506/five-inning-slugger" target="_blank" rel="noopener noreferrer">Five Inning Slugger</a>의 시뮬레이션 구조를 참고해 적용했어요.</li>
         <li><b>상대 공격</b> 자동으로 진행되고 결과만 보여줘요. 플레이는 타격만 해요.</li>
         <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
-        <li><b>선수단·대표 선수</b> 어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼요. 타팀 선수·등급 효과·은퇴 전설은 뽑기로 얻어요. 등급은 실제 실력으로 정해지고, 홈·경기 준비·선수단에서 대표 선수를 골라 모든 타석을 그 선수로 경기해요.</li>
+        <li><b>선수단·시작 9명</b> 어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼 보유로 시작해요. 선수단에서 카드를 눌러 시작 9명에 넣고 빼며, 넣은 순서가 타순이에요. 보유한 선수만 고를 수 있고 안 뽑은 타팀 선수·전설은 잠금으로 보여요. 뽑은 타팀·전설 카드를 섞어 9명을 채우면 타선 전체로 그 구성 그대로 경기해요. 대표 1명 전담으로 바꾸면 대표 선수만 쳐요.</li>
         <li><b>레벨</b> 경기 완료 40·승리 30·홈런 10·수비 성공 40·출석 20·미션 15 경험치를 받아요. 경험치 곡선은 무료로 공개된 고전 RPG 산식(레벨이 오를수록 다음 레벨까지 더 많은 경험치가 필요한 방식)을 참고했어요. 레벨이 오르면 레벨업 보상(코인, 5레벨마다 뽑기 티켓·강화 재료)과 칭호(루키→유망주→주전 선수→올스타→에이스→MVP→레전드)를 받고, 승리 코인 보너스가 5레벨마다 +1%(최대 +10%) 붙어요. 자세한 진행도는 내 정보에서 볼 수 있어요.</li>
         <li><b>주간 미션·업적·교환·방치</b> 내 정보에서 확인해요. 주간 미션은 월요일마다 초기화되고 완료하면 자동 지급돼요. 업적은 초기화 없이 누적 기록으로 달성해 눌러서 받아요. 교환 상점에서는 코인과 강화 재료를 서로 바꿀 수 있고, 자리를 비우면 시간당 코인 15개가 최대 12시간까지 쌓여 다시 들어올 때 자동 지급돼요.</li>
-        <li><b>스테이지·보스·콤보·이어하기</b> 로비에서 스테이지 도전을 열면 1~10단계를 차례로 깨는 맵이 나와요. 단계가 오를수록 공이 빨라지고 루키→프로→레전드로 어려워지며, 5·10단계 보스는 상대 에이스 체력을 안타·홈런으로 깎아 0으로 만들면 클리어예요. 연속 출루하면 콤보가 쌓이고 5콤보부터 피버로 표시되며, 경기가 끝나면 최대 콤보만큼 코인 보너스가 붙어요(점수·확률에는 영향 없어요). 경기 도중 나가도 로비 이어하기로 그 이닝·점수부터 다시 시작할 수 있고, 결과 기록에는 타이밍 판정 리포트도 나와요.</li>
+        <li><b>스테이지·보스·콤보·이어하기</b> 로비 스테이지 도전 1~10단계, 갈수록 공이 빨라지고 루키→프로→레전드로 어려워져요. 5·10단계 보스는 에이스 체력을 안타·홈런으로 깎아요. 보스바에 약점 구종이 표시되고 약점을 치면 피해가 1 더 들어가요. 4구마다(각성 후 3구마다) 예고구가 와서 구종을 미리 알려주지만 공이 더 빠르고 게이지가 더 움직이며, 공략하면 피해·콤보가 1씩 더 붙어요. 체력이 절반 이하가 되면 각성해 공이 4% 빨라지고 변화구가 늘어요. 연속 출루 콤보 5부터 피버로 좋음·접촉 구간이 8% 넓어지고, 경기 종료 코인 보너스도 붙어요. 경기 도중 나가도 로비 이어하기로 그 이닝·점수부터 다시 시작할 수 있고, 결과에는 타이밍 판정 리포트도 나와요. 구조는 무료 배포 <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/44546b1d/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/Goo.java" target="_blank" rel="noopener noreferrer">Shattered Pixel Dungeon</a>(GPLv3)의 보스 예고·페이즈와 <a href="https://en.wikipedia.org/wiki/SuperTuxKart" target="_blank" rel="noopener noreferrer">SuperTuxKart</a>(GPLv3)의 니트로 가속 구조를 참고했어요. 그림·로고·문구는 복사하지 않았어요.</li>
+        <li><b>공잡기 수비 미니게임</b> 로비의 공잡기 수비 버튼으로 따로 짧게 즐겨요. 본 경기 상대 공격은 그대로 자동 진행되고 수비 모드로 바뀌지 않아요. 떨어지는 공 10개를 3웨이브로 잡으며 웨이브마다 빨라지고 마지막 웨이브 공은 금색으로 작고 멀리 떨어져요. 연속으로 잡으면 콤보 보너스 점수가 붙어요. 웨이브 구조는 무료 배포 <a href="https://en.wikipedia.org/wiki/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPLv3)의 타워 디펜스 웨이브를 참고했어요.</li>
         <li><b>승률</b> 프로(중상)는 강화·뽑기 카드가 없으면 10판 중 1판 정도, 운이 좋아야 이겨요. 카드·강화·세트·전설을 갖추면 승률이 30~40%까지 올라가요.</li>
         <li><b>등급 기준</b> 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설 카드만이에요. 현역 선수는 A가 최고 등급이에요.</li>
         <li><b>편의 기능</b> 경기 중 화면이 꺼지지 않게 막고, 진동은 설정에서 끄고 켤 수 있어요. 내 정보 설정에서 기록 백업 코드를 복사해 다른 기기로 옮길 수 있고(로그인 정보는 빠집니다), 결과 화면에서는 QR이 찍힌 인스타그램용 결과 카드 이미지를 저장할 수 있고, 기록 공유 링크를 받은 친구는 내 점수 깨기 도전으로 바로 들어와요. 설정에서 QR 포스터도 저장할 수 있고, 채널별 홍보 링크와 홍보 문구도 복사할 수 있어요. 결과 카드는 저장 없이 바로 공유할 수도 있어요. 설정에서는 인스타 스토리·유튜브 쇼츠용 세로 포스터와 매일 바뀌는 오늘의 매치업 도전 문구도 만들 수 있고, 홈 화면에 추가한 아이콘에는 받을 보상이 있을 때 숫자 배지가 떠요. 카카오톡 안에서 열면 외부 브라우저로 여는 안내가 떠요. 게임패드를 연결하면 A 버튼으로 스윙, 방향 버튼으로 수비 송구, Start로 일시정지해요.</li>
@@ -6703,7 +6788,7 @@
       <ul class="guide-list">
         <li><b>잡기</b> 하늘에서 떨어지는 공 10개를 땅에 닿기 전에 탭해서 잡아요.</li>
         <li><b>성공 기준</b> 루키 8개·프로 9개·레전드 10개 이상 잡으면 수비 성공이에요.</li>
-        <li><b>마지막 3개</b> 더 빠르고 멀리 떨어지고, 잡기 판정 창도 좁아져요.</li>
+        <li><b>웨이브</b> 1웨이브 3개·2웨이브 4개·3웨이브 3개로 갈수록 빨라져요. 마지막 웨이브 공은 금색이고 더 멀리 떨어지며 잡기 판정 창도 좁아져요. 연속으로 잡으면 콤보 보너스 점수가 붙어요.</li>
         <li><b>수비수</b> 9명이 돌아가면서 잡고, 성공하면 이름과 특징을 불러줘요.</li>
         <li><b>아이템</b> 10개 완수하면 확정으로 떨어지고, 8·9개로 성공하면 35% 확률로 떨어져 인벤토리에 모여요.</li>
       </ul>
@@ -7647,6 +7732,21 @@
     {name:"체인지업", w:0.15, min:104, max:120}
   ];
 
+  /* ===== 게임 요소 레지스트리 =====
+     원하는 새 요소는 여기에 한 줄 등록하고 기존 흐름(nextPitch·
+     choosePitch·resolve·renderComboBoss·선수단)에만 연결한다.
+     새 화면은 만들지 않고, false로 바꾸면 그 요소만 꺼진다. */
+  var FEATURES = {
+    bossTelegraph:true, /* 보스 예고구 */
+    bossWeak:true,      /* 보스 약점 구종 */
+    bossPhase:true,     /* 보스 각성 페이즈 */
+    feverNitro:true,    /* 피버 구간 확대 */
+    catchWave:true,     /* 공잡기 웨이브 */
+    runnerPath:true,    /* 주자 이동 경로·도착 베이스 표시 */
+    starting9:true      /* 시작 9명 카드 구성 */
+  };
+  function featureOn(name){ return FEATURES[name] !== false; }
+
 
   /* ---------- 선수별 2D 캐릭터 생성 ---------- */
   function hairSides(pl, cx, cy, r){
@@ -8037,6 +8137,7 @@
     $("pitcher").style.setProperty("--leglift", (currentPitcher().legLift || -52) + "deg");
   }
   var lastRunnerMoves = null; // advanceRunners가 실제 진루를 기록한다
+  var runnerToken = 0; // 이전 플레이 주자 타이머가 새 주자를 지우지 않게
   function animateRunners(kind, prevBases){
     var moves = [];
     function add(from, to, delay){ moves.push({from:from, to:to, delay:delay || 0}); }
@@ -8055,12 +8156,50 @@
     else if(kind === "sacBunt"){ if(prevBases[2]) add(3,4,0); if(prevBases[1]) add(2,3,120); if(prevBases[0]) add(1,2,220); }
     else if(kind === "sacFly"){ if(prevBases[2]) add(3,4,120); if(prevBases[1]) add(2,3,200); }
     lastRunnerMoves = null;
+    var token = ++runnerToken;
     $("runners").innerHTML = ""; /* 이전 플레이 주자가 남아 겹치지 않게 */
+    var stage = $("stage");
+    stage.classList.remove("runners-on");
     if(!moves.length) return;
     runnerSounds(kind, moves); // 발소리·베이스·홈인 함성 (모션 줄이기에서도 소리는 난다)
-    if(reduceMotion) return;
-    var stage = $("stage"), W = stage.clientWidth, H = stage.clientHeight;
+    var W = stage.clientWidth, H = stage.clientHeight;
+    /* 홈→1루→2루→3루→홈: 안타는 1루, 2루타는 2루, 3루타는 3루,
+       홈런은 홈까지 실제로 베이스를 밟으며 이동한다 */
     var pts = [[.58,.9],[.85,.71],[.58,.54],[.31,.71],[.58,.9]];
+    var baseLabel = ["", "1루", "2루", "3루", "홈"];
+    if(featureOn("runnerPath")){
+      stage.classList.add("runners-on"); /* 다이아몬드 경로 표시 */
+      var destSeen = {};
+      moves.forEach(function(m){
+        if(destSeen[m.to]) return;
+        destSeen[m.to] = 1;
+        var dest = document.createElement("div");
+        dest.className = "runner-dest";
+        dest.style.left = (pts[m.to][0] * W) + "px";
+        dest.style.top = (pts[m.to][1] * H) + "px";
+        if(m.from === 0 || m.to === 4)
+          dest.innerHTML = "<span>" + baseLabel[m.to] + "</span>";
+        $("runners").appendChild(dest);
+      });
+    }
+    function finishRunners(){
+      if(token !== runnerToken) return;
+      $("runners").innerHTML = "";
+      stage.classList.remove("runners-on");
+    }
+    if(reduceMotion){
+      /* 모션 줄이기에서도 도착 베이스에 선 주자는 보여준다 */
+      moves.forEach(function(m){
+        var el = document.createElement("div");
+        el.className = "runner"; el.innerHTML = runnerSVG();
+        el.style.left = (pts[m.to][0] * W) + "px";
+        el.style.top = (pts[m.to][1] * H) + "px";
+        $("runners").appendChild(el);
+      });
+      later(finishRunners, 1600);
+      return;
+    }
+    var remaining = moves.length;
     moves.forEach(function(m){
       var el = document.createElement("div");
       el.className = "runner"; el.innerHTML = runnerSVG();
@@ -8069,8 +8208,9 @@
       for(var k=m.from;k<=m.to;k++) path.push([pts[k][0]*W, pts[k][1]*H]);
       el.style.left = path[0][0] + "px"; el.style.top = path[0][1] + "px";
       el.style.opacity = "0";
-      var segs = path.length - 1, dur = 640 * segs, t0 = null;
+      var segs = path.length - 1, dur = 700 * segs, t0 = null;
       function step(now){
+        if(token !== runnerToken) return;
         if(gamePaused){ requestAnimationFrame(step); return; }
         now = gameNow(now);
         if(t0 === null) t0 = now + m.delay;
@@ -8081,16 +8221,27 @@
           // 도착한 베이스에 잠깐 서 있다가 사라진다
           var endPt = path[path.length - 1];
           el.style.left = endPt[0] + "px"; el.style.top = endPt[1] + "px";
-          var hold = (now - t0 - dur) / 750;
+          var endScale = .62 + (endPt[1] / H) * .55;
+          el.style.transform = "scale(" + endScale + ")";
+          var hold = (now - t0 - dur) / 900;
           el.style.opacity = String(Math.max(0, 1 - hold));
-          if(hold >= 1){ if(el.parentNode) el.parentNode.removeChild(el); return; }
+          if(hold >= 1){
+            if(el.parentNode) el.parentNode.removeChild(el);
+            if(--remaining <= 0) finishRunners();
+            return;
+          }
           requestAnimationFrame(step); return;
         }
         var ft = t * segs, si = Math.min(Math.floor(ft), segs - 1), lt = ft - si;
         var x = path[si][0] + (path[si+1][0] - path[si][0]) * lt;
         var y = path[si][1] + (path[si+1][1] - path[si][1]) * lt;
         el.style.left = x + "px"; el.style.top = y + "px";
-        el.style.transform = "scaleX(" + (path[si+1][0] >= path[si][0] ? 1 : -1) + ")";
+        el.style.zIndex = String(10 + Math.round((y / H) * 10));
+        /* 가까울수록 크게: 홈·1루·3루 주자가 2루 주자보다 크게 보인다 */
+        var depthScale = .62 + (y / H) * .55;
+        el.style.transform = "scaleX(" +
+          (path[si+1][0] >= path[si][0] ? 1 : -1) + ") scale(" +
+          depthScale + ")";
         requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
@@ -8471,6 +8622,10 @@
   function batter(){
     if(typeof repModeOn === "function" && repModeOn()){
       var rp = repPlayer(); if(rp) return rp;
+    }
+    if(typeof starting9PlayerAt === "function"){
+      var sp = starting9PlayerAt(batterIdx);
+      if(sp) return sp;
     }
     return LINEUP[batterIdx % 9];
   }
@@ -9748,8 +9903,9 @@
     $("bi-name").textContent = pl.name;
     $("bi-meta").textContent = numLabel(pl) + " · " + pl.pos;
     $("bi-nick").textContent = nickLabel(pl);
-    $("bi-team").textContent = (pl.isRep && pl.teamId !== my().id)
-      ? pl.teamName + " 카드 · " + my().name + " 대표로 출전"
+    $("bi-team").textContent = (pl.teamId && pl.teamId !== my().id)
+      ? pl.teamName + " 카드 · " + my().name +
+        (repModeOn() ? " 대표로 출전" : " 시작 9명 출전")
       : my().full + " · " + teamTraitText(my());
     $("bi-stat").innerHTML = "오늘 <b>" + todayAB[i] + "타수 " + todayH[i] + "안타</b> · 타점 <b>" + todayRBI[i] + "</b>";
     var el = $("batter-intro");
@@ -9928,6 +10084,7 @@
     hrStreak = 0;
     hitStreak = 0;
     combo = 0; maxCombo = 0;
+    pendingPitch = null; bossTelegraph = "";
     timingStats = {perfect:0, good:0, contact:0, foul:0, miss:0, swings:0, dtSum:0, absSum:0};
     bossDown = false; bossDownInning = 0;
     if(stageContext && stageIsBoss(stageContext)){
@@ -9939,7 +10096,9 @@
     todayHR = [0,0,0,0,0,0,0,0,0,0];
     cond = LINEUP.map(function(){ return Math.round(rand(55, 100)); });
     cond.push(Math.round(rand(70, 100))); /* 대표 선수 컨디션 */
+    runnerToken++;
     $("runners").innerHTML = "";
+    $("stage").classList.remove("runners-on");
     renderPitcher(); renderBatter(); showBatterCard(null, true);
     show("screen-game");
     preloadVoices();
@@ -10115,7 +10274,8 @@
     var pool = PITCH_TYPES.slice();
     if(balls === 3) pool = [PITCH_TYPES[0], PITCH_TYPES[0], PITCH_TYPES[3], PITCH_TYPES[2]];
     else if(strikes === 2) pool = [PITCH_TYPES[1], PITCH_TYPES[2], PITCH_TYPES[0], PITCH_TYPES[3]];
-    var aceBreaking = /에이스|마무리/.test(currentPitcher().role) ? 1.15 : 1;
+    var aceBreaking = (/에이스|마무리/.test(currentPitcher().role) ? 1.15 : 1) *
+      (bossPhase2() ? 1.18 : 1); /* 보스 각성: 변화구 비중 상승 */
     var weights = pool.map(function(t){
       var w = t.w * (t.name === "직구" ? 1 : aceBreaking);
       /* 적응: 빨리 휘두르면 느린 공, 늦으면 직구, 존 밖을 쫓으면
@@ -10196,6 +10356,7 @@
   }
 
   function nextPitch(){
+    pendingPitch = null; bossTelegraph = "";
     if(derbyMode && derbyPitchCount >= DERBY_PITCH_CAP){
       finishDerby(); return; /* 총 투구 상한 도달 */
     }
@@ -10203,7 +10364,9 @@
     state = "ready";
     saveResumeSnapshot();
     clearJudgeCaptions(); /* 이전 타자·이전 투구 자막 즉시 삭제 */
+    runnerToken++;
     $("runners").innerHTML = ""; /* 주자 표시는 판정 연출 동안만 */
+    $("stage").classList.remove("runners-on");
     $("needle").style.left = "1.4%";
     $("ball").style.opacity = "0";
     var bsh = $("ball-shadow"); if(bsh) bsh.style.opacity = "0";
@@ -10250,6 +10413,20 @@
          이르면 throwPitch의 음성 종료 확인이, 늦으면 그쪽이 미룬다. */
       throwDelay = Math.max(2200, Math.min(3600, introHoldMs || 2200));
     }
+    /* 보스 예고구(로그라이크 보스 예고 구조): 4구마다, 각성 후 3구마다
+       다음 구종을 보스바에 미리 알린다. 대신 공이 7% 빠르고 게이지
+       구간 이동이 1.5배라, 알고도 치기 어렵다. 공략하면 피해·콤보 +1. */
+    if(featureOn("bossTelegraph") && bossMax > 0 && bossHp > 0 && !derbyMode &&
+       (pitchCount + 1) % (bossPhase2() ? 3 : 4) === 0){
+      pendingPitch = choosePitch();
+      pendingPitch.telegraph = true;
+      pendingPitch.dur = Math.max(650, pendingPitch.dur * 0.93);
+      pendingPitch.gaugeShift = Math.round((pendingPitch.gaugeShift || 0) * 1.5);
+      bossTelegraph = pendingPitch.type.name;
+      renderComboBoss();
+      beep(220, .16, "triangle", .09);
+      later(function(){ beep(220, .16, "triangle", .09); }, 200);
+    }
     scheduleThrow(throwDelay);
   }
   function scheduleThrow(delayMs){
@@ -10282,7 +10459,8 @@
     throwVoiceWaitMs = 0;
     state = "pitching";
     clearJudgeCaptions(); /* 이전 타자 자막이 투구 중에 남지 않게 */
-    pitch = choosePitch();
+    pitch = pendingPitch || choosePitch();
+    pendingPitch = null;
     /* 클러치 마지막 공: 마지막 이닝 투아웃·더비 마지막 아웃·모멘트.
        문구 연출만 있고 확률·비거리·점수 효과는 없다. */
     pitch.clutch = derbyMode ? outs >= 9 : inning >= totalInnings && outs >= 2;
@@ -10316,9 +10494,9 @@
        · 파울 foulWin. 표시와 판정이 어긋나지 않는다. */
     var ddG = DIFF[difficulty];
     var goodWg = ddG.good * (0.88 + (batter().con - 60) / 150) *
-      (1 + enhanceStackBonus(batter().name) * 0.7);
+      (1 + enhanceStackBonus(batter().name) * 0.7) * feverFactor();
     var contactWg = ddG.contact * (0.9 + (batter().con - 60) / 200) *
-      (hasItem("cap") ? 1.05 : 1) * (hasItem("glove") ? 1.03 : 1) * (1 + enhanceStackBonus(batter().name));
+      (hasItem("cap") ? 1.05 : 1) * (hasItem("glove") ? 1.03 : 1) * (1 + enhanceStackBonus(batter().name)) * feverFactor();
     var pw = effPerfect / (2 * pitch.dur),
         gw = (effPerfect + goodWg) / (2 * pitch.dur),
         nw = (effPerfect + contactWg) / (2 * pitch.dur),
@@ -10625,9 +10803,9 @@
     var dd = DIFF[difficulty];
     var powerBonus = enhanceStackBonus(batter().name); /* 0~0.12 */
     /* 컨택: 좋음·접촉 창 폭. 선구: 존 밖 공을 파울로 커트하는 확률 */
-    var goodW = dd.good * (0.88 + (batter().con - 60) / 150) * (1 + powerBonus * 0.7);
+    var goodW = dd.good * (0.88 + (batter().con - 60) / 150) * (1 + powerBonus * 0.7) * feverFactor();
     var contactW = dd.contact * (0.9 + (batter().con - 60) / 200) *
-      (hasItem("cap") ? 1.05 : 1) * (hasItem("glove") ? 1.03 : 1) * (1 + powerBonus); // 전력 합산 최대 +12%
+      (hasItem("cap") ? 1.05 : 1) * (hasItem("glove") ? 1.03 : 1) * (1 + powerBonus) * feverFactor(); // 전력 합산 최대 +12% · 피버 +8%
     var chaseFoulP = Math.max(0.3, Math.min(0.9,
       dd.chaseFoul + (batter().eye - 75) * 0.004));
     /* 타이밍 창 -> 컨택 등급은 시뮬레이션 코어(SIM.classify)가 정하고,
@@ -11179,11 +11357,24 @@
       var bossDmg = kind === "hr" ? 3
         : (kind === "double" || kind === "triple") ? 2
         : (isHitNow || kind === "walk" || kind === "error") ? 1 : 0;
+      var weakHit = featureOn("bossWeak") && isHitNow &&
+        pitch.type.name === bossWeakType();
+      var teleHit = isHitNow && !!pitch.telegraph;
       if(bossDmg > 0){
+        if(weakHit){ bossDmg++; addStreak("약점 공략!", "약점 공략입니다!"); }
+        if(teleHit){ bossDmg++; combo++;
+          if(combo > maxCombo) maxCombo = combo;
+          addStreak("예고구 공략!", "예고구 공략입니다!"); }
+        var prevBossHp = bossHp;
         bossHp = Math.max(0, bossHp - bossDmg);
-        if(bossHp === 0){ bossDown = true; bossDownInning = inning; }
+        if(bossHp === 0){ bossDown = true; bossDownInning = inning;
+          addStreak("보스 격파!", "보스 격파입니다!"); }
+        else if(prevBossHp * 2 > bossMax && bossHp * 2 <= bossMax)
+          addStreak("보스 각성! 공이 빨라집니다",
+            "보스 각성입니다! 공이 빨라집니다!");
       }
     }
+    bossTelegraph = "";
     renderComboBoss();
     if(Math.abs(dt) <= (pitch.effPerfect || perfectMs()) && (kind === "hr" || kind === "triple" || kind === "double")){
       var fl = $("flash");
@@ -13066,6 +13257,16 @@
        선수단이 된다. 대표가 예전 팀 기본 선수(뽑은 카드 아님)면
        새 팀 4번 타자로 바꾸고, 뽑은 카드·전설 대표는 유지한다. */
     if(typeof profile !== "undefined" && profile){
+      if(Array.isArray(profile.starting9) &&
+         typeof resolveRepEntry === "function"){
+        var kept9 = profile.starting9.filter(function(key){
+          return !!resolveRepEntry(key);
+        });
+        var fill9 = my().lineup.map(function(pl){
+          return "player:" + my().id + ":" + pl.name;
+        }).filter(function(key){ return kept9.indexOf(key) < 0; });
+        profile.starting9 = kept9.concat(fill9).slice(0, 9);
+      }
       var repOwned = profile.repKey && profile.gacha.owned[profile.repKey];
       if(profile.repKey && !repOwned &&
          profile.repKey.indexOf("player:" + my().id + ":") !== 0)
@@ -13143,6 +13344,7 @@
     userDifficulty = next; difficulty = next;
     try{ window.localStorage.setItem(DIFF_KEY, next); }catch(e){}
     autoHigh = false; userDiffManual = true; manualDiffOverride = true; pendingDiffNotice = null;
+    if(pendingPitch){ pendingPitch = null; bossTelegraph = ""; renderComboBoss(); }
     syncDiffButtons(); renderDiffChip();
     ensureAudio(); beep(740,.08,"triangle",.07);
     var text = "난이도 " + diffShort(next) + " 직접 변경";
@@ -13273,6 +13475,10 @@
      마지막 3개는 더 빠르고 멀리, 판정 창(공 크기)도 좁다. 수비수 9명 로테이션. */
   var catchGame = null;
   function catchNeed(){ return difficulty === "rookie" ? 8 : difficulty === "pro" ? 9 : 10; }
+  function catchWave(n){
+    if(!featureOn("catchWave")) return 1;
+    return n <= 3 ? 1 : n <= 7 ? 2 : 3;
+  }
   function catchNeedText(){
     return difficulty === "legend" ? "10개 중 10개 성공"
       : "10개 중 " + catchNeed() + "개 이상 성공";
@@ -13294,13 +13500,14 @@
   }
   function startCatch(){
     clearTimers(); stopDefense(); clearVoiceQueue();
+    pendingPitch = null; bossTelegraph = "";
     forceClearPause(); bgmDuckChant = false; applyBgmDuck();
     gameDropped = [];
     resetAutoDifficulty();
     state = "catch"; show("screen-catch");
-    catchGame = {n:0, caught:0, raf:null, timer:null};
-    $("catch-score").textContent = "잡은 공 0 / 10 · " + catchNeedText();
-    $("catch-call").textContent = my().name + " 수비수 9명이 돌아가며 잡아요 · " +
+    catchGame = {n:0, caught:0, combo:0, maxCombo:0, raf:null, timer:null};
+    $("catch-score").textContent = "잡은 공 0 / 10 · 웨이브 1 · " + catchNeedText();
+    $("catch-call").textContent = my().name + " 수비수 9명이 돌아가며 잡아요 · 웨이브 3단계 · " +
       catchNeedText() + " · 아이템은 10개 완수 시 확정, 8·9개 성공 시 35% 확률";
     startAmbience(); startBgm(); chant();
     say(my().full + " 공 잡기 수비 시작합니다. 떨어지는 공 열 개를 잡아 주세요. " +
@@ -13311,13 +13518,24 @@
     if(!catchGame || state !== "catch") return;
     if(catchGame.n >= 10){ catchFinish(); return; }
     catchGame.n++;
-    var last3 = catchGame.n > 7, field = $("catch-field"), ball = $("catch-ball");
+    /* 웨이브 디펜스(타워 디펜스 구조): 3·4·3개 웨이브마다 빨라지고
+       마지막 웨이브는 금색 공이 작고 멀리 떨어진다. */
+    var wave = catchWave(catchGame.n), last3 = wave === 3,
+        field = $("catch-field"), ball = $("catch-ball");
     var W = field.clientWidth || 360, H = field.clientHeight || 480;
     var x = last3 ? (Math.random() < 0.5 ? rand(0.08,0.22) : rand(0.78,0.92)) : rand(0.15,0.85);
     var dur = (difficulty === "rookie" ? 3200 : difficulty === "pro" ? 2600 : 2100) *
-      (last3 ? 0.85 : 1) * rand(0.9,1.1);
+      (wave === 1 ? 1 : wave === 2 ? 0.92 : 0.84) * rand(0.9,1.1);
     ball.hidden = false;
     ball.classList.toggle("small", last3);
+    ball.classList.toggle("wave3", last3);
+    $("catch-score").textContent = "잡은 공 " + catchGame.caught + " / 10 · 웨이브 " +
+      wave + " · " + catchNeedText();
+    if(catchGame.n === 4 || catchGame.n === 8){
+      $("catch-call").textContent = "웨이브 " + wave + " · 공이 빨라져요" +
+        (wave === 3 ? " · 금색 공 주의" : "");
+      beep(660, .12, "triangle", .09);
+    }
     var t0 = gameNow();
     catchGame.t0 = t0;
     function frame(now){
@@ -13327,6 +13545,7 @@
       var p = (now - (catchGame.t0 || t0)) / dur;
       if(p >= 1){
         ball.hidden = true;
+        catchGame.combo = 0;
         var mpl = catchDefenderAt(catchGame.n);
         $("catch-call").textContent = "놓쳤어요! " + callName(mpl) +
           (mpl.num !== "" ? " #" + mpl.num : "") + " (" + catchGame.n + "/10)";
@@ -13359,7 +13578,8 @@
     if(ok) season.catchOk++;
     saveSeason();
     grantCatchRewards(ok);
-    var catchScore = caught * 80 + (ok ? 200 : 0);
+    var catchComboBonus = catchGame.maxCombo >= 3 ? (catchGame.maxCombo - 2) * 20 : 0;
+    var catchScore = caught * 80 + (ok ? 200 : 0) + catchComboBonus;
     var nowC = new Date();
     lastRecord = { id: nowC.getTime(), hr: 0, hits: caught,
       rbi: 0, dist: 0, score: catchScore, grade: caught >= 10 ? "S" : ok ? "A" : "C",
@@ -13375,6 +13595,8 @@
     renderSeason(); renderRankings();
     $("catch-call").textContent = (ok ? "수비 성공! " : "수비 아쉬워요. ") +
       caught + "개 잡았어요 (목표 " + catchNeed() + "개)" +
+      (catchGame.maxCombo >= 3 ? " · 최대 " + catchGame.maxCombo +
+        "연속 보너스 " + catchComboBonus + "점" : "") +
       (dropped ? " ·  획득! " + dropped.icon + " " + dropped.name +
         " (보유 " + inventory[dropped.id] + "개)"
         : ok && caught < 10 ? " · 아이템은 이번엔 안 떨어졌어요 (8·9개 성공 시 35% 확률, 10개 완수 시 확정)" : "") +
@@ -13393,10 +13615,14 @@
     if(catchGame.raf) cancelAnimationFrame(catchGame.raf);
     this.hidden = true;
     catchGame.caught++;
+    catchGame.combo++;
+    if(catchGame.combo > catchGame.maxCombo) catchGame.maxCombo = catchGame.combo;
     var pl = catchDefenderAt(catchGame.n);
-    $("catch-score").textContent = "잡은 공 " + catchGame.caught + " / 10 · " + catchNeedText();
+    $("catch-score").textContent = "잡은 공 " + catchGame.caught + " / 10 · 웨이브 " +
+      catchWave(catchGame.n) + " · " + catchNeedText();
     $("catch-call").textContent = "잡았다! " + callName(pl) +
-      (pl.num !== "" ? " #" + pl.num : "") + " " + pl.pos;
+      (pl.num !== "" ? " #" + pl.num : "") + " " + pl.pos +
+      (catchGame.combo >= 3 ? " · " + catchGame.combo + "연속" : "");
     say("잡았습니다! " + callName(pl) + "!" +
       (pl.num !== "" ? " 등번호 " + pl.num + "번" : "") + " " + pl.pos + "입니다!",
       {priority:"high", rate:1.05});
@@ -13411,6 +13637,14 @@
     resetAutoDifficulty();
     renderSeason(); renderRankings();
     enterLobby();
+  });
+  $("btn-start9").addEventListener("click", function(){
+    voiceUnlocked = true; ensureAudio(); beep(760,.1,"triangle",.08);
+    goTab("squad");
+  });
+  $("btn-catch").addEventListener("click", function(){
+    voiceUnlocked = true; ensureAudio(); beep(660,.12,"triangle",.1);
+    startCatch();
   });
   $("btn-home").addEventListener("click", function(){
     clearTimers(); stopDefense(); stopAmbience(); clearVoiceQueue();
@@ -13833,6 +14067,7 @@
       idle:{last:0},
       level:{xp:0, claimed:{}, seeded:false},
       volume:100, onboarded:false, repKey:"", repMode:"rep",
+      repExplicit:false, starting9:null,
       myTeamId:"", oppTeamId:"",
       lastReward:"", pendingCombine:null};
   }
@@ -14013,6 +14248,15 @@
     base.myTeamId = teamIds.indexOf(data.myTeamId) >= 0 ? data.myTeamId : "";
     base.oppTeamId = teamIds.indexOf(data.oppTeamId) >= 0 ? data.oppTeamId : "";
     base.repMode = data.repMode === "lineup" ? "lineup" : "rep";
+    base.repExplicit = !!data.repExplicit;
+    if(Array.isArray(data.starting9)){
+      var seen9 = {};
+      base.starting9 = data.starting9.filter(function(key){
+        if(typeof key !== "string" || seen9[key]) return false;
+        seen9[key] = 1;
+        return key.indexOf("player:") === 0 || key.indexOf("legend:") === 0;
+      }).map(function(key){ return key.slice(0, 60); }).slice(0, 9);
+    }
     var vol = Math.floor(Number(data.volume));
     base.volume = isFinite(vol) ? Math.max(10, Math.min(100, vol)) : 100;
     base.onboarded = !!data.onboarded;
@@ -15185,7 +15429,9 @@
       var o = profile.gacha.owned[key];
       if(o.kind !== "legend") return;
       var repLegend = repModeOn() && profile.repKey === key;
-      if(o.teamId === my().id || repLegend)
+      var inStart9 = !repModeOn() && starting9Keys().length === 9 &&
+        starting9Keys().indexOf(key) >= 0;
+      if(o.teamId === my().id || repLegend || inStart9)
         best = Math.max(best, legendEffectPct(o.level));
     });
     return best / 100;
@@ -15226,8 +15472,13 @@
     return owned ? owned.grade : "C";
   }
   function repModeOn(){
-    return typeof profile !== "undefined" && !!profile &&
-      profile.repMode !== "lineup";
+    if(typeof profile === "undefined" || !profile) return false;
+    if(profile.repMode === "lineup") return false;
+    /* 시작 9명이 완성돼 있으면 그 9명으로 경기한다.
+       대표를 직접 고른 경우(repExplicit)만 대표 전담이다. */
+    if(!profile.repExplicit && typeof starting9Keys === "function" &&
+       starting9Keys().length === 9) return false;
+    return true;
   }
   function defaultRepKey(){
     return "player:" + my().id + ":" + my().lineup[3].name;
@@ -15301,6 +15552,101 @@
     return pl;
   }
   function repPlayer(){ return buildRepPlayer(currentRepEntry()); }
+  /* ===== 시작 9명 카드 구성 =====
+     보유한 선수만 고른다: 내 팀 기본 9명은 보유로 시작하고,
+     타팀 선수·전설은 뽑은 카드만 resolveRepEntry가 통과시킨다.
+     팀을 바꾸면 예전 팀 기본 선수는 보유가 아니게 돼 자동으로 빠진다.
+     넣은 순서가 타순이고, 9명을 채우면 타선 전체로 그 구성으로 경기한다. */
+  function starting9Keys(){
+    if(!featureOn("starting9") ||
+       typeof profile === "undefined" || !profile) return [];
+    /* 아직 고른 적 없으면 내 팀 기본 9명이 시작 슬롯에 미리 채워진다 */
+    if(!Array.isArray(profile.starting9))
+      return my().lineup.map(function(pl){
+        return "player:" + my().id + ":" + pl.name;
+      });
+    var seen = {}, out = [];
+    (profile.starting9 || []).forEach(function(key){
+      if(seen[key]) return;
+      seen[key] = 1;
+      if(resolveRepEntry(key)) out.push(key);
+    });
+    return out.slice(0, 9);
+  }
+  function starting9Entries(){
+    return starting9Keys().map(function(key){ return resolveRepEntry(key); });
+  }
+  function starting9PlayerAt(i){
+    var keys = starting9Keys();
+    if(keys.length !== 9) return null;
+    var entry = resolveRepEntry(keys[i % 9]);
+    if(!entry) return null;
+    var pl = buildRepPlayer(entry);
+    pl.slot = i % 9; pl.isRep = false; pl.startKey = entry.key;
+    return pl;
+  }
+  function toggleStarting9(key){
+    var entry = resolveRepEntry(key);
+    if(!entry) return false; /* 미보유 잠금: 뽑아야 선택 가능 */
+    var keys = starting9Keys(), at = keys.indexOf(key);
+    if(at >= 0) keys.splice(at, 1);
+    else if(keys.length >= 9){
+      ensureAudio(); beep(220, .14, "triangle", .08);
+      if(typeof showLobbyToast === "function")
+        showLobbyToast("시작 9명이 다 찼어요. 한 명 빼고 넣어주세요");
+      return false;
+    }else keys.push(key);
+    profile.starting9 = keys;
+    if(keys.length === 9) profile.repMode = "lineup";
+    saveProfile(); refreshRepSurfaces();
+    ensureAudio(); beep(at >= 0 ? 620 : 980, .12, "triangle", .08);
+    if(typeof showLobbyToast === "function")
+      showLobbyToast(at >= 0
+        ? entry.name + " 시작 9명에서 뺐어요 · " + keys.length + "/9"
+        : keys.length === 9
+          ? "시작 9명 완성 · 타선 전체로 이 구성으로 경기해요"
+          : entry.name + " 시작 9명에 넣었어요 · " + keys.length + "/9");
+    return true;
+  }
+  function resetStarting9(){
+    profile.starting9 = my().lineup.map(function(pl){
+      return "player:" + my().id + ":" + pl.name;
+    });
+    profile.repMode = "lineup";
+    saveProfile(); refreshRepSurfaces();
+    ensureAudio(); beep(880, .12, "triangle", .08);
+    if(typeof showLobbyToast === "function")
+      showLobbyToast(my().name + " 기본 9명으로 시작 9명을 채웠어요");
+  }
+  function clearStarting9(){
+    profile.starting9 = [];
+    saveProfile(); refreshRepSurfaces();
+    ensureAudio(); beep(520, .12, "triangle", .08);
+    if(typeof showLobbyToast === "function")
+      showLobbyToast("시작 9명을 비웠어요 · 카드를 눌러 다시 골라주세요");
+  }
+  function renderStart9Strip(){
+    var count = $("start9-count"), names = $("start9-names");
+    if(!count || !names) return;
+    var entries = starting9Entries();
+    if(entries.length === 9){
+      count.textContent = repModeOn()
+        ? "9/9 완성 · 대표 전담 중" : "9/9 완성 · 이 구성으로 경기";
+      names.textContent = entries.map(function(e, i){
+        return (i + 1) + "." + e.name;
+      }).join(" · ");
+    }else if(entries.length){
+      count.textContent = entries.length + "/9 · 9명 채우면 적용";
+      names.textContent = entries.map(function(e, i){
+        return (i + 1) + "." + e.name;
+      }).join(" · ") + " · 지금은 " + my().name + " 기본 9명";
+    }else{
+      count.textContent = "0/9 · 지금은 " + my().name + " 기본 9명";
+      names.textContent = my().lineup.map(function(pl, i){
+        return (i + 1) + "." + pl.name;
+      }).join(" · ");
+    }
+  }
   function repGradeShort(entry){
     if(!entry) return "";
     if(entry.kind === "legend")
@@ -15339,6 +15685,7 @@
     var entry = resolveRepEntry(key);
     if(!entry) return false;
     profile.repKey = key; profile.repMode = "rep";
+    profile.repExplicit = true;
     saveProfile(); refreshRepSurfaces();
     ensureAudio(); beep(1040, .14, "triangle", .08);
     if(typeof showLobbyToast === "function")
@@ -15409,6 +15756,7 @@
   }
   function setRepMode(mode){
     profile.repMode = mode === "lineup" ? "lineup" : "rep";
+    profile.repExplicit = true;
     saveProfile(); refreshRepSurfaces();
     ensureAudio(); beep(820, .1, "triangle", .07);
   }
@@ -15422,42 +15770,127 @@
       if(port) port.innerHTML = playerPortraitHTML(pl);
       if(name) name.textContent = entry.name;
     });
+    renderStart9Strip();
     var bRep = $("rep-mode-rep"), bLine = $("rep-mode-lineup");
     if(bRep){ bRep.classList.toggle("sel", repModeOn());
       bRep.setAttribute("aria-pressed", repModeOn()); }
     if(bLine){ bLine.classList.toggle("sel", !repModeOn());
       bLine.setAttribute("aria-pressed", !repModeOn()); }
   }
-  function squadCardHTML(entry, orderLabel){
+  function squadCardHTML(entry){
     var pl = buildRepPlayer(entry);
-    var cur = currentRepEntry();
-    var sel = cur && cur.key === entry.key;
-    /* 강화는 뽑기 탭 '강화·합성' 한곳에서만 한다. 선수단에서는
-       강화 단계만 이름 옆에 보여준다. */
-    var enhance = entry.drawn && entry.level > 0
-      ? "<span class='squad-meta'>+" + entry.level + "강</span>" : "";
+    var order = starting9Keys().indexOf(entry.key);
+    var sel = order >= 0;
+    var meta = esc(entry.team.name) + " · " + entry.grade + "등급" +
+      (entry.kind === "legend" ? " 전설" : entry.basic ? " · 기본 보유" : " · 보유") +
+      (entry.drawn && entry.level > 0 ? " · +" + entry.level + "강" : "");
     return "<div class='squad-card" + (sel ? " sel" : "") +
       (entry.kind === "legend" ? " legend" : "") +
-      "' role='button' tabindex='0' data-rep='" + esc(entry.key) +
-      "' aria-pressed='" + !!sel + "' aria-label='대표 선수 " +
-      esc(entry.name) + " 선택'>" +
-      /* 선수단도 이름만 보여준다 */
+      "' role='button' tabindex='0' data-start9='" + esc(entry.key) +
+      "' aria-pressed='" + !!sel + "' aria-label='" + esc(entry.name) +
+      (sel ? " 시작 9명 " + (order + 1) + "번에서 빼기" : " 시작 9명에 넣기") + "'>" +
       "<span class='squad-portrait'>" + playerPortraitHTML(pl) + "</span>" +
       "<span class='squad-name'>" + esc(entry.name) + "</span>" +
-      "<button class='squad-pick' type='button' data-rep-pick='" +
+      "<span class='squad-meta'>" + meta + "</span>" +
+      "<button class='squad-pick' type='button' data-start9-pick='" +
       esc(entry.key) + "' aria-pressed='" + !!sel +
-      "' aria-label='" + esc(entry.name) + " 대표로 선택하기'>" +
-      (sel ? "✓ 대표 선수" : "대표로 선택") + "</button>" +
-      enhance + "</div>";
+      "' aria-label='" + esc(entry.name) +
+      (sel ? " 시작 9명에서 빼기" : " 시작 9명에 넣기") + "'>" +
+      (sel ? "✓ " + (order + 1) + "번 · 빼기" : "시작 9명에 넣기") +
+      "</button></div>";
+  }
+  function lockedCardHTML(name, teamName, grade, portraitHTML){
+    return "<div class='squad-card locked' aria-disabled='true' aria-label='" +
+      esc(name) + " 미보유 잠금. 뽑으면 선택할 수 있어요'>" +
+      "<span class='squad-portrait'>" + portraitHTML + "</span>" +
+      "<span class='squad-name'>🔒 " + esc(name) + "</span>" +
+      "<span class='squad-meta'>" + esc(teamName) + " · " + grade +
+      "등급 · 미보유</span>" +
+      "<button class='squad-pick' type='button' disabled>" +
+      "뽑으면 선택 가능</button></div>";
+  }
+  /* 잠긴 카드는 팀별로 나눠 열 때만 그린다.
+     105장을 한 번에 그리면 화면이 멈춘다. */
+  function lockedCardsHTML(group){
+    var html = "";
+    if(group === "legend"){
+      LEGENDS.forEach(function(lg){
+        if(profile.gacha.owned[lg.key]) return;
+        html += lockedCardHTML(lg.name, lg.teamName, "S", legendPortrait(lg));
+      });
+      return html;
+    }
+    var team = TEAMS.filter(function(t){ return t.id === group; })[0];
+    if(!team) return "";
+    team.lineup.forEach(function(pl){
+      var key = "player:" + team.id + ":" + pl.name;
+      if(profile.gacha.owned[key]) return;
+      html += lockedCardHTML(pl.name, team.name, skillGrade(pl),
+        playerPortraitHTML(pl));
+    });
+    return html;
+  }
+  function lockedGroupsHTML(){
+    var html = "";
+    TEAMS.forEach(function(team){
+      if(team.id === my().id) return;
+      var n = team.lineup.filter(function(pl){
+        return !profile.gacha.owned["player:" + team.id + ":" + pl.name];
+      }).length;
+      if(!n) return;
+      html += "<details class='locked-group' data-locked-group='" + team.id +
+        "'><summary>" + esc(team.name) + " · 🔒 " + n + "명</summary>" +
+        "<div class='squad-grid'></div></details>";
+    });
+    var ln = LEGENDS.filter(function(lg){
+      return !profile.gacha.owned[lg.key];
+    }).length;
+    if(ln)
+      html += "<details class='locked-group' data-locked-group='legend'>" +
+        "<summary>은퇴 전설 · 🔒 " + ln + "명</summary>" +
+        "<div class='squad-grid'></div></details>";
+    return html;
+  }
+  function lockedCount(){
+    var n = 0;
+    TEAMS.forEach(function(team){
+      if(team.id === my().id) return;
+      team.lineup.forEach(function(pl){
+        if(!profile.gacha.owned["player:" + team.id + ":" + pl.name]) n++;
+      });
+    });
+    LEGENDS.forEach(function(lg){
+      if(!profile.gacha.owned[lg.key]) n++;
+    });
+    return n;
   }
   function renderSquad(){
     var body = $("squad-body"); if(!body) return;
     var entry = currentRepEntry(); if(!entry) return;
     var pl = buildRepPlayer(entry);
-    var totalPct = Math.round(enhanceStackBonus(entry.name) * 1000) / 10;
-    var baseCards = my().lineup.map(function(p, i){
+    var prevLocked = $("locked-details");
+    var lockedOpen = !!(prevLocked && prevLocked.open);
+    var startEntries = starting9Entries();
+    var slots = "";
+    for(var i = 0; i < 9; i++){
+      var e = startEntries[i];
+      if(e){
+        slots += "<button class='start9-slot' type='button' data-start9-pick='" +
+          esc(e.key) + "' aria-label='" + (i + 1) + "번 " + esc(e.name) +
+          " 시작 9명에서 빼기'><span class='s9-order'>" + (i + 1) +
+          "번 타자</span><span class='squad-portrait'>" +
+          playerPortraitHTML(buildRepPlayer(e)) + "</span>" +
+          "<span class='s9-name'>" + esc(e.name) + "</span>" +
+          "<span class='s9-team'>" + esc(e.team.name) + " · " + e.grade +
+          "등급</span></button>";
+      }else{
+        slots += "<div class='start9-slot empty'><span>" + (i + 1) +
+          "번</span><span>빈 자리</span></div>";
+      }
+    }
+    var baseCards = my().lineup.map(function(p){
       return squadCardHTML(
-        resolveRepEntry("player:" + my().id + ":" + p.name), (i + 1) + "번");
+        resolveRepEntry("player:" + my().id + ":" + p.name));
     }).join("");
     var drawnEntries = Object.keys(profile.gacha.owned)
       .map(function(key){ return resolveRepEntry(key); })
@@ -15470,9 +15903,9 @@
       });
     var drawnHTML = drawnEntries.length
       ? "<div class='squad-grid'>" + drawnEntries.map(function(e){
-          return squadCardHTML(e, e.kind === "legend" ? "전설" : "뽑은 카드");
+          return squadCardHTML(e);
         }).join("") + "</div>"
-      : "<p class='reward-note'>아직 뽑은 카드가 없어요.</p>" +
+      : "<p class='reward-note'>아직 뽑은 카드가 없어요. 뽑으면 타팀 선수·전설을 시작 9명에 섞을 수 있어요.</p>" +
         "<button class='claim-btn' type='button' data-go-gacha='1'>" +
         "뽑기 열기</button>";
     var legendOwned = legendBookCount();
@@ -15480,37 +15913,46 @@
       "<div class='squad-head'><span class='squad-portrait'>" +
       playerPortraitHTML(pl) + "</span><span class='lb-rep-info'>" +
       "<b>" + esc(entry.name) + "</b></span></div>" +
-       "<div class='reward-sec'><h4>" + esc(my().name) + " 선수단</h4>" +
+      "<div class='reward-sec'><h4>시작 9명 <span>" +
+      startEntries.length + "/9 · 카드 눌러 넣고 빼기</span></h4>" +
+      "<div class='start9-slots'>" + slots + "</div>" +
+      "<div class='start9-actions'>" +
+      "<button type='button' data-start9-reset='1'>" + esc(my().name) +
+      " 기본 9명</button>" +
+      "<button type='button' data-start9-clear='1'>비우기</button></div>" +
+      "<p class='reward-note'>넣은 순서가 타순이에요. 9명을 채우면 이 구성 그대로 경기해요. 대표를 직접 고른 경우만 대표 전담이에요. 보유한 선수만 고를 수 있고, 타팀·전설은 뽑은 카드만 열려요.</p></div>" +
+      "<div class='reward-sec'><h4>" + esc(my().name) +
+      " 선수단 <span>기본 보유</span></h4>" +
       "<div class='squad-grid'>" + baseCards + "</div></div>" +
       "<div class='reward-sec'><h4>뽑은 카드 <span>전설 " +
       legendOwned + "/" + LEGENDS.length + "</span></h4>" +
-      drawnHTML + "</div>";
+      drawnHTML + "</div>" +
+      "<details class='locked-details' id='locked-details'" +
+      (lockedOpen ? " open" : "") + "><summary>🔒 잠긴 선수 " +
+      lockedCount() + "명 · 뽑으면 선택 가능</summary>" +
+      lockedGroupsHTML() + "</details>";
     uiPopups.squadGuide = {title:"선수단 안내", html:
       "<ul class='guide-short'>" +
-      "<li><b>기본 9명 지급</b> · 어느 팀이든 그 팀 기본 선수 9명은 바로 지급돼요. 카드를 누르면 대표로 선택돼요.</li>" +
-      "<li><b>등급</b> · 실력 점수 A 80점↑ · B 70점↑ · C 그 미만. 기본 선수만으로는 효과가 없고, 뽑기에서 나오면 등급 효과가 붙어요.</li>" +
-      "<li><b>전설</b> · S등급은 은퇴 선수만이에요. 대표로 선택하면 전설 효과(접촉 창 +3%, 강화 최대 +5%)가 적용돼요. 다른 팀 전설도 출전할 수 있어요.</li>" +
-      "<li><b>전력</b> · 카드 최대 +5% · 전설 최대 +5% · 세트 최대 +2% = 합산 최대 +12%. 프로 예상 승률은 강화·뽑기 없으면 약 10%예요.</li>" +
+      "<li><b>시작 9명</b> · 카드를 눌러 넣고 빼요. 넣은 순서가 타순이고, 9명을 채우면 타선 전체로 그 구성으로 경기해요.</li>" +
+      "<li><b>보유만 선택</b> · 내 팀 기본 9명은 보유로 시작해요. 타팀 선수·전설은 뽑은 카드만 넣을 수 있고, 안 뽑은 선수는 잠금으로 보여요.</li>" +
+      "<li><b>등급</b> · 실력 점수 A 80점↑ · B 70점↑ · C 그 미만. 뽑은 카드에는 등급 효과가 붙어요.</li>" +
+      "<li><b>전설</b> · S등급은 은퇴 선수만이에요. 시작 9명에 넣으면 전설 효과(접촉 창 +3%, 강화 최대 +5%)가 적용돼요.</li>" +
       "</ul>"};
-    /* 카드 클릭은 아래 문서 위임 핸들러가 받는다. 선수단을 다시
-       그려도(선택 직후 포함) 클릭이 끊기지 않게 하기 위해서다. */
-    body.querySelectorAll("[data-enhance]").forEach(function(btn){
-      btn.addEventListener("click", function(e){
-        e.stopPropagation();
-        ensureAudio(); enhanceCard(btn.getAttribute("data-enhance"));
-      });
-    });
-    body.querySelectorAll("[data-rep-mode]").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        setRepMode(btn.getAttribute("data-rep-mode"));
+    /* 잠긴 카드는 열 때만 그린다: 100장 넘는 초상을 매번 만들지 않는다 */
+    body.querySelectorAll("[data-locked-group]").forEach(function(group){
+      group.addEventListener("toggle", function(){
+        var grid = group.querySelector(".squad-grid");
+        if(group.open && grid && !grid.innerHTML)
+          grid.innerHTML = lockedCardsHTML(
+            group.getAttribute("data-locked-group"));
       });
     });
     body.querySelectorAll("[data-go-gacha]").forEach(function(btn){
       btn.addEventListener("click", function(){ goTab("gacha"); });
     });
   }
-  /* 대표 선수 선택 위임: 선택창 카드·선수단 카드·선택 버튼을
-     문서에서 한 번에 받는다. 화면을 다시 그려도 핸들러가 남는다. */
+  /* 카드 선택 위임: 대표 선택창은 대표로, 선수단 카드는 시작 9명
+     넣고 빼기로 받는다. 화면을 다시 그려도 핸들러가 남는다. */
   document.addEventListener("click", function(e){
     if(!e.target.closest) return;
     var pickKey = e.target.closest("[data-rep-pick-key]");
@@ -15519,25 +15961,28 @@
         closeRepPicker();
       return;
     }
-    if(e.target.closest("#squad-body [data-enhance]")) return;
-    var goMatch = e.target.closest("#squad-body [data-go-match]");
-    if(goMatch){ goTab("match"); return; }
-    var squadPick = e.target.closest("#squad-body [data-rep-pick]");
-    if(squadPick){
-      setRep(squadPick.getAttribute("data-rep-pick"));
+    if(e.target.closest("#squad-body [data-start9-reset]")){
+      resetStarting9(); return;
+    }
+    if(e.target.closest("#squad-body [data-start9-clear]")){
+      clearStarting9(); return;
+    }
+    var startPick = e.target.closest("#squad-body [data-start9-pick]");
+    if(startPick){
+      toggleStarting9(startPick.getAttribute("data-start9-pick"));
       return;
     }
-    var squadCard = e.target.closest("#squad-body [data-rep]");
-    if(squadCard) setRep(squadCard.getAttribute("data-rep"));
+    var squadCard = e.target.closest("#squad-body [data-start9]");
+    if(squadCard) toggleStarting9(squadCard.getAttribute("data-start9"));
   });
   document.addEventListener("keydown", function(e){
     if(e.key === "Escape"){ closeRepPicker(); return; }
     if((e.key !== "Enter" && e.key !== " ") || !e.target.closest) return;
     if(e.target.closest("button")) return;
-    var squadCard = e.target.closest("#squad-body [data-rep]");
+    var squadCard = e.target.closest("#squad-body [data-start9]");
     if(squadCard){
       e.preventDefault();
-      setRep(squadCard.getAttribute("data-rep"));
+      toggleStarting9(squadCard.getAttribute("data-start9"));
     }
   });
 
@@ -15586,6 +16031,13 @@
         card = Math.max(card, entry.effect / 100);
         if(entry.kind === "legend") excludeKey = entry.key;
       }
+    }else if(starting9Keys().length === 9){
+      starting9Entries().forEach(function(e){
+        if(e.name === batterName){
+          card = Math.max(card, e.effect / 100);
+          if(e.kind === "legend") excludeKey = e.key;
+        }
+      });
     }
     return Math.min(0.12, card + legendBonus(excludeKey) +
       setBonusPct() / 100 + itemEnhanceBonus("cap"));
@@ -17435,7 +17887,7 @@
     gacha:[" <span class='gold'>뽑기</span>", ""],
     rank:[" <span class='gold'>랭킹</span>", ""],
     my:["내 <span class='gold'>정보</span>", ""],
-    squad:["<span class='gold'>선수단 · 대표 선수</span>", ""]
+    squad:["<span class='gold'>선수단 · 시작 9명</span>", ""]
   };
   function goTab(tab){
     if(typeof closeRepPicker === "function") closeRepPicker();
@@ -18396,13 +18848,29 @@
   var stageContext = 0; /* 0=일반 경기, 1~10=스테이지 */
   var combo = 0, maxCombo = 0;
   var bossHp = 0, bossMax = 0, bossDown = false, bossDownInning = 0;
+  var pendingPitch = null, bossTelegraph = ""; /* 보스 예고구 */
   var timingStats = {perfect:0, good:0, contact:0, foul:0, miss:0, swings:0, dtSum:0, absSum:0};
   var STAGE_ORDER = [8,7,4,3,5,9,6,2,1,0]; /* 약한 상대부터 강한 상대 순 */
   var STAGE_DIFF = ["rookie","rookie","pro","pro","pro","pro","legend","legend","legend","legend"];
   function stageDiffOf(n){ return STAGE_DIFF[Math.max(1, Math.min(10, n)) - 1]; }
   function stageIsBoss(n){ return n === 5 || n === 10; }
+  function bossPhase2(){
+    return featureOn("bossPhase") && bossMax > 0 && bossHp > 0 &&
+      bossHp * 2 <= bossMax;
+  }
+  function bossWeakType(stageN, oppI){
+    var n = stageN || stageContext || 5;
+    var i = (oppI === undefined ? oppIdx : oppI);
+    return PITCH_TYPES[(i + n) % PITCH_TYPES.length].name;
+  }
+  /* 피버 니트로(카트 레이싱 가속 구조): 콤보 5부터 구간 +8% */
+  function feverFactor(){
+    return featureOn("feverNitro") && combo >= 5 ? 1.08 : 1;
+  }
   function stageSpeedFactor(){
-    return stageContext ? 1 + (stageContext - 1) * 0.015 : 1;
+    var f = stageContext ? 1 + (stageContext - 1) * 0.015 : 1;
+    if(bossPhase2()) f *= 1.04; /* 각성: 공 속도 +4% */
+    return f;
   }
   function stageOpponents(){
     var list = STAGE_ORDER.filter(function(i){ return i !== myIdx; });
@@ -18443,7 +18911,8 @@
         + (cleared ? " cleared" : "");
       var sub = diffShort(stageDiffOf(n)) + " · 3이닝 · 공 속도 +" +
         Math.round((n - 1) * 1.5) + "%" +
-        (boss ? " · 에이스 체력 " + (n >= 10 ? 10 : 6) + "을 0으로" : " · 이기면 클리어");
+        (boss ? " · 에이스 체력 " + (n >= 10 ? 10 : 6) + " · 약점 " +
+          bossWeakType(n, opps[n-1]) + " · 예고구 주의" : " · 이기면 클리어");
       html += "<button class='" + cls + "' type='button' data-stage='" + n + "'" +
         (locked ? " disabled aria-disabled='true'" : "") +
         " aria-label='스테이지 " + n + " " + esc(team.full) +
@@ -18491,7 +18960,8 @@
     startGame("bat");
     if(stageIsBoss(n)){
       say("스테이지 " + n + " 보스 대결입니다. 상대 에이스 " +
-        opp().pitchers[0].name + "의 체력을 안타와 홈런으로 깎으세요!",
+        opp().pitchers[0].name + "의 체력을 안타와 홈런으로 깎으세요. 약점은 " +
+        bossWeakType(n, oppTeamIdx) + "입니다!",
         {priority:"high", rate:1.05});
     }
   }
@@ -18540,7 +19010,12 @@
     if(bar){
       if(bossMax > 0){
         bar.hidden = false;
-        $("boss-name").textContent = "보스 에이스 " + opp().pitchers[0].name;
+        bar.classList.toggle("phase2", bossPhase2());
+        bar.classList.toggle("warn", !!bossTelegraph);
+        $("boss-name").textContent = bossTelegraph
+          ? "예고구 · " + bossTelegraph + " 온다!"
+          : "보스 에이스 " + opp().pitchers[0].name + " · 약점 " +
+            bossWeakType() + (bossPhase2() ? " · 각성" : bossHp === 0 ? " · 격파" : "");
         $("boss-hp-text").textContent = bossHp + " / " + bossMax;
         $("boss-hp-fill").style.width =
           Math.max(0, Math.round(bossHp / bossMax * 100)) + "%";
@@ -18656,6 +19131,7 @@
     bossMax = Math.max(0, Math.floor(Number(d.bossMax)) || 0);
     bossHp = Math.max(0, Math.min(bossMax, Math.floor(Number(d.bossHp)) || 0));
     bossDown = false; bossDownInning = 0;
+    pendingPitch = null; bossTelegraph = "";
     seasonRecorded = false; lastRecord = null; resultOutcome = null;
     leagueMatchActive = false; leagueLastSummary = "";
     gameDropped = [];
