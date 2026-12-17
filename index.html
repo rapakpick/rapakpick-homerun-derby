@@ -5225,6 +5225,36 @@
     body[data-tab="my"] #squad-body .squad-head .squad-portrait svg{height:58px;}
     body[data-tab="my"] .squad-pick{min-height:36px;}
   }
+
+  /* ===== 뽑기 글자 잘림 수정 (2026-12-17) =====
+     원인: 반쪽 카드 안에서 nowrap 고정 글자라 '무료 · 내일 다시',
+     '1회 뽑기 · 300' 같은 버튼 글자가 카드 밖으로 넘쳐 잘렸다.
+     화면 폭에 맞춰 글자를 줄이고, 그래도 길면 두 줄로 접는다. */
+  #gacha-body .pack-card{min-width:0;overflow:hidden;}
+  #gacha-body .pack-name{font-size:clamp(17px,5.2vw,23px);
+    white-space:normal;word-break:keep-all;line-height:1.2;}
+  #gacha-body .pack-sub{white-space:normal;word-break:keep-all;
+    font-size:clamp(10.5px,3vw,11.5px);}
+  #gacha-body .pack-card button{width:100%;min-width:0;max-width:100%;
+    font-size:clamp(12.5px,3.7vw,15px);white-space:normal;
+    word-break:keep-all;overflow-wrap:break-word;line-height:1.3;
+    padding:6px 3px;}
+  #gacha-body .pack-card button small{white-space:normal;
+    word-break:keep-all;font-size:clamp(9.5px,2.8vw,10.5px);}
+  #gacha-body .pack-card .pack-rate-btn{font-size:clamp(11px,3.3vw,12.5px);}
+  #gacha-body .wallet-chip{white-space:normal;word-break:keep-all;
+    font-size:clamp(10.5px,3.1vw,11.5px);min-width:0;}
+  #gacha-body .gacha-menu button{min-width:0;overflow:hidden;}
+  #gacha-body .gacha-menu .gm-num{font-size:clamp(17px,5.4vw,21px);
+    white-space:nowrap;}
+  #gacha-body .gacha-menu .gm-name{font-size:clamp(11.5px,3.5vw,13px);
+    white-space:normal;word-break:keep-all;line-height:1.25;}
+  #gacha-body .gacha-menu .gm-sub{font-size:clamp(9.5px,2.9vw,10.5px);
+    white-space:normal;word-break:keep-all;line-height:1.3;}
+  body[data-tab="gacha"] .tab-page-head p{white-space:normal;
+    word-break:keep-all;}
+  .rank-cache-note{margin:8px 0 0;text-align:center;font-size:12px;
+    font-weight:800;color:#9db9e8;line-height:1.45;word-break:keep-all;}
 </style>
 </head>
 <body>
@@ -14740,7 +14770,23 @@
         ? "오늘 " + n.toLocaleString() + "명 플레이 중"
         : "오늘 플레이 중";
   }
-  function renderServerTop(rows){
+  /* 마지막으로 불러온 랭킹을 기기에 남겨 둔다. 다음 접속이나
+     일시적인 연결 실패에도 랭킹이 빈 화면으로 사라지지 않는다. */
+  var RANK_CACHE_KEY = "rapakpick-rank-cache-v1";
+  var serverTopCacheRows = null, serverTopLoading = false;
+  var serverTopLoadedAt = 0;
+  try{
+    var cachedRank = JSON.parse(
+      window.localStorage.getItem(RANK_CACHE_KEY) || "null");
+    if(cachedRank && Array.isArray(cachedRank.rows) && cachedRank.rows.length)
+      serverTopCacheRows = cachedRank.rows;
+  }catch(e){}
+  function renderServerTop(rows, note){
+    if(Array.isArray(rows) && rows.length){
+      serverTopCacheRows = rows;
+      try{ window.localStorage.setItem(RANK_CACHE_KEY,
+        JSON.stringify({rows:rows, at:Date.now()})); }catch(e){}
+    }
     var html;
     if(!rows){
       html = "<p class='server-empty'>서버 연결 준비 중이에요</p>";
@@ -14754,11 +14800,12 @@
           "<span class='s-score'>" + Number(r.score || 0).toLocaleString() + "점</span></li>";
       }).join("") + "</ol>";
     }
+    if(note) html += "<p class='rank-cache-note'>" + note + "</p>";
     ["server-top", "server-top-hero"].forEach(function(id){
       var el = $(id); if(el) el.innerHTML = html;
     });
   }
-  function serverFetch(url, opts){
+  function serverFetch(url, opts, retried){
     opts = opts || {};
     var timer = null;
     if(window.AbortController){
@@ -14768,10 +14815,39 @@
     }
     return fetch(url, opts).then(function(res){
       if(timer) clearTimeout(timer);
-      if(!res.ok) throw new Error("server " + res.status);
+      if(!res.ok){
+        /* 만료된 로그인 토큰 때문에 막힌 경우(401/403)에는 공개 키로
+           바꿔 한 번만 다시 보낸다. 랭킹 등록처럼 anon 정책이 있는
+           요청은 이걸로 살아난다. */
+        var auth = opts.headers && opts.headers.Authorization;
+        if(!retried && (res.status === 401 || res.status === 403) &&
+           auth && auth !== "Bearer " + SERVER_CONFIG.supabaseAnonKey &&
+           url.indexOf("/rest/v1/") >= 0){
+          var retryOpts = {};
+          Object.keys(opts).forEach(function(k){ retryOpts[k] = opts[k]; });
+          delete retryOpts.signal;
+          retryOpts.headers = supabasePublicHeaders();
+          if(opts.headers.Prefer) retryOpts.headers.Prefer = opts.headers.Prefer;
+          return serverFetch(url, retryOpts, true);
+        }
+        throw new Error("server " + res.status);
+      }
       return res;
     }, function(err){
       if(timer) clearTimeout(timer);
+      /* 인앱 브라우저에서 순간적으로 끊긴 GET은 한 번만 다시 시도 */
+      var method = String(opts.method || "GET").toUpperCase();
+      if(!retried && method === "GET" &&
+         (!err || err.name !== "AbortError")){
+        return new Promise(function(resolve){
+          setTimeout(resolve, 800);
+        }).then(function(){
+          var retryOpts = {};
+          Object.keys(opts).forEach(function(k){ retryOpts[k] = opts[k]; });
+          delete retryOpts.signal;
+          return serverFetch(url, retryOpts, true);
+        });
+      }
       throw err;
     });
   }
@@ -14779,6 +14855,17 @@
     var h = { "apikey": SERVER_CONFIG.supabaseAnonKey,
       "Authorization": "Bearer " +
         (serverAccessToken || SERVER_CONFIG.supabaseAnonKey),
+      "Content-Type": "application/json" };
+    if(extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
+    return h;
+  }
+  /* 랭킹·방문 수는 공개 읽기 정책(anon)이라 로그인 토큰이 필요 없다.
+     만료된 로그인 토큰을 Authorization에 실어 보내면 서버가 401로
+     막아 랭킹이 사라진 것처럼 보였다(원인). 공개 조회·기록은 항상
+     publishable 키만으로 보낸다. */
+  function supabasePublicHeaders(extra){
+    var h = { "apikey": SERVER_CONFIG.supabaseAnonKey,
+      "Authorization": "Bearer " + SERVER_CONFIG.supabaseAnonKey,
       "Content-Type": "application/json" };
     if(extra) Object.keys(extra).forEach(function(k){ h[k] = extra[k]; });
     return h;
@@ -15088,7 +15175,7 @@
     if(serverProvider() === "supabase"){
       return serverFetch(supabaseBase() + "/visits", {
         method: "POST",
-        headers: supabaseHeaders({ "Prefer": "return=minimal" }),
+        headers: supabasePublicHeaders({ "Prefer": "return=minimal" }),
         body: JSON.stringify({})
       }).then(function(){}, function(){});
     }
@@ -15108,7 +15195,7 @@
       return serverFetch(supabaseBase() + "/visits?select=id&visited_at=gte." +
         encodeURIComponent(dayStart.toISOString()) + "&visited_at=lt." +
         encodeURIComponent(dayEnd.toISOString()) + "&limit=1", {
-        headers: supabaseHeaders({ "Prefer": "count=exact" })
+        headers: supabasePublicHeaders({ "Prefer": "count=exact" })
       }).then(function(res){
         var range = res.headers.get("content-range") || "";
         var total = Number(range.split("/")[1]);
@@ -15140,14 +15227,25 @@
       });
     });
   }
-  function serverLoadTop(){
+  function serverLoadTop(force, attempt){
     if(!serverProvider()){ renderServerTop(null); return Promise.resolve(); }
+    attempt = attempt || 0;
     if(serverProvider() === "supabase"){
+      /* 이미 불러오는 중이거나 방금 성공했으면 중복 요청을 보내지 않는다 */
+      if(serverTopLoading) return Promise.resolve();
+      if(!force && !attempt && serverTopLoadedAt &&
+         Date.now() - serverTopLoadedAt < 10000) return Promise.resolve();
+      serverTopLoading = true;
+      /* 캐시가 있으면 먼저 보여줘서 빈 화면이 되지 않게 한다 */
+      if(serverTopCacheRows && !serverTopLoadedAt)
+        renderServerTop(serverTopCacheRows);
       return serverFetch(supabaseBase() +
         "/rankings?select=nickname,score,mode,difficulty" +
-        "&order=score.desc&limit=10", { headers: supabaseHeaders() })
+        "&order=score.desc&limit=10", { headers: supabasePublicHeaders() })
         .then(function(res){ return res.json(); })
         .then(function(rows){
+          serverTopLoading = false;
+          serverTopLoadedAt = Date.now();
           var labels = {"3inning":"3이닝","9inning":"9이닝","derby":"홈런 더비","catch":"공 잡기"};
           var diffLabels = {"rookie":"루키","pro":"프로","legend":"레전드"};
           renderServerTop((Array.isArray(rows) ? rows : []).map(function(r){
@@ -15158,6 +15256,19 @@
           }));
         })
         .catch(function(){
+          serverTopLoading = false;
+          /* 순간적인 끊김은 조용히 두 번까지 다시 시도한다 */
+          if(attempt < 2){
+            return new Promise(function(resolve){
+              setTimeout(resolve, attempt === 0 ? 1200 : 3000);
+            }).then(function(){ return serverLoadTop(true, attempt + 1); });
+          }
+          if(serverTopCacheRows){
+            renderServerTop(serverTopCacheRows,
+              "연결이 불안정해 마지막으로 불러온 랭킹을 보여줘요.<br />" +
+              "<button class='rank-retry-btn' type='button' data-rank-retry='1'>다시 불러오기</button>");
+            return;
+          }
           ["server-top", "server-top-hero"].forEach(function(id){
             var el = $(id);
             if(el) el.innerHTML = "<p class='server-empty'>랭킹을 불러오지 못했어요<br />" +
@@ -15380,7 +15491,7 @@
     if(serverProvider() !== "supabase" || !lastRecord) return Promise.resolve();
     return serverFetch(supabaseBase() + "/rankings?select=id&score=gt." +
       Math.max(0, Math.round(Number(lastRecord.score) || 0)) + "&limit=1",
-      { headers: supabaseHeaders({ "Prefer": "count=exact" }) })
+      { headers: supabasePublicHeaders({ "Prefer": "count=exact" }) })
       .then(function(res){
         var range = res.headers.get("content-range") || "";
         var total = Number(range.split("/")[1]);
@@ -15434,6 +15545,7 @@
       });
     else setTimeout(run, 300);
   }
+  if(serverTopCacheRows) renderServerTop(serverTopCacheRows);
   restoreAuthSession();
   if(profile.nickname){
     $("server-nick").value = profile.nickname;
@@ -15679,11 +15791,13 @@
   document.addEventListener("click", function(e){
     if(!e.target.closest || !e.target.closest("[data-rank-retry]")) return;
     ensureAudio(); beep(880, .1, "triangle", .08);
-    ["server-top", "server-top-hero"].forEach(function(id){
-      var el = $(id);
-      if(el) el.innerHTML = "<p class='server-empty'>불러오는 중…</p>";
-    });
-    serverLoadTop(); serverLoadToday(); serverLoadMyRank();
+    if(!serverTopCacheRows){
+      ["server-top", "server-top-hero"].forEach(function(id){
+        var el = $(id);
+        if(el) el.innerHTML = "<p class='server-empty'>불러오는 중…</p>";
+      });
+    }
+    serverLoadTop(true); serverLoadToday(); serverLoadMyRank();
   });
   $("btn-lobby-play").addEventListener("click", function(){
     voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
