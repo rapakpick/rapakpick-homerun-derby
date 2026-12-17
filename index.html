@@ -2309,11 +2309,6 @@
   #swing-result .sr-judge{font-size:19px;}
   #swing-result .sr-timing{font-size:14px;}
   #swing-result .sr-data{font-size:14px;margin-top:4px;}
-  #ghost-marker{position:absolute;top:36%;z-index:6;transform:translateX(-50%);
-    padding:2px 8px;border-radius:999px;background:rgba(2,11,36,.78);
-    border:1.5px dashed rgba(255,255,255,.75);color:#fff;font-size:14px;font-weight:900;
-    pointer-events:none;white-space:nowrap;display:none;}
-  #ghost-marker.show{display:block;}
   .collection-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
   .collection-chip{padding:4px 9px;border-radius:999px;font-size:14px;font-weight:900;
     background:rgba(255,255,255,.08);color:#8fb0e0;border:1.5px solid rgba(255,255,255,.25);}
@@ -2629,7 +2624,6 @@
   #dbi-team{font-size:14px;font-weight:900;color:#ffe9a3;line-height:1.3;word-break:keep-all;}
   /* ===== 최종 확정: 보조 글자 14px 하한 · 첫 화면/게임 화면 한 화면 =====
      앞쪽 규칙도 전부 14px 이상으로 정리했고, 아래가 최종 우선 규칙이다. */
-  #ghost-marker{font-size:14px;}
   .rank-table th:nth-child(4),.rank-table td:nth-child(4){font-size:14px;}
   .hero-tools #btn-catch{font-size:14px;}
   .bluezone{font-size:14px;}
@@ -2937,16 +2931,6 @@
       #e23b3b var(--nz2,64%), #e23b3b var(--bz2,78%), #4b5563 var(--bz2,78%), #4b5563 100%);}
   #needle{width:12px;margin-left:-6px;top:-3px;bottom:-3px;border-radius:6px;
     background:#fff;border:2px solid #020b24;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 0 14px rgba(255,255,255,.95);}
-  /* 난이도 칩: 게이지 밖 경기장 우상단 작은 칩. 투구 중에는 비활성이라 오터치 없음 */
-  .stage-diff-chip{position:absolute;top:8px;right:8px;z-index:8;min-height:34px;
-    padding:4px 11px;border-radius:999px;border:1.5px solid rgba(55,224,139,.7);
-    background:rgba(2,11,36,.82);color:#7df0b2;font-size:14px;font-weight:900;
-    line-height:1.25;white-space:nowrap;cursor:pointer;}
-  .stage-diff-chip.auto-high{border-color:#ff5a6e;background:rgba(255,90,110,.3);color:#fff;}
-  .stage-diff-chip:disabled{opacity:.45;cursor:default;}
-  /* 고스트: 타자·존을 가리지 않게 관중석 위쪽 작은 표시로만 */
-  #ghost-marker{top:8px;left:50% !important;z-index:6;font-size:14px;padding:2px 9px;
-    opacity:.88;}
   /* 담장 글자 clutter 축소: 구장명·거리만 작고 옅게 */
   .wall{height:8%;top:38.5%;opacity:.8;}
   .wall .wall-text{font-size:14px;gap:8px;}
@@ -4014,10 +3998,7 @@
   /* 포수·심판: 플레이트 뒤, 존 오른쪽 아래에 앉고 선다 */
   #stage #catcher-ump{left:calc(58% - 14px);bottom:.8%;
     width:clamp(112px,30vw,128px);height:auto;z-index:3;}
-  /* 칩·고스트가 서로 겹치지 않게 층을 나눈다 */
-  #pitch-chip{top:8px;left:8px;max-width:calc(100% - 128px);z-index:9;}
-  .stage-diff-chip{top:8px;right:8px;z-index:9;}
-  #ghost-marker{top:52px !important;z-index:6;}
+  #pitch-chip{top:8px;left:8px;max-width:calc(100% - 16px);z-index:9;}
   /* 게이지·스윙은 그대로, 한 화면 안에서 고정 높이로 지킨다 */
   #screen-game #scoreboard,#screen-game .gauge-wrap,#screen-game #action-row{flex:none;}
   #screen-game #stage{flex:1 1 auto;min-height:0;}
@@ -5468,7 +5449,6 @@
   #scoreboard .matchup{font-size:clamp(13px,3.9vw,15px);justify-content:center;}
   #scoreboard .matchup .matchup-grade{display:none !important;}
   #scoreboard .tname small{display:none !important;}
-  .stage-diff-chip{min-height:30px;padding:3px 10px;font-size:14px;}
   /* 수비 카드: 이름·특징까지만, 아래 송구 기록 제거 */
   #def-card-stat{display:none !important;}
   #def-card-name{font-size:19px;}
@@ -5550,23 +5530,14 @@
     white-space:nowrap;}
   #def-scorebar .def-sb-goal{font-size:clamp(12px,3.5vw,13.5px);
     white-space:nowrap;}
-  /* 경기장 위 칩·카드·자막: 한 번에 하나만 보이게 층을 나눈다.
-     타자 등장 카드가 난이도 칩을 덮거나, 판정 자막이 카드 위에
-     겹쳐 뜨지 않는다. */
-  #screen-game.intro-on .stage-diff-chip,
-  #screen-game.intro-on #ghost-marker,
+  /* 경기장 위 카드·자막: 한 번에 하나만 보이게 층을 나눈다 */
   #screen-game.intro-on #call-strip,
-  #screen-game.banner-on .stage-diff-chip,
   #screen-game.banner-on #batter-intro,
-  #screen-game.banner-on #ghost-marker,
-  #screen-game.overlay-on .stage-diff-chip,
   #screen-game.overlay-on #batter-intro,
   #screen-game.overlay-on #call-strip,
-  #screen-game.overlay-on #swing-result,
-  #screen-game.overlay-on #ghost-marker,
-  #stage.call-on .stage-diff-chip{visibility:hidden !important;}
+  #screen-game.overlay-on #swing-result{visibility:hidden !important;}
   #call-strip{max-width:calc(100% - 24px);}
-  #pitch-chip{max-width:calc(100% - 128px);white-space:nowrap;
+  #pitch-chip{max-width:calc(100% - 16px);white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis;}
   /* 이닝 오버레이: 마스코트와 제목 사이 간격 확보 */
   #overlay .matchup-mascots{margin:0 auto 2px;}
@@ -5991,12 +5962,6 @@
   #boss-bar .bb-track{height:12px;margin-top:4px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden;}
   #boss-hp-fill{height:100%;width:100%;border-radius:999px;
     background:linear-gradient(90deg,#ff3b30,#ff9500);transition:width .45s ease;}
-  #combo-chip{position:absolute;top:8px;left:10px;z-index:8;padding:5px 11px;border-radius:999px;
-    background:rgba(4,22,58,.82);border:1.5px solid rgba(255,217,94,.8);
-    color:#ffe9a3;font-size:14px;font-weight:900;}
-  #combo-chip[hidden]{display:none !important;}
-  #combo-chip.fever{background:#ffc72c;color:#231a00;border-color:#fff3c4;}
-  .gauge-wrap.fever #gauge{box-shadow:0 0 0 2px #ffd95e,0 0 18px rgba(255,199,44,.75);}
   /* 보스 예고구·각성 (2026-12-17): 예고구는 보스바 자체가 알린다 */
   #boss-bar .bb-label span:first-child{min-width:0;overflow:hidden;
     text-overflow:ellipsis;white-space:nowrap;}
@@ -6543,14 +6508,16 @@
   /* 주자는 왼쪽 위 작은 표시만: 필드 위 이름표·노란 타원·점선
      다이아몬드는 투수를 가려 전부 없앤다. 안타 때 베이스를 도는
      주자 캐릭터만 작게 남기고 2루 지점은 투수 왼쪽으로 비킨다. */
+  /* 왼쪽 상단에는 몇 루인지만 작게: 이름·콤보·난이도·고스트 없음 */
   #runner-chip{position:absolute;top:8px;left:8px;z-index:6;
-    max-width:52%;padding:3px 9px;border-radius:999px;
-    background:rgba(2,11,36,.72);color:#ffe9a3;font-size:12.5px;
-    font-weight:900;line-height:1.35;white-space:nowrap;overflow:hidden;
-    text-overflow:ellipsis;pointer-events:none;}
+    padding:2px 7px;border-radius:999px;
+    background:rgba(2,11,36,.72);color:#ffe9a3;font-size:11.5px;
+    font-weight:900;line-height:1.3;white-space:nowrap;pointer-events:none;}
   #runner-chip[hidden]{display:none !important;}
-  #stage.call-on #runner-chip,#stage.banner-on #runner-chip{
+  #stage.call-on #runner-chip,#stage.banner-on #runner-chip,
+  #stage:has(#pitch-chip.show) #runner-chip{
     visibility:hidden !important;}
+  #boss-bar{top:38px;}
   #base-diamond,.runner-dest,.base-runner span{display:none !important;}
   .runner{width:44px;height:56px;margin:-50px 0 0 -22px;}
   .runner .p3d-aura,.base-runner .p3d-aura{display:none !important;}
@@ -6805,7 +6772,7 @@
         <li><b>선수단·시작 9명</b> 어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼 보유로 시작해요. 선수단에서 카드를 눌러 시작 9명에 넣고 빼며, 넣은 순서가 타순이에요. 보유한 선수만 고를 수 있고 안 뽑은 타팀 선수·전설은 잠금으로 보여요. 뽑은 타팀·전설 카드를 섞어 9명을 채우면 타선 전체로 그 구성 그대로 경기해요. 대표 선수를 고르면 그 선수가 첫 타자로 서고, 다음 타석부터는 시작 9명 타순대로 다음 선수가 쳐요. 주자는 베이스에 그대로 남아요.</li>
         <li><b>레벨</b> 경기 완료 40·승리 30·홈런 10·출석 20·미션 15 경험치를 받아요. 경험치 곡선은 무료로 공개된 고전 RPG 산식(레벨이 오를수록 다음 레벨까지 더 많은 경험치가 필요한 방식)을 참고했어요. 레벨이 오르면 레벨업 보상(코인, 5레벨마다 뽑기 티켓·강화 재료)과 칭호(루키→유망주→주전 선수→올스타→에이스→MVP→레전드)를 받고, 승리 코인 보너스가 5레벨마다 +1%(최대 +10%) 붙어요. 자세한 진행도는 내 정보에서 볼 수 있어요.</li>
         <li><b>주간 미션·업적·교환·방치</b> 내 정보에서 확인해요. 주간 미션은 월요일마다 초기화되고 완료하면 자동 지급돼요. 업적은 초기화 없이 누적 기록으로 달성해 눌러서 받아요. 교환 상점에서는 코인과 강화 재료를 서로 바꿀 수 있고, 자리를 비우면 시간당 코인 15개가 최대 12시간까지 쌓여 다시 들어올 때 자동 지급돼요.</li>
-        <li><b>스테이지·보스·콤보·이어하기</b> 로비 스테이지 도전 1~10단계, 갈수록 공이 빨라지고 루키→프로→레전드로 어려워져요. 5·10단계 보스는 에이스 체력을 안타·홈런으로 깎아요. 보스바에 약점 구종이 표시되고 약점을 치면 피해가 1 더 들어가요. 4구마다(각성 후 3구마다) 예고구가 와서 구종을 미리 알려주지만 공이 더 빠르고 게이지가 더 움직이며, 공략하면 피해·콤보가 1씩 더 붙어요. 체력이 절반 이하가 되면 각성해 공이 4% 빨라지고 변화구가 늘어요. 연속 출루 콤보 5부터 피버로 좋음·접촉 구간이 8% 넓어지고, 경기 종료 코인 보너스도 붙어요. 경기 도중 나가도 로비 이어하기로 그 이닝·점수부터 다시 시작할 수 있고, 결과에는 타이밍 판정 리포트도 나와요. 구조는 무료 배포 <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/44546b1d/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/Goo.java" target="_blank" rel="noopener noreferrer">Shattered Pixel Dungeon</a>(GPLv3)의 보스 예고·페이즈와 <a href="https://en.wikipedia.org/wiki/SuperTuxKart" target="_blank" rel="noopener noreferrer">SuperTuxKart</a>(GPLv3)의 니트로 가속 구조를 참고했어요. 그림·로고·문구는 복사하지 않았어요.</li>
+        <li><b>스테이지·보스·이어하기</b> 로비 스테이지 도전 1~10단계, 갈수록 공이 빨라지고 루키→프로→레전드로 어려워져요. 5·10단계 보스는 에이스 체력을 안타·홈런으로 깎아요. 보스바에 약점 구종이 표시되고 약점을 치면 피해가 1 더 들어가요. 4구마다(각성 후 3구마다) 예고구가 와서 구종을 미리 알려주지만 공이 더 빠르고 게이지가 더 움직이며, 공략하면 피해가 1 더 붙어요. 체력이 절반 이하가 되면 각성해 공이 4% 빨라지고 변화구가 늘어요. 경기 도중 나가도 로비 이어하기로 그 이닝·점수부터 다시 시작할 수 있고, 결과에는 타이밍 판정 리포트도 나와요. 구조는 무료 배포 <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/44546b1d/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/Goo.java" target="_blank" rel="noopener noreferrer">Shattered Pixel Dungeon</a>(GPLv3)의 보스 예고·페이즈와 <a href="https://en.wikipedia.org/wiki/SuperTuxKart" target="_blank" rel="noopener noreferrer">SuperTuxKart</a>(GPLv3)의 니트로 가속 구조를 참고했어요. 그림·로고·문구는 복사하지 않았어요.</li>
         <li><b>서약·타이밍 보정</b> 경기 준비에서 서약(빠른 공·좁은 존·변화구)을 고르면 그만큼 어려워지는 대신 승리 코인이 30% 더 붙어요. 스윙이 계속 빠르거나 늦으면 타이밍 보정이 최대 35ms까지 자동으로 맞춰지고, 설정에서 초기화할 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://en.wikipedia.org/wiki/Dungeon_Crawl_Stone_Soup" target="_blank" rel="noopener noreferrer">Dungeon Crawl Stone Soup</a>(GPL-2.0-or-later)의 conduct와 <a href="https://en.wikipedia.org/wiki/StepMania" target="_blank" rel="noopener noreferrer">StepMania</a>(MIT)의 타이밍 offset을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>도루·폭투·낫아웃·몸에 맞는 공·구종 셔플백</b> 새 타석 첫 공 전에 주자가 가끔 도루를 시도해요(성공하면 진루, 잡히면 아웃). 낮은 볼이 뒤로 빠지면 폭투로 주자가 한 베이스씩 가고, 삼진 공을 포수가 놓치면 낫아웃으로 1루 승부가 나며, 몸쪽 깊숙한 공은 몸에 맞는 공으로 출루해요. 같은 구종이 세 번 연속 오지는 않아요. 주자는 왼쪽 위에 작게만 표시해 투수를 가리지 않아요. 구조는 무료로 공개된 <a href="https://naftali.dev/projects/blipit-legends/" target="_blank" rel="noopener noreferrer">BlipIt Baseball Legends</a>의 감독 작전(도루 등)과 <a href="https://phaser.io/tutorials/game-mechanics" target="_blank" rel="noopener noreferrer">Phaser 게임 메커닉</a>의 셔플백(같은 결과 연속 방지)을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>승률</b> 프로(중상)는 강화·뽑기 카드가 없으면 10판 중 1판 정도, 운이 좋아야 이겨요. 카드·강화·세트·전설을 갖추면 승률이 30~40%까지 올라가요.</li>
@@ -7095,9 +7062,6 @@
       <button id="btn-skip-replay" type="button" hidden>건너뛰기 ▸</button>
       <div id="pitch-chip"></div>
       <div id="boss-bar" hidden aria-label="보스 에이스 체력"><div class="bb-label"><span id="boss-name">보스 에이스</span><span id="boss-hp-text"></span></div><div class="bb-track"><div id="boss-hp-fill"></div></div></div>
-      <div id="combo-chip" hidden aria-live="polite"></div>
-      <button id="diff-chip" class="mid-btn stage-diff-chip" type="button" aria-label="현재 난이도 프로(중상). 탭하면 난이도를 직접 바꿉니다. 이번 경기에서는 직접 바꾼 설정이 자동 변경보다 우선합니다.">프로(중상) ▾</button>
-      <div id="ghost-marker" aria-hidden="true"></div>
       <div id="call-strip" aria-live="assertive"></div>
       <div id="banner" aria-live="assertive">
         <div class="big display" id="banner-big"></div>
@@ -7173,7 +7137,6 @@
         </svg>
       </div>
       <div id="def-stamp" class="display" aria-hidden="true"></div>
-      <button id="diff-chip-def" class="mid-btn stage-diff-chip" type="button" aria-label="현재 난이도 프로(중상). 탭하면 난이도를 직접 바꿉니다. 이번 경기에서는 직접 바꾼 설정이 자동 변경보다 우선합니다.">프로(중상) ▾</button>
       <div id="drop-toast" aria-live="polite" aria-hidden="true">
         <div class="dt-big display" id="drop-big"> 획득!</div>
         <div class="dt-sub" id="drop-sub"></div>
@@ -8161,7 +8124,6 @@
     bossTelegraph:true, /* 보스 예고구 */
     bossWeak:true,      /* 보스 약점 구종 */
     bossPhase:true,     /* 보스 각성 페이즈 */
-    feverNitro:true,    /* 피버 구간 확대 */
     starting9:true,     /* 시작 9명 카드 구성 */
     pledge:true,        /* 경기 서약: 어렵게 이기면 코인 +30% */
     parkWind:true,      /* 구장 바람: 비거리에만 영향, 화면 표시 없음 */
@@ -8607,54 +8569,15 @@
     });
   }
   function renderDiffChip(){
-    var label = diffShort(difficulty) + (autoHigh ? " 자동" : "");
-    var chip = $("diff-chip"), chipDef = $("diff-chip-def");
-    if(chip){ chip.textContent = label + " ▾";
-      chip.classList.toggle("auto-high", autoHigh);
-      chip.setAttribute("aria-label", "현재 난이도 " + label +
-        ". 탭하면 난이도를 직접 바꿉니다. 이번 경기에서는 직접 바꾼 설정이 자동 변경보다 우선합니다."); }
-    if(chipDef){ chipDef.textContent = label + " ▾";
-      chipDef.classList.toggle("auto-high", autoHigh);
-      chipDef.setAttribute("aria-label", "현재 난이도 " + label +
-        ". 탭하면 난이도를 직접 바꿉니다. 이번 경기에서는 직접 바꾼 설정이 자동 변경보다 우선합니다."); }
+    /* 경기 중 난이도 변경 없음: 칩을 그리지 않는다 */
     var gw = document.querySelector(".gauge-wrap");
-    if(gw) gw.classList.toggle("auto-high", autoHigh);
+    if(gw) gw.classList.remove("auto-high");
     var dw = $("def-gauge-wrap");
-    if(dw) dw.classList.toggle("auto-high", autoHigh);
+    if(dw) dw.classList.remove("auto-high");
   }
-  /* 우리가 5점 이상 앞설 때만 난이도 상(레전드)으로 올리고, 점수 차가
-     줄면 직접 고른 난이도로 해제한다. 지고 있을 때는 올리지 않는다.
-     이미 상이거나 직접 바꿨으면 걸지 않는다. 안내는 판정 자막·음성을
-     덮지 않도록 pendingDiffNotice에 넣어 두고 다음 투구/수비 플레이/
-     이닝 전환 때 보여준다. */
-  function checkAutoDifficulty(){
-    if(derbyMode || manualDiffOverride) return false;
-    var lead = homeScore - awayScore;
-    if(autoHigh){
-      if(lead >= 5) return false;
-      autoHigh = false;
-      difficulty = userDifficulty;
-      pendingDiffNotice = {
-        text: "난이도 " + diffShort(difficulty) + "로 복귀! " +
-          homeScore + " : " + awayScore,
-        voice: "점수 차이가 줄어서 난이도를 " + diffShort(difficulty) +
-          "로 되돌립니다."
-      };
-      renderDiffChip();
-      return true;
-    }
-    if(lead < 5) return false; /* 앞설 때만 적용 */
-    if(difficulty === "legend") return false; // 이미 상 — 바꿀 것도, 알릴 것도 없다
-    autoHigh = true;
-    difficulty = "legend";
-    pendingDiffNotice = {
-      text: " 난이도 상으로 변경! " + homeScore + " : " + awayScore,
-      voice: "5점 이상 앞서서 난이도 상으로 변경합니다! " +
-        "투수 구속이 빨라지고 타이밍 창이 좁아집니다. 게이지도 더 빨리 움직입니다!"
-    };
-    renderDiffChip();
-    return true;
-  }
+  /* 난이도 변경 없음: 점수 차가 벌어져도 경기 중 난이도를
+     자동으로 바꾸지 않는다. 고른 난이도 그대로 끝까지 간다. */
+  function checkAutoDifficulty(){ return false; }
   function resetAutoDifficulty(){
     /* 직접 변경 차단은 이번 경기에만 적용한다. 다음 경기에서는
        5점 차 자동 상 변경이 다시 걸릴 수 있다(영구 차단 해제). */
@@ -8829,18 +8752,12 @@
   var pendingStartVoice = false; /* 수비-first 시작 음성을 수비 시작 음성과 한 큐로 잇는다 */
   var gameDropped = []; /* 이번 경기에서 획득한 아이템 이름 (결과·랭킹 기록 연결) */
 
-  var ghostDist = 0, collected = {}; // 고스트 최고 비거리·컬렉션 (이번 접속 동안)
+  var collected = {}; // 컬렉션 (이번 접속 동안)
   function equippedText(){
     var defs = equippedItemDefs();
     return defs.length
       ? defs.map(function(it){ return it.icon + " " + it.name + " " + it.effect; }).join(" · ")
       : "장착 아이템 없음";
-  }
-  function renderGhost(){
-    var g = $("ghost-marker"); if(!g) return;
-    if(ghostDist > 0){ g.textContent = " 고스트 " + ghostDist + "m";
-      g.style.left = Math.min(92, Math.max(8, ghostDist / 150 * 100)) + "%";
-      g.classList.add("show"); }
   }
   function renderCollection(){
     var row = $("collection-row"); if(!row) return;
@@ -10565,9 +10482,6 @@
         (batter().num === "★" ? "" : " " + numLabel(batter())) + "</b>" +
         "<span class='vs'>vs</span><b class='matchup-pitcher'>" +
         currentPitcher().name + "</b>";
-    var diffChip = $("diff-chip");
-    if(diffChip) diffChip.disabled =
-      state === "pitching" || state === "resolving";
     $("screen-game").classList.toggle("derby-on", derbyMode);
     $("screen-game").classList.toggle("lg-turn",
       half === "top" && state !== "hero" && state !== "result");
@@ -11132,10 +11046,10 @@
        · 파울 foulWin. 표시와 판정이 어긋나지 않는다. */
     var ddG = DIFF[difficulty];
     var goodWg = ddG.good * (0.88 + (batter().con - 60) / 150) *
-      (1 + enhanceStackBonus(batter().name) * 0.7) * feverFactor() *
+      (1 + enhanceStackBonus(batter().name) * 0.7) *
       (pledgeActive === "narrow" ? 0.85 : 1); /* 서약: 좋음 구간 -15% */
     var contactWg = ddG.contact * (0.9 + (batter().con - 60) / 200) *
-      (hasItem("cap") ? 1.05 : 1) * (hasItem("glove") ? 1.03 : 1) * (1 + enhanceStackBonus(batter().name)) * feverFactor();
+      (hasItem("cap") ? 1.05 : 1) * (hasItem("glove") ? 1.03 : 1) * (1 + enhanceStackBonus(batter().name));
     var pw = effPerfect / (2 * pitch.dur),
         gw = (effPerfect + goodWg) / (2 * pitch.dur),
         nw = (effPerfect + contactWg) / (2 * pitch.dur),
@@ -11480,10 +11394,10 @@
     var dd = DIFF[difficulty];
     var powerBonus = enhanceStackBonus(batter().name); /* 0~0.12 */
     /* 컨택: 좋음·접촉 창 폭. 선구: 존 밖 공을 파울로 커트하는 확률 */
-    var goodW = dd.good * (0.88 + (batter().con - 60) / 150) * (1 + powerBonus * 0.7) * feverFactor() *
+    var goodW = dd.good * (0.88 + (batter().con - 60) / 150) * (1 + powerBonus * 0.7) *
       (pledgeActive === "narrow" ? 0.85 : 1);
     var contactW = dd.contact * (0.9 + (batter().con - 60) / 200) *
-      (hasItem("cap") ? 1.05 : 1) * (hasItem("glove") ? 1.03 : 1) * (1 + powerBonus) * feverFactor(); // 전력 합산 최대 +12% · 피버 +8%
+      (hasItem("cap") ? 1.05 : 1) * (hasItem("glove") ? 1.03 : 1) * (1 + powerBonus); // 전력 합산 최대 +12%
     var chaseFoulP = Math.max(0.3, Math.min(0.9,
       dd.chaseFoul + (batter().eye - 75) * 0.004));
     /* 타이밍 창 -> 컨택 등급은 시뮬레이션 코어(SIM.classify)가 정하고,
@@ -12078,7 +11992,6 @@
       if(pitch.clutch){
         addStreak(" 클러치 안타!", "클러치 안타입니다!");
       }
-      if(dist > ghostDist){ ghostDist = dist; renderGhost(); }
       if(!collected[name]){ collected[name] = true; renderCollection(); }
       } else if(atBatEnd){
       hitStreak = 0;
@@ -13972,7 +13885,7 @@
     applyTeamUI();
     var cuEl = $("catcher-ump");
     if(cuEl) cuEl.style.setProperty("--cu-team", opp().uniform);
-    renderCollection(); renderGhost();
+    renderCollection();
     renderPitcher();
     renderBatter();
     showBatterCard();
@@ -14066,35 +13979,6 @@
   ["rookie","pro","legend"].forEach(function(k){
     $("diff-" + k).addEventListener("click", function(){ ensureAudio(); beep(740,.08,"triangle",.07); setDifficulty(k); });
   });
-  /* 경기 중 난이도 칩: 탭할 때마다 루키→프로(중상)→레전드(상) 순환.
-     직접 바꾸면 그 설정이 우선하고 자동 상 변경은 이번 경기에서 꺼진다. */
-  function cycleDifficulty(fromDefense){
-    if(gamePaused) return;
-    /* 투구·판정 중, 송구 게이지 중에는 칩 오터치로 난이도가
-       바뀌지 않게 막는다. 투구 사이·플레이 사이에만 바꿀 수 있다. */
-    if(fromDefense){
-      if(def && (def.phase === "press" || def.phase === "throwing")) return;
-    } else if(state === "pitching" || state === "resolving") return;
-    var order = ["rookie","pro","legend"];
-    var next = order[(order.indexOf(difficulty) + 1) % 3];
-    userDifficulty = next; difficulty = next;
-    try{ window.localStorage.setItem(DIFF_KEY, next); }catch(e){}
-    autoHigh = false; userDiffManual = true; manualDiffOverride = true; pendingDiffNotice = null;
-    if(pendingPitch){ pendingPitch = null; bossTelegraph = ""; renderComboBoss(); }
-    syncDiffButtons(); renderDiffChip();
-    ensureAudio(); beep(740,.08,"triangle",.07);
-    var text = "난이도 " + diffShort(next) + " 직접 변경";
-    if(fromDefense){
-      showDefCall(text);
-    } else {
-      showCallStrip(text, CALL_SUB_MS);
-    }
-    say("난이도를 " + diffShort(next) + "로 직접 변경했습니다. 이번 경기에서는 자동 변경보다 이 설정이 우선합니다.",
-      {priority:"high", rate:1.05});
-    renderScoreboard(); updateDefHUD();
-  }
-  $("diff-chip").addEventListener("click", function(e){ e.stopPropagation(); cycleDifficulty(false); });
-  $("diff-chip-def").addEventListener("click", function(e){ e.stopPropagation(); cycleDifficulty(true); });
   function stopStage(e){ e.stopPropagation(); }
   ["btn-skip-replay"].forEach(function(id){
     $(id).addEventListener("pointerdown", stopStage);
@@ -15480,11 +15364,6 @@
       var pledgeCoins = Math.round(120 * pmult * 0.3);
       coins += pledgeCoins;
       label = (label ? label + " · " : "") + "서약 성공 보너스 +" + pledgeCoins + "코인";
-    }
-    var comboCoins = (opts.maxCombo >= 3) ? Math.min(60, opts.maxCombo * 6) : 0;
-    if(comboCoins > 0){
-      coins += comboCoins;
-      label = (label ? label + " · " : "") + "최대 " + opts.maxCombo + "콤보 보너스";
     }
     if(coins > 0){
       var text = grantReward({coins:coins}, label);
@@ -19649,10 +19528,6 @@
     var i = (oppI === undefined ? oppIdx : oppI);
     return PITCH_TYPES[(i + n) % PITCH_TYPES.length].name;
   }
-  /* 피버 니트로(카트 레이싱 가속 구조): 콤보 5부터 구간 +8% */
-  function feverFactor(){
-    return featureOn("feverNitro") && combo >= 5 ? 1.08 : 1;
-  }
   function stageSpeedFactor(){
     var f = stageContext ? 1 + (stageContext - 1) * 0.015 : 1;
     if(bossPhase2()) f *= 1.04; /* 각성: 공 속도 +4% */
@@ -19782,16 +19657,7 @@
     renderStageEntry();
   }
   function renderComboBoss(){
-    var chip = $("combo-chip");
-    if(chip){
-      if(combo >= 2){
-        chip.hidden = false;
-        chip.textContent = (combo >= 5 ? "피버 " : "콤보 ") + combo;
-        chip.classList.toggle("fever", combo >= 5);
-      }else chip.hidden = true;
-    }
-    var wrap = document.querySelector(".gauge-wrap");
-    if(wrap) wrap.classList.toggle("fever", combo >= 5);
+    /* 콤보 표시 없음: 보스바만 그린다 */
     var bar = $("boss-bar");
     if(bar){
       if(bossMax > 0){
@@ -19817,7 +19683,6 @@
     return "<br />타이밍 판정 퍼펙트 <b>" + timingStats.perfect + "</b> · 좋음 <b>" +
       timingStats.good + "</b> · 접촉 <b>" + timingStats.contact + "</b> · 파울 <b>" +
       timingStats.foul + "</b> · 헛스윙 <b>" + timingStats.miss + "</b>" +
-      (maxCombo >= 2 ? " · 최대 콤보 <b>" + maxCombo + "</b>" : "") +
       "<br />평균 오차 <b>" + avgAbs + "ms</b> · " + tendency +
       (typeof resultExtraLine === "function" ? resultExtraLine() : "");
   }
@@ -20075,17 +19940,15 @@
     for(var j = 0; j < 3; j++) if(!bases[j]) next[j] = null;
     baseRunners = next;
   }
-  /* 주자는 왼쪽 위 작은 표시만: 필드에 세우면 2루 주자가 투수를
-     가린다. 이름표·타원·점선 없이 베이스와 이름만 한 줄로 둔다. */
+  /* 주자는 왼쪽 상단에 몇 루인지만 작게: 이름 없이 베이스만 둔다. */
   function updateRunnerChip(){
     var chip = $("runner-chip"); if(!chip) return;
     if(derbyMode || half !== "bottom" ||
        (!bases[0] && !bases[1] && !bases[2])){ chip.hidden = true; return; }
     var parts = [];
     for(var i = 0; i < 3; i++)
-      if(bases[i]) parts.push((i + 1) + "루" +
-        (baseRunners[i] ? " " + baseRunners[i] : ""));
-    var text = parts.join(" · ");
+      if(bases[i]) parts.push((i + 1) + "루");
+    var text = parts.join("·");
     if(chip.textContent !== text) chip.textContent = text;
     chip.hidden = false;
   }
