@@ -6834,7 +6834,6 @@
   .tier-chip[data-tier="2"] .tier-badge{background:linear-gradient(180deg,#ffd95e,#e8a400);color:#231a00;}
   .tier-chip[data-tier="3"] .tier-badge{background:linear-gradient(180deg,#9be8ff,#3a7bd5);color:#06263f;}
   .tier-chip b{font-size:19px;font-weight:900;white-space:nowrap;line-height:1.2;}
-  .tier-chip small{display:block;font-size:13px;font-weight:800;color:#ffd95e;line-height:1.25;}
   body[data-tab="match"] .tier-chip{min-height:50px;}
   @media (max-height:760px){.tier-chip{min-height:46px;}}
   /* 전환 중간 화면 금지: 이닝 오버레이 마스코트 크기 고정 +
@@ -7007,14 +7006,12 @@
       <div class="diff-select tier-only" aria-label="내 티어 난이도">
         <div id="my-tier" class="tier-chip" data-tier="0">
           <span class="tier-badge" id="my-tier-badge" aria-hidden="true">브</span>
-          <span><b id="my-tier-name">브론즈 티어</b><small id="my-tier-sub">5회 · 난이도 1/4</small></span>
+          <span><b id="my-tier-name">브론즈 티어</b></span>
         </div>
       </div>
       <div class="rep-card" id="rep-card" aria-label="대표 선수">
         <span class="lb-rep-portrait" id="prep-rep-portrait" aria-hidden="true"></span>
-        <span class="lb-rep-info"><b id="prep-rep-name">-</b>
-          <span class="rep-mode-static">시작 9명 타순대로</span>
-        </span>
+        <span class="lb-rep-info"><b id="prep-rep-name">-</b></span>
         <button id="btn-prep-rep" class="lb-rep-go" type="button" aria-haspopup="dialog" aria-label="대표 선수 바꾸기. 눌러서 선수를 바로 고릅니다">선수 바꾸기</button>
       </div>
       <button id="btn-start9" type="button" aria-label="시작 9명 구성 보기. 눌러서 선수단 카드로 고릅니다">
@@ -9069,7 +9066,6 @@
       chip.setAttribute("data-tier", t);
       $("my-tier-badge").textContent = TIER_NAMES[t].charAt(0);
       $("my-tier-name").textContent = TIER_NAMES[t] + " 티어";
-      $("my-tier-sub").textContent = "5회 · 난이도 " + (t + 1) + "/4";
     }
     if(!(typeof stageContext !== "undefined" && stageContext) &&
        !forcedDifficulty)
