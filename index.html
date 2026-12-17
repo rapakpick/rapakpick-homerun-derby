@@ -6152,7 +6152,8 @@
     transition-duration:.13s;}
   .blk-pitch-leg{transform-box:view-box;transform-origin:108px 152px;
     transition:transform .3s ease-in-out;}
-  #pitcher.windup .blk-pitch-leg{transform:rotate(-34deg) translateY(-4px);}
+  /* 다리 들기는 투수별 --leglift 값대로 (고정 -34도라 데이터가 죽어 있었다) */
+  #pitcher.windup .blk-pitch-leg{transform:rotate(clamp(-48deg,var(--leglift,-34deg),-30deg)) translateY(-4px);}
   #pitcher.throw .blk-pitch-leg{transform:rotate(10deg);
     transition-duration:.13s;}
   #pitcher-ball{display:none;}
@@ -7187,7 +7188,7 @@
       <summary><span class="gold" id="guide-stadium">대구 삼성라이온즈파크 안내</span></summary>
       <p class="hero-note" id="hero-note">대구 삼성라이온즈파크 · 좌우 99.5m · 중간 107m · 중앙 122.5m · 담장 높이 3.6m · 홈런이 잘 나오는 구장</p>
       <ul class="guide-list">
-        <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요. 투수는 당신의 습관(존 밖 추격·빠른 스윙·지켜보기)을 보고 다음 공 배합을 바꾸니, 한 가지 패턴만 반복하면 공략당해요. 타격 뒤에는 컨택 %가 나와요(90% 이상 퍼펙트). 경기장 선수는 얼굴·헬멧·팀 유니폼·등번호를 갖춘 캐릭터로 등장하고, 공 그림자와 타격 임팩트로 거리와 손맛을 살렸어요. 누른 시각 그대로 판정해 입력 지연만큼 억울하게 늦지 않아요.</li>
+        <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요. 투수는 당신의 습관(존 밖 추격·빠른 스윙·지켜보기)을 보고 다음 공 배합을 바꾸니, 한 가지 패턴만 반복하면 공략당해요. 투수는 4회 중간 투수, 5회 마무리로 교체돼요. 타격 뒤에는 컨택 %가 나와요(90% 이상 퍼펙트). 경기장 선수는 얼굴·헬멧·팀 유니폼·등번호를 갖춘 캐릭터로 등장하고, 공 그림자와 타격 임팩트로 거리와 손맛을 살렸어요. 누른 시각 그대로 판정해 입력 지연만큼 억울하게 늦지 않아요.</li>
         <li><b>물리 시스템</b> 투구 궤적은 회전량·회전축으로 계산해요. 커브는 늦게 뚝 떨어지고 슬라이더는 늦게 옆으로 휘며, 투구 뒤 휘어짐(cm)이 표시돼요. 타구 방향은 타이밍으로 정해져요. 빠르면 당겨치고 늦으면 밀어쳐요. 비거리는 타구속도·발사각·방향으로 계산해요. 공기역학 모델은 MIT 라이선스 무료 배포 <a href="https://pypi.org/project/pitchphys/0.2.0/" target="_blank" rel="noopener noreferrer">pitchphys</a>와 <a href="https://github.com/Abhisheksinha1506/five-inning-slugger" target="_blank" rel="noopener noreferrer">Five Inning Slugger</a>의 시뮬레이션 구조를 참고해 적용했어요.</li>
         <li><b>상대 공격</b> 자동으로 진행되고 결과만 보여줘요. 플레이는 타격만 해요.</li>
         <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
@@ -8177,7 +8178,8 @@
         skin:look.skin, hair:look.hair, style:look.style, beard:look.beard,
         build:look.build, height:look.height, glasses:look.glasses,
         legLift:look.legLift,
-        glove: pi % 2 ? team.uniform : team.color };
+        /* 글러브는 팀색이 아니라 가죽색 계열로, 투수마다 조금씩 다르게 */
+        glove: ["#8a5a2b","#6e4520","#a96f35","#5d3a1e","#7c4a24"][(ti * 2 + pi) % 5] };
     });
   });
   TEAMS.forEach(function(team){
@@ -11650,9 +11652,24 @@
     half = "bottom"; outs = 0; balls = 0; strikes = 0; inningStrikeouts = 0;
     formLevel = Math.round(formLevel * 0.7 * 1000) / 1000; /* 이닝이 바뀌면 폼이 가라앉는다 */
     var pitcherChanged = false;
-    if(pitcherIdx < opp().pitchers.length - 1 &&
-       (totalInnings === 5 && inning >= 4 && pitcherPitchCount >= 40)){
-      pitcherIdx++; pitcherPitchCount = 0; pitcherChanged = true; renderPitcher();
+    /* 투수 교체: 예전에는 4회 시작에 선발 투구수 40개 이상일 때만
+       한 번 바뀌어 중간·마무리가 평생 안 나왔다. 이제 3회까지
+       에이스(투구수 45개 넘으면 2선발), 4회 중간, 5회·연장 마무리로
+       돌린다. 에이스 스테이지(5·10단계)는 에이스 대결이라 완투한다. */
+    var aceStageDuel = typeof stageContext !== "undefined" &&
+      (stageContext === 5 || stageContext === 10);
+    var targetPitcherIdx = pitcherIdx;
+    if(!aceStageDuel){
+      if(inning >= totalInnings)
+        targetPitcherIdx = opp().pitchers.length - 1; /* 마지막 회 마무리 */
+      else if(inning === totalInnings - 1)
+        targetPitcherIdx = Math.max(pitcherIdx, pitcherIdx === 0 ? 2 : 3);
+      else if(inning >= 3 && pitcherPitchCount >= 45)
+        targetPitcherIdx = Math.max(pitcherIdx, 1);
+    }
+    if(targetPitcherIdx > pitcherIdx){
+      pitcherIdx = targetPitcherIdx; pitcherPitchCount = 0;
+      pitcherChanged = true; renderPitcher();
     }
     bases = [false,false,false]; baseRunners = [null,null,null];
     newBatter = true;
@@ -11663,7 +11680,11 @@
       : inning === totalInnings ? cheerText()+"! "+my().stand+"에서 응원이 울려 퍼집니다. " +
           (homeScore === awayScore ? "점수를 내면 끝내기 승리입니다." : "마지막 공격, 역전이 필요합니다.")
       : my().trait + ". " + my().full+"의 공격입니다.";
-    if(pitcherChanged) sub += " " + opp().name + " 투수는 " + currentPitcher().name + "로 교체됐습니다.";
+    /* 상대 투수 이름·역할은 음성만이 아니라 이닝 오버레이에도 보여준다
+       (예전에는 교체됐을 때만 화면에 나왔다) */
+    sub += " 상대 투수 " + currentPitcher().name + " · " +
+      currentPitcher().role +
+      (pitcherChanged ? "로 교체됐습니다." : "입니다.");
     /* 말 공격 시작 시점에도 5점차 자동 상향·해제를 다시 확인한다. */
     checkAutoDifficulty();
     var batNotice = pendingDiffNotice; pendingDiffNotice = null;
@@ -11728,15 +11749,22 @@
     var aceBreaking = /전설|에이스|마무리/.test(currentPitcher().role) ? 1.15 : 1;
     var weights = pool.map(function(t){
       var w = t.w * (t.name === "직구" ? 1 : aceBreaking);
+      /* 카운트 배합: 2스트라이크에서는 변화구 유인구를 늘리고
+         직구를 줄인다. 예전에는 pool 순서만 바꿔 가중치가 같아
+         실제로는 아무 변화가 없었다. */
+      if(strikes === 2 && balls < 3)
+        w *= t.name === "직구" ? 0.62 : 1.45;
       /* 적응: 빨리 휘두르면 느린 공, 늦으면 직구, 존 밖을 쫓으면
-         변화구, 스트라이크를 지켜보면 직구를 더 던진다(각 최대 +45%) */
-      if(adapt.early >= 2 && (t.name === "체인지업" || t.name === "커브"))
+         변화구, 스트라이크를 지켜보면 직구를 더 던진다(각 최대 +45%).
+         더비는 같은 공 순서 승부라 적응 AI를 끈다. */
+      var adaptOn = !derbyMode;
+      if(adaptOn && adapt.early >= 2 && (t.name === "체인지업" || t.name === "커브"))
         w *= 1 + Math.min(0.45, adapt.early * 0.12);
-      if(adapt.late >= 2 && t.name === "직구")
+      if(adaptOn && adapt.late >= 2 && t.name === "직구")
         w *= 1 + Math.min(0.4, adapt.late * 0.1);
-      if(adapt.chase >= 2 && t.name !== "직구")
+      if(adaptOn && adapt.chase >= 2 && t.name !== "직구")
         w *= 1 + Math.min(0.45, adapt.chase * 0.12);
-      if(adapt.takeStrike >= 2 && t.name === "직구")
+      if(adaptOn && adapt.takeStrike >= 2 && t.name === "직구")
         w *= 1 + Math.min(0.4, adapt.takeStrike * 0.1);
       /* 약점 복습(Anki 간격 반복 구조): 약한 구종을 조금 더 자주
          만나게 한다. 더비는 같은 조건 비교를 위해 제외한다. */
@@ -11747,19 +11775,18 @@
     var r = gameRandom() * total, type = pool[0];
     for(var i=0;i<pool.length;i++){ r -= weights[i]; if(r <= 0){ type = pool[i]; break; } }
     /* 커브 미등장 방지: 6구 연속 커브가 없으면 다음 공은 커브로
-       던진다. 커브 비중도 24%로 올렸다. */
-    if(sinceCurve >= 6) type = PITCH_TYPES[2];
-    /* 셔플백(Phaser 메커닉): 같은 구종이 세 번 연속 오지 않게,
-       세 번째는 남은 구종 중 비중이 가장 큰 것으로 바꾼다.
-       추가 난수를 쓰지 않아 데일리 더비 시드 순서는 그대로다. */
+       던진다. 단 3볼 카운트에서 커브를 강제하면 볼넷 직전 공이
+       예측되므로 그때는 강제하지 않는다. */
+    if(sinceCurve >= 6 && balls < 3) type = PITCH_TYPES[2];
+    /* 셔플백(Phaser 메커닉): 같은 구종이 세 번 연속 오지 않게 바꾼다.
+       대체 구종을 항상 비중 1위(직구)로 고정하면 세 번째 공이
+       예측되므로, 추가 난수 없이 투구수로 돌려 고른다(더비 시드 유지). */
     if(featureOn("pitchShuffleBag") && pitchTypeRun >= 2 &&
        type.name === lastPitchTypeName){
-      var alt = null, altW = -1;
-      for(var ai = 0; ai < pool.length; ai++){
-        if(pool[ai].name === lastPitchTypeName) continue;
-        if(weights[ai] > altW){ altW = weights[ai]; alt = pool[ai]; }
-      }
-      if(alt) type = alt;
+      var alts = [];
+      for(var ai = 0; ai < pool.length; ai++)
+        if(pool[ai].name !== lastPitchTypeName) alts.push(pool[ai]);
+      if(alts.length) type = alts[pitchCount % alts.length];
     }
     pitchTypeRun = type.name === lastPitchTypeName ? pitchTypeRun + 1 : 1;
     lastPitchTypeName = type.name;
@@ -11768,7 +11795,10 @@
        체인지업 104~120. 체인지업(최대 120)은 슬라이더(최소 124)와
        겹치지 않는다. 투수별 부분 구간 + 가끔 전체 범위. */
     var span = type.max - type.min, width = span * 0.78;
-    var hi = type.max - (pitcherIdx / 4) * (span - width), lo = hi - width;
+    /* 구간을 투수 순서대로 낮추면 마무리가 제일 느려져 직구 상한이
+       영원히 안 나온다. 구간은 모두 같고 차이는 투수별 직구 상한과
+       투수 개성(pitcherQuality)으로만 낸다. */
+    var hi = type.max, lo = hi - width;
     if(gameRandom() < 0.3){ lo = type.min; hi = type.max; }
     if(type.name === "직구"){ /* 투수별 상한 안에서만 뽑는다 (기교파는 낮게) */
       hi = Math.min(hi, pitcherFbCap());
@@ -11779,17 +11809,20 @@
     var strikeProb = (balls === 3 ? 0.78 : strikes === 2 ? 0.5 : 0.62) +
       /* 존 밖을 쫓는 타자에게는 유인구를, 지켜보는 타자에게는
          스트라이크를 더 던진다 */
-      (adapt.chase >= 2 ? -Math.min(0.12, adapt.chase * 0.03) : 0) +
-      (adapt.takeStrike >= 2 ? Math.min(0.1, adapt.takeStrike * 0.025) : 0) +
+      (!derbyMode && adapt.chase >= 2 ? -Math.min(0.12, adapt.chase * 0.03) : 0) +
+      (!derbyMode && adapt.takeStrike >= 2 ? Math.min(0.1, adapt.takeStrike * 0.025) : 0) +
       diffNow().strikeAdj + pitcherQuality() * 0.02 -
       Math.min(0.08, fatigueDrop() * 0.018);
     var isStrike = gameRandom() < strikeProb;
     var locX, locY;
-    if(isStrike){ locX = rand(-0.82, 0.82); locY = rand(-0.82, 0.82); }
+    /* 코스도 시드 난수로 뽑는다. 예전에는 코스만 Math.random이라
+       데일리 더비의 같은 공 순서가 코스에서 깨졌다. */
+    var lrnd = function(a, b){ return a + gameRandom() * (b - a); };
+    if(isStrike){ locX = lrnd(-0.82, 0.82); locY = lrnd(-0.82, 0.82); }
     else if(gameRandom() < 0.62){
-      locX = (gameRandom() < 0.5 ? -1 : 1) * rand(1.12, 1.65); locY = rand(-0.9, 0.9);
+      locX = (gameRandom() < 0.5 ? -1 : 1) * lrnd(1.12, 1.65); locY = lrnd(-0.9, 0.9);
     } else {
-      locX = rand(-0.9, 0.9); locY = (gameRandom() < 0.5 ? -1 : 1) * rand(1.12, 1.55);
+      locX = lrnd(-0.9, 0.9); locY = (gameRandom() < 0.5 ? -1 : 1) * lrnd(1.12, 1.55);
     }
     if(type.name === "직구") speed = Math.min(speed, pitcherFbCap());
     speed = clampSpeed(type, speed); /* 최종 확정: 어떤 보정 뒤에도 범위 안 */
@@ -12288,8 +12321,16 @@
     var pm = pitch.effPerfect || perfectMs();
     pitch.contactPct = SIM.contactPct(dt, diffNow().foulWin, pitch.locX, pitch.locY);
     pitch.quality = SIM.pitchQuality(pitch.locX, pitch.locY, pitch.isStrike);
+    /* 적응 카운터는 반대 행동을 하면 옅어진다. 예전에는 한 번 쌓이면
+       경기 끝까지 최대치라, 타자가 고쳐도 투수가 옛 습관만 노렸다. */
     if(chase) adapt.chase++;
-    if(dt < -70) adapt.early++; else if(dt > 70) adapt.late++;
+    if(dt < -70){ adapt.early++;
+      adapt.late = Math.max(0, adapt.late - 0.5); }
+    else if(dt > 70){ adapt.late++;
+      adapt.early = Math.max(0, adapt.early - 0.5); }
+    else { adapt.early = Math.max(0, adapt.early - 0.5);
+           adapt.late = Math.max(0, adapt.late - 0.5); }
+    adapt.takeStrike = Math.max(0, adapt.takeStrike - 0.5); /* 휘두르면 지켜보기 습관 감소 */
     /* 퍼펙트라도 무조건 홈런은 아니다: 파워·구종·구속·코스에 따라
        홈런 확률을 나누고 나머지는 2루타·안타·뜬공·땅볼로 분산한다 */
     function perfectOutcome(){
@@ -12415,6 +12456,7 @@
   }
   function takePitch(){
     if(pitch.isStrike) adapt.takeStrike++;
+    else adapt.chase = Math.max(0, adapt.chase - 0.5); /* 볼을 골라내면 추격 습관 감소 */
     if(typeof recordPitchReview === "function")
       recordPitchReview(pitch.type.name, pitch.isStrike ? "miss" : "seen");
     /* 몸에 맞는 공: 몸쪽 깊숙이 들어온 공을 지켜보면 가끔 맞고
