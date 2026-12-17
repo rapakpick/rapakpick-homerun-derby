@@ -6856,8 +6856,9 @@
   #hr-cutscene.show,#dugout-cut.show{visibility:visible;transition:opacity .15s ease;}
 
   /* ===== 5티어 · 연승 도파민 (2026-12-17) =====
-     티어 5개(브론즈·실버·골드·플래티넘·다이아), 전체 랭킹 TOP 30을
-     다이아몬드 배분 3·7·10·7·3으로 나눈다. 연승은 불꽃 알약으로
+     티어 5개(브론즈·실버·골드·플래티넘·다이아), 전체 랭킹 TOP 30은
+     상위 티어를 넉넉하게 나눈다(배분 띠는 화면에 보여주지 않는다).
+     연승은 불꽃 알약으로
      로비·경기 준비·경기 중·결과에 뜨고, 연승·레벨이 오를수록
      다음 경기가 어려워진다. */
   .tier-chip[data-tier="3"] .tier-badge{background:linear-gradient(180deg,#b8ffe9,#2fbfa5);color:#04382e;}
@@ -6908,21 +6909,7 @@
   #result-streak.broken svg{filter:grayscale(.85);animation:none;}
   @keyframes streakPop{0%{transform:scale(.55);opacity:0;}
     60%{transform:scale(1.12);opacity:1;}100%{transform:scale(1);}}
-  /* 랭킹 티어 배분 띠: 3·7·10·7·3 다이아몬드 모양 */
-  .tier-dist{display:flex;align-items:center;gap:4px;margin:10px 0 4px;}
-  .tier-dist .td{flex:var(--n) 1 0;min-width:0;display:flex;flex-direction:column;
-    align-items:center;justify-content:center;border-radius:10px;color:#fff;
-    font-weight:900;line-height:1.2;padding:3px 1px;overflow:hidden;}
-  .tier-dist .td b{font-size:12px;white-space:nowrap;}
-  .tier-dist .td.t4 b,.tier-dist .td.t0 b{font-size:10.5px;}
-  .tier-dist .td span{font-size:11px;opacity:.92;white-space:nowrap;}
-  .tier-dist .td.t4{height:34px;background:linear-gradient(180deg,#7fd4ff,#2563c9);}
-  .tier-dist .td.t3{height:48px;background:linear-gradient(180deg,#5fe3c8,#0f9b82);}
-  .tier-dist .td.t2{height:62px;background:linear-gradient(180deg,#ffd95e,#d9930d);color:#231a00;}
-  .tier-dist .td.t1{height:48px;background:linear-gradient(180deg,#eef4ff,#8fa8c8);color:#16294d;}
-  .tier-dist .td.t0{height:34px;background:linear-gradient(180deg,#e8a86b,#a55a24);}
-  .tier-dist-note{margin:2px 0 8px;text-align:center;font-size:12.5px;
-    font-weight:900;color:#bcd7ff;}
+  /* 랭킹 티어 배지는 각 줄에만 붙인다(배분 띠·배분 숫자는 안 보여준다) */
   .s-tier{display:inline-block;padding:2px 9px;border-radius:999px;
     font-size:12px;font-weight:900;line-height:1.35;white-space:nowrap;}
   .s-tier.t4{color:#dff4ff;background:rgba(37,99,201,.55);border:1px solid #7fd4ff;}
@@ -6934,7 +6921,6 @@
   .league-tiers{grid-template-columns:repeat(5,minmax(0,1fr));}
   .league-tier{font-size:11px;padding:6px 1px;}
   @media (max-width:380px){
-    .tier-dist .td b{font-size:10.5px;}
     .tier-chip b{font-size:17px;}
     #result-streak .rs-big{font-size:25px;}
     #result-streak svg{width:30px;height:30px;}}
@@ -7200,7 +7186,7 @@
         <li><b>스테이지·이어하기</b> 로비 스테이지 도전 1~10단계, 갈수록 공이 빨라지고 어려워져요. 5·10단계는 강한 상대 에이스와 일반 타격 대결로 승부하고, 점수로 이기면 클리어예요. 첫 클리어와 별이 늘 때만 스테이지 코인이 붙어요. 경기 도중 나가도 로비 이어하기로 그 이닝·점수부터 다시 시작할 수 있고, 결과에는 타이밍 판정 리포트도 나와요. 구조는 무료 배포 <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/44546b1d/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/Goo.java" target="_blank" rel="noopener noreferrer">Shattered Pixel Dungeon</a>(GPLv3)의 단계 진행과 <a href="https://en.wikipedia.org/wiki/SuperTuxKart" target="_blank" rel="noopener noreferrer">SuperTuxKart</a>(GPLv3)의 니트로 가속 구조를 참고했어요. 그림·로고·문구는 복사하지 않았어요.</li>
         <li><b>타이밍 보정</b> 스윙이 계속 빠르거나 늦으면 타이밍 보정이 최대 35ms까지 자동으로 맞춰지고, 설정에서 초기화할 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://en.wikipedia.org/wiki/StepMania" target="_blank" rel="noopener noreferrer">StepMania</a>(MIT)의 타이밍 offset을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>도루·폭투·낫아웃·몸에 맞는 공·구종 셔플백</b> 새 타석 첫 공 전에 주자가 가끔 도루를 시도해요(성공하면 진루, 잡히면 아웃). 낮은 볼이 뒤로 빠지면 폭투로 주자가 한 베이스씩 가고, 삼진 공을 포수가 놓치면 낫아웃으로 1루 승부가 나며, 몸쪽 깊숙한 공은 몸에 맞는 공으로 출루해요. 같은 구종이 세 번 연속 오지는 않아요. 주자는 스코어보드 회 표시 옆에 작게 표시해 투수를 가리지 않아요. 구조는 무료로 공개된 <a href="https://naftali.dev/projects/blipit-legends/" target="_blank" rel="noopener noreferrer">BlipIt Baseball Legends</a>의 감독 작전(도루 등)과 <a href="https://phaser.io/tutorials/game-mechanics" target="_blank" rel="noopener noreferrer">Phaser 게임 메커닉</a>의 셔플백(같은 결과 연속 방지)을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
-        <li><b>승률·밸런스</b> 난이도는 내 티어 5개(브론즈→실버→골드→플래티넘→다이아)만 적용돼요. 전체 랭킹 TOP 30은 다이아 3명·플래티넘 7명·골드 10명·실버 7명·브론즈 3명으로 나뉘어요. 티어가 오를수록 공이 빨라지고 타이밍 창이 좁아져요. 실버부터는 강화·뽑기 카드가 없으면 승률 14~18% 정도라 운이 좋아야 이기고, 카드·강화·세트·전설을 갖추면 30~40%까지 올라가요. 다이아는 전력을 갖춰도 10~20%예요. 연승이 쌓일수록·레벨이 오를수록·티어가 높을수록 다음 경기 공이 빨라지고 타이밍 창이 좁아져 티어 유지가 어려워지고, 계속 지면 반대로 조금 풀리는 밸런스가 걸려요(상한이 있어요). 연승 보너스와 3·5·7·10연승 마일스톤 보상이 함께 커져요. 경기 중에는 타석 결과로 폼이 조금씩 오르내려요. 출루가 이어지면 공이 조금 빨라지고 타이밍 창이 좁아지며, 아웃이 이어지면 반대로 조금 풀리고, 이닝이 바뀌면 폼은 0쪽으로 가라앉아요. 구조는 무료 배포 게임의 동적 난이도 조절·러버밴딩(<a href="https://github.com/zynocode/openboard-arcade/blob/HEAD/README.md" target="_blank" rel="noopener noreferrer">OpenBoard Arcade</a>, MIT)과 타 게임의 동적 난이도(<a href="https://www.gamepur.com/guides/what-is-dynamic-difficulty-in-mlb-the-show-22-and-should-you-turn-it-on" target="_blank" rel="noopener noreferrer">MLB The Show</a>의 출루하면 어려워지고 막히면 풀리는 방식, <a href="https://sortie-launcher.github.io/sortie-zines/field-notes-010/resident-evil-4-thermostat/" target="_blank" rel="noopener noreferrer">바이오하자드 4</a>의 숨은 랭크가 높을수록 빨리 떨어지는 방식)를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
+        <li><b>승률·밸런스</b> 난이도는 내 티어 5개(브론즈→실버→골드→플래티넘→다이아)만 적용돼요. 전체 랭킹 TOP 30은 순위에 따라 다이아부터 브론즈까지 티어가 나뉘고, 상위 티어 자리를 넉넉하게 줘요. 티어가 오를수록 공이 빨라지고 타이밍 창이 좁아져요. 실버부터는 강화·뽑기 카드가 없으면 승률 14~18% 정도라 운이 좋아야 이기고, 카드·강화·세트·전설을 갖추면 30~40%까지 올라가요. 다이아는 전력을 갖춰도 10~20%예요. 연승이 쌓일수록·레벨이 오를수록·티어가 높을수록 다음 경기 공이 빨라지고 타이밍 창이 좁아져 티어 유지가 어려워지고, 계속 지면 반대로 조금 풀리는 밸런스가 걸려요(상한이 있어요). 연승 보너스와 3·5·7·10연승 마일스톤 보상이 함께 커져요. 경기 중에는 타석 결과로 폼이 조금씩 오르내려요. 출루가 이어지면 공이 조금 빨라지고 타이밍 창이 좁아지며, 아웃이 이어지면 반대로 조금 풀리고, 이닝이 바뀌면 폼은 0쪽으로 가라앉아요. 구조는 무료 배포 게임의 동적 난이도 조절·러버밴딩(<a href="https://github.com/zynocode/openboard-arcade/blob/HEAD/README.md" target="_blank" rel="noopener noreferrer">OpenBoard Arcade</a>, MIT)과 타 게임의 동적 난이도(<a href="https://www.gamepur.com/guides/what-is-dynamic-difficulty-in-mlb-the-show-22-and-should-you-turn-it-on" target="_blank" rel="noopener noreferrer">MLB The Show</a>의 출루하면 어려워지고 막히면 풀리는 방식, <a href="https://sortie-launcher.github.io/sortie-zines/field-notes-010/resident-evil-4-thermostat/" target="_blank" rel="noopener noreferrer">바이오하자드 4</a>의 숨은 랭크가 높을수록 빨리 떨어지는 방식)를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>등급 기준</b> 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설 카드만이에요. 현역 선수는 A가 최고 등급이에요.</li>
         <li><b>편의 기능</b> 경기 중 화면이 꺼지지 않게 막고, 진동은 설정에서 끄고 켤 수 있어요. 내 정보 설정에서 기록 백업 코드를 복사해 다른 기기로 옮길 수 있고(로그인 정보는 빠집니다), 결과 화면에서는 QR이 찍힌 인스타그램용 결과 카드 이미지를 저장할 수 있고, 기록 공유 링크를 받은 친구는 내 점수 깨기 도전으로 바로 들어와요. 설정에서 QR 포스터도 저장할 수 있고, 채널별 홍보 링크와 홍보 문구도 복사할 수 있어요. 결과 카드는 저장 없이 바로 공유할 수도 있어요. 설정에서는 인스타 스토리·유튜브 쇼츠용 세로 포스터와 매일 바뀌는 오늘의 매치업 도전 문구도 만들 수 있고, 홈 화면에 추가한 아이콘에는 받을 보상이 있을 때 숫자 배지가 떠요. 카카오톡 안에서 열면 외부 브라우저로 여는 안내가 떠요. 게임패드를 연결하면 A 버튼으로 스윙, Start로 일시정지해요.</li>
         <li><b>접근성·효과·약점 복습</b> 설정에서 고대비·큰 자막(색약 배합 게이지·흰 테두리·큰 판정 자막)과 효과 줄이기(컨페티·불꽃·흐림 효과를 꺼 배터리 절약)를 켤 수 있어요. 약점 복습은 구종별 헛스윙·지켜본 스트라이크를 세어, 10구 이상에서 약한 구종이 있으면 설정에 표시하고 다음 경기부터 그 구종이 조금 더 자주 나와요. 구조는 다운로드 가능한 무료 배포 <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴, <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 그래픽·효과 설정, <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 간격 반복을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
@@ -18300,31 +18286,23 @@
       user_id:serverUserId || (b && b.user_id) || "", at:Date.now()}));
     }catch(e){}
   }
-  /* 전체 랭킹 티어: TOP 30을 다이아몬드 배분 3·7·10·7·3으로 나눈다.
-     다이아 1~3위 · 플래티넘 4~10위 · 골드 11~20위 · 실버 21~27위 ·
-     브론즈 28~30위. 티어 경계 바로 아래 사람이 바짝 붙어 있어
-     유지하려면 계속 이겨야 한다. */
+  /* 전체 랭킹 티어: TOP 30 자체가 상위권이라 상위 티어를 넉넉하게 준다.
+     다이아 1~5위 · 플래티넘 6~15위 · 골드 16~24위 · 실버 25~28위 ·
+     브론즈 29~30위(5·10·9·4·2). 절반이 플래티넘 이상, 24위까지 골드
+     이상이다. 배분 띠와 배분 숫자는 화면에 보여주지 않고 각 줄의
+     티어 배지만 보여준다. */
   var RANK_TIER_BANDS = [
-    {tier:4, name:"다이아", from:1, to:3},
-    {tier:3, name:"플래티넘", from:4, to:10},
-    {tier:2, name:"골드", from:11, to:20},
-    {tier:1, name:"실버", from:21, to:27},
-    {tier:0, name:"브론즈", from:28, to:30}];
+    {tier:4, name:"다이아", from:1, to:5},
+    {tier:3, name:"플래티넘", from:6, to:15},
+    {tier:2, name:"골드", from:16, to:24},
+    {tier:1, name:"실버", from:25, to:28},
+    {tier:0, name:"브론즈", from:29, to:30}];
   function rankTierOf(rank){
     if(!rank || rank < 1 || rank > 30) return null;
     for(var i=0;i<RANK_TIER_BANDS.length;i++)
       if(rank >= RANK_TIER_BANDS[i].from && rank <= RANK_TIER_BANDS[i].to)
         return RANK_TIER_BANDS[i];
     return null;
-  }
-  function rankTierDistHTML(){
-    return "<div class='tier-dist' aria-label='티어 배분 다이아 3명 플래티넘 7명 골드 10명 실버 7명 브론즈 3명'>" +
-      RANK_TIER_BANDS.map(function(b){
-        var n = b.to - b.from + 1;
-        return "<span class='td t" + b.tier + "' style='--n:" + n + "'><b>" +
-          b.name + "</b><span>" + n + "명</span></span>";
-      }).join("") + "</div>" +
-      "<p class='tier-dist-note'>TOP 30 티어 배분 3 · 7 · 10 · 7 · 3</p>";
   }
   function renderServerTop(rows, note){
     if(Array.isArray(rows)){
@@ -18371,8 +18349,7 @@
         return [r.nickname || "", r.score || 0, r.mode || ""].join("|");
       });
       var rankNo = 0, prevScore = null;
-      html = rankTierDistHTML() +
-        "<ol class='server-top-list'>" + rows.map(function(r, i){
+      html = "<ol class='server-top-list'>" + rows.map(function(r, i){
         var score = Math.max(0, Math.round(Number(r.score) || 0));
         /* 동점은 같은 순위(1·2·2·4). 내 순위 계산(score 초과 개수)과 맞춘다. */
         if(prevScore === null || score !== prevScore){
@@ -18386,11 +18363,11 @@
         var medal = rankNo === 1 ? "<span class='s-medal gold'>★ 전설</span>" :
           rankNo === 2 ? "<span class='s-medal silver'>★ 에이스</span>" :
           rankNo === 3 ? "<span class='s-medal bronze'>★ 스타</span>" : "";
-        /* 티어는 배분 인원수(3·7·10·7·3) 그대로 자리 순서로 가른다 */
+        /* 티어는 자리 순서로 가른다(넉넉한 상위 티어, 배분은 안 보여준다) */
         var band = rankTierOf(i + 1);
         var tierBadge = band
           ? "<span class='s-tier t" + band.tier + "'>" + band.name + " 티어</span>" : "";
-        var isCut = i > 0 && [3,10,20,27].indexOf(i) >= 0;
+        var isCut = i > 0 && [5,15,24,28].indexOf(i) >= 0;
         return "<li class='top" + rankNo + (isNew ? " is-new" : "") +
           (isMe ? " is-me" : "") + (isCut ? " tier-cut" : "") +
           "'><span class='s-rank'>" + rankNo + "위</span>" +
