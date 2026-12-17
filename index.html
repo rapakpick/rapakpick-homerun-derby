@@ -3052,7 +3052,7 @@
     color:#bcd7ff;line-height:1.45;word-break:keep-all;}
   #btn-google-login{flex:none;min-height:44px;border-radius:12px;padding:8px 13px;
     border:1.5px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);
-    color:#d7e6ff;font-size:14px;font-weight:900;cursor:default;}
+    color:#d7e6ff;font-size:14px;font-weight:900;cursor:pointer;}
   #btn-google-login:disabled{opacity:.55;}
 
   /* 보상·뽑기: 첫 화면 버튼 하나로 접어 두는 패널 */
@@ -3108,6 +3108,91 @@
   #result-reward{margin:6px 0 0;font-size:15px;font-weight:900;color:#7df0b2;
     line-height:1.55;word-break:keep-all;text-align:center;}
   #result-reward:empty{display:none;}
+
+  /* ===== 자체 검증 수정 (2026-12-17): 하단 안전 여백 =====
+     사용자 화면(837x2047 세로 긴 화면, 위에 Muse 가입하기 바가 있어
+     실제 보이는 높이가 그만큼 줄어든 조건)에서 타격하기·수비하기 바와
+     경기 화면 스윙 버튼이 화면 끝에 붙거나 잘리지 않게, 하단 오프셋을
+     8px에서 18px + 안전영역(호스트 하단 바 여백 포함)으로 늘린다.
+     경기 화면은 stage가 flex로 줄어 스코어보드·게이지·스윙이 한 화면에
+     그대로 들어오고, 첫 화면은 아래 패널이 바에 가리지 않게 문서 끝
+     여백과 앵커 스크롤 여백도 같은 만큼 늘린다. */
+  .play-start{bottom:calc(18px +
+    max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  #screen-hero{padding-bottom:calc(132px +
+    max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  html{scroll-padding-bottom:calc(132px +
+    max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  #screen-hero .panel{scroll-margin-bottom:calc(132px +
+    max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  #screen-game,#screen-defense{padding-bottom:calc(18px +
+    max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
+  /* 가입하기 바만큼 보이는 높이가 줄어든 세로 화면에서도 첫 화면
+     본문이 하단 바 위에 한 화면으로 들어오게 간격만 압축한다.
+     터치 타깃 44px와 보조 글자 14px 하한은 그대로 지킨다. */
+  @media (max-height:1080px){
+    #screen-hero{padding-top:8px;}
+    .hero-top{gap:3px;}
+    .versus-card{padding:5px 10px;}
+    .credit-text,.credit-link{min-height:44px;}
+    .team-pick-label{line-height:1.2;margin:0;}
+    .opp-select{gap:4px;}
+    .item-box{padding:5px 7px 6px;}
+    .item-row{margin-top:4px;}
+    .sound-note{line-height:1.3;}
+  }
+  /* 로비 로그인 카드: 첫 화면 위쪽에 작게. 로그인하면 한 줄로 접힌다.
+     타격하기·수비하기 하단 고정 바는 그대로 크게 유지한다. */
+  .lobby-login{width:100%;border:1.5px solid rgba(255,199,44,.55);
+    background:rgba(2,11,36,.72);border-radius:16px;padding:8px;
+    box-shadow:0 10px 28px rgba(0,0,0,.4);}
+  .lobby-login-row{display:flex;align-items:center;gap:8px;}
+  .lobby-login-row.sub{margin-top:8px;}
+  #lobby-nick{flex:1 1 auto;min-width:0;min-height:44px;border-radius:12px;
+    border:1.5px solid rgba(255,255,255,.4);background:rgba(2,11,36,.8);
+    color:#fff;font-size:16px;font-weight:800;padding:9px 12px;}
+  #lobby-nick::placeholder{color:#9db9e8;font-weight:700;}
+  #btn-lobby-guest{flex:none;min-height:44px;border:0;border-radius:12px;
+    padding:9px 15px;font-size:15px;font-weight:900;color:#231a00;cursor:pointer;
+    background:linear-gradient(180deg,#ffd95e,var(--gold) 55%,var(--gold-deep));
+    box-shadow:0 4px 0 #9a6b00;touch-action:manipulation;}
+  #btn-lobby-guest:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6b00;}
+  #btn-lobby-google{flex:none;min-height:44px;border:0;border-radius:12px;
+    padding:9px 13px;font-size:14px;font-weight:900;color:#1f1f1f;cursor:pointer;
+    background:#fff;display:inline-flex;align-items:center;gap:7px;
+    touch-action:manipulation;}
+  #btn-lobby-google svg{width:18px;height:18px;flex:none;}
+  .lobby-login-msg{flex:1 1 auto;min-width:0;margin:0;font-size:14px;
+    font-weight:800;color:#bcd7ff;line-height:1.4;word-break:keep-all;}
+  .lobby-login-msg.warn{color:#ffe9a3;}
+  .lobby-login-done{display:flex;align-items:center;gap:8px;min-height:44px;}
+  .lobby-login-done p{flex:1 1 auto;min-width:0;margin:0;font-size:15px;
+    font-weight:800;color:#d7e6ff;line-height:1.4;word-break:keep-all;}
+  .lobby-login-done b{color:#fff;font-size:16px;}
+  .lobby-login-state{color:#7df0b2;font-weight:900;white-space:nowrap;}
+  #btn-lobby-logout{flex:none;min-height:44px;border-radius:12px;padding:8px 14px;
+    border:1.5px solid rgba(255,255,255,.45);background:rgba(255,255,255,.08);
+    color:#eaf2ff;font-size:14px;font-weight:900;cursor:pointer;
+    touch-action:manipulation;}
+  .lobby-login button:disabled,.lobby-login input:disabled{opacity:.5;cursor:default;}
+  @media (max-height:920px){
+    /* 로그인 카드가 들어간 만큼 짧은 화면에서는 소리 안내만 접어
+       첫 화면 본문이 하단 바 위에 들어오게 한다. */
+    .sound-note{display:none;}
+    #screen-hero .season-map{display:none !important;}
+  }
+  @media (max-height:880px){
+    .hero-top{gap:1px;}
+    .versus-card{padding:4px 10px;gap:2px;}
+    .logo-badge{width:36px;height:36px;font-size:20px;}
+    .versus-team .vt-name{font-size:23px;line-height:1.15;}
+    .item-btn{min-height:44px;padding:3px 2px;}
+    .item-btn .it-icon{display:inline;font-size:16px;margin-right:2px;}
+    .item-btn .it-name{display:inline;}
+    .mode-btn,.diff-btn{padding:3px 2px;}
+    .hero-tools button{padding:6px 2px;}
+    .play-start-btn{min-height:64px;}
+  }
 </style>
 </head>
 <body>
@@ -3123,6 +3208,25 @@
           <div class="logo-sub" id="logo-sub">대구 삼성라이온즈파크 · 삼성 vs LG</div>
         </div>
         <span class="live-chip" id="live-chip">대구 · 홈경기</span>
+      </div>
+      <div class="lobby-login" id="lobby-login" aria-label="로그인">
+        <div id="lobby-login-form">
+          <div class="lobby-login-row">
+            <input id="lobby-nick" type="text" maxlength="12" autocomplete="off"
+              placeholder="닉네임 입력" aria-label="닉네임 입력" />
+            <button id="btn-lobby-guest" type="button">게스트로 시작</button>
+          </div>
+          <div class="lobby-login-row sub">
+            <button id="btn-lobby-google" type="button" aria-label="Google로 로그인">
+              <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
+              Google로 로그인</button>
+            <p class="lobby-login-msg" id="lobby-login-msg" aria-live="polite">로그인 없이 플레이 가능 · 랭킹 등록은 닉네임 필요</p>
+          </div>
+        </div>
+        <div class="lobby-login-done" id="lobby-login-done" hidden>
+          <p><b id="lobby-login-name"></b> 님 · <span class="lobby-login-state" id="lobby-login-state">게스트 로그인됨</span></p>
+          <button id="btn-lobby-logout" type="button">로그아웃</button>
+        </div>
       </div>
       <div class="versus-card" aria-label="오늘의 경기">
         <div class="versus-row">
@@ -3310,6 +3414,7 @@
       <div id="rank-hero"></div>
       <p class="note-session">랭킹은 이번 접속 동안만 유지되고, 시즌 기록은 이 기기에 저장돼 다음 접속에도 이어집니다.</p>
       <p class="server-today" id="server-today-hero">오늘 플레이 중</p>
+      <p class="server-status">랭킹 등록은 닉네임이 필요해요. 첫 화면에서 닉네임을 입력하고 게스트로 시작하면 닉네임이 저장돼요.</p>
       <div class="server-top-title">전체 랭킹 TOP 10</div>
       <div id="server-top-hero"><p class="server-empty">전체 랭킹을 불러오는 중이에요…</p></div>
       <p class="server-my-rank" id="server-my-rank-hero">내 순위 · 경기 기록을 등록하면 전체 순위가 표시돼요</p>
@@ -3626,12 +3731,12 @@
       <p class="server-today" id="server-today">오늘 플레이 중</p>
       <div class="server-auth-row">
         <p class="server-auth-status" id="server-auth-status">게스트로 바로 플레이할 수 있어요</p>
-        <button id="btn-google-login" type="button" disabled
-          aria-label="Google 로그인 준비 중">Google 로그인 (준비 중)</button>
+        <button id="btn-google-login" type="button"
+          aria-label="Google로 로그인">Google로 로그인</button>
       </div>
       <div class="server-nick-row">
         <input id="server-nick" type="text" maxlength="12" autocomplete="off"
-          placeholder="닉네임 (선택, 비우면 익명)" aria-label="서버 랭킹 닉네임 (선택, 비우면 익명)" />
+          placeholder="닉네임 (랭킹 등록에 필요)" aria-label="서버 랭킹 닉네임 (랭킹 등록에 필요)" />
         <button id="btn-server-register" type="button" disabled>서버 랭킹 등록</button>
       </div>
       <p class="server-status" id="server-status" aria-live="polite">경기가 끝나면 이 기록을 서버 랭킹에 등록할 수 있어요.</p>
@@ -9885,47 +9990,115 @@
     firebaseApiKey: "",   /* 공개용 웹 API 키만 */
     firebaseProjectId: "",
     profilesEnabled: false, /* profiles 표가 만들어지기 전에는 기기 기록이 기준 */
-    googleOAuthEnabled: false /* 구글 로그인은 나중에: 켜기 전에는 준비 중 안내만 */
+    googleOAuthEnabled: false, /* 구글 OAuth 설정 전: 켜기 전에는 준비 중 안내만.
+       Supabase 대시보드에서 Google provider와 Redirect URL을 설정한 뒤
+       true로 바꾸면 아래 authorize 주소로 이동해 로그인한다. */
+    googleRedirectTo: "" /* OAuth 후 돌아올 주소. 비우면 Supabase Site URL 사용 */
   };
   var serverVisitCounted = false, serverRegistering = false;
   var serverRegisteredId = null;
-  /* 게스트 먼저: 로그인 없이 바로 플레이하고, Supabase가 연결되면
-     익명 게스트 로그인(signInAnonymously)으로 랭킹 등록 권한을 얻는다.
+  /* 로비 로그인: 로그인 없이 바로 플레이할 수 있고, 로비에서 닉네임을
+     입력하고 '게스트로 시작'을 누르면 Supabase 익명 로그인
+     (signInAnonymously)으로 게스트 계정을 만들어 닉네임을 저장한다.
      인스타그램 인앱 브라우저에서도 리다이렉트 없이 게스트가 기본이다.
-     게스트 세션 토큰은 메모리에만 두고 저장하지 않는다. */
+     로그인 세션은 이 기기에 저장해 다음 접속에도 로그인 상태로 보이고,
+     로그아웃하면 세션을 지운다. 자동 게스트 로그인은 하지 않는다. */
   var serverAccessToken = null, serverGuestState = "idle";
+  var serverRefreshToken = null, serverLoginProvider = null;
+  var serverAuthExpiresAt = 0, serverAuthReady = null;
+  var AUTH_KEY = "rapakpick-lions-auth-v1";
+  /* 자동 재시도 없음: 게스트 인증·방문 기록·오늘 인원·랭킹 조회는
+     접속당 한 번만 시도하고, 실패하면 그대로 '불러오지 못했어요'로
+     보여준다. 반복 재시도로 첫 화면이 느려지지 않게 한다. */
+  var serverInitStarted = false, serverInitScheduled = false;
   var serverUserId = null, serverProfileTimer = null, serverMyRank = null;
   function serverProvider(){
     if(SERVER_CONFIG.supabaseUrl && SERVER_CONFIG.supabaseAnonKey) return "supabase";
     if(SERVER_CONFIG.firebaseApiKey && SERVER_CONFIG.firebaseProjectId) return "firebase";
     return null;
   }
-  function serverToday(){
-    var d = new Date();
-    return d.getFullYear() + "-" +
-      String(d.getMonth() + 1).padStart(2, "0") + "-" +
-      String(d.getDate()).padStart(2, "0");
+  /* 오늘 플레이 인원의 '오늘'은 기기 시간대나 UTC 자정이 아니라
+     한국 시간(KST, UTC+9, 서머타임 없음) 자정 기준이다. 오전 9시에도
+     어제 오후 방문이 오늘 인원에 섞이지 않게, 현재 시각을 KST로
+     옮긴 날짜의 자정을 다시 UTC 시각으로 되돌려 조회 구간으로 쓴다.
+     예: KST 12월 17일 오전 9시 = UTC 12월 17일 00시이면 구간은
+     UTC 12월 16일 15시부터 12월 17일 15시까지다. */
+  var KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+  function serverKstDayStart(now){
+    var shifted = new Date((now ? now.getTime() : Date.now()) + KST_OFFSET_MS);
+    return new Date(Date.UTC(shifted.getUTCFullYear(),
+      shifted.getUTCMonth(), shifted.getUTCDate()) - KST_OFFSET_MS);
+  }
+  function serverToday(now){
+    var shifted = new Date((now ? now.getTime() : Date.now()) + KST_OFFSET_MS);
+    return shifted.getUTCFullYear() + "-" +
+      String(shifted.getUTCMonth() + 1).padStart(2, "0") + "-" +
+      String(shifted.getUTCDate()).padStart(2, "0");
   }
   function setServerStatus(text){
     var el = $("server-status"); if(el) el.textContent = text;
   }
+  function cleanNickname(v){
+    return String(v || "").replace(/[\u0000-\u001f\u007f]/g, "")
+      .trim().slice(0, 12);
+  }
+  function isLoggedIn(){
+    return !!serverAccessToken &&
+      (serverGuestState === "guest" || serverGuestState === "google");
+  }
+  function setLobbyMsg(text, warn){
+    var el = $("lobby-login-msg"); if(!el) return;
+    el.textContent = text;
+    el.classList.toggle("warn", !!warn);
+  }
+  function renderLobbyLogin(){
+    var form = $("lobby-login-form"), done = $("lobby-login-done");
+    if(!form || !done) return;
+    var loggedIn = isLoggedIn();
+    form.hidden = loggedIn;
+    done.hidden = !loggedIn;
+    if(loggedIn){
+      $("lobby-login-name").textContent = profile.nickname || "게스트";
+      $("lobby-login-state").textContent =
+        serverLoginProvider === "google" ? "Google 로그인됨" : "게스트 로그인됨";
+    }else{
+      var input = $("lobby-nick");
+      if(input && document.activeElement !== input &&
+         profile.nickname && input.value !== profile.nickname)
+        input.value = profile.nickname;
+      var signing = serverGuestState === "signing";
+      var guestBtn = $("btn-lobby-guest");
+      if(guestBtn){
+        guestBtn.disabled = signing;
+        guestBtn.textContent = signing ? "로그인 중…" : "게스트로 시작";
+      }
+      var googleBtn = $("btn-lobby-google");
+      if(googleBtn) googleBtn.disabled = signing;
+      if(input) input.disabled = signing;
+    }
+  }
   function renderServerAuth(){
+    renderLobbyLogin();
     var el = $("server-auth-status"); if(!el) return;
     if(!serverProvider())
-      el.textContent = "게스트로 바로 플레이할 수 있어요 · 서버 연결 준비 중";
+      el.textContent = "로그인 안 해도 플레이할 수 있어요 · 서버 연결 준비 중";
     else if(serverGuestState === "signing")
       el.textContent = "게스트 로그인 중이에요… 플레이는 바로 할 수 있어요";
     else if(serverGuestState === "guest")
-      el.textContent = "게스트로 플레이 중 · 닉네임으로 랭킹 등록 가능";
-    else if(serverGuestState === "fallback")
-      el.textContent = "게스트로 플레이 중 · 익명 등록으로 연결해요";
+      el.textContent = (profile.nickname ? profile.nickname + " 님 · " : "") +
+        "게스트 로그인됨 · 닉네임으로 랭킹 등록 가능";
+    else if(serverGuestState === "google")
+      el.textContent = (profile.nickname ? profile.nickname + " 님 · " : "") +
+        "Google 로그인됨 · 닉네임으로 랭킹 등록 가능";
     else
-      el.textContent = "게스트로 바로 플레이할 수 있어요";
+      el.textContent = "로그인 안 해도 플레이할 수 있어요 · 랭킹 등록은 닉네임이 필요해요";
     var googleBtn = $("btn-google-login");
     if(googleBtn){
-      /* 구글 OAuth는 나중에 연결한다. 그전에는 준비 중 안내만 보인다. */
-      googleBtn.disabled = true;
-      googleBtn.textContent = "Google 로그인 (준비 중)";
+      /* 구글 OAuth 설정 전에는 누르면 준비 중 안내를 띄운다.
+         이미 로그인했으면 결과 화면에서는 숨긴다. */
+      googleBtn.hidden = isLoggedIn();
+      googleBtn.disabled = false;
+      googleBtn.textContent = "Google로 로그인";
     }
   }
   function renderMyRank(){
@@ -9946,6 +10119,12 @@
       var el = $(id); if(el) el.innerHTML = text;
     });
   }
+  function currentNickname(){
+    var el = $("server-nick"), lobby = $("lobby-nick");
+    return cleanNickname(el && el.value) ||
+      cleanNickname(lobby && lobby.value) ||
+      cleanNickname(profile.nickname);
+  }
   function syncServerPanel(){
     renderServerAuth(); renderMyRank();
     var btn = $("btn-server-register"); if(!btn) return;
@@ -9958,14 +10137,18 @@
     btn.disabled = serverRegistering || !lastRecord;
     if(!lastRecord)
       setServerStatus("경기가 끝나면 이 기록을 서버 랭킹에 등록할 수 있어요.");
+    else if(!serverRegistering && !currentNickname())
+      setServerStatus("랭킹 등록은 닉네임이 필요해요. 닉네임을 입력해 주세요. " +
+        "로비에서 게스트로 시작하면 닉네임이 저장돼요.");
   }
   function renderServerToday(count){
     /* 접속 인원은 5명 이상일 때만 숫자로 보여준다.
        5명 미만이면 인원수를 숨기고 '플레이 중'으로만 표시한다. */
+    var n = Number(count);
     var text = count === null
       ? "오늘 플레이 인원 · 서버 연결 준비 중"
-      : count >= 5
-        ? "오늘 플레이 인원 · " + count.toLocaleString() + "명"
+      : isFinite(n) && n >= 5
+        ? "오늘 플레이 인원 · " + n.toLocaleString() + "명"
         : "오늘 플레이 중";
     ["server-today", "server-today-hero"].forEach(function(id){
       var el = $(id); if(el) el.textContent = text;
@@ -9991,14 +10174,19 @@
   }
   function serverFetch(url, opts){
     opts = opts || {};
+    var timer = null;
     if(window.AbortController){
       var ctrl = new AbortController();
       opts.signal = ctrl.signal;
-      setTimeout(function(){ ctrl.abort(); }, 8000);
+      timer = setTimeout(function(){ ctrl.abort(); }, 8000);
     }
     return fetch(url, opts).then(function(res){
+      if(timer) clearTimeout(timer);
       if(!res.ok) throw new Error("server " + res.status);
       return res;
+    }, function(err){
+      if(timer) clearTimeout(timer);
+      throw err;
     });
   }
   function supabaseHeaders(extra){
@@ -10020,30 +10208,235 @@
   function firebaseKey(){
     return "?key=" + encodeURIComponent(SERVER_CONFIG.firebaseApiKey);
   }
-  function serverGuestSignIn(){
-    /* Supabase 익명 게스트 로그인(signInAnonymously REST):
-       POST /auth/v1/signup 에 빈 본문을 보내면 익명 사용자 토큰을 받는다.
-       대시보드에서 Anonymous sign-ins를 켜야 하며, 실패하면 anon 키로
-       익명 등록을 시도한다. 어느 경우든 플레이는 막지 않는다. */
-    if(serverProvider() !== "supabase" || serverAccessToken)
+  function applyNickname(nick){
+    nick = cleanNickname(nick);
+    if(!nick) return "";
+    profile.nickname = nick;
+    saveProfile();
+    ["lobby-nick", "server-nick"].forEach(function(id){
+      var el = $(id);
+      if(el && document.activeElement !== el) el.value = nick;
+    });
+    if(typeof queueServerProfileSave === "function") queueServerProfileSave();
+    return nick;
+  }
+  function saveAuthSession(){
+    try{
+      if(serverAccessToken)
+        window.localStorage.setItem(AUTH_KEY, JSON.stringify({
+          access_token: serverAccessToken,
+          refresh_token: serverRefreshToken || "",
+          user_id: serverUserId || "",
+          provider: serverLoginProvider || "guest",
+          nickname: profile.nickname || "",
+          expires_at: serverAuthExpiresAt || 0
+        }));
+      else window.localStorage.removeItem(AUTH_KEY);
+    }catch(e){}
+  }
+  function setAuthSession(data, provider, nickname){
+    serverAccessToken = data.access_token;
+    serverRefreshToken = data.refresh_token || serverRefreshToken;
+    serverUserId = data.user && data.user.id ? data.user.id : serverUserId;
+    serverLoginProvider = provider || serverLoginProvider || "guest";
+    serverGuestState = serverLoginProvider === "google" ? "google" : "guest";
+    var expiresIn = Number(data.expires_in);
+    serverAuthExpiresAt = isFinite(expiresIn) && expiresIn > 0
+      ? Date.now() + expiresIn * 1000
+      : Number(data.expires_at) > 0 ? Number(data.expires_at) * 1000
+      : Date.now() + 3600 * 1000;
+    if(nickname) applyNickname(nickname);
+    saveAuthSession();
+    renderServerAuth();
+  }
+  function clearAuthSession(){
+    serverAccessToken = null;
+    serverRefreshToken = null;
+    serverUserId = null;
+    serverLoginProvider = null;
+    serverAuthExpiresAt = 0;
+    serverGuestState = "idle";
+    saveAuthSession();
+    renderServerAuth();
+  }
+  function refreshAuthSession(){
+    if(!serverRefreshToken || serverProvider() !== "supabase")
+      return Promise.resolve(false);
+    return serverFetch(
+      SERVER_CONFIG.supabaseUrl.replace(/\/+$/, "") +
+        "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { "apikey": SERVER_CONFIG.supabaseAnonKey,
+          "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: serverRefreshToken })
+      }).then(function(res){ return res.json(); }).then(function(data){
+        if(data && data.access_token){
+          setAuthSession(data, serverLoginProvider, profile.nickname);
+          return true;
+        }
+        throw new Error("refresh failed");
+      }).catch(function(){
+        clearAuthSession();
+        setLobbyMsg("로그인이 만료됐어요. 닉네임을 입력하고 게스트로 다시 시작해 주세요.", true);
+        return false;
+      });
+  }
+  function fetchAuthUserNickname(){
+    if(!serverAccessToken || serverProvider() !== "supabase")
       return Promise.resolve();
+    return serverFetch(
+      SERVER_CONFIG.supabaseUrl.replace(/\/+$/, "") + "/auth/v1/user", {
+        headers: { "apikey": SERVER_CONFIG.supabaseAnonKey,
+          "Authorization": "Bearer " + serverAccessToken }
+      }).then(function(res){ return res.json(); }).then(function(user){
+        if(user && user.id) serverUserId = user.id;
+        var meta = (user && user.user_metadata) || {};
+        var nick = cleanNickname(meta.nickname || meta.name ||
+          meta.full_name ||
+          (user && user.email ? String(user.email).split("@")[0] : ""));
+        if(nick) applyNickname(nick);
+        saveAuthSession();
+        renderServerAuth();
+      }).catch(function(){});
+  }
+  function restoreAuthSession(){
+    /* OAuth 콜백(#access_token=...)이 있으면 그 세션을 먼저 받는다.
+       Google OAuth를 켠 뒤 돌아온 주소에서 동작하는 구조다. */
+    try{
+      var hash = String(window.location.hash || "").replace(/^#/, "");
+      if(hash.indexOf("access_token=") >= 0){
+        var params = {};
+        hash.split("&").forEach(function(pair){
+          var i = pair.indexOf("=");
+          if(i > 0) params[pair.slice(0, i)] =
+            decodeURIComponent(pair.slice(i + 1).replace(/\+/g, " "));
+        });
+        if(params.access_token){
+          setAuthSession({
+            access_token: params.access_token,
+            refresh_token: params.refresh_token || "",
+            expires_in: params.expires_in,
+            expires_at: params.expires_at
+          }, "google", profile.nickname);
+          if(window.history && window.history.replaceState)
+            window.history.replaceState(null, "",
+              window.location.pathname + window.location.search);
+          serverAuthReady = fetchAuthUserNickname();
+          return;
+        }
+      }
+    }catch(e){}
+    var saved = null;
+    try{ saved = JSON.parse(window.localStorage.getItem(AUTH_KEY) || "null"); }
+    catch(e){}
+    if(!saved || !saved.access_token) return;
+    serverAccessToken = String(saved.access_token);
+    serverRefreshToken = saved.refresh_token ? String(saved.refresh_token) : null;
+    serverUserId = saved.user_id ? String(saved.user_id) : null;
+    serverLoginProvider = saved.provider === "google" ? "google" : "guest";
+    serverGuestState = serverLoginProvider === "google" ? "google" : "guest";
+    serverAuthExpiresAt = Number(saved.expires_at) || 0;
+    if(saved.nickname && !profile.nickname) applyNickname(saved.nickname);
+    renderServerAuth();
+    /* 만료됐거나 곧 만료되면 refresh token으로 조용히 갱신한다.
+       갱신에 실패하면 로그인 카드를 다시 보여준다. */
+    if(serverAuthExpiresAt && serverAuthExpiresAt < Date.now() + 60000)
+      serverAuthReady = refreshAuthSession();
+  }
+  function saveNicknameToServer(nick){
+    /* 닉네임을 Supabase 사용자 정보에도 저장한다(프로필 표와 별개). */
+    if(!serverAccessToken || serverProvider() !== "supabase" || !nick)
+      return Promise.resolve();
+    return serverFetch(
+      SERVER_CONFIG.supabaseUrl.replace(/\/+$/, "") + "/auth/v1/user", {
+        method: "PUT",
+        headers: { "apikey": SERVER_CONFIG.supabaseAnonKey,
+          "Authorization": "Bearer " + serverAccessToken,
+          "Content-Type": "application/json" },
+        body: JSON.stringify({ data: { nickname: nick } })
+      }).then(function(){}, function(){});
+  }
+  function serverGuestSignIn(nickname){
+    /* Supabase 익명 게스트 로그인(signInAnonymously REST):
+       POST /auth/v1/signup 에 닉네임을 data로 보내 익명 사용자 토큰을
+       받는다. 대시보드에서 Anonymous sign-ins를 켜야 하며, 실패하면
+       안내를 띄우고 플레이는 막지 않는다. */
+    if(isLoggedIn()) return Promise.resolve(true);
+    if(serverProvider() !== "supabase"){
+      setLobbyMsg("서버 연결 준비 중이에요. 로그인 안 해도 플레이할 수 있어요.", true);
+      return Promise.resolve(false);
+    }
+    if(serverGuestState === "signing") return Promise.resolve(false);
     serverGuestState = "signing"; renderServerAuth();
     return serverFetch(
       SERVER_CONFIG.supabaseUrl.replace(/\/+$/, "") + "/auth/v1/signup", {
         method: "POST",
         headers: { "apikey": SERVER_CONFIG.supabaseAnonKey,
           "Content-Type": "application/json" },
-        body: JSON.stringify({ data: {} })
+        body: JSON.stringify({ data: { nickname: nickname || "" } })
       }).then(function(res){ return res.json(); }).then(function(data){
         if(data && data.access_token){
-          serverAccessToken = data.access_token;
-          serverUserId = data.user && data.user.id ? data.user.id : null;
-          serverGuestState = "guest";
-        } else serverGuestState = "fallback";
-        renderServerAuth();
+          setAuthSession(data, "guest", nickname);
+          return saveNicknameToServer(nickname).then(function(){
+            serverLoadProfile();
+            return true;
+          });
+        }
+        throw new Error("guest sign-in failed");
       }).catch(function(){
         serverGuestState = "fallback"; renderServerAuth();
+        setLobbyMsg("게스트 로그인에 실패했어요. 다시 눌러 주세요. 플레이는 바로 할 수 있어요.", true);
+        return false;
       });
+  }
+  function lobbyGuestStart(){
+    var nick = cleanNickname($("lobby-nick").value) ||
+      cleanNickname(profile.nickname);
+    if(!nick){
+      setLobbyMsg("닉네임을 입력해 주세요. 랭킹 등록에도 쓰여요.", true);
+      $("lobby-nick").focus();
+      return;
+    }
+    applyNickname(nick);
+    serverGuestSignIn(nick);
+  }
+  function googleLogin(){
+    if(isLoggedIn()) return;
+    if(!SERVER_CONFIG.googleOAuthEnabled ||
+       serverProvider() !== "supabase"){
+      /* OAuth 설정 전: 준비 중 안내만 띄우고 게스트로 안내한다. */
+      setLobbyMsg("Google 로그인은 준비 중이에요. 게스트로 시작해 주세요.", true);
+      setServerStatus("Google 로그인은 준비 중이에요. 로비에서 게스트로 시작할 수 있어요.");
+      return;
+    }
+    /* OAuth 설정 후: Supabase authorize 주소로 이동하면 Google 로그인
+       뒤 redirect 주소로 돌아오고, restoreAuthSession이 세션을 받는다. */
+    var url = SERVER_CONFIG.supabaseUrl.replace(/\/+$/, "") +
+      "/auth/v1/authorize?provider=google";
+    if(SERVER_CONFIG.googleRedirectTo)
+      url += "&redirect_to=" +
+        encodeURIComponent(SERVER_CONFIG.googleRedirectTo);
+    window.location.assign(url);
+  }
+  function lobbyLogout(){
+    var token = serverAccessToken;
+    var btn = $("btn-lobby-logout");
+    if(btn) btn.disabled = true;
+    var done = function(){
+      if(btn) btn.disabled = false;
+      clearAuthSession();
+      setLobbyMsg("로그아웃했어요. 로그인 안 해도 플레이할 수 있고, 랭킹 등록은 닉네임이 필요해요.");
+      syncServerPanel();
+    };
+    if(!token || serverProvider() !== "supabase"){ done(); return; }
+    serverFetch(
+      SERVER_CONFIG.supabaseUrl.replace(/\/+$/, "") + "/auth/v1/logout", {
+        method: "POST",
+        headers: { "apikey": SERVER_CONFIG.supabaseAnonKey,
+          "Authorization": "Bearer " + token,
+          "Content-Type": "application/json" },
+        body: JSON.stringify({})
+      }).then(done, done);
   }
   function serverCountVisit(){
     if(serverVisitCounted || !serverProvider()) return Promise.resolve();
@@ -10067,7 +10460,7 @@
     if(!serverProvider()){ renderServerToday(null); return Promise.resolve(); }
     var day = serverToday();
     if(serverProvider() === "supabase"){
-      var dayStart = new Date(); dayStart.setHours(0, 0, 0, 0);
+      var dayStart = serverKstDayStart();
       var dayEnd = new Date(dayStart.getTime() + 86400000);
       return serverFetch(supabaseBase() + "/visits?select=id&visited_at=gte." +
         encodeURIComponent(dayStart.toISOString()) + "&visited_at=lt." +
@@ -10076,7 +10469,8 @@
       }).then(function(res){
         var range = res.headers.get("content-range") || "";
         var total = Number(range.split("/")[1]);
-        renderServerToday(isFinite(total) ? total : 0);
+        if(!isFinite(total)) throw new Error("visits count missing");
+        renderServerToday(total);
       }).catch(function(){
         ["server-today", "server-today-hero"].forEach(function(id){
           var el = $(id);
@@ -10170,10 +10564,16 @@
     }
     if(!lastRecord || serverRegistering) return;
     if(serverRegisteredId === lastRecord.id) return;
-    var nick = ($("server-nick").value || "")
-      .replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 12) || "익명";
-    profile.nickname = nick === "익명" ? "" : nick;
-    saveProfile();
+    var nick = currentNickname();
+    if(!nick){
+      /* 로그인 안 해도 플레이는 되지만 랭킹 등록은 닉네임이 필요하다. */
+      setServerStatus("랭킹 등록은 닉네임이 필요해요. 닉네임을 입력해 주세요. " +
+        "로비에서 게스트로 시작하면 닉네임이 저장돼요.");
+      var nickInput = $("server-nick");
+      if(nickInput) nickInput.focus();
+      return;
+    }
+    applyNickname(nick);
     var payload = {
       nickname: nick,
       score: Math.max(0, Math.round(Number(lastRecord.score) || 0)),
@@ -10300,21 +10700,65 @@
       }).catch(function(){});
   }
   function initServerRanking(){
+    if(serverInitStarted) return;
+    serverInitStarted = true;
     syncServerPanel();
     if(!serverProvider()){
       renderServerToday(null); renderServerTop(null);
       return; /* 설정값이 비어 있으면 요청을 보내지 않는다 */
     }
-    serverGuestSignIn().then(function(){
-      return serverLoadProfile();
+    /* 자동 게스트 로그인은 하지 않는다. 로비에서 직접 로그인한 세션이
+       있으면 복원된 상태로 프로필만 이어받는다. */
+    Promise.resolve(serverAuthReady).then(function(){
+      if(isLoggedIn()) return serverLoadProfile();
     });
     serverCountVisit().then(function(){ serverLoadToday(); });
     serverLoadTop(); serverLoadMyRank();
   }
-  if(profile.nickname) $("server-nick").value = profile.nickname;
+  /* 방문 기록·랭킹 조회는 첫 화면이 그려진 뒤로 미룬다.
+     두 번의 animation frame으로 첫 화면 페인트를 보장한 뒤 idle
+     시간에 한 번만 시작하므로, 서버가 느리거나 실패해도 첫 화면
+     표시와 타격하기·수비하기 버튼은 막히지 않는다. */
+  function scheduleServerRanking(){
+    if(serverInitStarted || serverInitScheduled) return;
+    serverInitScheduled = true;
+    var run = function(){
+      serverInitScheduled = false;
+      initServerRanking();
+    };
+    var idle = function(){
+      if(window.requestIdleCallback)
+        window.requestIdleCallback(run, {timeout:1200});
+      else setTimeout(run, 300);
+    };
+    if(window.requestAnimationFrame)
+      window.requestAnimationFrame(function(){
+        window.requestAnimationFrame(idle);
+      });
+    else setTimeout(run, 300);
+  }
+  restoreAuthSession();
+  if(profile.nickname){
+    $("server-nick").value = profile.nickname;
+    $("lobby-nick").value = profile.nickname;
+  }
+  renderLobbyLogin();
+  $("btn-lobby-guest").addEventListener("click", lobbyGuestStart);
+  $("btn-lobby-google").addEventListener("click", googleLogin);
+  $("btn-google-login").addEventListener("click", googleLogin);
+  $("btn-lobby-logout").addEventListener("click", lobbyLogout);
+  $("lobby-nick").addEventListener("change", function(){
+    var nick = cleanNickname(this.value);
+    if(nick) applyNickname(nick);
+  });
+  $("lobby-nick").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); lobbyGuestStart(); }
+    e.stopPropagation(); /* 닉네임 입력 중 스페이스 등으로 경기가 시작되지 않게 */
+  });
   $("server-nick").addEventListener("change", function(){
-    profile.nickname = (this.value || "").trim().slice(0, 12);
-    saveProfile();
+    var nick = cleanNickname(this.value);
+    if(nick) applyNickname(nick);
+    syncServerPanel();
   });
   $("btn-server-register").addEventListener("click", serverRegister);
   $("server-nick").addEventListener("keydown", function(e){
@@ -10336,7 +10780,8 @@
   renderRankings();
   renderRewards();
   renderGacha();
-  initServerRanking();
+  syncServerPanel();
+  scheduleServerRanking();
 })();
 </script>
 </body>
