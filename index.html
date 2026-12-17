@@ -5210,6 +5210,7 @@
       <p class="hero-note" id="hero-note">대구 삼성라이온즈파크 · 좌우 99.5m · 중간 107m · 중앙 122.5m · 담장 높이 3.6m · 홈런이 잘 나오는 구장</p>
       <ul class="guide-list">
         <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요.</li>
+        <li><b>물리 시스템</b> 투구 궤적은 회전량·회전축으로 계산해요. 커브는 늦게 뚝 떨어지고 슬라이더는 늦게 옆으로 휘며, 투구 뒤 휘어짐(cm)이 표시돼요. 타구 방향은 타이밍으로 정해져요. 빠르면 당겨치고 늦으면 밀어쳐요. 비거리는 타구속도·발사각·방향으로 계산해요. 공기역학 모델은 MIT 라이선스 무료 배포 <a href="https://pypi.org/project/pitchphys/0.2.0/" target="_blank" rel="noopener noreferrer">pitchphys</a>와 <a href="https://github.com/Abhisheksinha1506/five-inning-slugger" target="_blank" rel="noopener noreferrer">Five Inning Slugger</a>의 시뮬레이션 구조를 참고해 적용했어요.</li>
         <li><b>상대 공격</b> 자동으로 진행되고 결과만 보여줘요. 플레이는 타격만 해요.</li>
         <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
         <li><b>선수단·대표 선수</b> 어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼요. 타팀 선수·등급 효과·은퇴 전설은 뽑기로 얻어요. 등급은 실제 실력으로 정해지고, 로비·경기 준비·선수단에서 대표 선수를 골라 모든 타석을 그 선수로 경기해요.</li>
@@ -5768,6 +5769,157 @@
   }
   fitViewport();
 
+  /* ===== 게임 시스템: 무료 배포(MIT) 시뮬레이션 코어 이식 =====
+     화면 맞춤에 이어 게임 시스템도 무료 배포본을 찾아 우리 수치로
+     이식했다. 엔진 전체를 갈아끼우면 음성·랭킹·저장이 깨지므로,
+     검증된 물리·판정 구조만 순수 함수 코어로 분리해 넣는다.
+     1) pitchphys (MIT License, https://pypi.org/project/pitchphys/0.2.0/)
+        투구 공기역학: 점질량에 중력·항력·마그누스 힘을 걸고,
+        양력계수는 Nathan 모델 Cl(S)=1.5S (S<0.1) / 0.09+0.6S,
+        회전 감쇠 tau=1.5초, 유효회전(active spin) 개념을 쓴다.
+     2) Five Inning Slugger (MIT License, Copyright (c) 2026
+        game-factory contributors,
+        https://github.com/Abhisheksinha1506/five-inning-slugger)
+        렌더링과 분리된 순수 시뮬레이션 코어(GF_SIM.step) 구조와
+        구종별 타이밍 창 -> 컨택 등급 매핑 방식을 따른다.
+     타구도 같은 공기역학으로 적분한다: 타구속도·발사각·타구 방향이
+     비거리·체공시간을 만들고, 스윙 타이밍(빠름=당겨치기, 늦음=
+     밀어치기)이 타구 방향을 만든다. 판정 확률·난이도·구속 범위는
+     기존 밸런스를 그대로 지킨다. */
+  /* SIM-CORE-START */
+  var SIM = (function(){
+    var RHO = 1.225, MASS = 0.145, RAD = 0.0366;
+    var K = RHO * Math.PI * RAD * RAD / (2 * MASS); /* 항력·양력 공통 계수 */
+    var CD = 0.35;                                  /* 야구공 항력계수 */
+    var PLATE_Y = 16.5, REL_Z = 1.8, TGT_Z = 1.0;   /* 릴리스->홈 거리·높이(m) */
+    /* 구종별 회전: rpm·회전축 기울기(도, 0=백스핀 90=사이드 180=톱스핀)·
+       유효회전 비율(자이로 성분은 공을 휘게 하지 않는다) */
+    var SPIN = {
+      "직구":     {rpm:2380, tilt:12,  active:0.95},
+      "슬라이더": {rpm:2480, tilt:76,  active:0.55},
+      "커브":     {rpm:2620, tilt:166, active:0.90},
+      "체인지업": {rpm:1680, tilt:30,  active:0.85}
+    };
+    function liftCl(S){ return S < 0.1 ? 1.5 * S : 0.09 + 0.6 * S; }
+    /* 가속도: 중력 + 항력(-K*Cd*|v|v) + 마그누스(K*Cl*|v|^2, 방향 w x v) */
+    function accel(v, w, out){
+      var sp = Math.sqrt(v[0]*v[0] + v[1]*v[1] + v[2]*v[2]) || 1;
+      var S = RAD * Math.sqrt(w[0]*w[0] + w[1]*w[1] + w[2]*w[2]) / sp;
+      var drag = -K * CD * sp;
+      var cx = w[1]*v[2] - w[2]*v[1], cy = w[2]*v[0] - w[0]*v[2],
+          cz = w[0]*v[1] - w[1]*v[0];
+      var cm = Math.sqrt(cx*cx + cy*cy + cz*cz);
+      var lift = cm > 0 ? K * liftCl(S) * sp * sp / cm : 0;
+      out[0] = drag * v[0] + lift * cx;
+      out[1] = drag * v[1] + lift * cy;
+      out[2] = drag * v[2] + lift * cz - 9.81;
+      return out;
+    }
+    var _a = [0,0,0];
+    /* 고정 스텝 RK4 적분. state=[x,y,z,vx,vy,vz], 회전은 tau=1.5초로 감쇠 */
+    function stepRK4(s, w, t, dt){
+      var decay = Math.exp(-t / 1.5);
+      var ww = [w[0]*decay, w[1]*decay, w[2]*decay];
+      function deriv(st, o){
+        accel([st[3], st[4], st[5]], ww, _a);
+        o[0]=st[3]; o[1]=st[4]; o[2]=st[5]; o[3]=_a[0]; o[4]=_a[1]; o[5]=_a[2];
+      }
+      var k1=[0,0,0,0,0,0], k2=[0,0,0,0,0,0], k3=[0,0,0,0,0,0], k4=[0,0,0,0,0,0],
+          tmp=[0,0,0,0,0,0], i;
+      deriv(s, k1);
+      for(i=0;i<6;i++) tmp[i] = s[i] + k1[i]*dt/2; deriv(tmp, k2);
+      for(i=0;i<6;i++) tmp[i] = s[i] + k2[i]*dt/2; deriv(tmp, k3);
+      for(i=0;i<6;i++) tmp[i] = s[i] + k3[i]*dt;   deriv(tmp, k4);
+      for(i=0;i<6;i++) s[i] += dt * (k1[i] + 2*k2[i] + 2*k3[i] + k4[i]) / 6;
+      return s;
+    }
+    function spinVec(spec, scale, tiltShift){
+      var om = spec.rpm * scale * spec.active * 2 * Math.PI / 60;
+      var tilt = (spec.tilt + tiltShift) * Math.PI / 180;
+      return [om * Math.cos(tilt), 0, om * Math.sin(tilt)];
+    }
+    /* 투구 1개의 공기역학 궤적. 목표 코스(홈플레이트 중심)에 닿도록
+       초기 속도를 3회 보정해, 스트라이크/볼 판정 위치는 기존과 같고
+       궤적의 휨만 물리로 정해진다. dev는 직선(릴리스->목표)에서의
+       벗어남(m) 표본 [진행률, 화면x, 화면y(아래+)]이라, 늦게 휘는
+       실제 궤적이 그대로 그려진다. */
+    function aeroPitch(typeName, kmh, spinScale, tiltShift){
+      var spec = SPIN[typeName] || SPIN["직구"];
+      var w = spinVec(spec, spinScale || 1, tiltShift || 0);
+      var speed = kmh / 3.6, dt = 1 / 480;
+      var v = [0, speed, (TGT_Z - REL_Z) / PLATE_Y * speed];
+      var s = null, t = 0, pts = null, iter, i;
+      for(iter=0; iter<3; iter++){
+        s = [0, 0, REL_Z, v[0], v[1], v[2]]; t = 0; pts = [];
+        while(s[1] < PLATE_Y && t < 2){
+          stepRK4(s, w, t, dt); t += dt;
+          pts.push([s[0], s[1], s[2]]);
+        }
+        v[0] -= s[0] / t;                 /* 도착 x 오차만큼 조준 보정 */
+        v[2] -= (s[2] - TGT_Z) / t;
+      }
+      /* 회전이 없을 때와 비교한 휘어짐(무브먼트) */
+      var s0 = [0, 0, REL_Z, v[0], v[1], v[2]], t0 = 0;
+      while(s0[1] < PLATE_Y && t0 < 2){ stepRK4(s0, [0,0,0], t0, dt); t0 += dt; }
+      var breakX = s[0] - s0[0], breakZ = s[2] - s0[2];
+      var dev = [], N = 24;
+      for(i=0; i<=N; i++){
+        var u = i / N, idx = Math.min(pts.length - 1,
+              Math.round(u * (pts.length - 1))), p = pts[idx];
+        var chordZ = REL_Z + (TGT_Z - REL_Z) * Math.min(1, p[1] / PLATE_Y);
+        dev.push([u, -p[0], -(p[2] - chordZ)]);
+      }
+      dev[0] = [0, 0, 0]; dev[N] = [1, 0, 0];
+      return {
+        spin: Math.round(spec.rpm * (spinScale || 1)),
+        breakCm: Math.round(Math.sqrt(breakX*breakX + breakZ*breakZ) * 100),
+        plateKmh: Math.round(Math.sqrt(s[3]*s[3]+s[4]*s[4]+s[5]*s[5]) * 3.6),
+        flightMs: Math.round(t * 1000),
+        dev: dev
+      };
+    }
+    function devAt(aero, u){
+      if(!aero || !aero.dev) return [0, 0];
+      var d = aero.dev, n = d.length - 1;
+      var f = Math.max(0, Math.min(1, u)) * n, i = Math.floor(f);
+      if(i >= n) return [d[n][1], d[n][2]];
+      var r = f - i;
+      return [d[i][1] + (d[i+1][1] - d[i][1]) * r,
+              d[i][2] + (d[i+1][2] - d[i][2]) * r];
+    }
+    /* 타구 비행: 타구속도·발사각·타구 방향 -> 비거리·체공시간.
+       발사각이 클수록 백스핀이 많아 마그누스 양력이 커진다. */
+    function carry(veloKmh, angleDeg, sprayDeg){
+      var v = veloKmh / 3.6, th = angleDeg * Math.PI / 180,
+          ph = (sprayDeg || 0) * Math.PI / 180;
+      var rpm = angleDeg <= 0 ? 600 : angleDeg < 10 ? 1400 : 2100;
+      var om = rpm * 2 * Math.PI / 60;
+      var w = [om * Math.cos(ph), -om * Math.sin(ph), 0];
+      var s = [0, 0, 1, v*Math.cos(th)*Math.sin(ph),
+               v*Math.cos(th)*Math.cos(ph), v*Math.sin(th)];
+      var t = 0, dt = 1 / 240;
+      while(s[2] > 0 && t < 10){ stepRK4(s, w, t, dt); t += dt; }
+      return {dist: Math.round(Math.sqrt(s[0]*s[0] + s[1]*s[1])),
+              hang: Math.round(t * 100) / 100};
+    }
+    /* 타이밍 창 -> 컨택 등급 (Five Inning Slugger 방식) */
+    function classify(adt, perfect, goodEnd, contactEnd, foulEnd){
+      return adt <= perfect ? "perfect" : adt <= goodEnd ? "good"
+           : adt <= contactEnd ? "contact" : adt <= foulEnd ? "foul" : "whiff";
+    }
+    /* 타구 방향: 빠르면 당겨치고(좌익) 늦으면 밀어친다(우익).
+       코스(locX)도 방향에 반영된다. 반환값은 경기장 가로 비율. */
+    function sprayDirX(dtMs, locX){
+      var x = 0.5 + (locX || 0) * 0.27 +
+              Math.max(-220, Math.min(220, dtMs || 0)) / 220 * 0.16;
+      return Math.max(0.08, Math.min(0.92, x));
+    }
+    return {aeroPitch:aeroPitch, devAt:devAt, carry:carry,
+            classify:classify, sprayDirX:sprayDirX, SPIN:SPIN};
+  })();
+  window.RapakSim = SIM; /* 헤드리스 검증용 순수 코어 노출 */
+  /* SIM-CORE-END */
+
   ["btn-swing", "stage", "def-stage"].forEach(function(id){
     $(id).addEventListener("contextmenu", function(e){ e.preventDefault(); });
   });
@@ -6305,13 +6457,13 @@
   }
 
   var LINEUP = my().lineup; // 내 팀 타선 (팀을 바꾸면 교체된다)
-  /* bx/by: 궤적 휨. 직구는 거의 직선, 슬라이더는 옆으로 크게 휘고,
-     커브는 위로 떴다가 뚝 떨어지고, 체인지업은 느리게 떨어진다. */
+  /* 궤적 휨은 SIM 코어의 공기역학(회전량·회전축)이 정한다.
+     여기서는 구종 비중과 구속 범위만 둔다. */
   var PITCH_TYPES = [
-    {name:"직구",     w:0.40, min:140, max:156, bx:0,   by:-4},
-    {name:"슬라이더", w:0.21, min:124, max:136, bx:66,  by:14},
-    {name:"커브",     w:0.24, min:108, max:124, bx:-18, by:76},
-    {name:"체인지업", w:0.15, min:104, max:120, bx:22,  by:46}
+    {name:"직구",     w:0.40, min:140, max:156},
+    {name:"슬라이더", w:0.21, min:124, max:136},
+    {name:"커브",     w:0.24, min:108, max:124},
+    {name:"체인지업", w:0.15, min:104, max:120}
   ];
 
 
@@ -8211,8 +8363,9 @@
     lastSwingData = {judge:judge, cls:cls, dt:dtMs, velo:velo, angle:angle, dist:dist};
     var j = $("sr-judge");
     j.textContent = judge; j.className = "sr-judge display " + cls;
-    $("sr-timing").textContent = Math.abs(dtMs) <= 8 ? "타이밍 정확했어요!"
-      : "타이밍 " + (Math.abs(dtMs) / 1000).toFixed(2) + "초 " + (dtMs < 0 ? "빨랐어요" : "늦었어요");
+    $("sr-timing").textContent = (Math.abs(dtMs) <= 8 ? "타이밍 정확했어요!"
+      : "타이밍 " + (Math.abs(dtMs) / 1000).toFixed(2) + "초 " + (dtMs < 0 ? "빨랐어요" : "늦었어요")) +
+      (dist && pitch && pitch.sprayLabel ? " · " + pitch.sprayLabel + " 방향" : "");
     var pos = Math.max(2, Math.min(98, 50 + dtMs / 5));
     $("sr-marker").style.left = pos + "%";
     $("sr-data").innerHTML =
@@ -8582,9 +8735,9 @@
     lastGaugeShift = gaugeShift; lastPitchSig = sig;
     return { type:type, speed:speed, isStrike:isStrike, locX:locX, locY:locY,
              dur:Math.max(700, dur), gaugeShift:gaugeShift,
-             bx:type.bx * grnd(0.7, 1.35) + grnd(-11, 11),
-             by:type.by * grnd(0.75, 1.3) + grnd(-8, 8),
-             curvePow:grnd(1.6, 2.4),
+             /* 공기역학 궤적: 회전량·축이 매 투구 조금씩 달라 같은
+                구종도 휘어짐이 다르다. 도착 코스는 보정으로 그대로다. */
+             aero:SIM.aeroPitch(type.name, speed, grnd(0.92, 1.08), grnd(-6, 6)),
              relX:grnd(-0.014, 0.014), relY:grnd(-0.011, 0.011),
              wobblePhase:grnd(0, Math.PI * 2) };
   }
@@ -8744,14 +8897,14 @@
     /* 퍼펙트 순간(pressP)에 공 중심이 목표 링 중심과 정확히 겹친다 */
     var t = Math.min(p/(pitch.pressP || 0.5), 1);
     var ease = t*t*(3-2*t)*0.3 + t*0.7;
-    /* 궤적은 매 투구 다르다: 휨(bx/by)·곡률(curvePow)·릴리스 지점이
-       바뀌어 같은 구종이라도 같은 선으로 오지 않는다. 도착 지점(코스)은
-       그대로라 스트라이크/볼 판정은 공정하다. */
-    var bx = pitch.bx !== undefined ? pitch.bx : pitch.type.bx;
-    var by = pitch.by !== undefined ? pitch.by : pitch.type.by;
-    var bend = Math.pow(t, pitch.curvePow || 2);
-    var x = sx + (pitch.relX || 0) * W * (1 - t) + (ex-bx-sx)*ease + bx*bend;
-    var y = sy + (pitch.relY || 0) * H * (1 - t) + (ey-by-sy)*ease + by*bend;
+    /* 궤적은 공기역학 적분 결과다: 직선(릴리스->도착 코스)에서
+       벗어난 양(dev)을 그대로 더하므로, 커브는 늦게 뚝 떨어지고
+       슬라이더는 늦게 옆으로 휘며 직구는 거의 곧게 온다. 도착
+       지점(코스)은 조준 보정으로 그대로라 판정은 공정하다.
+       가로·세로 배율은 화면에서 휨이 읽히도록 키운 값이다. */
+    var dev = SIM.devAt(pitch.aero, t);
+    var x = sx + (pitch.relX || 0) * W * (1 - t) + (ex-sx)*ease + dev[0] * W * 0.34;
+    var y = sy + (pitch.relY || 0) * H * (1 - t) + (ey-sy)*ease + dev[1] * H * 0.075;
     if(p > (pitch.pressP || 0.5)){
       var k = Math.min(1, (p-(pitch.pressP || 0.5))/(0.6-(pitch.pressP || 0.5)));
       x += (cx+W*0.045-ex)*k*0.7; y += H*0.05*k;
@@ -8944,21 +9097,25 @@
       (hasItem("cap") ? 1.05 : 1) * (hasItem("glove") ? 1.03 : 1) * (1 + powerBonus); // 전력 합산 최대 +12%
     var chaseFoulP = Math.max(0.3, Math.min(0.9,
       dd.chaseFoul + (batter().eye - 75) * 0.004));
-    if(adt <= pm){
+    /* 타이밍 창 -> 컨택 등급은 시뮬레이션 코어(SIM.classify)가 정하고,
+       등급별 결과 확률은 기존 밸런스 그대로다. 게이지 구간 폭도 같은
+       창(pm·goodW·contactW·foulWin)으로 그려져 표시와 판정이 같다. */
+    var tier = SIM.classify(adt, pm, pm + goodW, pm + contactW, dd.foulWin);
+    if(tier === "perfect"){
       if(chase) resolve(Math.random() < chaseFoulP ? "foul" : "swingStrike", p, dt);
       else resolve(fieldingCatch(perfectOutcome(), "perfect"), p, dt);
-    } else if(adt <= pm + goodW){
+    } else if(tier === "good"){
       if(chase) resolve(Math.random() < chaseFoulP - 0.15 ? "foul" : "swingStrike", p, dt);
       else if(Math.random() < dd.goodOut * (1 - powerBonus * 3.5))
         resolve(pick(["lineout","flyout","groundout"]), p, dt);
       else if(Math.random() < 0.15) resolve(fieldingCatch("double", "good"), p, dt);
       else resolve(fieldingCatch("single", "good"), p, dt); /* 좋음 구간은 단타 중심 */
-    } else if(adt <= pm + contactW){
+    } else if(tier === "contact"){
       if(chase) resolve("swingStrike", p, dt);
       else if(Math.random() < dd.contactOut * (1 - powerBonus * 3.5))
         resolve(pick(["groundout","groundout","lineout"]), p, dt);
       else resolve(fieldingCatch("single", "contact"), p, dt);
-    } else if(adt <= dd.foulWin){
+    } else if(tier === "foul"){
       resolve("foul", p, dt);
     } else {
       resolve("swingStrike", p, dt);
@@ -9093,10 +9250,14 @@
     var big = "", sub = "", cls = "", msg = "", delay = 1300;
     var pendingSwingPanel = null;
     var atBatEnd = false, runs = 0, dist = 0, bannerDelay = 0;
-    var dirX = Math.max(0.08, Math.min(0.92, 0.5 + pitch.locX * 0.27 + rand(-0.06, 0.06)));
+    /* 타구 방향은 스윙 타이밍이 만든다: 빠르면 당겨치고(좌익),
+       늦으면 밀어친다(우익). 펜스 거리도 그 방향 기준으로 정해진다. */
+    var dirX = Math.max(0.08, Math.min(0.92,
+      SIM.sprayDirX(dt, pitch.locX) + rand(-0.04, 0.04)));
     var fence = fenceFor(dirX);
     var powerBonus = 0;
     pitch.dirX = dirX;
+    pitch.sprayLabel = dirX < 0.38 ? "좌익" : dirX < 0.62 ? "중견" : "우익";
     /* 비거리 배수 없음: 비거리는 타구·선수 능력만으로 정해져
        총점(비거리 포함)에 확률 보너스가 섞이지 않는다. */
     var distMult = 1;
@@ -9107,10 +9268,12 @@
     var timingQ = Math.max(0, 1 - Math.abs(dt) / 220);
     var exitVelo = Math.round(118 + (curBatter.pow - 55) * 0.7 +
       timingQ * 30 + (pitch.speed - 130) * 0.15 + rand(-3, 3));
+    /* 비거리는 공기역학 적분(항력·마그누스)으로 계산한다. 방향이
+       파울라인 쪽일수록 같은 타구도 비거리가 조금 줄어든다. */
     function carryDist(velo, angleDeg){
-      var ms = velo / 3.6;
-      return Math.round(ms * ms *
-        Math.sin(2 * angleDeg * Math.PI / 180) / 9.8 * 0.62);
+      var flight = SIM.carry(velo, angleDeg, (dirX - 0.5) * 80);
+      pitch.hangTime = flight.hang;
+      return flight.dist;
     }
     function launchFor(k){
       if(k === "hr") return Math.round(24 + timingQ * 6 + rand(-2, 2));
@@ -9521,6 +9684,7 @@
     var trajNote = pitch.type.name === "커브" ? " · 위에서 뚝 떨어지는 궤적"
       : pitch.type.name === "체인지업" ? " · 직구처럼 오다 느려지는 궤적" : "";
     chip.innerHTML = pitch.type.name + " <b>" + clampSpeed(pitch.type, pitch.speed) + "km/h</b>" +
+      (pitch.aero ? " · 휘어짐 " + pitch.aero.breakCm + "cm" : "") +
       trajNote +
       (pitch.judgeLabel ? " · " + pitch.judgeLabel : kind === "ball" ? " · 볼" : kind === "calledStrike" ? " · 스트라이크" : "");
     chip.classList.toggle("good", pitch.isStrike && pitch.judgeLabel === "좋음");
@@ -9690,6 +9854,10 @@
     else if(kind === "flyout" || kind === "sacFly"){ endX = W*rand(0.3,0.7); endY = H*0.3; dur = 1050; }
     else if(kind === "foul"){ endX = (dt < 0 ? -W*0.06 : W*1.06); endY = H*0.42; dur = 520; arc = H*0.08; }
     else { endX = W*0.625; endY = H*0.86; dur = 340; arc = 0; }
+    /* 비행 시간은 공기역학 체공시간에 비례한다: 높이 뜬 타구일수록
+       오래 날고, 낮은 라인드라이브는 빨리 도착한다. */
+    if(pitch && pitch.hangTime && arc > 0)
+      dur = Math.round(dur * Math.max(0.85, Math.min(1.2, pitch.hangTime / 5)));
     if(kind === "hr") lastHr = {sx:start.x, sy:start.y, ex:endX, ey:endY, arc:arc};
     var showTrail = ["hr","triple","double","single","buntSingle","flyout","sacFly"].indexOf(kind) >= 0;
     function ballAt(t){
