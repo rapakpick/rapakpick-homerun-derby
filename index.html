@@ -14962,8 +14962,8 @@
      게스트 로그인이 연결되면 같은 데이터를 게스트 계정(profiles)에
      저장/불러오기 한다. 실시간 대전·채팅은 넣지 않는다.
      보상은 확정 지급만 쓴다(과한 운빨 금지). 뽑기 확률은 공개하고
-     고급팩 30회 천장으로 S등급을 보장한다. 카드 강화는 +1%씩
-     카드당 최대 +5%, 전력 합산 최대 +12%다. */
+     고급팩 30회 천장으로 S등급을 보장한다. 카드 강화는 등급별 단계폭으로
+     +5강에 카드당 최대 +5%, 전력 합산 최대 +12%다. */
   var PROFILE_KEY = "rapakpick-lions-profile-v1";
   function profileToday(){
     var d = new Date();
@@ -16461,11 +16461,27 @@
      ⑤ 확률표 공개 + 10연차 A등급 이상 보장 + 고급팩 30회 천장
      전력 중첩 총합은 +12%를 넘지 않는다(카드5+전설5+세트2). */
   var GRADE_BASE_PCT = {S:3, A:1.5, B:1, C:0.5};
+  /* 강화 단계폭: 기본 효과에서 +5강에 정확히 +5%가 되도록 나눈다.
+     예전 +1%씩은 A·B·S가 +4강에서 상한에 닿아 +5강이 재료만
+     먹는 무효 강화였다. 이제 모든 단계가 실제로 오른다
+     (S +0.4 · A +0.7 · B +0.8 · C +0.9씩). */
+  function enhanceStepPct(grade){
+    return Math.round((5 - (GRADE_BASE_PCT[grade] || 0.5)) / 5 * 10) / 10;
+  }
   function cardEffectPct(owned, key){
     if(!owned) return 0;
     if(owned.kind === "legend") return legendEffectPct(owned.level);
     var grade = key ? ownedGrade(key, owned) : owned.grade;
-    return Math.min(5, (GRADE_BASE_PCT[grade] || 0.5) + (owned.level || 0));
+    var lv = Math.max(0, Math.min(5, owned.level || 0));
+    return Math.round(((GRADE_BASE_PCT[grade] || 0.5) +
+      enhanceStepPct(grade) * lv) * 10) / 10;
+  }
+  /* 다음 강화 뒤 효과 미리보기 (최대면 지금 효과 그대로) */
+  function nextEffectPct(owned, key){
+    if(!owned || (owned.level || 0) >= 5) return cardEffectPct(owned, key);
+    var probe = {}; Object.keys(owned).forEach(function(k){ probe[k] = owned[k]; });
+    probe.level = (owned.level || 0) + 1;
+    return cardEffectPct(probe, key);
   }
   /* 세트 효과: 내 팀 선수 카드 종류 수 + 내 팀 전설은 2장으로 계산 */
   var SET_STEPS = [[3, 0.5], [5, 1], [7, 1.5], [9, 2]];
@@ -16585,7 +16601,7 @@
       {num:false, badge:opt.badge, role:"bat"});
   }
   function legendEffectPct(level){
-    return Math.min(5, 3 + Math.max(0, Math.min(5, level || 0)) * 0.5);
+    return Math.round((3 + Math.max(0, Math.min(5, level || 0)) * 0.4) * 10) / 10;
   }
   function legendCardHTML(lg, level){
     return "<div class='legend-card'>" +
@@ -16695,8 +16711,7 @@
       return {key:key, kind:"player", name:name, teamId:teamId, team:team,
         legend:null, pl:pl, grade:grade, score:skillScore(pl),
         level:owned ? (owned.level || 0) : 0,
-        effect:owned ? Math.min(5, (GRADE_BASE_PCT[grade] || 0.5) +
-          (owned.level || 0)) : 0,
+        effect:owned ? cardEffectPct(owned, key) : 0,
         drawn:!!owned, basic:!owned};
     }
     return null;
@@ -17226,7 +17241,8 @@
     return owned ? Math.min(5, owned.level || 0) : 0;
   }
   /* 카드 효과: 선수 카드는 보유 즉시 그 타자 접촉 창에 등급 기본
-     효과(C +0.5%·B +1%·A +1.5%)가 붙고 강화마다 +1%씩, 최대 +5%.
+     효과(C +0.5%·B +1%·A +1.5%)가 붙고 강화마다 단계폭만큼,
+     +5강에 최대 +5%.
      아이템 카드는 장착 효과에 같은 방식으로 더해진다. */
   function playerEnhanceBonus(name){
     var k = "player:" + my().id + ":" + name;
@@ -17339,12 +17355,14 @@
         inventory[pickCard.itemId]++;
         saveItems(); renderItems();
         dupText = "아이템 인벤토리에 들어갔어요. 장착하면 등급 기본 효과 +" +
-          GRADE_BASE_PCT[grade] + "%가 붙고, 강화마다 +1%씩 늘어요 (최대 +5%).";
+          GRADE_BASE_PCT[grade] + "%가 붙고, 강화마다 +" +
+          enhanceStepPct(grade) + "%씩 늘어요 (최대 +5%).";
       }else{
         dupText = "실력 " + pickCard.score + "점, " + grade +
           "등급 선수예요. 그 선수 접촉 창 +" + GRADE_BASE_PCT[grade] +
           "%와 능력치 +" + (GRADE_STAT_BONUS[grade] || 0) +
-          "이 붙고, 강화마다 접촉 창이 +1%씩 넓어져요 (최대 +5%). " +
+          "이 붙고, 강화마다 접촉 창이 +" + enhanceStepPct(grade) +
+          "%씩 넓어져요 (+5강 최대 +5%). " +
           "선수단에서 대표로 선택할 수 있어요.";
       }
     }
@@ -17481,6 +17499,7 @@
   /* 강화: 확정 강화에 크리티컬을 더한다 (컴투스프로야구 동일 선수
      재료 크리티컬 모티브). 15% 확률로 재료는 그대로, 2단계 오른다.
      실패·하락은 넣지 않는다. */
+  var lastEnhanceResult = "";
   function enhanceCard(key){
     var owned = profile.gacha.owned[key];
     if(!owned || owned.level >= 5) return;
@@ -17501,6 +17520,12 @@
         esc(owned.name) + " 강화 완료<small>" + critText +
         "등급 기본 + 강화 효과 +" +
         cardEffectPct(owned, key) + "% (최대 +5%) · 재료 " + cost + "개 사용</small>";
+    /* 결과는 팝업 안에서도 보이게 따로 남긴다 (팝업 뒤 화면과
+       컨페티는 팝업에 가려 크리티컬이 났는지 알 수 없었다) */
+    lastEnhanceResult = "<p class='reward-note'><b>" +
+      (crit ? "강화 크리티컬! 2단계 상승 · " : "강화 완료 · ") +
+      esc(owned.name) + " +" + owned.level + "강 · 효과 +" +
+      cardEffectPct(owned, key) + "% · 재료 " + cost + "개 사용</b></p>";
     saveProfile(); renderRewards(); renderGacha(); renderSquad(); renderRepUI();
     beep(crit ? 1320 : 1040, .14, "triangle", .08);
     burst(crit || owned.grade === "S" ? 130 : 70);
@@ -17552,8 +17577,10 @@
       "<div class='ld-meta'>" + ownedGrade(key, o) + "등급" +
       (lg ? " · " + esc(lg.teamName || lg.teamShort) + " · " + esc(lg.pos) : "") +
       (o.count > 1 ? " · " + o.count + "장" : "") + "</div>" +
-      "<p class='ld-note'>효과 +" + cardEffectPct(o, key) +
-      "% · 강화하면 접촉 창이 더 넓어져요 (최대 +5%).</p>" +
+      "<p class='ld-note'>효과 +" + cardEffectPct(o, key) + "%" +
+      (o.level >= 5 ? " · 최대 강화예요.</p>"
+        : " → 강화하면 +" + nextEffectPct(o, key) +
+          "% (재료 " + (o.level + 1) + "개 · +5강 최대 +5%).</p>") +
       "<button type='button' class='ui-popup-back' data-popup='enhance'>강화 목록으로</button>" +
       "</div>", null);
   }
@@ -17629,8 +17656,10 @@
     var freeLeft = profile.gacha.lastFree !== today;
     var ownedKeys = Object.keys(profile.gacha.owned).sort(function(a, b){
       var order = {S:0, A:1, B:2, C:3};
-      return order[ownedGrade(a, profile.gacha.owned[a])] -
+      var d = order[ownedGrade(a, profile.gacha.owned[a])] -
         order[ownedGrade(b, profile.gacha.owned[b])];
+      return d || (profile.gacha.owned[b].level || 0) -
+        (profile.gacha.owned[a].level || 0);
     });
     var ownedHTML = ownedKeys.length ? "<ul class='owned-list'>" + ownedKeys.map(function(key){
       var o = profile.gacha.owned[key];
@@ -17641,14 +17670,16 @@
         (lg ? "<span class='o-portrait'>" + legendPortrait(lg) + "</span>" : "") +
         "<span class='o-text'>" + esc(o.name) + " <b>+" + o.level + "</b>" +
         (lg ? "<br />" + esc(lg.teamName) + " · " + esc(lg.pos) : "") +
-        (o.count > 1 ? " · " + o.count + "장" : "") + " · 효과 +" + effect + "%</span>" +
+        (o.count > 1 ? " · " + o.count + "장" : "") + " · 효과 +" + effect + "%" +
+        (o.level < 5 ? " → +" + nextEffectPct(o, key) + "%" : " · 최대") +
+        "</span>" +
         (o.kind !== "item"
           ? "<button class='claim-btn' type='button' data-rep-pick='" + esc(key) + "'>" +
             (profile.repExplicit && profile.repKey === key ? "✓ 첫 타자" : "첫 타자로 선택") + "</button>"
           : "") +
         "<button class='claim-btn' type='button' data-enhance='" + esc(key) + "'" +
         (o.level < 5 && profile.materials >= cost ? "" : " disabled") + ">" +
-        (o.level >= 5 ? "최대" : "강화 " + cost) + "</button></li>";
+        (o.level >= 5 ? "최대 +5" : "강화 · 재료 " + cost) + "</button></li>";
     }).join("") + "</ul>"
       : "<p class='reward-note'>아직 뽑은 카드가 없어요. 무료 뽑기부터 해 보세요.</p>";
     var setCount = myTeamCardCount(), setPct = setBonusPct();
@@ -17706,8 +17737,8 @@
         "<li><b>승률</b> · 프로(중상)는 카드 없으면 약 14~18%, 갖추면 30~40%까지 올라가요. 지금 예상 승률은 약 " +
         expectedWinPct(currentRepEntry() ? currentRepEntry().name : "") + "%예요.</li>" +
         "<li><b>등급</b> · 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만. S는 은퇴 전설만이에요.</li>" +
-        "<li><b>카드 효과</b> · 보유 즉시 접촉 창이 넓어져요 (C +0.5% · B +1% · A +1.5% · S +3%). 강화로 최대 +5%까지 올려요.</li>" +
-        "<li><b>강화</b> · 중복 카드는 강화 재료로 바뀌어요. 강화는 확정이고 15% 확률로 2단계 크리티컬이 터져요.</li>" +
+        "<li><b>카드 효과</b> · 보유 즉시 접촉 창이 넓어져요 (C +0.5% · B +1% · A +1.5% · S +3%). 강화마다 C +0.9% · B +0.8% · A +0.7% · S +0.4%씩 올라 +5강에서 최대 +5%예요.</li>" +
+        "<li><b>강화</b> · 중복 카드는 강화 재료로 바뀌어요. 강화는 확정이고 +3강까지는 15% 확률로 2단계 크리티컬이 터져요. 비용은 단계마다 재료 1~5개예요.</li>" +
         "<li><b>합성</b> · 재료 6개로 B등급 이상 후보 3장 중 1장, 재료 15개로 A등급 후보 3장 중 1장을 골라요.</li>" +
         "<li><b>오늘의 픽업</b> · 오늘은 " + esc(pickupTeam().full) +
         " 카드 등장 가중치가 3배예요. 매일 구단이 바뀌어요.</li>" +
@@ -17753,8 +17784,8 @@
         }).join("") + "</div>"},
       enhance: {title:"강화", html:
         "<p class='reward-note'>강화 재료 " + profile.materials +
-        "개 · 강화는 확정, 15% 확률로 2단계 크리티컬 · 최대 +5%</p>" +
-        ownedHTML},
+        "개 · 확정 강화 · +3강까지 15% 크리티컬 2단계 · +5강 최대 +5%</p>" +
+        lastEnhanceResult + ownedHTML},
       combine: {title:"합성", html:
         "<p class='reward-note'>강화 재료 " + profile.materials +
         "개 · 재료로 새 카드 후보를 만들어 1장을 골라요</p>" +
