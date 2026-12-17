@@ -6239,6 +6239,28 @@
     border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);
     color:#dbe9ff;font-size:13.5px;font-weight:800;line-height:1.5;word-break:keep-all;}
   .review-line b{color:#ffe9a3;}
+
+  /* ===== 무료 배포 구조 추가 3차 (2026-12-17) =====
+     다운로드 가능하고 라이선스가 확인되는 무료 배포에서 구조만 배웠다.
+     그림·로고·문구·코드는 복사하지 않았고, 새 화면 없이 설정에 녹였다.
+     · DDNet(zlib) 고스트: 직전 스윙 위치를 게이지에 점선 표시
+     · VS Code(MIT) Zen Mode: 타자 카드 숨기고 경기장 크게
+     · Stretchly(BSD-2-Clause) 휴식 알림: 20분 플레이 뒤 눈 휴식
+     · Redshift(GPL-3.0) 색온도: 야간 따뜻한 화면 */
+  #swing-ghost{position:absolute;top:-2px;bottom:-2px;left:50%;width:0;
+    border-left:3px dashed rgba(255,255,255,.9);margin-left:-1.5px;
+    opacity:0;pointer-events:none;z-index:1;
+    filter:drop-shadow(0 0 3px rgba(0,0,0,.8));}
+  #swing-ghost.show{opacity:.85;}
+  body.a11y-on #swing-ghost{border-left-color:#000;
+    filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff);}
+  body.zen-on #batter-card{display:none !important;}
+  body.zen-on #mascot{display:none !important;}
+  #night-tint{position:fixed;inset:0;z-index:90;pointer-events:none;opacity:0;
+    background:linear-gradient(180deg,rgba(255,150,50,.14),rgba(255,110,30,.14));
+    transition:opacity .4s;}
+  body.night-on:not(.a11y-on) #night-tint{opacity:1;}
+  @media (prefers-reduced-motion: reduce){#night-tint{transition:none;}}
 </style>
 </head>
 <body>
@@ -6496,6 +6518,7 @@
         <li><b>등급 기준</b> 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설 카드만이에요. 현역 선수는 A가 최고 등급이에요.</li>
         <li><b>편의 기능</b> 경기 중 화면이 꺼지지 않게 막고, 진동은 설정에서 끄고 켤 수 있어요. 내 정보 설정에서 기록 백업 코드를 복사해 다른 기기로 옮길 수 있고(로그인 정보는 빠집니다), 결과 화면에서는 QR이 찍힌 인스타그램용 결과 카드 이미지를 저장할 수 있고, 기록 공유 링크를 받은 친구는 내 점수 깨기 도전으로 바로 들어와요. 설정에서 QR 포스터도 저장할 수 있고, 채널별 홍보 링크와 홍보 문구도 복사할 수 있어요. 결과 카드는 저장 없이 바로 공유할 수도 있어요. 설정에서는 인스타 스토리·유튜브 쇼츠용 세로 포스터와 매일 바뀌는 오늘의 매치업 도전 문구도 만들 수 있고, 홈 화면에 추가한 아이콘에는 받을 보상이 있을 때 숫자 배지가 떠요. 카카오톡 안에서 열면 외부 브라우저로 여는 안내가 떠요. 게임패드를 연결하면 A 버튼으로 스윙, 방향 버튼으로 수비 송구, Start로 일시정지해요.</li>
         <li><b>접근성·효과·약점 복습</b> 설정에서 고대비·큰 자막(색약 배합 게이지·흰 테두리·큰 판정 자막)과 효과 줄이기(컨페티·불꽃·흐림 효과를 꺼 배터리 절약)를 켤 수 있어요. 약점 복습은 구종별 헛스윙·지켜본 스트라이크를 세어, 10구 이상에서 약한 구종이 있으면 설정에 표시하고 다음 경기부터 그 구종이 조금 더 자주 나와요(더비 제외). 구조는 다운로드 가능한 무료 배포 <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴, <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 그래픽·효과 설정, <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 간격 반복을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
+        <li><b>고스트·집중·눈 휴식·야간</b> 설정에서 고스트 마커(직전 스윙한 게이지 위치를 점선으로 표시해 다음 공과 비교), 집중 모드(타자 카드를 숨겨 경기장을 크게), 눈 휴식 알림(20분 플레이하면 경기 밖에서만 알려줌), 야간 눈편안(화면을 따뜻한 색온도로, 고대비와 함께 켜면 고대비가 우선)을 켤 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(코드 zlib) 고스트, <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) Zen Mode, <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 휴식 알림, <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 색온도를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>경기 방식</b> 빠른 경기 3이닝·풀 경기 9이닝·홈런 더비는 아웃 10개까지 홈런 개수로 승부해요. 홈런이 아닌 타격 결과는 아웃 1개로 세고, 홈런 5개 이상이면 승리예요.</li>
       </ul>
     </details>
@@ -6531,6 +6554,14 @@
       <div class="free-toggle-row">
         <button class="free-toggle" id="toggle-a11y" type="button" aria-pressed="false"><b>고대비·큰 자막</b><span id="toggle-a11y-state">꺼짐 · 색약 배합</span></button>
         <button class="free-toggle" id="toggle-lite" type="button" aria-pressed="false"><b>효과 줄이기</b><span id="toggle-lite-state">꺼짐 · 배터리 절약</span></button>
+      </div>
+      <div class="free-toggle-row">
+        <button class="free-toggle" id="toggle-ghost" type="button" aria-pressed="false"><b>고스트 마커</b><span id="toggle-ghost-state">꺼짐 · 직전 스윙 위치</span></button>
+        <button class="free-toggle" id="toggle-zen" type="button" aria-pressed="false"><b>집중 모드</b><span id="toggle-zen-state">꺼짐 · 타자 카드 표시</span></button>
+      </div>
+      <div class="free-toggle-row">
+        <button class="free-toggle" id="toggle-break" type="button" aria-pressed="false"><b>눈 휴식 알림</b><span id="toggle-break-state">꺼짐 · 20분마다</span></button>
+        <button class="free-toggle" id="toggle-night" type="button" aria-pressed="false"><b>야간 눈편안</b><span id="toggle-night-state">꺼짐 · 따뜻한 색온도</span></button>
       </div>
       <p class="review-line" id="review-line"><b>약점 복습</b> · 구종별 10구부터 표시돼요</p>
       <div class="calib-row">
@@ -6588,7 +6619,7 @@
         </div>
         <p id="backup-status" role="status" aria-live="polite"></p>
       </div>
-      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대 · <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴 · <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 효과 설정 · <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 약점 복습</p>
+      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대 · <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴 · <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 효과 설정 · <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 약점 복습 · <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(zlib) 고스트 마커 · <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) 집중 모드 · <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 눈 휴식 · <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 야간 눈편안</p>
       <div class="panel-btns">
         <button class="btn-small danger" id="btn-my-logout" type="button">로그아웃</button>
       </div>
@@ -6792,7 +6823,7 @@
 
     <div class="gauge-wrap" aria-label="타이밍 게이지">
       <div class="gauge-labels"><span class="gl-side">작음</span><span class="gl-mid">좋음 · <b>퍼펙트</b></span><span class="gl-side right">큼</span></div>
-      <div id="gauge"><div id="needle"></div></div>
+      <div id="gauge"><div id="swing-ghost" aria-hidden="true"></div><div id="needle"></div></div>
     </div>
     <div id="action-row">
       <button id="btn-swing" class="display" type="button">스윙!</button>
@@ -7049,6 +7080,7 @@
     </div>
   </div>
   <canvas id="confetti"></canvas>
+  <div id="night-tint" aria-hidden="true"></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/nosleep/0.12.0/NoSleep.min.js"></script>
@@ -10839,6 +10871,7 @@
       if(pressed < now && now - pressed <= 90) now = pressed;
     }
     var p = (now - pitchStart) / (pitch.dur * 2);
+    if(typeof markGhostSwing === "function") markGhostSwing(p);
     var rawDt = (now + 120) - (pitchStart + pitch.dur) - (pitch.timingOffset || 0);
     var dt = rawDt - (pitch.calibOffset || 0);
     var adt = Math.abs(dt);
@@ -18022,13 +18055,18 @@
      · Pretendard (SIL OFL 1.1): 기기마다 다른 한글 글꼴을 하나로 맞춘다.
      · 게임패드: A 스윙 · 방향 버튼 수비 송구 · Start 일시정지. */
   var FREE_KEY = "rapakpick-lions-free-tools-v1";
-  var freePrefs = {wake:true, vibe:true, a11y:false, lite:false};
+  var freePrefs = {wake:true, vibe:true, a11y:false, lite:false,
+    ghost:false, zen:false, brk:false, night:false};
   try{
     var freeSaved = JSON.parse(window.localStorage.getItem(FREE_KEY) || "null");
     if(freeSaved){ freePrefs.wake = freeSaved.wake !== false;
       freePrefs.vibe = freeSaved.vibe !== false;
       freePrefs.a11y = freeSaved.a11y === true;
-      freePrefs.lite = freeSaved.lite === true; }
+      freePrefs.lite = freeSaved.lite === true;
+      freePrefs.ghost = freeSaved.ghost === true;
+      freePrefs.zen = freeSaved.zen === true;
+      freePrefs.brk = freeSaved.brk === true;
+      freePrefs.night = freeSaved.night === true; }
   }catch(e){}
   function saveFreePrefs(){
     try{ window.localStorage.setItem(FREE_KEY, JSON.stringify(freePrefs)); }catch(e){}
@@ -18075,6 +18113,9 @@
   function applyFreePrefs(){
     document.body.classList.toggle("a11y-on", !!freePrefs.a11y);
     document.body.classList.toggle("lite-on", !!freePrefs.lite);
+    document.body.classList.toggle("zen-on", !!freePrefs.zen);
+    document.body.classList.toggle("night-on", !!freePrefs.night);
+    if(typeof renderGhostMarker === "function") renderGhostMarker();
     document.body.classList.toggle("fx-low",
       !!freePrefs.lite || (typeof fxLow !== "undefined" && fxLow));
   }
@@ -18089,6 +18130,16 @@
       $("toggle-a11y-state").textContent = freePrefs.a11y ? "켜짐 · 색약 배합" : "꺼짐 · 색약 배합"; }
     if(l){ l.setAttribute("aria-pressed", freePrefs.lite ? "true" : "false");
       $("toggle-lite-state").textContent = freePrefs.lite ? "켜짐 · 컨페티 끔" : "꺼짐 · 배터리 절약"; }
+    var gh = $("toggle-ghost"), zn = $("toggle-zen"),
+        bk = $("toggle-break"), nt = $("toggle-night");
+    if(gh){ gh.setAttribute("aria-pressed", freePrefs.ghost ? "true" : "false");
+      $("toggle-ghost-state").textContent = freePrefs.ghost ? "켜짐 · 직전 스윙 위치" : "꺼짐 · 직전 스윙 위치"; }
+    if(zn){ zn.setAttribute("aria-pressed", freePrefs.zen ? "true" : "false");
+      $("toggle-zen-state").textContent = freePrefs.zen ? "켜짐 · 경기장 크게" : "꺼짐 · 타자 카드 표시"; }
+    if(bk){ bk.setAttribute("aria-pressed", freePrefs.brk ? "true" : "false");
+      $("toggle-break-state").textContent = freePrefs.brk ? "켜짐 · 20분마다" : "꺼짐 · 20분마다"; }
+    if(nt){ nt.setAttribute("aria-pressed", freePrefs.night ? "true" : "false");
+      $("toggle-night-state").textContent = freePrefs.night ? "켜짐 · 따뜻한 색온도" : "꺼짐 · 따뜻한 색온도"; }
     applyFreePrefs();
     if(typeof renderReviewLine === "function") renderReviewLine();
   }
@@ -18110,6 +18161,57 @@
     freePrefs.lite = !freePrefs.lite; saveFreePrefs(); renderFreeToggles();
     beep(880, .1, "triangle", .08);
   });
+  $("toggle-ghost").addEventListener("click", function(){
+    freePrefs.ghost = !freePrefs.ghost; saveFreePrefs(); renderFreeToggles();
+    beep(880, .1, "triangle", .08);
+  });
+  $("toggle-zen").addEventListener("click", function(){
+    freePrefs.zen = !freePrefs.zen; saveFreePrefs(); renderFreeToggles();
+    beep(880, .1, "triangle", .08);
+  });
+  $("toggle-break").addEventListener("click", function(){
+    freePrefs.brk = !freePrefs.brk; saveFreePrefs(); renderFreeToggles();
+    breakAccumMs = 0; breakLastAt = Date.now();
+    beep(880, .1, "triangle", .08);
+  });
+  $("toggle-night").addEventListener("click", function(){
+    freePrefs.night = !freePrefs.night; saveFreePrefs(); renderFreeToggles();
+    beep(880, .1, "triangle", .08);
+  });
+
+  /* 고스트 마커: DDNet(zlib, 다운로드 가능) 고스트처럼 직전 스윙
+     위치를 게이지에 점선으로 남겨 다음 공과 비교한다. 판정·보상은
+     바뀌지 않고 표시만 추가된다. */
+  var ghostSwingP = null;
+  function renderGhostMarker(){
+    var el = $("swing-ghost"); if(!el) return;
+    if(freePrefs.ghost && ghostSwingP !== null){
+      el.style.left = (ghostSwingP * 100) + "%";
+      el.classList.add("show");
+    }else el.classList.remove("show");
+  }
+  function markGhostSwing(p){
+    if(!isFinite(p)) return;
+    ghostSwingP = Math.max(0.014, Math.min(0.986, p));
+    renderGhostMarker();
+  }
+  /* 눈 휴식 알림: Stretchly(BSD-2-Clause, 다운로드 가능) 휴식 알림처럼
+     20분 플레이하면 알려준다. 경기 중에는 끊지 않고, 경기 화면 밖으로
+     나온 뒤에만 토스트로 알린다. */
+  var breakAccumMs = 0, breakLastAt = Date.now();
+  setInterval(function(){
+    var now = Date.now();
+    if(freePrefs.brk && !document.hidden)
+      breakAccumMs += now - breakLastAt;
+    breakLastAt = now;
+    if(!freePrefs.brk || breakAccumMs < 20 * 60 * 1000) return;
+    var inGame = ($("screen-game") && !$("screen-game").hidden) ||
+      ($("screen-defense") && !$("screen-defense").hidden);
+    if(inGame) return; /* 경기 끝나고 나오면 그때 알린다 */
+    breakAccumMs = 0;
+    if(typeof showLobbyToast === "function")
+      showLobbyToast("20분 플레이했어요 · 눈을 잠깐 쉬게 해주세요");
+  }, 20000);
 
   /* 약점 복습: Anki(AGPL-3.0-or-later, 다운로드 가능) 간격 반복처럼
      자주 틀리는 구종을 더 자주 만나게 한다. 구종별 본 공·헛스윙/
