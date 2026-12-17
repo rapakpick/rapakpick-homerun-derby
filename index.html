@@ -14467,6 +14467,7 @@
     autoHigh = false; pendingDiffNotice = null;
     syncDiffButtons(); renderDiffChip();
     renderBatter();
+    if(typeof syncLobbyUI === "function") syncLobbyUI();
   }
   ["rookie","pro","legend"].forEach(function(k){
     $("diff-" + k).addEventListener("click", function(){ ensureAudio(); beep(740,.08,"triangle",.07); setDifficulty(k); });
@@ -14568,9 +14569,9 @@
   }
   $("pm-close").addEventListener("click", closePlayerModal);
   $("player-modal").addEventListener("click", function(e){ if(e.target === this) closePlayerModal(); });
-  $("mode-3").addEventListener("click", function(){ ensureAudio(); beep(660,.08,"triangle",.07); setMode(3); });
-  $("mode-9").addEventListener("click", function(){ ensureAudio(); beep(880,.08,"triangle",.07); setMode(9); });
-  $("mode-derby").addEventListener("click", function(){ ensureAudio(); beep(1040,.08,"triangle",.07); setMode("derby"); });
+  $("mode-3").addEventListener("click", function(){ ensureAudio(); beep(660,.08,"triangle",.07); setMode(3); syncLobbyUI(); });
+  $("mode-9").addEventListener("click", function(){ ensureAudio(); beep(880,.08,"triangle",.07); setMode(9); syncLobbyUI(); });
+  $("mode-derby").addEventListener("click", function(){ ensureAudio(); beep(1040,.08,"triangle",.07); setMode("derby"); syncLobbyUI(); });
   $("btn-start-bat").addEventListener("click", function(){
     voiceUnlocked = true; ensureAudio(); beep(660,.12,"triangle",.1); startSelected("bat");
   });
@@ -14979,14 +14980,14 @@
       league:{points:0, season:"", best:0, division:0, seasonNo:1, round:1,
         teamId:"", style:3, formation:"bal", table:{}, fixtures:[],
         claimed:{}, active:null, last:"", titles:0},
-      pass:{points:0, claimed:{}},
-      weekly:{week:"", game:0, win:0, hr:0, hits:0, defense:0, claimed:{}},
+      pass:{points:0, claimed:{}, season:""},
+      weekly:{week:"", game:0, win:0, hr:0, hits:0, defense:0, pledgeWin:0, claimed:{}},
       ach:{claimed:{}},
       idle:{last:0},
       extra:{streak:0, streakClaimed:0, monthKey:"", monthDays:0,
         monthClaimed:{}, firstWin:"", lossDate:"", lossCount:0,
         specialDate:"", specialProgress:0, specialClaimed:false,
-        stamp:0, cStreak:0},
+        stamp:0, cStreak:0, freeze:1},
       level:{xp:0, claimed:{}, seeded:false},
       volume:100, onboarded:false, repKey:"", repMode:"lineup",
       pledge:"none", calib:{offset:0, samples:[]},
@@ -15115,6 +15116,7 @@
         [50,100,200,350,500].forEach(function(at){
           if(data.pass.claimed[at]) base.pass.claimed[at] = true;
         });
+      base.pass.season = String(data.pass.season || "").slice(0, 7);
     }
     if(data.level && typeof data.level === "object"){
       var lxp = Math.floor(Number(data.level.xp));
@@ -15126,12 +15128,12 @@
     }
     if(data.weekly && typeof data.weekly === "object"){
       base.weekly.week = String(data.weekly.week || "").slice(0, 10);
-      ["game","win","hr","hits","defense"].forEach(function(f){
+      ["game","win","hr","hits","defense","pledgeWin"].forEach(function(f){
         var wn = Math.floor(Number(data.weekly[f]));
         base.weekly[f] = isFinite(wn) && wn > 0 ? Math.min(999, wn) : 0;
       });
       if(data.weekly.claimed && typeof data.weekly.claimed === "object")
-        ["game","win","hr","hits","defense","all"].forEach(function(f){
+        ["game","win","hr","hits","defense","pledgeWin","all"].forEach(function(f){
           if(data.weekly.claimed[f]) base.weekly.claimed[f] = true;
         });
     }
@@ -15164,6 +15166,10 @@
       base.extra.specialClaimed = !!ex.specialClaimed;
       base.extra.stamp = exNum(ex.stamp, 9);
       base.extra.cStreak = exNum(ex.cStreak, 4);
+      /* 보호권은 쓴 상태(0)까지 그대로 이어받는다. 예전 기록처럼
+         칸 자체가 없을 때만 1개를 준다 (새로고침마다 충전 방지) */
+      base.extra.freeze = ex.freeze === undefined ? 1
+        : Math.max(0, Math.min(1, Math.floor(Number(ex.freeze)) || 0));
     }
     base.lastReward = typeof data.lastReward === "string" ? data.lastReward.slice(0, 160) : "";
     if(data.pendingCombine && typeof data.pendingCombine === "object" &&
@@ -15453,6 +15459,7 @@
   }
   function leagueHTML(){
     ensureLeagueSeason();
+    if(typeof ensurePassSeason === "function") ensurePassSeason();
     var div = leagueDivision(), lgInfo = LEAGUES[div];
     var mine = leagueMyRow(), next = leagueNextFixture();
     var team = leagueTeamById(profile.league.teamId) || my();
@@ -15602,7 +15609,7 @@
       "<li><b>전술</b> 공격형은 홈런·안타가 조금 늘고 실점 위험도 조금 늘어요. " +
       "수비형은 실점이 조금 줄고 타격이 조금 약해져요. 밸런스는 그대로예요.</li>" +
       "<li><b>시즌 패스</b> 경기 완료·승리·홈런으로 포인트가 쌓이고, " +
-      "50·100·200·350·500포인트마다 무료 보상이 자동 지급돼요.</li></ul>"};
+      "50·100·200·350·500포인트마다 무료 보상이 자동 지급되고, 달이 바뀌면 새로 시작해요.</li></ul>"};
     body.querySelectorAll("[data-lg-form]").forEach(function(btn){
       btn.addEventListener("click", function(){
         profile.league.formation = btn.getAttribute("data-lg-form");
@@ -15754,7 +15761,12 @@
   }
   var rewardPopQueue = [], rewardPopTimer = null;
   function showRewardPop(icon, title, body){
-    rewardPopQueue.push({icon:icon, title:title, body:body});
+    /* 경기 종료 때 보상이 한꺼번에 몰리면 팝업이 수십 초 이어진다.
+       대기열이 4개를 넘으면 마지막 팝업에 합쳐 한 번에 보여준다 */
+    if(rewardPopQueue.length >= 4){
+      var last = rewardPopQueue[rewardPopQueue.length - 1];
+      last.body += "\n" + title + " · " + body;
+    }else rewardPopQueue.push({icon:icon, title:title, body:body});
     if(rewardPopTimer) return;
     (function next(){
       /* 안내·팝업·선수 선택·일시정지가 열려 있으면 보상 팝업은 겹치지
@@ -15992,11 +16004,25 @@
     {at:50, reward:{coins:150}}, {at:100, reward:{tickets:1}},
     {at:200, reward:{coins:300, materials:2}}, {at:350, reward:{tickets:2}},
     {at:500, reward:{coins:600, tickets:2, materials:3}}];
+  function ensurePassSeason(){
+    if(!profile.pass) profile.pass = {points:0, claimed:{}, season:""};
+    var month = profileToday().slice(0, 7);
+    if(profile.pass.season && profile.pass.season !== month){
+      /* 시즌 패스는 달마다 새로 시작한다. 안 그러면 500점을 채운 뒤
+         영원히 받을 보상이 없어진다 */
+      profile.pass = {points:0, claimed:{}, season:month};
+      saveProfile();
+    }else if(!profile.pass.season){
+      profile.pass.season = month; /* 예전 기록은 진행도를 그대로 잇는다 */
+    }
+  }
   function passHTML(){
+    ensurePassSeason();
     var pts = profile.pass.points;
     var next = PASS_STEPS.filter(function(st){ return pts < st.at; })[0];
     var pct = next ? Math.min(100, Math.round(pts / next.at * 100)) : 100;
-    return "<p class='reward-note'>경기 완료 10점 · 승리 10점 · 홈런 1개 5점. " +
+    return "<p class='reward-note'>이번 달 시즌 패스예요. 달이 바뀌면 새로 시작해요. " +
+      "경기 완료 더비 8점·3이닝 10점·9이닝 20점 · 승리 10점 · 홈런 1개 5점(경기당 최대 20점). " +
       "지금 " + pts + "점" + (next ? " · 다음 보상까지 " + (next.at - pts) + "점" : " · 전부 받았어요") +
       "</p><div class='pass-bar'><i style='width:" + pct + "%'></i></div>" +
       "<div class='pass-rows'>" + PASS_STEPS.map(function(st){
@@ -16007,6 +16033,7 @@
       }).join("") + "</div>";
   }
   function grantPassPoints(opts){
+    ensurePassSeason();
     var gain = (derbyMode ? 8 : totalInnings >= 9 ? 20 : 10) +
       (opts.win ? 10 : 0) + Math.min(20, (opts.hr || 0) * 5);
     profile.pass.points += gain;
@@ -16308,7 +16335,9 @@
   }
   document.addEventListener("visibilitychange", function(){
     if(document.hidden) touchIdle();
-    else if(state === "lobby" || state === "hero") claimIdleReward();
+    else if(state === "lobby" || state === "hero"){
+      claimIdleReward(); autoClaimRewards();
+    }
   });
   window.addEventListener("pagehide", touchIdle);
   function weeklyHTML(){
@@ -16516,6 +16545,14 @@
     {id:"legend10", need:10, label:"전설 카드 10명 수집", reward:{tickets:2}},
     {id:"legend24", need:24, label:"전설 도감 완성 (24명)", reward:{coins:1000, tickets:3}}
   ];
+  function bookReadyCount(){
+    var n = BOOK_STAGES.filter(function(st){
+      return legendBookCount() >= st.need && !profile.gacha.book[st.id];
+    }).length;
+    if(lineupBookCount() >= LINEUP.length &&
+       !profile.gacha.book["lineup:" + my().id]) n++;
+    return n;
+  }
   function claimBookReward(id){
     if(profile.gacha.book[id]) return;
     var stage = BOOK_STAGES.filter(function(x){ return x.id === id; })[0];
@@ -17880,8 +17917,7 @@
       "<button type='button' data-popup='set'><span class='gm-num display'>+" +
       setPct + "%</span><span class='gm-name'>팀 세트덱 " + setCount + "장</span></button>" +
       "<button type='button' data-popup='book'><span class='gm-num display'>" +
-      BOOK_STAGES.filter(function(st){ return legendCount >= st.need &&
-        !profile.gacha.book[st.id]; }).length +
+      bookReadyCount() +
       "개</span><span class='gm-name'>도감 보상</span></button>" +
       "<button type='button' data-popup='guide'><span class='gm-num display'>?</span>" +
       "<span class='gm-name'>뽑기 안내</span></button>" +
@@ -18959,6 +18995,11 @@
           var nickEl = $("server-nick");
           if(nickEl && profile.nickname) nickEl.value = profile.nickname;
           renderItems(); renderSeason(); renderRewards(); renderGacha();
+          if(isLoggedIn()){
+            claimIdleReward(); autoClaimRewards();
+            queueServerProfileSave();
+          }
+          if(typeof syncLobbyUI === "function") syncLobbyUI();
         }else{
           queueServerProfileSave();
         }
@@ -19183,8 +19224,11 @@
     $("prep-season").textContent = season.w + "승 " + season.l + "패" +
       (season.streak >= 2 ? " · " + season.streak + "연승" : "");
     var rewardMult = difficulty === "legend" ? 2 : difficulty === "pro" ? 1.5 : 1;
+    var modeMult = derbyMode ? 0.8 : selectedMode >= 9 ? 2 : 1;
+    var prepCoins = Math.round(120 * rewardMult * modeMult);
+    prepCoins += Math.round(prepCoins * levelInfo().coinBonus / 100);
     $("prep-reward").innerHTML = "<span class='gold'>코인 " +
-      Math.round(120 * rewardMult) + "개</span>";
+      prepCoins + "개</span>";
     $("lobby-season").textContent = "시즌 " + season.w + "승 " + season.l + "패" +
       (season.streak >= 2 ? " · " + season.streak + "연승" : "");
     ensureMissionDay();
@@ -19210,7 +19254,7 @@
     if(enhSub) enhSub.textContent = "재료 " + profile.materials +
       "개 · 내 카드 " + Object.keys(profile.gacha.owned).length + "장";
     var claimable = claimableCount();
-    setBadge("tab-gacha-badge", free ? 1 : 0);
+    setBadge("tab-gacha-badge", (free ? 1 : 0) + bookReadyCount());
     setBadge("tab-my-badge", claimable);
     if(typeof renderRepUI === "function") renderRepUI();
     if(typeof renderStageEntry === "function") renderStageEntry();
@@ -19229,6 +19273,7 @@
       btn.setAttribute("aria-selected",
         btn.getAttribute("data-tab") === tab ? "true" : "false");
     });
+    if(tab === "home" || tab === "my") autoClaimRewards();
     if(tab === "home"){
       state = "lobby";
       document.body.dataset.tab = "home";
