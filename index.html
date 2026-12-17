@@ -5860,6 +5860,9 @@
   .sys-more{width:100%;min-height:44px;margin-top:8px;border-radius:12px;cursor:pointer;
     border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);
     color:#dbe9ff;font-size:13.5px;font-weight:900;}
+  /* 추가 보상: 화면에 섹션을 늘리지 않고 버튼 한 줄 -> 팝업으로만 연다 */
+  .extra-reward-btn{border-color:rgba(255,217,94,.75);background:rgba(255,199,44,.14);
+    color:#ffe9a3;margin-top:10px;}
   /* 홈: 강화·합성 배너를 빼고 게임 시작 버튼만 크게 */
   #screen-lobby .lb-play-row{display:block !important;margin-top:10px;}
   #screen-lobby #btn-lobby-play{width:100%;min-height:74px;font-size:32px;
@@ -6893,6 +6896,7 @@
         <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
         <li><b>선수단·시작 9명</b> 어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼 보유로 시작해요. 선수단에서 카드를 눌러 시작 9명에 넣고 빼며, 넣은 순서가 타순이에요. 보유한 선수만 고를 수 있고 안 뽑은 타팀 선수·전설은 잠금으로 보여요. 뽑은 타팀·전설 카드를 섞어 9명을 채우면 타선 전체로 그 구성 그대로 경기해요. 대표 선수를 고르면 그 선수가 첫 타자로 서고, 다음 타석부터는 시작 9명 타순대로 다음 선수가 쳐요. 주자는 베이스에 그대로 남아요.</li>
         <li><b>레벨</b> 경기 완료 40·승리 30·홈런 10·출석 20·미션 15 경험치를 받아요. 경험치 곡선은 무료로 공개된 고전 RPG 산식(레벨이 오를수록 다음 레벨까지 더 많은 경험치가 필요한 방식)을 참고했어요. 레벨이 오르면 레벨업 보상(코인, 5레벨마다 뽑기 티켓·강화 재료)과 칭호(루키→유망주→주전 선수→올스타→에이스→MVP→레전드)를 받고, 승리 코인 보너스가 5레벨마다 +1%(최대 +10%) 붙어요. 자세한 진행도는 내 정보에서 볼 수 있어요.</li>
+        <li><b>추가 보상</b> 내 정보의 추가 보상 팝업에서 확인해요. 연속 출석(3·7·14·30일)·월간 누적 출석(7·14·21·28일)·복귀 보상(3일 이상 쉬고 오면), 오늘의 특별 미션(매일 교체), 오늘 첫 승리 보너스, 패배 위로 보상(하루 3회까지)이 자동 지급돼요. 뽑기는 오늘의 픽업 구단(그 구단 카드 등장 가중치 3배, 매일 교체)·소프트 천장(고급팩 20회부터 S 확률 상승)·스탬프(고급팩 10회마다 티켓 1장 환급)·연속 C등급 위로 재료가 붙어요.</li>
         <li><b>주간 미션·업적·교환·방치</b> 내 정보에서 확인해요. 주간 미션은 월요일마다 초기화되고 완료하면 자동 지급돼요. 업적은 초기화 없이 누적 기록으로 달성해 눌러서 받아요. 교환 상점에서는 코인과 강화 재료를 서로 바꿀 수 있고, 자리를 비우면 시간당 코인 15개가 최대 12시간까지 쌓여 다시 들어올 때 자동 지급돼요.</li>
         <li><b>스테이지·보스·이어하기</b> 로비 스테이지 도전 1~10단계, 갈수록 공이 빨라지고 루키→프로→레전드로 어려워져요. 5·10단계 보스는 에이스 체력을 안타·홈런으로 깎아요. 보스바에 약점 구종이 표시되고 약점을 치면 피해가 1 더 들어가요. 4구마다(각성 후 3구마다) 예고구가 와서 구종을 미리 알려주지만 공이 더 빠르고 게이지가 더 움직이며, 공략하면 피해가 1 더 붙어요. 체력이 절반 이하가 되면 각성해 공이 4% 빨라지고 변화구가 늘어요. 경기 도중 나가도 로비 이어하기로 그 이닝·점수부터 다시 시작할 수 있고, 결과에는 타이밍 판정 리포트도 나와요. 구조는 무료 배포 <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/44546b1d/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/Goo.java" target="_blank" rel="noopener noreferrer">Shattered Pixel Dungeon</a>(GPLv3)의 보스 예고·페이즈와 <a href="https://en.wikipedia.org/wiki/SuperTuxKart" target="_blank" rel="noopener noreferrer">SuperTuxKart</a>(GPLv3)의 니트로 가속 구조를 참고했어요. 그림·로고·문구는 복사하지 않았어요.</li>
         <li><b>서약·타이밍 보정</b> 경기 준비에서 서약(빠른 공·좁은 존·변화구)을 고르면 그만큼 어려워지는 대신 승리 코인이 30% 더 붙어요. 스윙이 계속 빠르거나 늦으면 타이밍 보정이 최대 35ms까지 자동으로 맞춰지고, 설정에서 초기화할 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://en.wikipedia.org/wiki/Dungeon_Crawl_Stone_Soup" target="_blank" rel="noopener noreferrer">Dungeon Crawl Stone Soup</a>(GPL-2.0-or-later)의 conduct와 <a href="https://en.wikipedia.org/wiki/StepMania" target="_blank" rel="noopener noreferrer">StepMania</a>(MIT)의 타이밍 offset을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
@@ -14703,6 +14707,10 @@
       weekly:{week:"", game:0, win:0, hr:0, hits:0, defense:0, claimed:{}},
       ach:{claimed:{}},
       idle:{last:0},
+      extra:{streak:0, streakClaimed:0, monthKey:"", monthDays:0,
+        monthClaimed:{}, firstWin:"", lossDate:"", lossCount:0,
+        specialDate:"", specialProgress:0, specialClaimed:false,
+        stamp:0, cStreak:0},
       level:{xp:0, claimed:{}, seeded:false},
       volume:100, onboarded:false, repKey:"", repMode:"lineup",
       pledge:"none", calib:{offset:0, samples:[]},
@@ -14860,6 +14868,26 @@
     if(data.idle && typeof data.idle === "object"){
       var idleLast = Math.floor(Number(data.idle.last));
       base.idle.last = isFinite(idleLast) && idleLast > 0 ? idleLast : 0;
+    }
+    if(data.extra && typeof data.extra === "object"){
+      var ex = data.extra;
+      function exNum(v, cap){ var n = Math.floor(Number(v));
+        return isFinite(n) && n > 0 ? Math.min(cap, n) : 0; }
+      base.extra.streak = exNum(ex.streak, 9999);
+      base.extra.streakClaimed = exNum(ex.streakClaimed, 30);
+      base.extra.monthKey = String(ex.monthKey || "").slice(0, 7);
+      base.extra.monthDays = exNum(ex.monthDays, 31);
+      if(ex.monthClaimed && typeof ex.monthClaimed === "object")
+        [7,14,21,28].forEach(function(at){
+          if(ex.monthClaimed[at]) base.extra.monthClaimed[at] = true; });
+      base.extra.firstWin = String(ex.firstWin || "").slice(0, 10);
+      base.extra.lossDate = String(ex.lossDate || "").slice(0, 10);
+      base.extra.lossCount = exNum(ex.lossCount, 3);
+      base.extra.specialDate = String(ex.specialDate || "").slice(0, 10);
+      base.extra.specialProgress = exNum(ex.specialProgress, 99);
+      base.extra.specialClaimed = !!ex.specialClaimed;
+      base.extra.stamp = exNum(ex.stamp, 9);
+      base.extra.cStreak = exNum(ex.cStreak, 4);
     }
     base.lastReward = typeof data.lastReward === "string" ? data.lastReward.slice(0, 160) : "";
     if(data.pendingCombine && typeof data.pendingCombine === "object" &&
@@ -15454,12 +15482,153 @@
     showRewardPop(icon, label, rewardText(r) + " 받았어요!");
     return profile.lastReward;
   }
+  /* ---------- 추가 보상 제도 (타 게임, 중복 제외) ----------
+     이미 있는 7일 출석·일일/주간 미션·업적·시즌 패스·방치·천장·
+     도감과 겹치지 않는 것만 골랐다. 화면에는 내 정보 버튼 한 줄만
+     두고 진행도는 팝업으로, 지급은 전부 자동(보상 팝업)이다.
+     출석: 연속 출석 마일스톤 · 월간 누적 출석 · 복귀 보상
+     경기: 오늘의 특별 미션(매일 교체) · 첫 승리 보너스 · 패배 위로
+     뽑기: 오늘의 픽업 구단 · 소프트 천장 · 스탬프 환급 · 연속 C 위로 */
+  function ensureExtra(){
+    if(!profile.extra) profile.extra = {streak:0, streakClaimed:0,
+      monthKey:"", monthDays:0, monthClaimed:{}, firstWin:"",
+      lossDate:"", lossCount:0, specialDate:"", specialProgress:0,
+      specialClaimed:false, stamp:0, cStreak:0};
+    return profile.extra;
+  }
+  function dateGapDays(from, to){
+    var a = Date.parse(from + "T00:00:00Z"), b = Date.parse(to + "T00:00:00Z");
+    return isFinite(a) && isFinite(b) ? Math.round((b - a) / 86400000) : 0;
+  }
+  var STREAK_STEPS = [
+    {at:3, reward:{coins:150}}, {at:7, reward:{tickets:1}},
+    {at:14, reward:{materials:4}},
+    {at:30, reward:{coins:500, tickets:3}}];
+  var MONTH_STEPS = [
+    {at:7, reward:{coins:200}}, {at:14, reward:{tickets:1}},
+    {at:21, reward:{materials:4}}, {at:28, reward:{tickets:2}}];
+  var SPECIAL_MISSIONS = [
+    {id:"win", label:"오늘 1승 하기", need:1, reward:{coins:150}},
+    {id:"hr", label:"오늘 홈런 2개 치기", need:2, reward:{materials:2}},
+    {id:"hits", label:"오늘 안타 6개 치기", need:6, reward:{coins:200}},
+    {id:"combo", label:"한 경기 콤보 3 달성", need:3, reward:{tickets:1}}];
+  function specialMission(){
+    var d = new Date();
+    var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    return SPECIAL_MISSIONS[((n % 4) + 4) % 4];
+  }
+  function ensureSpecial(){
+    var ex = ensureExtra(), today = profileToday();
+    if(ex.specialDate !== today){
+      ex.specialDate = today; ex.specialProgress = 0;
+      ex.specialClaimed = false;
+    }
+    return ex;
+  }
+  /* 오늘의 픽업 구단: 날짜로 하루 한 번만 계산해 캐시한다 */
+  var pickupCache = {date:"", team:null};
+  function pickupTeam(){
+    var today = profileToday();
+    if(pickupCache.date !== today){
+      var d = new Date();
+      var n = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+      pickupCache = {date:today,
+        team:TEAMS[((n % TEAMS.length) + TEAMS.length) % TEAMS.length]};
+    }
+    return pickupCache.team;
+  }
+  /* 소프트 천장: 고급팩 20회째부터 S 확률이 단계마다 오른다 */
+  function premiumSRate(){
+    var pity = profile.gacha.pity;
+    if(pity >= 29) return 100;
+    return pity >= 20 ? 3 + (pity - 19) * 2 : 3;
+  }
+  function extraRewardsHTML(){
+    var ex = ensureSpecial(), sm = specialMission(), today = profileToday();
+    var monthKey = today.slice(0, 7);
+    var monthDays = ex.monthKey === monthKey ? ex.monthDays : 0;
+    var nextStreak = STREAK_STEPS.filter(function(st){
+      return ex.streak < st.at; })[0];
+    var nextMonth = MONTH_STEPS.filter(function(st){
+      return monthDays < st.at; })[0];
+    var lossToday = ex.lossDate === today ? ex.lossCount : 0;
+    function row(done, text){
+      return "<li><span class='m-text'>" + (done ? "✓ " : "○ ") + text +
+        "</span></li>";
+    }
+    return "<div class='reward-sec'><h4>출석</h4><ul class='mission-list'>" +
+      row(ex.streak >= 3, "연속 출석 <b>" + ex.streak + "일</b>" +
+        (nextStreak ? " · " + nextStreak.at + "일 달성 시 " +
+          rewardText(nextStreak.reward) : " · 전부 달성")) +
+      row(monthDays >= 7, "이번 달 누적 출석 <b>" + monthDays + "일</b>" +
+        (nextMonth ? " · " + nextMonth.at + "일 달성 시 " +
+          rewardText(nextMonth.reward) : " · 전부 달성")) +
+      row(false, "복귀 보상 · 3일 이상 쉬고 오면 코인 150개" +
+        " (7일 이상 티켓 1장 추가, 14일 이상 재료 3개 추가)") +
+      "</ul></div>" +
+      "<div class='reward-sec'><h4>경기</h4><ul class='mission-list'>" +
+      row(ex.specialClaimed, "오늘의 특별 미션 · " + sm.label + " (" +
+        Math.min(ex.specialProgress, sm.need) + "/" + sm.need + ") · " +
+        rewardText(sm.reward)) +
+      row(ex.firstWin === today, "오늘 첫 승리 보너스 · 코인 " +
+        Math.round(60 * (difficulty === "legend" ? 2 :
+          difficulty === "pro" ? 1.5 : 1)) + "개 추가") +
+      row(lossToday >= 3, "패배 위로 보상 · 코인 25개 (오늘 " +
+        lossToday + "/3회)") +
+      "</ul></div>" +
+      "<div class='reward-sec'><h4>뽑기</h4><ul class='mission-list'>" +
+      row(false, "오늘의 픽업 · <b>" + esc(pickupTeam().full) +
+        "</b> 카드 등장 가중치 3배 (매일 교체)") +
+      row(profile.gacha.pity >= 20, "소프트 천장 · 지금 S 확률 <b>" +
+        premiumSRate() + "%</b> (고급팩 " + profile.gacha.pity +
+        "/30, 20회부터 상승)") +
+      row(false, "스탬프 · 고급팩 <b>" + ex.stamp +
+        "/10</b> · 10회마다 티켓 1장 환급") +
+      row(false, "연속 C등급 위로 · <b>" + ex.cStreak +
+        "/5</b> · 5연속이면 재료 2개") +
+      "</ul><p class='reward-note'>전부 자동 지급돼요. 받을 버튼은 없어요.</p></div>";
+  }
   function claimAttendance(){
     var today = profileToday();
     if(profile.attendance.last === today) return "";
+    var ex = ensureExtra();
+    var gap = profile.attendance.last
+      ? dateGapDays(profile.attendance.last, today) : 0;
     var day = profile.attendance.day >= 7 ? 1 : profile.attendance.day + 1;
     profile.attendance = {last:today, day:day};
-    var text = grantReward(ATTEND_REWARDS[day - 1], "출석 " + day + "일차 보상");
+    /* 연속 출석: 어제 왔으면 이어지고, 하루라도 비면 1일부터 다시 */
+    if(gap === 1) ex.streak = (ex.streak || 1) + 1;
+    else { ex.streak = 1; ex.streakClaimed = 0; }
+    /* 월간 누적 출석: 달이 바뀌면 새로 센다 */
+    var monthKey = today.slice(0, 7);
+    if(ex.monthKey !== monthKey){
+      ex.monthKey = monthKey; ex.monthDays = 0; ex.monthClaimed = {};
+    }
+    ex.monthDays++;
+    /* 한 번에 합쳐 지급해 팝업·렌더를 한 번만 한다 (최적화) */
+    var total = {}, labels = ["출석 " + day + "일차"];
+    function addReward(r){ ["coins","tickets","materials"].forEach(function(f){
+      if(r[f]) total[f] = (total[f] || 0) + r[f]; }); }
+    addReward(ATTEND_REWARDS[day - 1]);
+    STREAK_STEPS.forEach(function(st){
+      if(ex.streak >= st.at && ex.streakClaimed < st.at){
+        ex.streakClaimed = st.at; addReward(st.reward);
+        labels.push("연속 " + st.at + "일");
+      }
+    });
+    MONTH_STEPS.forEach(function(st){
+      if(ex.monthDays >= st.at && !ex.monthClaimed[st.at]){
+        ex.monthClaimed[st.at] = true; addReward(st.reward);
+        labels.push("월간 " + st.at + "일");
+      }
+    });
+    if(gap >= 3){
+      var back = {coins:150};
+      if(gap >= 7) back.tickets = 1;
+      if(gap >= 14) back.materials = 3;
+      addReward(back); labels.push(gap + "일 만에 복귀");
+    }
+    var text = grantReward(total, labels.join(" · ") + " 보상");
     grantXP(20);
     beep(880, .12, "triangle", .08);
     return text;
@@ -15571,6 +15740,25 @@
         label += allowed > 0 ? " · 오늘 승리 보상 상한 도달" : " · 오늘 승리 보상 상한(600코인) 도달";
       }
       profile.winReward.coins += coins;
+      /* 오늘 첫 승리 보너스: 하루 한 번, 상한과 별도로 붙는다 */
+      var exWin = ensureExtra();
+      if(exWin.firstWin !== today){
+        exWin.firstWin = today;
+        var firstBonus = Math.round(60 * mult);
+        coins += firstBonus;
+        label += " · 오늘 첫 승리 보너스 +" + firstBonus + "코인";
+      }
+    }else if(!opts.draw){
+      /* 패배 위로 보상: 하루 3회까지 코인 25개 */
+      var exLoss = ensureExtra(), lossToday = profileToday();
+      if(exLoss.lossDate !== lossToday){
+        exLoss.lossDate = lossToday; exLoss.lossCount = 0;
+      }
+      if(exLoss.lossCount < 3){
+        exLoss.lossCount++;
+        coins = 25;
+        label = "패배 위로 보상 · 오늘 " + exLoss.lossCount + "/3회";
+      }
     }
     if(opts.win && pledgeActive && pledgeActive !== "none"){
       var pmult = difficulty === "legend" ? 2 : difficulty === "pro" ? 1.5 : 1;
@@ -15605,6 +15793,22 @@
           "연승 보너스가 붙었어요. 다음 경기도 이겨서 기록을 이어가세요!");
     }
     var auto = autoClaimRewards();
+    /* 오늘의 특별 미션: 매일 종류가 바뀌고 완료하면 자동 지급 */
+    var exSp = ensureSpecial(), sm = specialMission();
+    if(!exSp.specialClaimed){
+      var gain = sm.id === "win" ? (opts.win ? 1 : 0)
+        : sm.id === "hr" ? (opts.hr || 0)
+        : sm.id === "hits" ? (opts.hits || 0) : 0;
+      exSp.specialProgress = sm.id === "combo"
+        ? Math.max(exSp.specialProgress, opts.maxCombo || 0)
+        : exSp.specialProgress + gain;
+      if(exSp.specialProgress >= sm.need){
+        exSp.specialClaimed = true;
+        auto.push(grantReward(sm.reward,
+          "오늘의 특별 미션 완료 · " + sm.label));
+        grantXP(15);
+      }else saveProfile();
+    }
     if(auto.length){
       var el3 = $("result-reward");
       if(el3) el3.textContent = (el3.textContent ? el3.textContent + " " : "★ ") +
@@ -15871,6 +16075,10 @@
        이미 있어 내 정보에서는 빼고, 출석·미션만 남긴다. 보상은 자동 지급이라
        받을 버튼도 두지 않는다. */
     body.innerHTML = levelHTML() +
+      "<button class='sys-more extra-reward-btn' type='button' " +
+      "data-popup='extraRewards' aria-label='추가 보상 팝업 열기'>" +
+      "추가 보상 · 연속 출석 " + ensureExtra().streak +
+      "일 · 오늘의 특별 미션</button>" +
       "<div class='reward-sec'><h4>출석</h4>" +
       "<div class='attend-row'>" + attend + "</div></div>" +
       "<div class='reward-sec'><h4>일일 미션</h4>" +
@@ -15893,6 +16101,10 @@
       });
     });
     renderLeague();
+    /* 추가 보상 팝업은 열 때 만들고, 열려 있을 때만 갈아 끼운다 */
+    if(typeof uiPopups !== "undefined" &&
+       uiPopupKey === "extraRewards" && !$("ui-popup").hidden)
+      $("ui-popup-body").innerHTML = extraRewardsHTML();
     if(typeof syncLobbyUI === "function") syncLobbyUI();
   }
 
@@ -16055,11 +16267,18 @@
   }
   function pickLegend(){
     /* 구단 균등: 삼성 전설이 6명이라 인원수대로 뽑으면 삼성에
-       쏠리므로, 구단을 먼저 균등 추첨한다. */
+       쏠리므로, 구단을 먼저 추첨한다. 오늘의 픽업 구단만 가중치 3배. */
     var teamIds = TEAMS.map(function(t){ return t.id; }).filter(function(id){
       return LEGENDS.some(function(lg){ return lg.teamId === id; });
     });
-    var teamId = teamIds[Math.floor(Math.random() * teamIds.length)];
+    var pickId = pickupTeam().id, totalW = 0, i;
+    for(i = 0; i < teamIds.length; i++)
+      totalW += teamIds[i] === pickId ? 3 : 1;
+    var rollW = Math.random() * totalW, teamId = teamIds[teamIds.length - 1];
+    for(i = 0; i < teamIds.length; i++){
+      rollW -= teamIds[i] === pickId ? 3 : 1;
+      if(rollW < 0){ teamId = teamIds[i]; break; }
+    }
     var pool = LEGENDS.filter(function(lg){ return lg.teamId === teamId; });
     return pool[Math.floor(Math.random() * pool.length)];
   }
@@ -16718,6 +16937,12 @@
     if(packId === "premium" && profile.gacha.pity >= 29) return "S";
     var roll = Math.random() * 100, acc = 0;
     var rates = GACHA_PACKS[packId].rates;
+    /* 소프트 천장: 20회부터 S 확률이 오르고 그만큼 C가 줄어든다 */
+    if(packId === "premium" && profile.gacha.pity >= 20){
+      var sRate = premiumSRate();
+      rates = [["S", sRate], ["A", 12], ["B", 40],
+        ["C", 100 - sRate - 52]];
+    }
     for(var i = 0; i < rates.length; i++){
       acc += rates[i][1];
       if(roll < acc) return rates[i][0];
@@ -16729,11 +16954,34 @@
     if(packId === "premium")
       profile.gacha.pity = grade === "S" ? 0 : profile.gacha.pity + 1;
     profile.gacha.total++;
+    /* 스탬프·연속 C는 세어만 두고, 지급은 뽑기가 끝난 뒤 한 번에 한다 */
+    var exDraw = ensureExtra();
+    if(packId === "premium"){
+      exDraw.stamp++;
+      if(exDraw.stamp >= 10){ exDraw.stamp -= 10; stampPending++; }
+    }
+    if(grade === "C"){
+      exDraw.cStreak++;
+      if(exDraw.cStreak >= 5){ exDraw.cStreak = 0; cBonusPending++; }
+    }else exDraw.cStreak = 0;
     var legend = grade === "S" ? pickLegend() : null;
     var pool = gachaPool(grade);
-    var pickCard = legend
-      ? {key:legend.key, kind:"legend", name:legend.name + " 은퇴 전설 카드", label:legend.name}
-      : pool[Math.floor(Math.random() * pool.length)];
+    var pickCard;
+    if(legend){
+      pickCard = {key:legend.key, kind:"legend",
+        name:legend.name + " 은퇴 전설 카드", label:legend.name};
+    }else{
+      /* 오늘의 픽업 구단 카드는 가중치 3배 (등급 확률은 그대로) */
+      var pickId = pickupTeam().id, totalW = 0, i;
+      for(i = 0; i < pool.length; i++)
+        totalW += pool[i].teamId === pickId ? 3 : 1;
+      var rollW = Math.random() * totalW;
+      pickCard = pool[pool.length - 1];
+      for(i = 0; i < pool.length; i++){
+        rollW -= pool[i].teamId === pickId ? 3 : 1;
+        if(rollW < 0){ pickCard = pool[i]; break; }
+      }
+    }
     var owned = profile.gacha.owned[pickCard.key];
     var dupText = "";
     if(owned){
@@ -16767,6 +17015,16 @@
       }
     }
     return {grade:grade, legend:legend, name:pickCard.name, dupText:dupText};
+  }
+  var stampPending = 0, cBonusPending = 0;
+  function flushGachaBonuses(){
+    if(!stampPending && !cBonusPending) return;
+    var r = {}, labels = [];
+    if(stampPending){ r.tickets = stampPending; labels.push("스탬프 환급"); }
+    if(cBonusPending){ r.materials = cBonusPending * 2;
+      labels.push("연속 C등급 위로"); }
+    stampPending = 0; cBonusPending = 0;
+    grantReward(r, labels.join(" · ") + " 보상");
   }
   function doGacha(cost){
     var today = profileToday(), packId = "normal";
@@ -16802,6 +17060,7 @@
         "<small>A등급 이상 1장 확정 · 중복 카드는 강화 재료로 전환됐어요. " +
         "천장 " + profile.gacha.pity + "/30</small>";
       saveProfile(); renderRewards(); renderGacha(); renderSquad(); renderRepUI();
+      flushGachaBonuses();
       beep(best.grade === "S" ? 1320 : 880, .16, "triangle", .09);
       if(best.grade === "S"){ burst(190); chant(); buzz([40,60,40,60,90]); }
       else if(best.grade === "A") burst(110);
@@ -16819,6 +17078,7 @@
       : "<span class='grade'>" + one.grade + "등급</span>" +
         esc(one.name) + "<small>" + one.dupText + "</small>";
     saveProfile(); renderRewards(); renderGacha(); renderSquad(); renderRepUI();
+    flushGachaBonuses();
     beep(one.grade === "S" ? 1320 : 880, .16, "triangle", .09);
     if(one.grade === "S"){ burst(190); chant(); buzz([40,60,40,60,90]); }
     else if(one.grade === "A") burst(110);
@@ -16926,6 +17186,8 @@
     uiPopupKey = null;
   }
   function openGachaPopup(key){
+    if(key === "extraRewards")
+      uiPopups.extraRewards = {title:"추가 보상", html:extraRewardsHTML()};
     var entry = gachaPopups[key] || uiPopups[key];
     if(entry) openUiPopup(entry.title, entry.html, key);
   }
@@ -17113,20 +17375,32 @@
         "<li><b>카드 효과</b> · 보유 즉시 접촉 창이 넓어져요 (C +0.5% · B +1% · A +1.5% · S +3%). 강화로 최대 +5%까지 올려요.</li>" +
         "<li><b>강화</b> · 중복 카드는 강화 재료로 바뀌어요. 강화는 확정이고 15% 확률로 2단계 크리티컬이 터져요.</li>" +
         "<li><b>합성</b> · 재료 6개로 B등급 이상 후보 3장 중 1장, 재료 15개로 A등급 후보 3장 중 1장을 골라요.</li>" +
+        "<li><b>오늘의 픽업</b> · 오늘은 " + esc(pickupTeam().full) +
+        " 카드 등장 가중치가 3배예요. 매일 구단이 바뀌어요.</li>" +
+        "<li><b>소프트 천장·스탬프</b> · 고급팩 20회부터 S 확률이 오르고(지금 " +
+        premiumSRate() + "%), 고급팩 10회마다 티켓 1장을 환급해요(스탬프 " +
+        ensureExtra().stamp + "/10). C등급 5연속이면 재료 2개를 받아요.</li>" +
         "</ul>"},
       packNormal: {title:"일반 선수팩 확률", html:
         "<p class='reward-note'>전 구단 선수가 실력 등급대로 등장해요.</p>" +
         rateRows("normal") +
         "<p class='reward-note'>A등급은 평균 50회 뽑으면 1장꼴이에요. " +
-        "확률은 매회 독립이라 보장 횟수는 없어요.</p>"},
+        "확률은 매회 독립이라 보장 횟수는 없어요. 오늘의 픽업 " +
+        esc(pickupTeam().full) + " 카드는 등장 가중치가 3배예요.</p>"},
       packPremium: {title:"고급 선수팩 확률", html:
         "<p class='reward-note'>S등급 은퇴 전설이 등장하고 대표로 출전할 수 있어요.</p>" +
         rateRows("premium") +
         "<p class='reward-note'>S등급은 평균 약 33회 뽑으면 1장꼴이고, " +
         "30회까지 안 나오면 30번째 고급팩에서 확정이에요(천장 " +
-        profile.gacha.pity + "/30). 10연차는 A등급 이상 1장이 확정이에요.</p>"},
+        profile.gacha.pity + "/30). 20회부터는 소프트 천장으로 S 확률이 " +
+        "단계마다 올라 지금 " + premiumSRate() + "%예요. " +
+        "10연차는 A등급 이상 1장이 확정이고, 오늘의 픽업 " +
+        esc(pickupTeam().full) + " 카드는 등장 가중치가 3배예요.</p>"},
       pity: {title:"S등급 천장", html:
         "<p class='reward-note'>고급팩에서 S등급이 안 나오면 30번째 고급팩에서 S등급 은퇴 전설 카드가 확정돼요. " +
+        "20회부터는 소프트 천장으로 S 확률이 단계마다 올라 지금 " +
+        premiumSRate() + "%이고, 고급팩 스탬프는 " + ensureExtra().stamp +
+        "/10이에요(10회마다 티켓 1장 환급). " +
         "전력 보너스는 카드 최대 +5% · 전설 최대 +5% · 세트 최대 +2%, 합쳐도 총 +12%를 넘지 않아요. " +
         "S등급 전설은 10개 구단을 균등하게 뽑아요.</p>"},
       set: {title:esc(my().name) + " 팀 세트덱", html:setHTML},
