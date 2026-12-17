@@ -9723,6 +9723,40 @@
   ];
   /* 인벤토리·장착 목록은 시즌 기록과 같은 방식으로 이 기기
      (localStorage)에 저장해 다음 접속에도 유지한다. */
+  /* 저장 동기화 상태: 기기 기록이 마지막 서버 동기화 뒤에 바뀌었는지
+     남긴다. 계정 프로필 동기화가 켜지면, 경기 수만으로 서버/기기
+     중 하나를 통째로 덮지 않고 이 표시로 최신 쪽을 고른다.
+     user_id "*"는 백업 복원처럼 다음 로그인 계정에 올려야 하는 표시다. */
+  var SYNC_KEY = "rapakpick-sync-v1";
+  function loadSyncState(){
+    try{
+      var st = JSON.parse(window.localStorage.getItem(SYNC_KEY) || "null");
+      if(st && typeof st === "object")
+        return {user_id:String(st.user_id || ""),
+          syncedAt:Number(st.syncedAt) || 0,
+          dirtyAt:Number(st.dirtyAt) || 0};
+    }catch(e){}
+    return {user_id:"", syncedAt:0, dirtyAt:0};
+  }
+  function saveSyncState(st){
+    try{ window.localStorage.setItem(SYNC_KEY, JSON.stringify(st)); }catch(e){}
+  }
+  function markLocalDirty(){
+    var st = loadSyncState();
+    st.dirtyAt = Date.now();
+    saveSyncState(st);
+  }
+  /* 저장 공간이 꽉 차면 버려도 되는 랭킹 캐시를 비우고 한 번 더 쓴다 */
+  function setItemWithRetry(key, value){
+    try{ window.localStorage.setItem(key, value); return true; }
+    catch(e){
+      try{
+        window.localStorage.removeItem("rapakpick-rank-cache-v1");
+        window.localStorage.setItem(key, value);
+        return true;
+      }catch(e2){ return false; }
+    }
+  }
   var ITEMS_KEY = "rapakpick-lions-items-v1";
   function loadItems(){
     var inv = {glove:0, bat:0, cap:0, spikes:0}, eq = [];
@@ -9746,11 +9780,10 @@
   var inventory = savedItems.inventory;
   var equippedItems = savedItems.equippedItems; // 최대 2개
   function saveItems(){
-    try{
-      window.localStorage.setItem(ITEMS_KEY, JSON.stringify(
-        {inventory:inventory, equippedItems:equippedItems}));
-      if(typeof queueServerProfileSave === "function") queueServerProfileSave();
-    }catch(e){}
+    setItemWithRetry(ITEMS_KEY, JSON.stringify(
+      {inventory:inventory, equippedItems:equippedItems}));
+    markLocalDirty();
+    if(typeof queueServerProfileSave === "function") queueServerProfileSave();
   }
   function itemDef(id){
     return ITEMS.filter(function(it){ return it.id === id; })[0];
@@ -9891,17 +9924,20 @@
       }
       return base;
     }catch(e){
-      seasonStorageOk = false;
+      if(raw){
+        /* 깨진 기록은 덮어쓰기 전에 원본을 따로 남겨 둔다.
+           저장 자체는 되는 상태라 막힘으로 표시하지 않는다. */
+        try{ window.localStorage.setItem(SEASON_KEY + "-corrupt",
+          String(raw).slice(0, 200000)); }catch(e2){}
+      }else seasonStorageOk = false;
       return base;
     }
   }
   var season = loadSeason();
   function saveSeason(){
-    try{
-      window.localStorage.setItem(SEASON_KEY, JSON.stringify(season));
-      seasonStorageOk = true;
-      if(typeof queueServerProfileSave === "function") queueServerProfileSave();
-    }catch(e){ seasonStorageOk = false; }
+    seasonStorageOk = setItemWithRetry(SEASON_KEY, JSON.stringify(season));
+    markLocalDirty();
+    if(typeof queueServerProfileSave === "function") queueServerProfileSave();
   }
   function seasonTeamRow(map, team){
     if(!map[team.id])
@@ -14806,8 +14842,17 @@
     return base;
   }
   function loadProfile(){
-    try{ return cleanProfile(JSON.parse(window.localStorage.getItem(PROFILE_KEY) || "null")); }
-    catch(e){ return emptyProfile(); }
+    var raw = null;
+    try{
+      raw = window.localStorage.getItem(PROFILE_KEY);
+      return cleanProfile(JSON.parse(raw || "null"));
+    }catch(e){
+      if(raw){
+        try{ window.localStorage.setItem(PROFILE_KEY + "-corrupt",
+          String(raw).slice(0, 200000)); }catch(e2){}
+      }
+      return emptyProfile();
+    }
   }
   var profile = loadProfile();
   /* 고른 내 팀·상대팀을 이어서 쓴다: 꼭 삼성이 기본이 아니다.
@@ -14823,7 +14868,8 @@
   function flushSaveProfile(){
     if(!saveProfileQueued) return;
     saveProfileQueued = false;
-    try{ window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }catch(e){}
+    setItemWithRetry(PROFILE_KEY, JSON.stringify(profile));
+    markLocalDirty();
   }
   function saveProfile(){
     /* 한 번의 보상·뽑기에서 여러 번 불려도 저장은 한 번으로 합친다 */
@@ -18047,6 +18093,7 @@
      로비·랭킹·결과 화면으로 돌아오면 즉시 다시 불러온다. */
   var serverInitStarted = false, serverInitScheduled = false;
   var serverUserId = null, serverProfileTimer = null, serverMyRank = null;
+  var serverProfileDirty = false, serverProfileSending = false;
   function serverProvider(){
     if(SERVER_CONFIG.supabaseUrl && SERVER_CONFIG.supabaseAnonKey) return "supabase";
     if(SERVER_CONFIG.firebaseApiKey && SERVER_CONFIG.firebaseProjectId) return "firebase";
@@ -18582,7 +18629,7 @@
   function saveAuthSession(){
     try{
       if(serverAccessToken)
-        window.localStorage.setItem(AUTH_KEY, JSON.stringify({
+        setItemWithRetry(AUTH_KEY, JSON.stringify({
           access_token: serverAccessToken,
           refresh_token: serverRefreshToken || "",
           user_id: serverUserId || "",
@@ -18593,7 +18640,7 @@
       else if(localGuest)
         /* 서버 연결이 안 돼 기기 게스트로 시작한 경우도 남겨,
            새로고침했다고 로그인 화면으로 되돌아가지 않게 한다 */
-        window.localStorage.setItem(AUTH_KEY, JSON.stringify({
+        setItemWithRetry(AUTH_KEY, JSON.stringify({
           local: true, provider: "guest",
           nickname: profile.nickname || ""
         }));
@@ -19157,7 +19204,12 @@
   function loadRankQueue(){
     try{
       var q = JSON.parse(window.localStorage.getItem(RANK_QUEUE_KEY) || "[]");
-      return Array.isArray(q) ? q : [];
+      if(!Array.isArray(q)) return [];
+      return q.filter(function(x){
+        return x && typeof x === "object" && x.id &&
+          typeof x.nickname === "string" && x.nickname &&
+          isFinite(Number(x.score)) && Number(x.score) > 0;
+      });
     }catch(e){ return []; }
   }
   function saveRankQueue(q){
@@ -19356,21 +19408,61 @@
     if(typeof SERVER_CONFIG === "undefined" || !SERVER_CONFIG.profilesEnabled ||
        !serverProvider() || serverProvider() !== "supabase" ||
        !serverUserId) return;
+    serverProfileDirty = true;
     if(serverProfileTimer) clearTimeout(serverProfileTimer);
     serverProfileTimer = setTimeout(function(){
       serverProfileTimer = null;
-      serverFetch(supabaseBase() + "/profiles?on_conflict=user_id", {
-        method: "POST",
-        headers: supabaseHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
-        body: JSON.stringify(serverProfilePayload())
-      }).then(function(){}, function(){});
+      flushServerProfileSave(false);
     }, 1200);
   }
+  /* 보상·뽑기 직후 앱을 닫아도 서버 저장이 사라지지 않게, 화면이
+     숨거나 페이지가 닫힐 때 keepalive로 즉시 보낸다. 실패하면
+     dirty를 남겨 다음 접속·연결 복구 때 다시 보낸다. */
+  function flushServerProfileSave(keepalive){
+    if(typeof SERVER_CONFIG === "undefined" || !SERVER_CONFIG.profilesEnabled ||
+       !serverProvider() || serverProvider() !== "supabase" ||
+       !serverUserId || !serverProfileDirty) return;
+    if(serverProfileTimer){
+      clearTimeout(serverProfileTimer); serverProfileTimer = null;
+    }
+    if(serverProfileSending){
+      if(!keepalive) queueServerProfileSave();
+      return;
+    }
+    serverProfileSending = true;
+    serverProfileDirty = false;
+    var sentAt = Date.now(), sentDirty = loadSyncState().dirtyAt || 0;
+    var payload = serverProfilePayload();
+    payload.updated_at = new Date(sentAt).toISOString();
+    var opts = {method: "POST",
+      headers: supabaseHeaders(
+        { "Prefer": "resolution=merge-duplicates,return=minimal" }),
+      body: JSON.stringify(payload)};
+    if(keepalive) opts.keepalive = true;
+    serverFetch(supabaseBase() + "/profiles?on_conflict=user_id", opts)
+      .then(function(){
+        serverProfileSending = false;
+        var st = loadSyncState();
+        if(st.dirtyAt <= sentDirty)
+          saveSyncState({user_id:serverUserId, syncedAt:sentAt, dirtyAt:0});
+        if(serverProfileDirty) queueServerProfileSave();
+      }, function(){
+        serverProfileSending = false;
+        serverProfileDirty = true;
+      });
+  }
+  window.addEventListener("pagehide", function(){
+    flushServerProfileSave(true);
+  });
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) flushServerProfileSave(true);
+    else flushServerProfileSave(false);
+  });
   function serverLoadProfile(){
     if(!SERVER_CONFIG.profilesEnabled || serverProvider() !== "supabase" ||
        !serverUserId) return Promise.resolve();
     return serverFetch(supabaseBase() +
-      "/profiles?select=nickname,season,inventory,equipped,profile&user_id=eq." +
+      "/profiles?select=nickname,season,inventory,equipped,profile,updated_at&user_id=eq." +
       encodeURIComponent(serverUserId) + "&limit=1",
       { headers: supabaseHeaders() })
       .then(function(res){ return res.json(); })
@@ -19379,9 +19471,38 @@
         if(!row){ queueServerProfileSave(); return; }
         var serverSeason = row.season || {};
         var serverGames = Math.floor(Number(serverSeason.games)) || 0;
-        /* 서버 기록이 기기보다 많을 때만 서버를 기준으로 이어받는다.
-           기기 기록이 더 많으면 기기 쪽을 서버에 올린다. */
-        if(serverGames >= (season.games || 0)){
+        /* 예전에는 경기 수만 비교해, 경기 없이 뽑기·보상만 받은
+           기기 기록이 서버 기록에 통째로 덮였다. 이제는 마지막
+           동기화 뒤 기기 변경(dirty)과 서버 갱신 시각을 함께 본다.
+           다른 계정에서 남긴 dirty는 경기 수가 같고 진행도가
+           뒤지지 않을 때만 믿어, 새 기기의 빈 기록이 계정 기록을
+           덮지 않게 한다. */
+        var serverUpdated = Date.parse(row.updated_at) || 0;
+        var sync = loadSyncState();
+        var trusted = sync.user_id === serverUserId ||
+          sync.user_id === "*";
+        function progressOf(p){
+          if(!p || typeof p !== "object") return 0;
+          var g = p.gacha || {}, sk = p.skins || {},
+            lv = p.level || {}, lg = p.league || {}, owned = 0;
+          if(g.owned && typeof g.owned === "object")
+            Object.keys(g.owned).slice(0, 200).forEach(function(k){
+              var o = g.owned[k] || {};
+              owned += (Number(o.count) || 0) + (Number(o.level) || 0) * 2;
+            });
+          return (Number(p.coins) || 0) + (Number(p.tickets) || 0) * 250 +
+            (Number(p.materials) || 0) * 40 +
+            (Number(g.total) || 0) * 300 + (Number(sk.total) || 0) * 300 +
+            (Number(lv.xp) || 0) + (Number(lg.titles) || 0) * 500 +
+            owned * 30;
+        }
+        var localWins = serverGames < (season.games || 0) ||
+          (sync.dirtyAt > serverUpdated &&
+            (trusted || (serverGames === (season.games || 0) &&
+              progressOf(profile) >= progressOf(row.profile)))) ||
+          (trusted && !sync.dirtyAt && serverUpdated > 0 &&
+            sync.syncedAt > serverUpdated);
+        if(!localWins){
           try{
             window.localStorage.setItem(SEASON_KEY, JSON.stringify(serverSeason));
             season = loadSeason();
@@ -19400,6 +19521,8 @@
           if(row.nickname) profile.nickname = String(row.nickname).slice(0, 12);
           ensureMissionDay(); seedLevelFromSeason();
           try{ window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }catch(e){}
+          saveSyncState({user_id:serverUserId,
+            syncedAt:serverUpdated, dirtyAt:0});
           if(profile.nickname) applyNickname(profile.nickname);
           renderItems(); renderSeason(); renderRewards(); renderGacha();
           applyBallSkin(); renderBatter();
@@ -19593,6 +19716,37 @@
   /* 다른 탭에서 로그인·로그아웃하면 이 탭도 맞춘다. 로그아웃한
      탭의 토큰으로 이 탭이 계속 로그인된 척하지 않게 한다. */
   window.addEventListener("storage", function(e){
+    /* 다른 탭에서 저장한 기록을 이 탭도 이어받는다. 안 그러면
+       이 탭의 다음 저장이 옛 프로필·시즌으로 되돌린다. */
+    if(e.key === PROFILE_KEY && e.newValue){
+      try{
+        profile = cleanProfile(JSON.parse(e.newValue));
+        ensureMissionDay();
+        if(profile.nickname)
+          ["lobby-nick", "server-nick", "my-nick"].forEach(function(id){
+            var el = $(id);
+            if(el && document.activeElement !== el)
+              el.value = profile.nickname;
+          });
+        if(typeof renderRewards === "function") renderRewards();
+        if(typeof renderGacha === "function") renderGacha();
+        if(typeof applyBallSkin === "function") applyBallSkin();
+        if(typeof syncLobbyUI === "function") syncLobbyUI();
+      }catch(err){}
+      return;
+    }
+    if(e.key === SEASON_KEY && e.newValue){
+      season = loadSeason();
+      if(typeof renderSeason === "function") renderSeason();
+      return;
+    }
+    if(e.key === ITEMS_KEY && e.newValue){
+      var loadedItems = loadItems();
+      inventory = loadedItems.inventory;
+      equippedItems = loadedItems.equippedItems;
+      renderItems();
+      return;
+    }
     if(e.key !== AUTH_KEY) return;
     if(!e.newValue){
       if(isLoggedIn() || serverAccessToken){
@@ -19746,7 +19900,8 @@
   });
   $("btn-server-register").addEventListener("click", serverRegister);
   window.addEventListener("online", function(){
-    flushRankQueue(); serverLiveRefresh(true, true);
+    flushRankQueue(); flushServerProfileSave(false);
+    serverLiveRefresh(true, true);
   });
   /* 다른 앱에 다녀오거나 화면을 다시 켜면 기다리지 않고 즉시 갱신 */
   document.addEventListener("visibilitychange", function(){
@@ -20321,7 +20476,17 @@
   var pitchReview = {};
   try{
     var reviewSaved = JSON.parse(window.localStorage.getItem(REVIEW_KEY) || "null");
-    if(reviewSaved && typeof reviewSaved === "object") pitchReview = reviewSaved;
+    if(reviewSaved && typeof reviewSaved === "object" &&
+       !Array.isArray(reviewSaved)){
+      Object.keys(reviewSaved).slice(0, 20).forEach(function(name){
+        var r = reviewSaved[name];
+        if(!r || typeof r !== "object") return;
+        function rnum(v){ var n = Math.floor(Number(v));
+          return isFinite(n) && n > 0 ? Math.min(9999, n) : 0; }
+        pitchReview[name.slice(0, 20)] =
+          {seen:rnum(r.seen), miss:rnum(r.miss), good:rnum(r.good)};
+      });
+    }
   }catch(e){}
   function savePitchReview(){
     try{ window.localStorage.setItem(REVIEW_KEY, JSON.stringify(pitchReview)); }catch(e){}
@@ -20406,9 +20571,10 @@
   });
 
   /* 기록 백업: 허용한 저장 키만 담고, 복원할 때도 그 키만 덮어쓴다 */
-  var BACKUP_KEYS = [PROFILE_KEY, SEASON_KEY, ITEMS_KEY, FREE_KEY, "rapakpick-stage-v1", "rapakpick-pitch-review-v1"];
+  var BACKUP_KEYS = [PROFILE_KEY, SEASON_KEY, ITEMS_KEY, FREE_KEY, "rapakpick-stage-v1", "rapakpick-pitch-review-v1", "rapakpick-my-best-v1", "rapakpick-rank-queue-v1"];
   function backupStatus(text){ $("backup-status").textContent = text || ""; }
   function makeBackupCode(){
+    if(typeof flushSaveProfile === "function") flushSaveProfile();
     if(typeof loadStageProgress === "function") loadStageProgress();
     var data = {};
     BACKUP_KEYS.forEach(function(k){
@@ -20483,6 +20649,11 @@
       }
     });
     if(!applied){ backupStatus("복원할 기록이 코드 안에 없어요."); return; }
+    /* 복원 전 경기 이어하기가 복원 기록과 섞이지 않게 비우고,
+       복원한 기록이 다음 계정 동기화에서 서버 기록에 덮이지
+       않게 표시해 둔다. */
+    try{ window.localStorage.removeItem("rapakpick-resume-v1"); }catch(e){}
+    saveSyncState({user_id:"*", syncedAt:0, dirtyAt:Date.now()});
     backupStatus("복원했어요. 기록을 다시 불러옵니다.");
     beep(1047, .16, "triangle", .09);
     setTimeout(function(){ window.location.reload(); }, 700);
