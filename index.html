@@ -18898,11 +18898,28 @@
     }catch(e){}
   }
   function renderServerTop(rows, note){
-    if(Array.isArray(rows))
+    if(Array.isArray(rows)){
       rows = rows.map(function(r){
         return {nickname:displayNickname(r.nickname),
           score:r.score, mode:r.mode};
       });
+      /* 랭킹 중복 제거: 같은 닉네임이 여러 줄 차지하지 않게
+         최고 기록 하나만 남긴다. 완전히 같은 기록이 두 번
+         등록된 경우(팍 5,034점 두 줄)도 여기서 한 줄이 된다.
+         닉네임이 빈 기록은 서로 다른 사람일 수 있어 완전히
+         같은 기록일 때만 합친다. */
+      rows.sort(function(a, b){
+        return (Number(b.score) || 0) - (Number(a.score) || 0); });
+      var seenNick = {};
+      rows = rows.filter(function(r){
+        var name = String(r.nickname || "").trim();
+        var key = name ? "n:" + name.toLowerCase()
+          : "e:" + (Number(r.score) || 0) + "|" + (r.mode || "");
+        if(seenNick[key]) return false;
+        seenNick[key] = true;
+        return true;
+      }).slice(0, 10);
+    }
     /* 내용이 그대로면 화면을 다시 그리지 않는다(깜빡임·스크롤 튐 방지) */
     var myNick = displayNickname(profile.nickname || "");
     var myScore = Math.max(myBestScore(),
@@ -19486,7 +19503,9 @@
         renderServerTop(serverTopCacheRows);
       var loadReq = serverFetch(supabaseBase() +
         "/rankings?select=nickname,score,mode,difficulty" +
-        "&order=score.desc&limit=10", { headers: supabasePublicHeaders() })
+        /* 중복(같은 닉네임·같은 기록)을 걷어낸 뒤 TOP 10을 채우려면
+           10줄보다 넉넉히 불러와야 한다 */
+        "&order=score.desc&limit=100", { headers: supabasePublicHeaders() })
         .then(function(res){ return res.json(); })
         .then(function(rows){
           serverTopLoading = false;
@@ -19537,7 +19556,7 @@
       body: JSON.stringify({ structuredQuery: {
         from: [{ collectionId: "rankings" }],
         orderBy: [{ field: { fieldPath: "score" }, direction: "DESCENDING" }],
-        limit: 10 } })
+        limit: 100 } })
     }).then(function(res){ return res.json(); }).then(function(data){
       var rows = (Array.isArray(data) ? data : []).filter(function(x){
         return x && x.document && x.document.fields;
@@ -19620,16 +19639,47 @@
       return x.id !== id; }));
   }
   /* 같은 기록을 등록 요청과 대기열 재전송이 동시에 보내면 랭킹에
-     두 줄이 생겼다. 기록 id별로 진행 중인 요청을 하나만 둔다. */
+     두 줄이 생겼다. 기록 id와 기록 내용(닉네임·점수·모드·난이도)
+     양쪽으로 진행 중인 요청을 하나만 둔다. */
   var rankPostInFlight = {};
+  function rankPayloadKey(payload){
+    return [payload.nickname || "", payload.score || 0,
+      payload.mode || "", payload.difficulty || ""].join("|");
+  }
+  /* 완전히 같은 기록이 서버에 이미 있는지 확인한다. 등록 응답을
+     못 받아 대기열에서 다시 보내거나, 재시도 중에 첫 요청이
+     실제로는 저장됐던 경우에 같은 줄이 또 생기지 않게 한다.
+     확인 자체가 실패하면 등록을 막지 않고 그냥 보낸다. */
+  function checkRankExists(payload){
+    if(serverProvider() !== "supabase") return Promise.resolve(false);
+    var q = "/rankings?select=id&nickname=eq." +
+      encodeURIComponent(payload.nickname || "") +
+      "&score=eq." + Math.max(0, Math.round(Number(payload.score) || 0));
+    if(payload.mode) q += "&mode=eq." + encodeURIComponent(payload.mode);
+    if(payload.difficulty)
+      q += "&difficulty=eq." + encodeURIComponent(payload.difficulty);
+    return serverFetch(supabaseBase() + q + "&limit=1",
+      { headers: supabasePublicHeaders() })
+      .then(function(res){ return res.json(); })
+      .then(function(rows){
+        return Array.isArray(rows) && rows.length > 0; })
+      .catch(function(){ return false; });
+  }
   function postRankPayload(id, payload){
+    var key = "c:" + rankPayloadKey(payload);
+    if(rankPostInFlight[key]) return rankPostInFlight[key];
     if(id && rankPostInFlight[id]) return rankPostInFlight[id];
-    var req = postRankPayloadTry(payload, 0);
-    if(id){
-      rankPostInFlight[id] = req;
-      req.then(function(){ delete rankPostInFlight[id]; },
-               function(){ delete rankPostInFlight[id]; });
-    }
+    var req = checkRankExists(payload).then(function(exists){
+      if(exists) return null; /* 이미 등록된 같은 기록: 다시 올리지 않는다 */
+      return postRankPayloadTry(payload, 0);
+    });
+    rankPostInFlight[key] = req;
+    if(id) rankPostInFlight[id] = req;
+    var done = function(){
+      delete rankPostInFlight[key];
+      if(id) delete rankPostInFlight[id];
+    };
+    req.then(done, done);
     return req;
   }
   function postRankPayloadTry(payload, attempt){
@@ -19828,13 +19878,26 @@
     var freshId = lastRecord && serverRegisteredId === lastRecord.id
       ? lastRecord.id : null;
     function rankForScore(score){
-      return serverFetch(supabaseBase() + "/rankings?select=id&score=gt." +
-        score + "&limit=1",
-        { headers: supabasePublicHeaders({ "Prefer": "count=exact" }) })
-        .then(function(res){
-          var range = res.headers.get("content-range") || "";
-          var total = Number(range.split("/")[1]);
-          if(!isFinite(total) || seq !== serverMyRankSeq) return;
+      /* 내 점수보다 높은 기록을 닉네임 기준으로 한 번씩만 센다.
+         같은 닉네임의 중복 줄이 내 순위를 아래로 밀지 않게 한다. */
+      return serverFetch(supabaseBase() +
+        "/rankings?select=nickname,score&score=gt." + score +
+        "&order=score.desc&limit=500",
+        { headers: supabasePublicHeaders() })
+        .then(function(res){ return res.json(); })
+        .then(function(rows){
+          if(!Array.isArray(rows) || seq !== serverMyRankSeq) return;
+          var myNick = displayNickname(profile.nickname || "");
+          var seenAbove = {}, total = 0;
+          rows.forEach(function(r){
+            var name = displayNickname(r.nickname || "");
+            var key = name ? "n:" + name.toLowerCase()
+              : "e:" + (Number(r.score) || 0);
+            if(name && name === myNick) return;
+            if(seenAbove[key]) return;
+            seenAbove[key] = true;
+            total++;
+          });
           var prevRank = serverMyRank;
           serverMyRank = total + 1; renderMyRank();
           if(typeof syncLobbyUI === "function") syncLobbyUI();
