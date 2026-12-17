@@ -4359,6 +4359,117 @@
   .mascot-photo.mascot-photo-ssg{aspect-ratio:1199/1312;object-position:50% 36%;}
   #dugout-players .dg-mascot .mascot-photo-ssg{max-width:100%;height:auto;}
 
+  /* ===== 게임 구조 100%: 로비(플레이 볼) → 경기/리그/뽑기/랭킹/내 정보 =====
+     컴투스프로야구 로비(프로필·재화 HUD + 큰 플레이 버튼 + 메뉴),
+     MLB 9이닝스 리그(시즌 일정·순위·승급/강등·보상 상자),
+     이사만루 뽑기(등급·강화/승급·팀 세트덱·도감) 모티브를
+     오리지널 구성으로 적용한다. 그림·로고·문구는 복제하지 않는다. */
+  #bottom-tabs{grid-template-columns:repeat(6,minmax(0,1fr));}
+  .lb-play-row{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,.92fr);
+    gap:9px;margin-top:12px;}
+  #screen-lobby .lb-play-row #btn-lobby-play{margin-top:0;width:100%;}
+  #btn-lobby-league{position:relative;overflow:hidden;min-height:64px;border-radius:17px;
+    border:2px solid rgba(125,184,255,.85);color:#fff;font-size:25px;line-height:1.1;
+    background:linear-gradient(180deg,#1450b4,#072c66 62%,#04163a);
+    box-shadow:0 7px 0 #020b24,0 16px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.35);}
+  #btn-lobby-league small{display:block;margin-top:2px;font-size:12px;font-weight:900;
+    color:#bcd7ff;font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Noto Sans KR",sans-serif;}
+  #btn-lobby-league:active{transform:translateY(5px);box-shadow:0 2px 0 #020b24,0 8px 20px rgba(0,0,0,.5);}
+  #btn-lobby-league:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+  @media (max-height:700px){
+    #btn-lobby-league{min-height:58px;font-size:23px;}
+    #btn-lobby-league small{display:none;}}
+  /* 리그 탭: 경기 준비 화면 틀 안에서 리그 패널만 보여준다 */
+  body[data-tab="league"] .hero-top{display:none !important;}
+  body[data-tab="league"] #screen-hero>.panel{display:none !important;}
+  body[data-tab="league"] #screen-hero>#league-panel{display:block !important;}
+  body[data-tab="league"] #screen-hero{padding-bottom:calc(var(--tabbar-h) + 18px +
+    max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  #league-panel{width:100%;max-width:430px;margin:0 auto;padding:14px;}
+  #league-panel>summary{display:none;}
+  .lg-hero{border:1.5px solid rgba(255,217,94,.65);border-radius:18px;padding:14px;
+    background:linear-gradient(140deg,rgba(0,71,160,.75),rgba(2,11,36,.94) 68%);}
+  .lg-hero-top{display:flex;align-items:center;gap:11px;min-width:0;}
+  .lg-div-badge{flex:none;width:58px;height:58px;border-radius:17px;display:flex;
+    align-items:center;justify-content:center;font-size:31px;
+    background:radial-gradient(circle at 35% 28%,rgba(255,243,196,.95),rgba(255,199,44,.9) 55%,rgba(184,126,0,.95));
+    border:2px solid #ffe9a3;box-shadow:0 10px 24px rgba(0,0,0,.45);}
+  .lg-div-name{font-size:23px;font-weight:900;color:#fff;line-height:1.2;word-break:keep-all;}
+  .lg-div-sub{font-size:12.5px;font-weight:800;color:#bcd7ff;line-height:1.45;word-break:keep-all;}
+  .lg-my-rank{margin-left:auto;flex:none;text-align:center;border:1px solid rgba(255,255,255,.28);
+    border-radius:14px;padding:7px 10px;background:rgba(2,11,36,.55);}
+  .lg-my-rank b{display:block;font-size:24px;line-height:1.1;color:var(--gold);}
+  .lg-my-rank span{font-size:11.5px;font-weight:900;color:#bcd7ff;}
+  .lg-progress{display:flex;align-items:center;gap:4px;margin-top:12px;}
+  .lg-progress i{flex:1;height:9px;border-radius:999px;background:rgba(255,255,255,.18);}
+  .lg-progress i.done{background:linear-gradient(90deg,#37e08b,#a6f2c6);}
+  .lg-progress i.now{background:linear-gradient(90deg,#e8a400,#ffe27a);
+    box-shadow:0 0 10px rgba(255,199,44,.8);}
+  .lg-progress-label{display:flex;justify-content:space-between;gap:8px;margin-top:5px;
+    font-size:12px;font-weight:900;color:#bcd7ff;}
+  .lg-fixture{margin-top:12px;border:1px solid rgba(125,184,255,.5);border-radius:18px;
+    padding:13px;background:linear-gradient(180deg,rgba(13,71,168,.5),rgba(4,22,58,.88));}
+  .lg-fixture-head{display:flex;justify-content:space-between;gap:8px;align-items:center;
+    font-size:12.5px;font-weight:900;color:#ffe9a3;}
+  .lg-fixture-head span:last-child{color:#bcd7ff;text-align:right;}
+  .lg-vs{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);
+    align-items:center;gap:6px;margin-top:10px;text-align:center;}
+  .lg-team{min-width:0;}
+  .lg-team .lg-mascot{height:86px;display:flex;align-items:flex-end;justify-content:center;}
+  .lg-team .lg-mascot img,.lg-team .lg-mascot svg{max-height:86px;max-width:100%;
+    width:auto;height:auto;object-fit:contain;border-radius:12px;}
+  .lg-team-name{font-size:20px;font-weight:900;color:#fff;line-height:1.2;word-break:keep-all;}
+  .lg-team-sub{font-size:11.5px;font-weight:800;color:#9db9e8;line-height:1.35;word-break:keep-all;}
+  .lg-vs-mark{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;
+    justify-content:center;background:rgba(2,11,36,.85);border:1.5px solid rgba(255,255,255,.45);
+    color:#fff;font-size:15px;}
+  .lg-fixture-meta{margin-top:10px;padding-top:9px;border-top:1px solid rgba(255,255,255,.16);
+    font-size:12.5px;font-weight:800;color:#d7e6ff;line-height:1.55;word-break:keep-all;text-align:center;}
+  .lg-style{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;}
+  .lg-style-btn{min-height:58px;border-radius:15px;border:2px solid rgba(255,255,255,.32);
+    background:rgba(255,255,255,.07);color:#d7e6ff;font-size:16px;font-weight:900;line-height:1.25;
+    box-shadow:0 4px 0 rgba(0,0,0,.45);}
+  .lg-style-btn small{display:block;font-size:11.5px;font-weight:800;color:#9db9e8;}
+  .lg-style-btn.sel{border-color:var(--gold);background:rgba(255,199,44,.17);color:#fff;}
+  .lg-style-btn.sel small{color:#ffe9a3;}
+  #btn-league-start{width:100%;min-height:66px;margin-top:10px;border:2px solid #ffe9a3;
+    border-radius:17px;color:#231a00;font-size:26px;
+    background:linear-gradient(180deg,#ffd95e,var(--gold) 55%,var(--gold-deep));
+    box-shadow:0 8px 0 #9a6b00,0 18px 36px rgba(0,0,0,.5);}
+  #btn-league-start small{display:block;font-size:12px;font-weight:900;color:#5c3d00;
+    font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","Noto Sans KR",sans-serif;}
+  #btn-league-start:active{transform:translateY(5px);box-shadow:0 3px 0 #9a6b00,0 9px 22px rgba(0,0,0,.5);}
+  .lg-sec{margin-top:14px;}
+  .lg-sec h4{margin:0 0 8px;font-size:16px;color:#fff;}
+  .lg-sec h4 span{font-size:12px;color:#9db9e8;font-weight:800;}
+  .lg-table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;}
+  .lg-table th,.lg-table td{padding:7px 2px;text-align:center;color:#d7e6ff;
+    border-bottom:1px solid rgba(255,255,255,.1);white-space:nowrap;}
+  .lg-table th{color:#9db9e8;font-size:11.5px;font-weight:900;}
+  .lg-table td.team{text-align:left;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;}
+  .lg-table td.pts{font-weight:900;color:#ffe9a3;}
+  .lg-table tr.me td{background:rgba(47,127,224,.32);}
+  .lg-table tr.zone-up td:first-child{box-shadow:inset 4px 0 0 #37e08b;}
+  .lg-table tr.zone-down td:first-child{box-shadow:inset 4px 0 0 #ff5a6e;}
+  .lg-zone-note{display:flex;gap:12px;flex-wrap:wrap;margin-top:7px;
+    font-size:11.5px;font-weight:900;color:#9db9e8;}
+  .lg-zone-note .up{color:#7df0b2;} .lg-zone-note .down{color:#ffb3bc;}
+  .lg-rewards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+  .lg-reward{border:1px solid rgba(255,255,255,.2);border-radius:13px;padding:9px 6px;
+    text-align:center;background:rgba(255,255,255,.06);font-size:11.5px;font-weight:800;
+    color:#bcd7ff;line-height:1.45;word-break:keep-all;}
+  .lg-reward b{display:block;font-size:14px;color:#fff;}
+  .lg-reward.got{border-color:rgba(55,224,139,.7);background:rgba(55,224,139,.13);color:#a6f2c6;}
+  .lg-rules{margin:0;padding:0;list-style:none;display:grid;gap:6px;
+    font-size:12.5px;font-weight:750;color:#cfe2ff;line-height:1.5;word-break:keep-all;}
+  .lg-rules b{color:#ffe9a3;}
+  .lg-last{margin-top:10px;border:1px solid rgba(55,224,139,.45);border-radius:13px;
+    padding:9px 11px;background:rgba(55,224,139,.1);font-size:12.5px;font-weight:850;
+    color:#d9ffe9;line-height:1.5;word-break:keep-all;}
+  @media (max-width:380px){
+    .lg-div-name{font-size:20px;} .lg-team .lg-mascot{height:72px;}
+    .lg-team .lg-mascot img,.lg-team .lg-mascot svg{max-height:72px;}
+    .lg-table{font-size:12px;} #btn-league-start{font-size:23px;}}
 </style>
 </head>
 <body>
@@ -4435,7 +4546,10 @@
           <span class="lb-match-meta" id="lobby-match-place">대구 삼성라이온즈파크</span>
         </div>
         <p class="lb-status"><span class="dot" aria-hidden="true"></span><span id="lobby-today">오늘 플레이 중</span><span class="sep" aria-hidden="true">·</span><span id="lobby-my-rank">내 순위 · 등록 전</span><span class="sep" aria-hidden="true">·</span><span id="lobby-season">시즌 0승 0패</span></p>
-        <button id="btn-lobby-play" class="display" type="button">경기 시작<small>팀·난이도를 고르고 타격으로 승부해요</small></button>
+        <div class="lb-play-row">
+          <button id="btn-lobby-play" class="display" type="button">경기 시작<small>팀·난이도를 고르고 타격으로 승부해요</small></button>
+          <button id="btn-lobby-league" class="display" type="button" aria-label="리그 모드 열기. 9라운드 시즌 일정과 순위를 확인합니다">리그 모드<small id="lobby-league-sub">9라운드 시즌 · 승급 도전</small></button>
+        </div>
         <nav class="lb-menu" aria-label="로비 메뉴">
           <button id="btn-lobby-gacha" type="button" aria-label="뽑기 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="m12 7 1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.5-2.5 1.5.6-2.8L8 10.2l2.8-.3z"/></svg><span class="q-name">뽑기</span><small id="lobby-gacha-sub">무료 1일 1회</small><span class="badge-dot" id="lobby-gacha-badge" aria-hidden="true" hidden>1</span></button>
           <button id="btn-lobby-rank" type="button" aria-label="랭킹 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3.2 5M17 5h3a3 3 0 0 1-3.2 5M12 14v3M8.5 20h7M10 17h4l.7 3H9.3z"/></svg><span class="q-name">랭킹</span><small>전체 TOP 10</small></button>
@@ -4545,12 +4659,16 @@
       </div>
     </div>
 
+    <details class="panel" id="league-panel" aria-label="리그 모드">
+      <summary>리그 모드</summary>
+      <div id="league-body"></div>
+    </details>
     <details class="panel" id="reward-panel" aria-label="보상">
       <summary>🎁 <span class="gold">보상</span> <span style="font-size:14px;color:#9db9e8">출석·미션·승리 보상</span></summary>
       <div id="reward-body"></div>
     </details>
     <details class="panel" id="gacha-panel" aria-label="뽑기와 강화">
-      <summary>🎴 <span class="gold">뽑기·강화</span> <span style="font-size:14px;color:#9db9e8">카드 효과·세트·도감 · 고급팩 30회 천장</span></summary>
+      <summary>🎴 <span class="gold">뽑기·강화</span> <span style="font-size:14px;color:#9db9e8">등급·승급·팀 세트덱·도감 · 고급팩 30회 천장</span></summary>
       <div id="gacha-body"></div>
     </details>
     <details class="panel hero-guide" aria-label="구장 안내와 경기 방법">
@@ -4997,6 +5115,7 @@
     <div class="result-btns">
       <button id="btn-share" class="btn-main display" type="button">내 기록 공유하기</button>
       <button id="btn-retry" class="btn-ghost" type="button">다시 하기</button>
+      <button id="btn-result-league" class="btn-ghost" type="button" hidden>리그 순위 보기</button>
       <button id="btn-home" class="btn-ghost" type="button">로비로</button>
     </div>
     <div class="panel result-guide" aria-label="오늘의 구장 안내">
@@ -5010,6 +5129,8 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11 12 4l8 7"/><path d="M6 10v10h12V10"/></svg>홈</button>
     <button class="tab-btn" type="button" data-tab="match" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6.5 5.5c2.5 2 2.5 11 0 13M17.5 5.5c-2.5 2-2.5 11 0 13"/></svg>경기</button>
+    <button class="tab-btn" type="button" data-tab="league" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>리그</button>
     <button class="tab-btn" type="button" data-tab="gacha" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="m12 7 1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.5-2.5 1.5.6-2.8L8 10.2l2.8-.3z"/></svg>뽑기
       <span class="badge-dot" id="tab-gacha-badge" aria-hidden="true" hidden>1</span></button>
@@ -9226,7 +9347,8 @@
       rankings.push(lastRecord);
       rankings.sort(function(a,b){ return b.score - a.score; });
       rankings = rankings.slice(0, 10);
-      grantGameRewards({win:win, draw:draw, hr:statHR, hits:statHits});
+      grantGameRewards({win:win, draw:draw, hr:statHR, hits:statHits,
+        home:homeScore, away:awayScore});
     }
     $("screen-result").classList.remove("defense-result");
     $("screen-result").querySelectorAll(".result-extra, .linescore").forEach(function(el){ el.style.display = ""; });
@@ -9238,7 +9360,7 @@
     $("res-hits-label").textContent = "안타";
     $("res-rbi-label").textContent = "타점";
     $("res-dist-label").textContent = "총 비거리";
-    $("btn-retry").textContent = "다시 하기";
+    $("btn-retry").textContent = leagueLastSummary ? "리그로 가기" : "다시 하기";
     var title = $("result-title");
     title.textContent = win ? "🏅 " + my().name + " 승리!" : draw ? "무승부" : opp().name + " 승리";
     title.className = "result-title display" + (win ? "" : " lose");
@@ -10529,7 +10651,12 @@
     build("my-select", "내 팀", setMyTeam);
     build("opp-select", "상대팀", setOpponent);
   }
-  function startSelected(side){ startGame(side); }
+  function startSelected(side){
+    leagueMatchActive = false; leagueLastSummary = "";
+    var resultLeagueBtn = $("btn-result-league");
+    if(resultLeagueBtn) resultLeagueBtn.hidden = true;
+    startGame(side);
+  }
   function setDifficulty(d){
     /* 첫 화면 선택은 시작 난이도를 정할 뿐, 5점 차 자동 상 변경을
        영구히 막지 않는다. 경기 중 칩으로 직접 바꾼 경우에만
@@ -10674,7 +10801,12 @@
     voiceUnlocked = true; ensureAudio(); beep(660,.12,"triangle",.1); startSelected("bat");
   });
   $("btn-retry").addEventListener("click", function(){
-    voiceUnlocked = true; ensureAudio(); startSelected();
+    voiceUnlocked = true; ensureAudio();
+    if(leagueLastSummary){ goTab("league"); return; }
+    startSelected();
+  });
+  $("btn-result-league").addEventListener("click", function(){
+    voiceUnlocked = true; ensureAudio(); goTab("league");
   });
   /* 아이템 장착 상자는 첫 화면에 그대로 둔다 (화면 안에 들어오게 압축됨) */
   /* 떨어지는 공 잡기 수비: 10개, 루키 8개 이상·프로 9개 이상·레전드 10개 성공.
@@ -11136,6 +11268,7 @@
     clearVoiceQueue(); stopAmbience();
     forceClearPause();
     resetAutoDifficulty();
+    leagueMatchActive = false; /* 리그 대진은 그대로 남아 다시 치를 수 있다 */
     resultOutcome = null;
     renderSeason(); renderRankings(); renderItems();
     enterLobby();
@@ -11190,7 +11323,9 @@
       missions:{date:"", game:0, hr:0, defense:0, claimed:{}},
       gacha:{lastFree:"", pity:0, total:0, owned:{}, book:{}},
       winReward:{date:"", coins:0},
-      league:{points:0, season:"", best:0},
+      league:{points:0, season:"", best:0, division:0, seasonNo:1, round:1,
+        teamId:"", style:3, table:{}, fixtures:[], claimed:{}, active:null,
+        last:"", titles:0},
       volume:100, onboarded:false,
       lastReward:""};
   }
@@ -11258,6 +11393,53 @@
       base.league.season = String(data.league.season || "").slice(0, 7);
       var lb = Math.floor(Number(data.league.best));
       base.league.best = isFinite(lb) ? Math.max(0, Math.min(3, lb)) : 0;
+      var ldiv = Math.floor(Number(data.league.division));
+      /* 예전 승점제 기록은 등급만 이어받고 새 시즌 일정으로 옮긴다 */
+      base.league.division = isFinite(ldiv) && data.league.division !== undefined
+        ? Math.max(0, Math.min(3, ldiv))
+        : base.league.points >= 500 ? 3 : base.league.points >= 250 ? 2
+        : base.league.points >= 100 ? 1 : 0;
+      var lsn = Math.floor(Number(data.league.seasonNo));
+      base.league.seasonNo = isFinite(lsn) && lsn > 0 ? Math.min(999, lsn) : 1;
+      var lround = Math.floor(Number(data.league.round));
+      base.league.round = isFinite(lround) ? Math.max(1, Math.min(10, lround)) : 1;
+      base.league.teamId = String(data.league.teamId || "").slice(0, 16);
+      base.league.style = Number(data.league.style) === 9 ? 9 : 3;
+      if(data.league.table && typeof data.league.table === "object")
+        Object.keys(data.league.table).slice(0, 12).forEach(function(key){
+          if(key === "__proto__" || key === "constructor" || key === "prototype") return;
+          var row = data.league.table[key];
+          if(!row || typeof row !== "object") return;
+          function lnum(v, cap){ var n = Math.floor(Number(v));
+            return isFinite(n) && n > 0 ? Math.min(cap, n) : 0; }
+          base.league.table[key.slice(0, 16)] = {
+            w:lnum(row.w, 9), d:lnum(row.d, 9), l:lnum(row.l, 9),
+            gf:lnum(row.gf, 999), ga:lnum(row.ga, 999), pts:lnum(row.pts, 27)};
+        });
+      if(Array.isArray(data.league.fixtures))
+        base.league.fixtures = data.league.fixtures.slice(0, 9).map(function(fx){
+          if(!fx || typeof fx !== "object") return null;
+          function fnum(v){ var n = Math.floor(Number(v));
+            return isFinite(n) && n >= 0 ? Math.min(99, n) : 0; }
+          return {oppId:String(fx.oppId || "").slice(0, 16),
+            home:fnum(fx.home), away:fnum(fx.away),
+            result:["W","D","L"].indexOf(fx.result) >= 0 ? fx.result : ""};
+        }).filter(Boolean);
+      if(data.league.claimed && typeof data.league.claimed === "object")
+        [3,6,9].forEach(function(r){
+          if(data.league.claimed[r]) base.league.claimed[r] = true;
+        });
+      if(data.league.active && typeof data.league.active === "object"){
+        var la = data.league.active;
+        var lar = Math.floor(Number(la.round));
+        base.league.active = {
+          round:isFinite(lar) ? Math.max(1, Math.min(9, lar)) : base.league.round,
+          oppId:String(la.oppId || "").slice(0, 16),
+          style:Number(la.style) === 9 ? 9 : 3};
+      }
+      base.league.last = String(data.league.last || "").slice(0, 220);
+      var lt = Math.floor(Number(data.league.titles));
+      base.league.titles = isFinite(lt) && lt > 0 ? Math.min(999, lt) : 0;
     }
     base.lastReward = typeof data.lastReward === "string" ? data.lastReward.slice(0, 160) : "";
     var vol = Math.floor(Number(data.volume));
@@ -11293,79 +11475,354 @@
     if(r.materials) parts.push("🔩 강화 재료 " + r.materials + "개");
     return parts.join(" · ");
   }
-  /* 리그: 브론즈→실버→골드→다이아. 승리 승점·패배 감점으로 승강하고,
-     시즌(한 달)이 바뀌면 등급별 시즌 보상을 주고 승점은 절반만 이어받는다.
-     전체 랭킹(서버 자동 저장)과 함께 보여줘 경쟁 축을 하나로 묶는다. */
+  /* 리그 모드: MLB 9이닝스 리그(시즌 일정·순위·승급/강등·보상 상자)와
+     컴투스프로야구 리그(등급 선택·하이라이트/풀 플레이·등급 보상) 모티브.
+     10개 구단이 9라운드(상대 9팀과 한 번씩) 시즌을 치르고, 승 3점·무 1점,
+     득실차 순으로 순위를 매긴다. 시즌 종료 시 상위 3팀 승급, 하위 3팀
+     강등(브론즈 강등 없음·다이아 승급 없음)하고 등급·순위 보상을 준다.
+     빠른 경기·홈런 더비는 리그 순위에 반영되지 않는다. */
   var LEAGUES = [
-    {name:"브론즈", icon:"🥉", min:0, reward:{coins:100}},
-    {name:"실버", icon:"🥈", min:100, reward:{coins:200, tickets:1}},
-    {name:"골드", icon:"🥇", min:250, reward:{coins:400, tickets:2}},
-    {name:"다이아", icon:"💎", min:500, reward:{coins:800, tickets:3, materials:5}}];
+    {name:"브론즈", icon:"🥉", min:0, diff:"rookie",
+     winReward:{coins:60}, seasonReward:{coins:150},
+     box:{coins:100, materials:1}},
+    {name:"실버", icon:"🥈", min:100, diff:"pro",
+     winReward:{coins:90, materials:1}, seasonReward:{coins:300, tickets:1},
+     box:{coins:150, materials:2}},
+    {name:"골드", icon:"🥇", min:250, diff:"pro",
+     winReward:{coins:130, materials:1}, seasonReward:{coins:550, tickets:2},
+     box:{coins:220, tickets:1, materials:2}},
+    {name:"다이아", icon:"💎", min:500, diff:"legend",
+     winReward:{coins:190, materials:2}, seasonReward:{coins:900, tickets:3, materials:4},
+     box:{coins:320, tickets:1, materials:3}}];
+  var leagueMatchActive = false; /* 지금 치르는 경기가 리그 경기인지 */
+  var leagueLastSummary = "";    /* 결과 화면·리그 화면 공통 요약 */
   function leagueSeasonKey(){ return profileToday().slice(0, 7); }
   function leagueTier(points){
     var t = 0;
     LEAGUES.forEach(function(lg, i){ if(points >= lg.min) t = i; });
     return t;
   }
+  function leagueDivision(){
+    var d = Math.floor(Number(profile.league.division));
+    return isFinite(d) ? Math.max(0, Math.min(3, d)) : 0;
+  }
+  function leagueTeamById(id){
+    for(var i=0;i<TEAMS.length;i++) if(TEAMS[i].id === id) return TEAMS[i];
+    return null;
+  }
+  function emptyLeagueRow(){ return {w:0, d:0, l:0, gf:0, ga:0, pts:0}; }
+  function ensureLeagueSeason(forceNew){
+    var lg = profile.league;
+    var team = leagueTeamById(lg.teamId);
+    if(!forceNew && team && lg.fixtures.length === 9 &&
+       Object.keys(lg.table).length >= 10) return false;
+    if(!team) team = my();
+    lg.teamId = team.id;
+    lg.round = 1;
+    lg.claimed = {};
+    lg.active = null;
+    lg.table = {};
+    TEAMS.forEach(function(t){ lg.table[t.id] = emptyLeagueRow(); });
+    /* 일정: 내 팀을 뺀 9팀과 한 번씩. 시즌마다 시작 상대가 돌아간다. */
+    var others = TEAMS.filter(function(t){ return t.id !== team.id; });
+    var shift = (lg.seasonNo - 1) % others.length;
+    lg.fixtures = others.slice(shift).concat(others.slice(0, shift))
+      .map(function(t){ return {oppId:t.id, home:0, away:0, result:""}; });
+    lg.season = leagueSeasonKey();
+    saveProfile();
+    return true;
+  }
+  function leagueStandings(){
+    ensureLeagueSeason();
+    return TEAMS.map(function(t){
+      var row = profile.league.table[t.id] || emptyLeagueRow();
+      return {team:t, w:row.w, d:row.d, l:row.l, gf:row.gf, ga:row.ga,
+        gd:row.gf - row.ga, pts:row.pts,
+        played:row.w + row.d + row.l, me:t.id === profile.league.teamId};
+    }).sort(function(a, b){
+      return b.pts - a.pts || b.gd - a.gd || b.gf - a.gf ||
+        (a.team.name < b.team.name ? -1 : 1);
+    });
+  }
+  function leagueMyRow(){
+    var rows = leagueStandings();
+    for(var i=0;i<rows.length;i++)
+      if(rows[i].me) return {row:rows[i], rank:i + 1, rows:rows};
+    return {row:rows[0], rank:1, rows:rows};
+  }
+  function leagueRankLabel(mine){
+    return mine.row.played > 0 ? mine.rank + "위" : "시작 전";
+  }
+  function leagueNextFixture(){
+    ensureLeagueSeason();
+    var lg = profile.league;
+    if(lg.round > 9) return null;
+    var fx = lg.fixtures[lg.round - 1];
+    return fx ? {round:lg.round, opp:leagueTeamById(fx.oppId), fixture:fx} : null;
+  }
   function leagueHTML(){
-    var pts = profile.league.points, tier = leagueTier(pts), lg = LEAGUES[tier];
-    var next = LEAGUES[tier + 1];
-    var pct = next ? Math.round((pts - lg.min) / (next.min - lg.min) * 100) : 100;
-    var rankText = (typeof serverMyRank !== "undefined" && serverMyRank)
-      ? " · 전체 랭킹 " + serverMyRank + "위" : "";
+    ensureLeagueSeason();
+    var div = leagueDivision(), lgInfo = LEAGUES[div];
+    var mine = leagueMyRow(), next = leagueNextFixture();
+    var team = leagueTeamById(profile.league.teamId) || my();
     return "<div class='league-box'><div class='league-head'>" +
-      "<span class='league-badge' aria-hidden='true'>" + lg.icon + "</span><div>" +
-      "<div class='league-name'>" + lg.name + " 리그 · " + pts + "점</div>" +
-      "<div class='league-sub'>" + leagueSeasonKey() + " 시즌" + rankText +
-      (next ? " · " + next.name + " 승급까지 " + (next.min - pts) + "점"
-            : " · 최고 리그 유지 중") + "</div></div></div>" +
-      "<div class='league-bar' aria-hidden='true'><i style='width:" + pct + "%'></i></div>" +
-      "<div class='league-sub'>승리 +20~45점(난이도별) · 무승부 +10점 · 패배 -12점 · " +
-      "시즌 종료 시 등급 보상 지급 후 승점 절반 이월</div>" +
+      "<span class='league-badge' aria-hidden='true'>" + lgInfo.icon + "</span><div>" +
+      "<div class='league-name'>" + lgInfo.name + " 리그 · " + leagueRankLabel(mine) + "</div>" +
+      "<div class='league-sub'>시즌 " + profile.league.seasonNo + " · " +
+      esc(team.name) + " " + mine.row.w + "승 " + mine.row.d + "무 " +
+      mine.row.l + "패 · 승점 " + mine.row.pts + "점" +
+      (next ? " · 다음 상대 " + esc(next.opp ? next.opp.name : "-")
+            : " · 시즌 종료") + "</div></div></div>" +
+      "<div class='league-sub'>9라운드 시즌 · 상위 3팀 승급 · 하위 3팀 강등 · " +
+      "리그 탭에서 일정과 순위를 확인하세요</div>" +
       "<div class='league-tiers'>" + LEAGUES.map(function(x, i){
-        return "<span class='league-tier" + (i === tier ? " on" : "") + "'>" +
-          x.icon + " " + x.name + "<br />" + x.min + "점</span>";
+        return "<span class='league-tier" + (i === div ? " on" : "") + "'>" +
+          x.icon + " " + x.name + "<br />" + diffShort(x.diff) + "</span>";
       }).join("") + "</div></div>";
   }
   function renderLeague(){
     ["league-box-rank", "league-box-my"].forEach(function(id){
       var el = $(id); if(el) el.innerHTML = leagueHTML();
     });
+    renderLeagueMode();
+    var sub = $("lobby-league-sub");
+    if(sub){
+      ensureLeagueSeason();
+      var mine = leagueMyRow();
+      sub.textContent = LEAGUES[leagueDivision()].name + " 리그 " +
+        leagueRankLabel(mine) + " · " +
+        Math.min(profile.league.round, 9) + "/9라운드";
+    }
   }
-  var leagueSeasonChecked = false;
-  function ensureLeagueSeason(){
-    var key = leagueSeasonKey();
-    if(!profile.league.season){ profile.league.season = key; saveProfile(); return; }
-    if(profile.league.season === key || leagueSeasonChecked) return;
-    leagueSeasonChecked = true;
-    var tier = leagueTier(profile.league.points), lg = LEAGUES[tier];
-    profile.league.points = Math.floor(profile.league.points / 2);
-    profile.league.season = key;
-    saveProfile();
-    grantReward(lg.reward, "리그 시즌 보상 · " + lg.name);
-    renderLeague();
-  }
-  function applyLeagueResult(win, draw){
+  function leagueRewardText(r){ return rewardText(r); }
+  function renderLeagueMode(){
+    var body = $("league-body"); if(!body) return;
     ensureLeagueSeason();
-    var before = leagueTier(profile.league.points);
-    var delta = win ? (difficulty === "legend" ? 45 : difficulty === "pro" ? 30 : 20)
-      : draw ? 10 : -12;
-    if(win && season.streak >= 3) delta += 10; /* 연승 보너스 승점 */
-    profile.league.points = Math.max(0, profile.league.points + delta);
-    var after = leagueTier(profile.league.points);
-    if(after > profile.league.best) profile.league.best = after;
-    saveProfile(); renderLeague();
+    var lg = profile.league, div = leagueDivision(), info = LEAGUES[div];
+    var mine = leagueMyRow(), next = leagueNextFixture();
+    var team = leagueTeamById(lg.teamId) || my();
+    var style = lg.style === 9 ? 9 : 3;
+    var progress = "";
+    for(var r=1;r<=9;r++)
+      progress += "<i class='" + (r < lg.round ? "done" : r === lg.round ? "now" : "") + "'></i>";
+    var fixtureHTML = "";
+    if(next && next.opp){
+      var ace = next.opp.pitchers && next.opp.pitchers[0];
+      fixtureHTML =
+        "<div class='lg-fixture'><div class='lg-fixture-head'>" +
+        "<span>라운드 " + next.round + " / 9 · 다음 경기</span>" +
+        "<span>" + esc(team.stadium) + "</span></div>" +
+        "<div class='lg-vs'>" +
+        "<div class='lg-team'><div class='lg-mascot'>" + mascotSVG(team, "cheer") + "</div>" +
+        "<div class='lg-team-name'>" + esc(team.name) + "</div>" +
+        "<div class='lg-team-sub'>" + leagueRankLabel(mine) + " · " + mine.row.pts + "점</div></div>" +
+        "<div class='lg-vs-mark display'>VS</div>" +
+        "<div class='lg-team'><div class='lg-mascot'>" + mascotSVG(next.opp, "normal") + "</div>" +
+        "<div class='lg-team-name'>" + esc(next.opp.name) + "</div>" +
+        "<div class='lg-team-sub'>상대 에이스 " + esc(ace ? ace.name : "-") + "</div></div>" +
+        "</div>" +
+        "<div class='lg-fixture-meta'>" + info.icon + " " + info.name +
+        " 리그 · 난이도 " + diffShort(info.diff) + " 고정 · 승리하면 리그 보상 " +
+        esc(leagueRewardText(info.winReward)) + " 추가</div>" +
+        "<div class='lg-style' role='group' aria-label='리그 진행 방식 선택'>" +
+        "<button class='lg-style-btn" + (style === 3 ? " sel" : "") +
+        "' type='button' data-lg-style='3' aria-pressed='" + (style === 3) +
+        "'>하이라이트<small>3이닝 직접 플레이</small></button>" +
+        "<button class='lg-style-btn" + (style === 9 ? " sel" : "") +
+        "' type='button' data-lg-style='9' aria-pressed='" + (style === 9) +
+        "'>풀 플레이<small>9이닝 직접 플레이</small></button></div>" +
+        "<button id='btn-league-start' class='display' type='button'>리그 경기 시작" +
+        "<small>" + esc(team.name) + " vs " + esc(next.opp.name) + " · " +
+        (style === 9 ? "9이닝 풀 플레이" : "3이닝 하이라이트") + "</small></button>" +
+        "</div>";
+    } else {
+      fixtureHTML = "<div class='lg-fixture'><div class='lg-fixture-head'>" +
+        "<span>시즌 종료</span><span>최종 " + mine.rank + "위</span></div>" +
+        "<div class='lg-fixture-meta'>새 시즌을 시작하면 일정과 순위가 새로 짜이고, " +
+        "승급·강등된 등급으로 이어집니다.</div>" +
+        "<button id='btn-league-new-season' class='display' type='button' " +
+        "style='width:100%;min-height:60px;margin-top:10px;border:2px solid #ffe9a3;" +
+        "border-radius:16px;color:#231a00;font-size:23px;background:linear-gradient(180deg,#ffd95e,#ffc72c 55%,#e8a400);" +
+        "box-shadow:0 7px 0 #9a6b00'>새 시즌 시작</button></div>";
+    }
+    var tableHTML = "<table class='lg-table' aria-label='리그 순위표'><thead><tr>" +
+      "<th style='width:34px'>순위</th><th style='text-align:left'>구단</th>" +
+      "<th style='width:34px'>경기</th><th style='width:52px'>승-무-패</th>" +
+      "<th style='width:42px'>득실</th><th style='width:42px'>승점</th></tr></thead><tbody>" +
+      mine.rows.map(function(row, i){
+        var zone = i < 3 && div < 3 ? " zone-up"
+          : i >= 7 && div > 0 ? " zone-down" : "";
+        return "<tr class='" + (row.me ? "me" : "") + zone + "'><td>" + (i + 1) +
+          "</td><td class='team'>" + esc(row.team.name) + (row.me ? " · 내 팀" : "") +
+          "</td><td>" + row.played + "</td><td>" + row.w + "-" + row.d + "-" + row.l +
+          "</td><td>" + (row.gd > 0 ? "+" : "") + row.gd + "</td><td class='pts'>" +
+          row.pts + "</td></tr>";
+      }).join("") + "</tbody></table>" +
+      "<div class='lg-zone-note'>" +
+      (div < 3 ? "<span class='up'>■ 상위 3팀 승급</span>"
+               : "<span class='up'>■ 다이아 최고 리그 · 우승 도전</span>") +
+      (div > 0 ? "<span class='down'>■ 하위 3팀 강등</span>"
+               : "<span>브론즈는 강등 없음</span>") +
+      "<span>승 3점 · 무 1점 · 득실차 순</span></div>";
+    var boxesHTML = [3,6,9].map(function(round){
+      var got = !!lg.claimed[round];
+      return "<div class='lg-reward" + (got ? " got" : "") + "'><b>" +
+        (got ? "✅ " : "🎁 ") + round + "라운드 보상 상자</b>" +
+        esc(leagueRewardText(info.box)) + (got ? "<br />지급 완료" : "<br />완료 시 자동 지급") +
+        "</div>";
+    }).join("");
+    body.innerHTML =
+      "<div class='lg-hero'><div class='lg-hero-top'>" +
+      "<span class='lg-div-badge' aria-hidden='true'>" + info.icon + "</span>" +
+      "<div><div class='lg-div-name'>" + info.name + " 리그 · 시즌 " + lg.seasonNo + "</div>" +
+      "<div class='lg-div-sub'>" + esc(team.full) + " · " + mine.row.w + "승 " +
+      mine.row.d + "무 " + mine.row.l + "패 · 승점 " + mine.row.pts + "점" +
+      (lg.titles ? " · 우승 " + lg.titles + "회" : "") + "</div></div>" +
+      "<div class='lg-my-rank'><b>" + leagueRankLabel(mine) + "</b><span>현재 순위</span></div></div>" +
+      "<div class='lg-progress' aria-hidden='true'>" + progress + "</div>" +
+      "<div class='lg-progress-label'><span>" +
+      (lg.round > 9 ? "9라운드 완료" : "라운드 " + lg.round + " 진행 중") +
+      "</span><span>시즌 종료 보상 " + esc(leagueRewardText(info.seasonReward)) +
+      "부터</span></div></div>" +
+      fixtureHTML +
+      (lg.last ? "<div class='lg-last'>" + esc(lg.last) + "</div>" : "") +
+      "<div class='lg-sec'><h4>리그 순위 <span>10개 구단 · 같은 라운드 다른 경기는 자동 진행</span></h4>" +
+      tableHTML + "</div>" +
+      "<div class='lg-sec'><h4>보상 상자 <span>3·6·9라운드 완료마다 자동 지급</span></h4>" +
+      "<div class='lg-rewards'>" + boxesHTML + "</div></div>" +
+      "<div class='lg-sec'><h4>리그 규칙</h4><ul class='lg-rules'>" +
+      "<li><b>일정</b> 상대 9팀과 한 번씩, 총 9라운드를 치러요. 내 팀은 시즌 동안 고정돼요.</li>" +
+      "<li><b>진행 방식</b> 하이라이트 3이닝 또는 풀 플레이 9이닝 중 골라 직접 타격해요.</li>" +
+      "<li><b>승급·강등</b> 시즌 종료 시 상위 3팀은 위 리그로, 하위 3팀은 아래 리그로 이동해요. 브론즈는 강등이 없고 다이아는 최고 리그예요.</li>" +
+      "<li><b>보상</b> 승리 보상, 라운드 보상 상자, 최종 순위·등급 보상이 코인·뽑기 티켓·강화 재료로 지급돼 뽑기와 강화에 이어져요.</li>" +
+      "<li><b>난이도</b> 브론즈 루키 · 실버/골드 프로 · 다이아 레전드로 등급이 오를수록 어려워져요.</li>" +
+      "</ul></div>";
+    body.querySelectorAll("[data-lg-style]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        profile.league.style = Number(btn.getAttribute("data-lg-style")) === 9 ? 9 : 3;
+        saveProfile(); ensureAudio(); beep(740, .08, "triangle", .07);
+        renderLeagueMode();
+      });
+    });
+    var startBtn = $("btn-league-start");
+    if(startBtn) startBtn.addEventListener("click", startLeagueMatch);
+    var newBtn = $("btn-league-new-season");
+    if(newBtn) newBtn.addEventListener("click", function(){
+      profile.league.seasonNo++;
+      profile.league.last = "";
+      ensureLeagueSeason(true);
+      ensureAudio(); beep(880, .1, "triangle", .08);
+      renderLeague();
+    });
+  }
+  function startLeagueMatch(){
+    ensureLeagueSeason();
+    var next = leagueNextFixture();
+    if(!next || !next.opp){ renderLeagueMode(); return; }
+    var team = leagueTeamById(profile.league.teamId) || my();
+    myIdx = TEAMS.indexOf(team);
+    oppIdx = TEAMS.indexOf(next.opp);
+    syncTeams();
+    setMode(profile.league.style === 9 ? 9 : 3);
+    profile.league.active = {round:next.round, oppId:next.opp.id,
+      style:profile.league.style === 9 ? 9 : 3};
+    saveProfile();
+    voiceUnlocked = true; ensureAudio(); beep(880, .12, "triangle", .1);
+    startSelected("bat");
+    leagueMatchActive = true;
+    /* 리그 난이도는 등급으로 고정한다. startGame의 초기화 뒤에 적용해
+       빠른 경기용 난이도 설정은 바꾸지 않는다. */
+    difficulty = LEAGUES[leagueDivision()].diff;
+    autoHigh = false; manualDiffOverride = true; pendingDiffNotice = null;
+    renderDiffChip(); renderScoreboard();
+  }
+  function leagueSimScore(){
+    var r = Math.random();
+    return r < .24 ? 0 : r < .52 ? 1 : r < .74 ? 2 : r < .88 ? 3 :
+      r < .96 ? 4 : r < .99 ? 5 : 6;
+  }
+  function leagueApplyScore(table, homeId, awayId, home, away){
+    var h = table[homeId] || (table[homeId] = emptyLeagueRow());
+    var a = table[awayId] || (table[awayId] = emptyLeagueRow());
+    h.gf += home; h.ga += away; a.gf += away; a.ga += home;
+    if(home > away){ h.w++; a.l++; h.pts += 3; }
+    else if(home < away){ a.w++; h.l++; a.pts += 3; }
+    else { h.d++; a.d++; h.pts++; a.pts++; }
+  }
+  function applyLeagueResult(win, draw, homeScoreIn, awayScoreIn){
+    if(!leagueMatchActive) return "";
+    leagueMatchActive = false;
+    ensureLeagueSeason();
+    var lg = profile.league, active = lg.active;
+    if(!active || active.round !== lg.round) return "";
+    var fx = lg.fixtures[lg.round - 1];
+    if(!fx || fx.result) return "";
+    var home = Math.max(0, Math.floor(Number(homeScoreIn)) || 0);
+    var away = Math.max(0, Math.floor(Number(awayScoreIn)) || 0);
+    fx.home = home; fx.away = away;
+    fx.result = win ? "W" : draw ? "D" : "L";
+    leagueApplyScore(lg.table, lg.teamId, fx.oppId, home, away);
+    /* 같은 라운드 나머지 8팀의 4경기도 자동 진행해 순위가 함께 움직인다 */
+    var rest = TEAMS.map(function(t){ return t.id; })
+      .filter(function(id){ return id !== lg.teamId && id !== fx.oppId; });
+    for(var i=0;i+1<rest.length;i+=2)
+      leagueApplyScore(lg.table, rest[i], rest[i + 1],
+        leagueSimScore(), leagueSimScore());
+    var finishedRound = lg.round;
+    lg.round++;
+    lg.active = null;
+    /* 예전 승점 표시와 호환되게 현재 시즌 승점을 함께 둔다 */
+    var mine = leagueMyRow();
+    lg.points = mine.row.pts;
+    var div = leagueDivision(), info = LEAGUES[div];
+    var summary = info.icon + " " + info.name + " 리그 라운드 " + finishedRound +
+      " " + (win ? "승리" : draw ? "무승부" : "패배") + " · 현재 " + mine.rank +
+      "위 · 승점 " + mine.row.pts + "점";
+    lg.last = summary;
+    saveProfile();
     var el = $("result-reward");
-    if(el) el.textContent = (el.textContent ? el.textContent + " " : "🎁 ") +
-      LEAGUES[after].icon + " " + LEAGUES[after].name + " 리그 " +
-      (delta >= 0 ? "+" : "") + delta + "점 (총 " + profile.league.points + "점)";
-    if(after > before)
-      showRewardPop(LEAGUES[after].icon, LEAGUES[after].name + " 리그 승급!",
-        "승점 " + profile.league.points + "점 · 시즌 종료 보상이 커졌어요!");
-    else if(after < before)
-      showRewardPop("📉", LEAGUES[after].name + " 리그로 강등",
-        "승점 " + profile.league.points + "점 · 다음 승리로 되올라가세요!");
-    return delta;
+    if(el) el.textContent = (el.textContent ? el.textContent + " " : "🎁 ") + summary;
+    var resultLeagueBtn = $("btn-result-league");
+    if(resultLeagueBtn) resultLeagueBtn.hidden = false;
+    if(win) grantReward(info.winReward,
+      info.name + " 리그 승리 보상 · 라운드 " + finishedRound);
+    if([3,6,9].indexOf(finishedRound) >= 0 && !lg.claimed[finishedRound]){
+      lg.claimed[finishedRound] = true;
+      saveProfile();
+      grantReward(info.box, info.name + " 리그 " + finishedRound + "라운드 보상 상자");
+    }
+    if(finishedRound >= 9){
+      var finalRank = leagueMyRow().rank;
+      var rankBonus = finalRank === 1 ? {coins:400, tickets:2, materials:3}
+        : finalRank <= 3 ? {coins:250, tickets:1, materials:2}
+        : finalRank <= 7 ? {coins:120, materials:1} : {coins:60};
+      var seasonReward = {
+        coins:(info.seasonReward.coins || 0) + (rankBonus.coins || 0),
+        tickets:(info.seasonReward.tickets || 0) + (rankBonus.tickets || 0),
+        materials:(info.seasonReward.materials || 0) + (rankBonus.materials || 0)};
+      var beforeDiv = div, afterDiv = div, moveText = "등급 유지";
+      if(finalRank <= 3 && div < 3){ afterDiv = div + 1; moveText = "승급"; }
+      else if(finalRank >= 8 && div > 0){ afterDiv = div - 1; moveText = "강등"; }
+      if(finalRank === 1) lg.titles++;
+      lg.division = afterDiv;
+      if(afterDiv > lg.best) lg.best = afterDiv;
+      summary += " · 시즌 최종 " + finalRank + "위 · " +
+        LEAGUES[afterDiv].name + " 리그 " + moveText;
+      lg.last = summary;
+      saveProfile();
+      grantReward(seasonReward, info.name + " 리그 시즌 종료 보상 · 최종 " +
+        finalRank + "위");
+      showRewardPop(LEAGUES[afterDiv].icon,
+        finalRank === 1 ? info.name + " 리그 우승!" :
+        moveText === "승급" ? LEAGUES[afterDiv].name + " 리그 승급!" :
+        moveText === "강등" ? LEAGUES[afterDiv].name + " 리그로 강등" :
+        info.name + " 리그 시즌 종료",
+        "최종 " + finalRank + "위 · 다음 시즌은 " + LEAGUES[afterDiv].name +
+        " 리그에서 시작해요.");
+    }
+    leagueLastSummary = summary;
+    renderLeague();
+    return summary;
   }
   var rewardPopQueue = [], rewardPopTimer = null;
   function showRewardPop(icon, title, body){
@@ -11442,7 +11899,8 @@
   /* 경기 종료 보상: 승리 코인 + 연승 보너스(상한 있음), 미션 진행 반영 */
   function grantGameRewards(opts){
     ensureMissionDay();
-    applyLeagueResult(!!opts.win, !!opts.draw);
+    var leagueSummary = applyLeagueResult(!!opts.win, !!opts.draw,
+      opts.home, opts.away);
     profile.missions.game = Math.min(99, profile.missions.game + 1);
     if(opts.hr > 0) profile.missions.hr = Math.min(99, profile.missions.hr + opts.hr);
     if((opts.hits || 0) >= 3)
@@ -11470,10 +11928,13 @@
     }
     if(coins > 0){
       var text = grantReward({coins:coins}, label);
-      var el = $("result-reward"); if(el) el.textContent = "🎁 " + text;
+      var el = $("result-reward");
+      if(el) el.textContent = "🎁 " + text +
+        (leagueSummary ? " " + leagueSummary : "");
     }else{
       saveProfile(); renderRewards();
-      var el2 = $("result-reward"); if(el2) el2.textContent = "";
+      var el2 = $("result-reward");
+      if(el2) el2.textContent = leagueSummary ? "🎁 " + leagueSummary : "";
     }
     if(opts.win){
       var droppedItem = rollItemDrop("perfect", true);
@@ -11937,7 +12398,7 @@
       : "<p class='reward-note'>아직 뽑은 카드가 없어요. 무료 뽑기부터 해 보세요.</p>";
     var setCount = myTeamCardCount(), setPct = setBonusPct();
     var setHTML = "<div class='reward-sec'><h4>🧩 " + esc(my().name) +
-      " 세트 효과 <span>내 팀 카드 " + setCount + "장 · 현재 접촉 창 +" +
+      " 팀 세트덱 <span>내 팀 카드 " + setCount + "장 · 현재 접촉 창 +" +
       setPct + "%</span></h4>" +
       "<p class='reward-note'>같은 팀 선수 카드를 모을수록 전 타자 접촉 창이 넓어져요. " +
       "내 팀 전설 카드는 2장으로 계산돼요.</p><div class='set-steps'>" +
@@ -11980,9 +12441,11 @@
     body.innerHTML = walletHTML() +
       "<div class='reward-sec'><h4>🎴 뽑으면 뭐가 좋아요?</h4>" +
       "<ul class='gacha-why'>" +
-      "<li><b>카드 효과</b><span>선수 카드는 보유 즉시 그 타자 접촉 창이 넓어져요 " +
-      "(C +0.5% · B +1% · A +1.5% · S 전설 +3%). 강화하면 +1%씩, 최대 +5%예요.</span></li>" +
-      "<li><b>세트 효과</b><span>같은 팀 카드를 3·5·7·9장 모으면 전 타자 접촉 창 " +
+      "<li><b>등급·승급</b><span>C → B → A → S 전설 순서로 등급이 올라가요. " +
+      "높은 등급으로 다시 뽑으면 보유 카드가 그 등급으로 승급해요.</span></li>" +
+      "<li><b>카드 효과·강화</b><span>선수 카드는 보유 즉시 그 타자 접촉 창이 넓어져요 " +
+      "(C +0.5% · B +1% · A +1.5% · S 전설 +3%). 강화 재료로 +1%씩, 최대 +5%까지 올려요.</span></li>" +
+      "<li><b>팀 세트덱</b><span>같은 팀 카드를 3·5·7·9장 모으면 전 타자 접촉 창 " +
       "+0.5~+2%가 붙어요. 내 팀 전설은 2장으로 계산돼요.</span></li>" +
       "<li><b>도감 보상</b><span>전설 카드와 타선 카드를 모으면 단계마다 코인·티켓·" +
       "강화 재료를 받아요.</span></li>" +
@@ -13067,9 +13530,14 @@
     var loginState = serverLoginProvider === "google"
       ? "Google 로그인됨" : "게스트 로그인됨";
     $("lobby-name").textContent = name;
-    var lgNow = LEAGUES[leagueTier(profile.league.points)];
+    ensureLeagueSeason();
+    var lgNow = LEAGUES[leagueDivision()];
+    var lgMine = leagueMyRow();
     $("lobby-state").textContent = lgNow.icon + " " + lgNow.name + " 리그 " +
-      profile.league.points + "점";
+      leagueRankLabel(lgMine) + " · 승점 " + lgMine.row.pts + "점";
+    var lgSub = $("lobby-league-sub");
+    if(lgSub) lgSub.textContent = lgNow.name + " 리그 " + leagueRankLabel(lgMine) + " · " +
+      Math.min(profile.league.round, 9) + "/9라운드";
     var lvPoints = (season.games || 0) + (season.w || 0) * 2;
     var lv = 1 + Math.floor(lvPoints / 6);
     $("lobby-level-badge").textContent = "Lv." + lv;
@@ -13121,6 +13589,8 @@
     setBadge("tab-my-badge", claimable);
   }
   var TAB_TITLES = {
+    league:["🏟️ <span class='gold'>리그 모드</span>",
+      "9라운드 시즌 · 순위와 승급·강등, 보상 상자를 확인해요"],
     gacha:["🎴 <span class='gold'>뽑기</span>",
       "일반팩 A 3% · B 12% · C 85% / 고급팩 S 1% · A 19% · B 80% · 고급팩 30회 천장"],
     rank:["🏆 <span class='gold'>랭킹</span>", "전체 랭킹 TOP 10과 내 순위를 확인해요"],
@@ -13147,7 +13617,10 @@
       $("tab-page-sub").textContent = head[1];
     }
     show("screen-hero");
-    if(tab === "gacha"){
+    if(tab === "league"){
+      renderLeague();
+      $("league-panel").open = true;
+    }else if(tab === "gacha"){
       renderGacha();
       $("gacha-panel").open = true;
     }else if(tab === "rank"){
@@ -13207,6 +13680,10 @@
   $("btn-lobby-play").addEventListener("click", function(){
     voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
     goTab("match");
+  });
+  $("btn-lobby-league").addEventListener("click", function(){
+    voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
+    goTab("league");
   });
   $("btn-lobby-gacha").addEventListener("click", function(){ goTab("gacha"); });
   $("btn-lobby-rank").addEventListener("click", function(){ goTab("rank"); });
