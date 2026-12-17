@@ -4974,6 +4974,99 @@
   body.fx-low .impact-spark{display:none;}
   body.fx-low *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
   @media (prefers-reduced-motion:reduce){.impact-spark{display:none;}}
+
+  /* ===== 뽑기 한 화면 최적화 + 자연스러운 타격 스윙 (2026-12-17) =====
+     무료 배포본에서 배운 것 (코드 복사 없이 원리만 우리 수치로 이식):
+     · Five Inning Slugger (MIT) / Backyard Slugger·LittleJS (MIT, Frank Force):
+       스윙은 존을 약 0.25초에 쓸고 지나가며, 공이 닿기 전에 시작해야
+       접촉 순간에 배트가 존 중심에 온다. 우리 판정도 누른 뒤 120ms가
+       접촉이라, 아래 애니메이션 접촉 프레임(33%)을 그 순간에 맞췄다.
+     · 스윙 생체역학 순서: 로드·코일 → 엉덩이 먼저 → 몸통 → 손은 마지막
+       40ms에 채찍처럼. 등속 회전(linear)이 어색함의 원인이라 구간마다
+       가속·감속을 다르게 주고, 몸통은 배트보다 먼저 돌기 시작하게 했다.
+     · ZzFX (MIT) 절차적 효과음, canvas-confetti (MIT) 파티클 풀 방식은
+       이미 있는 합성음·컨페티와 같은 계열이라 교체 없이 유지한다. */
+
+  /* 뽑기: 재화·팩·천장·메뉴가 스크롤 없이 한 화면에 들어오게 압축.
+     제목 아래 중복 요약줄(뽑기·강화)과 패널 제목은 뽑기 탭에서 숨긴다. */
+  body[data-tab="gacha"] #screen-hero{
+    padding:8px 10px calc(var(--tabbar-h) + 10px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  body[data-tab="gacha"] .tab-page-head{margin:0 auto;}
+  body[data-tab="gacha"] .tab-page-head h2{font-size:21px;line-height:1.15;}
+  body[data-tab="gacha"] .tab-page-head p{margin-top:2px;font-size:11.5px;
+    line-height:1.3;white-space:nowrap;}
+  body[data-tab="gacha"] #gacha-panel{margin-top:7px;padding:10px 10px 11px;}
+  body[data-tab="gacha"] #gacha-panel>summary{display:none;}
+  #gacha-body .wallet-row{gap:6px;margin:0 0 8px;}
+  #gacha-body .wallet-chip{padding:8px 4px 9px;font-size:11.5px;line-height:1.25;
+    white-space:nowrap;border-radius:12px;}
+  #gacha-body .wallet-chip b{font-size:15px;margin-top:1px;}
+  #gacha-body .pack-grid{grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:8px;margin:0 0 8px;}
+  #gacha-body .pack-card{min-width:0;padding:11px 9px 10px;gap:6px;border-radius:16px;}
+  #gacha-body .pack-name{font-size:clamp(19px,5.8vw,23px);line-height:1.15;
+    white-space:nowrap;}
+  #gacha-body .pack-sub{font-size:11.5px;line-height:1.3;white-space:nowrap;}
+  #gacha-body .pack-rates-line{gap:4px;}
+  #gacha-body .pack-rates-line .gm-grade{padding:2px 6px;font-size:11px;
+    line-height:1.35;white-space:nowrap;}
+  #gacha-body .pack-card button{min-height:clamp(48px,7dvh,64px);
+    font-size:15px;line-height:1.25;padding:6px 4px;border-radius:13px;
+    white-space:nowrap;word-break:keep-all;}
+  #gacha-body .pack-card button small{font-size:10.5px;line-height:1.25;}
+  #gacha-body .pack-card button:active{transform:translateY(1px);}
+  #gacha-body .pity-box{padding:11px 12px 12px;margin:0 0 8px;border-radius:14px;}
+  #gacha-body .pity-head{font-size:13.5px;line-height:1.3;}
+  #gacha-body .pity-bar{height:7px;margin-top:6px;}
+  #gacha-body .gacha-result{margin:0 0 8px;padding:10px 12px;border-radius:14px;}
+  #gacha-body .gacha-result .grade{font-size:22px;}
+  #gacha-body .gacha-menu{gap:7px;}
+  #gacha-body .gacha-menu button{min-height:clamp(64px,10dvh,96px);
+    padding:7px 3px 6px;border-radius:14px;gap:1px;}
+  #gacha-body .gacha-menu .gm-num{font-size:21px;}
+  #gacha-body .gacha-menu .gm-name{font-size:13px;white-space:nowrap;}
+  #gacha-body .gacha-menu .gm-sub{font-size:10.5px;white-space:nowrap;}
+  @media (max-height:700px){
+    body[data-tab="gacha"] .tab-page-head h2{font-size:19px;}
+    #gacha-body .pack-card button{min-height:44px;}
+    #gacha-body .gacha-menu button{min-height:54px;}
+    #gacha-body .gacha-menu .gm-sub{display:none;}
+  }
+
+  /* 타격 스윙: 로드(느리게 뒤로) → 엉덩이 먼저·손은 뒤에 남음(래그)
+     → 채찍 가속으로 접촉(33% ≈ 119ms, 판정 +120ms와 일치)
+     → 익스텐션 → 팔로스루 감속·안착. 몸통은 배트보다 먼저 돈다. */
+  #batter.swing .char-bob{animation:none;}
+  #batter.swing .bat-arm{animation:batSwing .36s linear forwards;}
+  @keyframes batSwing{
+    0%{transform:rotate(0deg);animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    16%{transform:rotate(-15deg);animation-timing-function:cubic-bezier(.45,.1,.6,.6);}
+    24%{transform:rotate(-11deg);animation-timing-function:cubic-bezier(.55,0,.85,.35);}
+    33%{transform:rotate(118deg);animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    48%{transform:rotate(162deg);animation-timing-function:cubic-bezier(.25,.6,.35,1);}
+    68%{transform:rotate(186deg);animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    86%{transform:rotate(194deg);animation-timing-function:cubic-bezier(.4,.6,.5,1);}
+    100%{transform:rotate(190deg);}}
+  #batter.swing .char-body{animation:bodySwing .36s linear forwards;}
+  @keyframes bodySwing{
+    0%{transform:rotate(0deg) translate(0,0);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    16%{transform:rotate(-3.5deg) translate(-3px,1px);
+      animation-timing-function:cubic-bezier(.5,0,.7,.5);}
+    26%{transform:rotate(2deg) translate(1px,0);
+      animation-timing-function:cubic-bezier(.4,.2,.6,.8);}
+    33%{transform:rotate(6deg) translate(5px,-1px);
+      animation-timing-function:cubic-bezier(.25,.6,.35,1);}
+    55%{transform:rotate(8deg) translate(6px,-2px);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    100%{transform:rotate(7deg) translate(5px,-1px);}}
+  #batter.swing .bat-trail{animation:batTrail .4s ease-out forwards;}
+  @keyframes batTrail{0%,18%{opacity:0;}34%{opacity:.95;}100%{opacity:0;}}
+  @media (prefers-reduced-motion:reduce){
+    #batter.swing .bat-arm,#batter.swing .char-body,
+    #batter.swing .bat-trail{animation:none;}
+  }
 </style>
 </head>
 <body>
