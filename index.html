@@ -3046,13 +3046,19 @@
     line-height:1.5;word-break:keep-all;}
   .server-top-title{margin:16px 0 6px;font-size:1.05rem;font-weight:900;color:#fff;}
   .server-top-list{list-style:none;margin:0;padding:0;}
-  .server-top-list li{display:flex;align-items:center;gap:8px;padding:7px 4px;
+  /* 이름이 절대 잘리지 않게: 첫 줄 순위·이름·점수, 둘째 줄 모드 */
+  .server-top-list li{display:grid;align-items:center;column-gap:8px;row-gap:1px;
+    grid-template-columns:2.4em minmax(0,1fr) auto;
+    grid-template-areas:"rank name score" "rank mode score";
+    padding:7px 4px;
     border-bottom:1px solid rgba(255,255,255,.12);font-size:15px;font-weight:800;color:#eaf2ff;}
-  .server-top-list .s-rank{flex:none;width:2em;color:var(--gold);font-weight:900;}
-  .server-top-list .s-name{flex:1 1 auto;min-width:0;overflow:hidden;
-    text-overflow:ellipsis;white-space:nowrap;}
-  .server-top-list .s-mode{flex:none;font-size:14px;color:#9db9e8;}
-  .server-top-list .s-score{flex:none;color:#fff;font-weight:900;}
+  .server-top-list .s-rank{grid-area:rank;color:var(--gold);font-weight:900;white-space:nowrap;}
+  .server-top-list .s-name{grid-area:name;min-width:0;overflow:visible;
+    text-overflow:clip;white-space:normal;overflow-wrap:anywhere;
+    word-break:break-word;line-height:1.3;}
+  .server-top-list .s-mode{grid-area:mode;font-size:14px;color:#9db9e8;
+    white-space:normal;line-height:1.3;}
+  .server-top-list .s-score{grid-area:score;color:#fff;font-weight:900;white-space:nowrap;}
   .server-empty{font-size:14px;font-weight:800;color:#9db9e8;line-height:1.5;word-break:keep-all;}
   .server-auth-row{display:flex;align-items:center;gap:8px;margin:0 0 10px;}
   .server-auth-status{flex:1 1 auto;min-width:0;margin:0;font-size:14px;font-weight:900;
@@ -4230,7 +4236,7 @@
   .rank-table th{font-size:11.5px;white-space:normal;}
   .rank-table th,.rank-table td{padding:7px 2px;word-break:keep-all;}
   .rank-table .rank-item{font-size:11px;}
-  .server-top-list li{font-size:13px;gap:8px;}
+  .server-top-list li{font-size:13px;column-gap:8px;row-gap:1px;}
   .server-my-rank,.server-today,.server-status,.note-session{font-size:12.5px;line-height:1.55;}
   /* 경기 화면 */
   #screen-game{gap:6px;padding:7px 9px calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
@@ -4704,16 +4710,21 @@
   #rank-panel-hero .server-top-title{margin:18px 2px 8px;font-size:24px;
     line-height:1.2;color:#fff;}
   #rank-panel-hero .server-top-list li{display:grid;
-    grid-template-columns:54px minmax(0,1fr) auto auto;align-items:center;
-    gap:9px;min-height:54px;padding:8px 10px;margin-top:6px;
+    grid-template-columns:50px minmax(0,1fr) auto;
+    grid-template-areas:"rank name score" "rank mode score";
+    align-items:center;column-gap:9px;row-gap:1px;
+    min-height:54px;padding:8px 10px;margin-top:6px;
     border:1px solid rgba(109,182,255,.22);border-radius:13px;
     background:rgba(4,18,46,.55);font-size:17px;}
   #rank-panel-hero .server-top-list li:first-child{margin-top:0;}
-  #rank-panel-hero .server-top-list .s-rank{width:auto;text-align:center;
+  #rank-panel-hero .server-top-list .s-rank{grid-area:rank;width:auto;text-align:center;
     white-space:nowrap;font-size:18px;}
-  #rank-panel-hero .server-top-list .s-name{font-weight:900;color:#fff;}
-  #rank-panel-hero .server-top-list .s-mode{white-space:nowrap;font-size:13px;}
-  #rank-panel-hero .server-top-list .s-score{white-space:nowrap;font-size:18px;}
+  #rank-panel-hero .server-top-list .s-name{grid-area:name;font-weight:900;color:#fff;
+    min-width:0;overflow:visible;text-overflow:clip;white-space:normal;
+    overflow-wrap:anywhere;word-break:break-word;line-height:1.3;}
+  #rank-panel-hero .server-top-list .s-mode{grid-area:mode;white-space:normal;
+    font-size:13px;line-height:1.3;}
+  #rank-panel-hero .server-top-list .s-score{grid-area:score;white-space:nowrap;font-size:18px;}
   #rank-panel-hero .server-top-list li.top1{min-height:62px;
     border-color:rgba(255,217,94,.85);
     background:linear-gradient(90deg,rgba(74,52,4,.75),rgba(4,18,46,.85));}
@@ -4722,15 +4733,16 @@
   #rank-panel-hero .server-top-list li.top2 .s-rank{color:#e8eef7;}
   #rank-panel-hero .server-top-list li.top3 .s-rank{color:#f0b27a;}
   #rank-panel-hero .server-my-rank{margin:14px 2px 0;text-align:center;
-    font-size:17px;font-weight:900;color:#ffe9a3;white-space:nowrap;}
+    font-size:17px;font-weight:900;color:#ffe9a3;white-space:normal;
+    overflow-wrap:anywhere;word-break:break-word;line-height:1.4;}
   #rank-panel-hero .server-my-rank:empty{display:none;}
   #rank-panel-hero .server-empty{padding:24px 6px;text-align:center;
     font-size:16px;margin:0;}
   @media (max-width:380px){
     #rank-panel-hero .server-today{font-size:19px;}
     #rank-panel-hero .server-top-title{font-size:22px;}
-    #rank-panel-hero .server-top-list li{grid-template-columns:46px minmax(0,1fr) auto auto;
-      gap:7px;font-size:15.5px;padding:8px;}
+    #rank-panel-hero .server-top-list li{grid-template-columns:44px minmax(0,1fr) auto;
+      column-gap:7px;font-size:15.5px;padding:8px;}
     #rank-panel-hero .server-top-list .s-rank{font-size:16px;}
     #rank-panel-hero .server-top-list .s-mode{font-size:12px;}
     #rank-panel-hero .server-top-list .s-score{font-size:16px;}
