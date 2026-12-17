@@ -822,13 +822,7 @@
   #mascot{top:118px;}
   /* 카메라 시점: 중계 / 포수 뒤 / 투수 뒤 */
   #batter,#pitcher{transition:transform .35s ease,opacity .3s ease;}
-  /* 주루코치 */
-  #base-coach{position:absolute;right:9%;bottom:27%;z-index:5;width:40px;height:56px;opacity:0;
-    transition:opacity .3s;pointer-events:none;}
-  #base-coach.show{opacity:1;}
-  #base-coach svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 4px 5px rgba(0,0,0,.5));}
-  #base-coach .coach-arm{transform-box:view-box;transform-origin:14px 24px;animation:coachWave .4s ease-in-out infinite alternate;}
-  @keyframes coachWave{from{transform:rotate(-18deg);}to{transform:rotate(42deg);}}
+  /* 1루 코치 캐릭터는 주자로 오인돼 제거했다 */
   /* 송진 가루 */
   #rosin{position:absolute;left:56%;top:47%;z-index:4;width:54px;height:40px;opacity:0;pointer-events:none;}
   #rosin i{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.95),rgba(255,255,255,0));}
@@ -895,7 +889,7 @@
     .season-map{margin-top:7px;}
     .versus-place{margin-top:8px;padding-top:7px;}}
   @media (prefers-reduced-motion: reduce){
-    #base-coach .coach-arm,#pitcher.windup ~ #rosin,#batter.routine{animation:none;}}
+    #pitcher.windup ~ #rosin,#batter.routine{animation:none;}}
 
   /* ===== 단순화: 스코어보드·타자·투수·게이지·스윙·중계만 =====
      높이는 100dvh가 아니라 JS가 재는 실제 보이는 높이(--app-h)를 쓴다.
@@ -995,8 +989,7 @@
   #ball{left:0;top:0;transform-origin:center;will-change:transform;}
   .stands,.flood{animation:none;}
   #overlay{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(2,11,36,.68);}
-  #hr-cutscene:not(.show) *,#dugout-cut:not(.show) *,
-  #base-coach:not(.show) .coach-arm{animation-play-state:paused !important;}
+  #hr-cutscene:not(.show) *,#dugout-cut:not(.show) *{animation-play-state:paused !important;}
   @media (max-width:380px){
     .matchup{font-size:.875rem;}
     .bc-name{font-size:1rem;}}
@@ -6261,6 +6254,18 @@
     transition:opacity .4s;}
   body.night-on:not(.a11y-on) #night-tint{opacity:1;}
   @media (prefers-reduced-motion: reduce){#night-tint{transition:none;}}
+
+  /* ===== 무료 배포 구조 추가 4차 (2026-12-17) =====
+     다운로드 가능하고 라이선스가 확인되는 무료 배포에서 구조만 배웠다.
+     그림·로고·문구·코드는 복사하지 않았고, 새 화면 없이 설정에 녹였다.
+     · 0 A.D.(GPL-2.0-or-later) 시뮬레이션 속도 조절: 느긋한 투구
+     · osu!(MIT) 배경 어둡게·조명 효과 끄기: 번쩍임·흔들림 끄기
+     · NewPipe(GPL-3.0) 필요한 것만 받기: 데이터 절약(음성 미리받기 끔)
+     · LibreOffice(MPL-2.0) CSV 내보내기: 시즌 기록 CSV 저장 */
+  body.noflash-on #flash{display:none !important;}
+  body.noflash-on #stage.shake,body.noflash-on #stage.shake-sm{animation:none !important;}
+  body.noflash-on .impact-spark{display:none !important;}
+  body.noflash-on .score-up{animation:none !important;}
 </style>
 </head>
 <body>
@@ -6519,6 +6524,7 @@
         <li><b>편의 기능</b> 경기 중 화면이 꺼지지 않게 막고, 진동은 설정에서 끄고 켤 수 있어요. 내 정보 설정에서 기록 백업 코드를 복사해 다른 기기로 옮길 수 있고(로그인 정보는 빠집니다), 결과 화면에서는 QR이 찍힌 인스타그램용 결과 카드 이미지를 저장할 수 있고, 기록 공유 링크를 받은 친구는 내 점수 깨기 도전으로 바로 들어와요. 설정에서 QR 포스터도 저장할 수 있고, 채널별 홍보 링크와 홍보 문구도 복사할 수 있어요. 결과 카드는 저장 없이 바로 공유할 수도 있어요. 설정에서는 인스타 스토리·유튜브 쇼츠용 세로 포스터와 매일 바뀌는 오늘의 매치업 도전 문구도 만들 수 있고, 홈 화면에 추가한 아이콘에는 받을 보상이 있을 때 숫자 배지가 떠요. 카카오톡 안에서 열면 외부 브라우저로 여는 안내가 떠요. 게임패드를 연결하면 A 버튼으로 스윙, 방향 버튼으로 수비 송구, Start로 일시정지해요.</li>
         <li><b>접근성·효과·약점 복습</b> 설정에서 고대비·큰 자막(색약 배합 게이지·흰 테두리·큰 판정 자막)과 효과 줄이기(컨페티·불꽃·흐림 효과를 꺼 배터리 절약)를 켤 수 있어요. 약점 복습은 구종별 헛스윙·지켜본 스트라이크를 세어, 10구 이상에서 약한 구종이 있으면 설정에 표시하고 다음 경기부터 그 구종이 조금 더 자주 나와요(더비 제외). 구조는 다운로드 가능한 무료 배포 <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴, <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 그래픽·효과 설정, <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 간격 반복을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>고스트·집중·눈 휴식·야간</b> 설정에서 고스트 마커(직전 스윙한 게이지 위치를 점선으로 표시해 다음 공과 비교), 집중 모드(타자 카드를 숨겨 경기장을 크게), 눈 휴식 알림(20분 플레이하면 경기 밖에서만 알려줌), 야간 눈편안(화면을 따뜻한 색온도로, 고대비와 함께 켜면 고대비가 우선)을 켤 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(코드 zlib) 고스트, <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) Zen Mode, <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 휴식 알림, <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 색온도를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
+        <li><b>느긋한 투구·번쩍임 끄기·데이터 절약·CSV</b> 설정에서 느긋한 투구(공과 공 사이를 조금 더 벌려 준비할 시간을 줌, 공 속도·판정은 그대로), 번쩍임·흔들림 끄기(홈런 섬광·화면 흔들림·점수 번쩍임을 끔), 데이터 절약(음성을 미리 받지 않고 필요할 때만 받아 데이터 절약)을 켤 수 있고, 시즌 기록 CSV 버튼으로 시즌·타자별·최근 경기 기록을 표 파일로 저장할 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://play0ad.com/game-info/project-overview/" target="_blank" rel="noopener noreferrer">0 A.D.</a>(GPL-2.0-or-later) 속도 조절, <a href="https://github.com/ppy/osu" target="_blank" rel="noopener noreferrer">osu!</a>(MIT) 조명 효과 끄기, <a href="https://github.com/teamnewpipe/newpipe" target="_blank" rel="noopener noreferrer">NewPipe</a>(GPL-3.0) 필요한 것만 받기, <a href="https://books.libreoffice.org/en/WG262/WG26200-Preface.html" target="_blank" rel="noopener noreferrer">LibreOffice</a>(MPL-2.0) CSV 내보내기를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>경기 방식</b> 빠른 경기 3이닝·풀 경기 9이닝·홈런 더비는 아웃 10개까지 홈런 개수로 승부해요. 홈런이 아닌 타격 결과는 아웃 1개로 세고, 홈런 5개 이상이면 승리예요.</li>
       </ul>
     </details>
@@ -6562,6 +6568,14 @@
       <div class="free-toggle-row">
         <button class="free-toggle" id="toggle-break" type="button" aria-pressed="false"><b>눈 휴식 알림</b><span id="toggle-break-state">꺼짐 · 20분마다</span></button>
         <button class="free-toggle" id="toggle-night" type="button" aria-pressed="false"><b>야간 눈편안</b><span id="toggle-night-state">꺼짐 · 따뜻한 색온도</span></button>
+      </div>
+      <div class="free-toggle-row">
+        <button class="free-toggle" id="toggle-calm" type="button" aria-pressed="false"><b>느긋한 투구</b><span id="toggle-calm-state">꺼짐 · 투구 간격 보통</span></button>
+        <button class="free-toggle" id="toggle-noflash" type="button" aria-pressed="false"><b>번쩍임·흔들림 끄기</b><span id="toggle-noflash-state">꺼짐 · 효과 그대로</span></button>
+      </div>
+      <div class="free-toggle-row">
+        <button class="free-toggle" id="toggle-saver" type="button" aria-pressed="false"><b>데이터 절약</b><span id="toggle-saver-state">꺼짐 · 음성 미리받기</span></button>
+        <button class="free-toggle" id="btn-season-csv" type="button"><b>시즌 기록 CSV</b><span id="btn-season-csv-state">눌러서 파일 저장</span></button>
       </div>
       <p class="review-line" id="review-line"><b>약점 복습</b> · 구종별 10구부터 표시돼요</p>
       <div class="calib-row">
@@ -6619,7 +6633,7 @@
         </div>
         <p id="backup-status" role="status" aria-live="polite"></p>
       </div>
-      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대 · <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴 · <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 효과 설정 · <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 약점 복습 · <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(zlib) 고스트 마커 · <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) 집중 모드 · <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 눈 휴식 · <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 야간 눈편안</p>
+      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대 · <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴 · <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 효과 설정 · <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 약점 복습 · <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(zlib) 고스트 마커 · <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) 집중 모드 · <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 눈 휴식 · <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 야간 눈편안 · <a href="https://play0ad.com/game-info/project-overview/" target="_blank" rel="noopener noreferrer">0 A.D.</a>(GPL-2.0-or-later) 느긋한 투구 · <a href="https://github.com/ppy/osu" target="_blank" rel="noopener noreferrer">osu!</a>(MIT) 번쩍임 끄기 · <a href="https://github.com/teamnewpipe/newpipe" target="_blank" rel="noopener noreferrer">NewPipe</a>(GPL-3.0) 데이터 절약 · <a href="https://books.libreoffice.org/en/WG262/WG26200-Preface.html" target="_blank" rel="noopener noreferrer">LibreOffice</a>(MPL-2.0) CSV 저장</p>
       <div class="panel-btns">
         <button class="btn-small danger" id="btn-my-logout" type="button">로그아웃</button>
       </div>
@@ -6684,7 +6698,6 @@
 
       <div id="pitcher" aria-hidden="true"></div>
       <div id="rosin" aria-hidden="true"><i style="left:4px;top:12px;width:30px;height:30px"></i><i style="left:24px;top:2px;width:24px;height:24px"></i><i style="left:16px;top:20px;width:20px;height:20px"></i></div>
-      <div id="base-coach" aria-hidden="true"><svg viewBox="0 0 40 56"><path d="M16 30 L11 50 M22 30 L27 50" stroke="#eef3fb" stroke-width="6" stroke-linecap="round"/><path d="M19 14 L19 31" stroke="#0047A0" stroke-width="9" stroke-linecap="round"/><path class="coach-arm" d="M15 20 L3 10" stroke="#f2c79b" stroke-width="5" stroke-linecap="round"/><path d="M23 20 L33 27" stroke="#f2c79b" stroke-width="5" stroke-linecap="round"/><circle cx="19" cy="8" r="7" fill="#f2c79b"/><path d="M11 7 Q13 0 19.5 0.5 Q26 1 26.5 7 Q19 4.5 11 7 Z" fill="#0047A0"/></svg></div>
 
       <svg id="catcher-ump" viewBox="0 0 160 128" aria-hidden="true">
         <!-- 땅 그림자: 두 사람이 같은 흙 위에 붙어 선다 -->
@@ -8272,7 +8285,12 @@
     var i;
     if(lastRunnerMoves && lastRunnerMoves.length){
       // 실제 판정대로: 1루 주자가 홈까지 가면 애니메이션도 홈까지 간다
-      lastRunnerMoves.forEach(function(m, idx){ add(m.from, m.to, idx * 110); });
+      // 삼진·아웃 판정에서는 타자가 베이스로 이동하지 않는다
+      var batterReaches = ["hr","triple","double","single","buntSingle","walk","error"].indexOf(kind) >= 0;
+      lastRunnerMoves.forEach(function(m, idx){
+        if(m.from === 0 && !batterReaches) return;
+        add(m.from, m.to, idx * 110);
+      });
     }
     else if(kind === "hr"){ for(i=0;i<3;i++) if(prevBases[i]) add(i+1, 4, i*120); add(0, 4, 260); }
     else if(kind === "triple"){ for(i=0;i<3;i++) if(prevBases[i]) add(i+1, 4, i*110); add(0, 3, 200); }
@@ -8288,7 +8306,12 @@
     $("runners").innerHTML = ""; /* 이전 플레이 주자가 남아 겹치지 않게 */
     var stage = $("stage");
     stage.classList.remove("runners-on");
-    if(!moves.length) return;
+    if(!moves.length){
+      /* 이동이 없는 판정(삼진 등)에서도 실제 주자는 그대로 보여
+         스코어보드 다이아몬드와 필드 주자를 일치시킨다 */
+      if(typeof renderBaseRunners === "function") renderBaseRunners();
+      return;
+    }
     runnerSounds(kind, moves); // 발소리·베이스·홈인 함성 (모션 줄이기에서도 소리는 난다)
     var W = stage.clientWidth, H = stage.clientHeight;
     /* 홈→1루→2루→3루→홈: 안타는 1루, 2루타는 2루, 3루타는 3루,
@@ -8314,6 +8337,8 @@
       if(token !== runnerToken) return;
       $("runners").innerHTML = "";
       stage.classList.remove("runners-on");
+      /* 도착한 실제 주자를 이름표와 함께 남겨 다이아몬드와 맞춘다 */
+      if(typeof renderBaseRunners === "function") renderBaseRunners();
     }
     if(reduceMotion){
       /* 모션 줄이기에서도 도착 베이스에 선 주자는 보여준다 */
@@ -9327,6 +9352,10 @@
     }catch(e){}
   }
   function preloadVoices(){
+    /* 데이터 절약(NewPipe 필요한 것만 받기 구조): 켜면 미리 받지
+       않고 재생할 때만 받는다. 음성 자체는 그대로 나온다 */
+    if(typeof freePrefs !== "undefined" && freePrefs && freePrefs.saver)
+      return;
     /* 핵심 판정 콜과 내 팀 선수 소개·별명 음성을 버퍼로 미리 받는다.
        나머지 녹음은 처음 재생할 때 받는다. */
     var keys = ["playball","league","pass","start","hit","homerun","strike",
@@ -10136,8 +10165,8 @@
     $("screen-game").classList.toggle("derby-on", derbyMode);
     $("screen-game").classList.toggle("lg-turn",
       half === "top" && state !== "hero" && state !== "result");
-    var coach = $("base-coach");
-    if(coach) coach.classList.toggle("show", half === "bottom" && (bases[1] || bases[2]));
+    /* 1루 코치 캐릭터는 주자로 오인돼 제거했다. 베이스에는 실제
+       출루한 주자만 표시하고 스코어보드 다이아몬드와 일치시킨다. */
     if(typeof renderWinProb === "function") renderWinProb();
     fitMatchup();
   }
@@ -10578,6 +10607,10 @@
   function scheduleThrow(delayMs){
     throwVoiceWaitMs = 0;
     var delay = delayMs || 950;
+    /* 느긋한 투구(0 A.D. 속도 조절 구조): 공과 공 사이만 벌린다.
+       공 속도·게이지·판정은 그대로다 */
+    if(typeof freePrefs !== "undefined" && freePrefs && freePrefs.calm)
+      delay += 700;
     windupTimer = later(function(){
       $("pitcher").classList.add("windup");
       windupSound();
@@ -11115,6 +11148,7 @@
 
   function resolve(kind, p, dt){
     state = "resolving";
+    lastRunnerMoves = null; /* 이전 플레이 진루가 이번 판정에 남지 않게 */
     var prevBases = bases.slice();
     $("target-ring").classList.remove("perfect-now");
     /* 궤적은 판정 후에도 잠깐(450ms) 남아 어디로 왔는지 보여준다.
@@ -18056,7 +18090,8 @@
      · 게임패드: A 스윙 · 방향 버튼 수비 송구 · Start 일시정지. */
   var FREE_KEY = "rapakpick-lions-free-tools-v1";
   var freePrefs = {wake:true, vibe:true, a11y:false, lite:false,
-    ghost:false, zen:false, brk:false, night:false};
+    ghost:false, zen:false, brk:false, night:false,
+    calm:false, noflash:false, saver:false};
   try{
     var freeSaved = JSON.parse(window.localStorage.getItem(FREE_KEY) || "null");
     if(freeSaved){ freePrefs.wake = freeSaved.wake !== false;
@@ -18066,7 +18101,10 @@
       freePrefs.ghost = freeSaved.ghost === true;
       freePrefs.zen = freeSaved.zen === true;
       freePrefs.brk = freeSaved.brk === true;
-      freePrefs.night = freeSaved.night === true; }
+      freePrefs.night = freeSaved.night === true;
+      freePrefs.calm = freeSaved.calm === true;
+      freePrefs.noflash = freeSaved.noflash === true;
+      freePrefs.saver = freeSaved.saver === true; }
   }catch(e){}
   function saveFreePrefs(){
     try{ window.localStorage.setItem(FREE_KEY, JSON.stringify(freePrefs)); }catch(e){}
@@ -18115,6 +18153,7 @@
     document.body.classList.toggle("lite-on", !!freePrefs.lite);
     document.body.classList.toggle("zen-on", !!freePrefs.zen);
     document.body.classList.toggle("night-on", !!freePrefs.night);
+    document.body.classList.toggle("noflash-on", !!freePrefs.noflash);
     if(typeof renderGhostMarker === "function") renderGhostMarker();
     document.body.classList.toggle("fx-low",
       !!freePrefs.lite || (typeof fxLow !== "undefined" && fxLow));
@@ -18140,6 +18179,13 @@
       $("toggle-break-state").textContent = freePrefs.brk ? "켜짐 · 20분마다" : "꺼짐 · 20분마다"; }
     if(nt){ nt.setAttribute("aria-pressed", freePrefs.night ? "true" : "false");
       $("toggle-night-state").textContent = freePrefs.night ? "켜짐 · 따뜻한 색온도" : "꺼짐 · 따뜻한 색온도"; }
+    var cm = $("toggle-calm"), nf = $("toggle-noflash"), sv = $("toggle-saver");
+    if(cm){ cm.setAttribute("aria-pressed", freePrefs.calm ? "true" : "false");
+      $("toggle-calm-state").textContent = freePrefs.calm ? "켜짐 · 간격 넉넉히" : "꺼짐 · 투구 간격 보통"; }
+    if(nf){ nf.setAttribute("aria-pressed", freePrefs.noflash ? "true" : "false");
+      $("toggle-noflash-state").textContent = freePrefs.noflash ? "켜짐 · 섬광·흔들림 끔" : "꺼짐 · 효과 그대로"; }
+    if(sv){ sv.setAttribute("aria-pressed", freePrefs.saver ? "true" : "false");
+      $("toggle-saver-state").textContent = freePrefs.saver ? "켜짐 · 필요할 때만 받기" : "꺼짐 · 음성 미리받기"; }
     applyFreePrefs();
     if(typeof renderReviewLine === "function") renderReviewLine();
   }
@@ -18176,6 +18222,74 @@
   });
   $("toggle-night").addEventListener("click", function(){
     freePrefs.night = !freePrefs.night; saveFreePrefs(); renderFreeToggles();
+    beep(880, .1, "triangle", .08);
+  });
+  $("toggle-calm").addEventListener("click", function(){
+    freePrefs.calm = !freePrefs.calm; saveFreePrefs(); renderFreeToggles();
+    beep(880, .1, "triangle", .08);
+  });
+  $("toggle-noflash").addEventListener("click", function(){
+    freePrefs.noflash = !freePrefs.noflash; saveFreePrefs(); renderFreeToggles();
+    beep(880, .1, "triangle", .08);
+  });
+  $("toggle-saver").addEventListener("click", function(){
+    freePrefs.saver = !freePrefs.saver; saveFreePrefs(); renderFreeToggles();
+    beep(880, .1, "triangle", .08);
+  });
+
+  /* 시즌 기록 CSV 저장: LibreOffice(MPL-2.0, 다운로드 가능) CSV
+     내보내기처럼 시즌·타자별·최근 경기를 표 파일 하나로 저장한다.
+     백업 코드와 달리 사람이 읽는 기록용이라 복원은 안 된다. */
+  function csvCell(v){
+    var t = String(v === null || v === undefined ? "" : v);
+    return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+  }
+  function seasonCsvText(){
+    var rows = [["구분","항목","값"]];
+    [["경기",season.games],["승",season.w],["패",season.l],["무",season.d],
+     ["득점",season.rf],["실점",season.ra],["타수",season.ab],
+     ["안타",season.h],["홈런",season.hr],["타점",season.rbi],
+     ["타율",season.ab ? (season.h / season.ab).toFixed(3) : "0.000"],
+     ["더비 홈런",season.derbyHr],["최다 연승",season.bestWinStreak]
+    ].forEach(function(r){ rows.push(["시즌", r[0], r[1]]); });
+    rows.push([]);
+    rows.push(["타자","팀","타수","안타","홈런","타점","타율"]);
+    Object.keys(season.batters || {}).map(function(k){
+      return season.batters[k];
+    }).sort(function(a, b){ return (b.ab || 0) - (a.ab || 0); })
+    .forEach(function(b){
+      rows.push([b.name || "", b.team || "", b.ab || 0, b.h || 0,
+        b.hr || 0, b.rbi || 0,
+        b.ab ? (b.h / b.ab).toFixed(3) : "0.000"]);
+    });
+    rows.push([]);
+    rows.push(["최근 경기","날짜","모드","결과","내용"]);
+    (season.recent || []).forEach(function(r){
+      rows.push(["", r.date || "", r.mode || "",
+        r.resultLabel || r.result || "", r.text || ""]);
+    });
+    return "\uFEFF" + rows.map(function(r){
+      return r.map(csvCell).join(",");
+    }).join("\r\n") + "\r\n";
+  }
+  var seasonCsvBtn = $("btn-season-csv");
+  if(seasonCsvBtn) seasonCsvBtn.addEventListener("click", function(){
+    var stateEl = $("btn-season-csv-state");
+    try{
+      var blob = new Blob([seasonCsvText()],
+        {type:"text/csv;charset=utf-8"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "rapakpick-season.csv";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      if(stateEl) stateEl.textContent = "저장했어요 · 표 파일";
+    }catch(e){
+      if(stateEl) stateEl.textContent = "저장이 막혔어요 · 다시 눌러주세요";
+    }
+    setTimeout(function(){
+      if(stateEl) stateEl.textContent = "눌러서 파일 저장";
+    }, 3000);
     beep(880, .1, "triangle", .08);
   });
 
@@ -19460,12 +19574,20 @@
     var next = [null, null, null];
     /* 움직이지 않은 주자는 베이스에 그대로 남는다 */
     for(var i = 0; i < 3; i++) if(bases[i]) next[i] = prev[i];
+    var batterReaches = ["hr","triple","double","single","buntSingle","walk","error"].indexOf(kind) >= 0;
     (moves || []).forEach(function(m){
+      if(m.from === 0 && !batterReaches) return; /* 삼진·아웃 타자는 출루하지 않는다 */
       var who = m.from === 0 ? batterName : prev[m.from - 1];
       if(m.from >= 1 && m.from <= 3) next[m.from - 1] = null;
       if(m.to >= 1 && m.to <= 3) next[m.to - 1] = who;
     });
     if(kind === "hr") next = [null, null, null];
+    if(!batterReaches){
+      /* 아웃된 타자 이름이 베이스에 남아 있으면 지운다.
+         단, 이전부터 그 베이스에 있던 같은 이름 주자는 그대로 둔다 */
+      for(var k = 0; k < 3; k++)
+        if(next[k] === batterName && prev[k] !== batterName) next[k] = null;
+    }
     for(var j = 0; j < 3; j++) if(!bases[j]) next[j] = null;
     baseRunners = next;
   }
@@ -19480,13 +19602,14 @@
     var pts = [[.85,.71],[.58,.54],[.31,.71]];
     var any = false;
     for(var i = 0; i < 3; i++){
-      if(!bases[i] || !baseRunners[i]) continue;
+      if(!bases[i]) continue;
       any = true;
       var el = document.createElement("div");
       el.className = "base-runner";
       el.style.left = (pts[i][0] * W) + "px";
       el.style.top = (pts[i][1] * H) + "px";
-      el.innerHTML = runnerSVG() + "<span>" + esc(baseRunners[i]) + "</span>";
+      el.innerHTML = runnerSVG() +
+        (baseRunners[i] ? "<span>" + esc(baseRunners[i]) + "</span>" : "");
       box.appendChild(el);
     }
     if(any) stage.classList.add("runners-on");
