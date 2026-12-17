@@ -4813,6 +4813,41 @@
   body.fx-low .impact-spark{display:none;}
   body.fx-low *{backdrop-filter:none !important;-webkit-backdrop-filter:none !important;}
   @media (prefers-reduced-motion:reduce){.impact-spark{display:none;}}
+  /* 타구감 강화: 중심 섬광 + 이중 링 + 방사형 불꽃 줄기 */
+  .impact-core{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;
+    border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,#fff 0%,#ffe9a8 38%,rgba(255,199,44,.55) 62%,transparent 74%);}
+  .impact-ring.ring2{border-color:#fff;box-shadow:0 0 22px rgba(255,255,255,.8);}
+  .impact-streak{position:absolute;width:30px;height:4px;margin:-2px 0 0 0;
+    border-radius:999px;pointer-events:none;transform-origin:0 50%;
+    background:linear-gradient(90deg,#fff,#ffd95e 55%,transparent);
+    box-shadow:0 0 8px rgba(255,217,94,.9);}
+  body.fx-low .impact-streak{display:none;}
+  /* 홈런 전용 큰 흔들림: 장타의 작은 흔들림(shake-sm)보다 세고 길다 */
+  #stage.shake-hr{animation:stageShakeHr .65s ease-in-out;}
+  @keyframes stageShakeHr{0%,100%{transform:none;}
+    15%{transform:translate(-9px,5px) rotate(-.8deg);}
+    35%{transform:translate(9px,-5px) rotate(.8deg);}
+    55%{transform:translate(-6px,-3px) rotate(-.4deg);}
+    75%{transform:translate(4px,2px);}}
+  @media (prefers-reduced-motion:reduce){#stage.shake-hr,#stage.shake-sm{animation:none;}}
+  /* 콤보 칩: 스코어보드 아래줄 오른쪽, 이름과 숫자만.
+     콤보가 쌓일수록 커지고 뜨거워진다 */
+  #sb-combo{margin-left:auto;display:inline-flex;align-items:center;gap:5px;
+    flex:none;white-space:nowrap;padding:1px 9px;border-radius:999px;
+    background:linear-gradient(180deg,#8a5a00,#5c3d00);
+    border:1.5px solid #ffc72c;color:#fff3c4;
+    font-size:14px;font-weight:900;line-height:1.5;}
+  #sb-combo[hidden]{display:none;}
+  #sb-combo i{font-style:normal;color:#ffd95e;}
+  #sb-combo.hot{font-size:16px;background:linear-gradient(180deg,#b35400,#6e2c00);
+    border-color:#ffb03a;}
+  #sb-combo.inferno{font-size:18px;background:linear-gradient(180deg,#c81e1e,#6e0d0d);
+    border-color:#ffd95e;color:#fff;}
+  #sb-combo.pop{animation:comboPop .38s cubic-bezier(.16,1.4,.3,1);}
+  @keyframes comboPop{0%{transform:scale(1);}40%{transform:scale(1.28);}
+    100%{transform:scale(1);}}
+  @media (prefers-reduced-motion:reduce){#sb-combo.pop{animation:none;}}
 
   /* ===== 뽑기 한 화면 최적화 + 자연스러운 타격 스윙 (2026-12-17) =====
      무료 배포본에서 배운 것 (코드 복사 없이 원리만 우리 수치로 이식):
@@ -5995,8 +6030,11 @@
      · NewPipe(GPL-3.0) 필요한 것만 받기: 데이터 절약(음성 미리받기 끔)
      · LibreOffice(MPL-2.0) CSV 내보내기: 시즌 기록 CSV 저장 */
   body.noflash-on #flash{display:none !important;}
-  body.noflash-on #stage.shake,body.noflash-on #stage.shake-sm{animation:none !important;}
-  body.noflash-on .impact-spark,body.noflash-on .impact-ring{display:none !important;}
+  body.noflash-on #stage.shake,body.noflash-on #stage.shake-sm,
+  body.noflash-on #stage.shake-hr{animation:none !important;}
+  body.noflash-on .impact-spark,body.noflash-on .impact-ring,
+  body.noflash-on .impact-core,body.noflash-on .impact-streak{display:none !important;}
+  body.noflash-on #sb-combo.pop{animation:none !important;}
   body.noflash-on .score-up{animation:none !important;}
 
   /* ===== 블록형 게임 캐릭터 · 배트·팔 동시 스윙 (2026-12-17) =====
@@ -7260,6 +7298,7 @@
         <li><b>추가 보상</b> 내 정보의 추가 보상 팝업에서 확인해요. 연속 출석(3·7·14·30일, 하루 빠져도 보호권 1개로 자동 유지·연속 7일마다 충전)·월간 누적 출석(7·14·21·28일)·복귀 보상(3일 이상 쉬고 오면), 오늘의 특별 미션(매일 교체), 오늘 첫 승리 보너스, 패배 위로 보상(하루 3회까지)이 자동 지급돼요. 뽑기는 오늘의 픽업 구단(그 구단 카드 등장 가중치 3배, 매일 교체)·소프트 천장(천장 20회를 쌓으면 다음 고급팩부터 S 확률 상승)·스탬프(고급팩 10회마다 티켓 1장 환급)·연속 C등급 위로 재료가 붙어요.</li>
         <li><b>주간 미션·업적·교환·방치</b> 내 정보에서 확인해요. 주간 미션은 월요일마다 초기화되고 완료하면 자동 지급돼요. 업적은 초기화 없이 누적 기록으로 달성해 눌러서 받아요. 교환 상점에서는 코인과 강화 재료를 서로 바꿀 수 있고, 자리를 비우면 시간당 코인 15개가 최대 12시간까지 쌓여 다시 들어올 때 자동 지급돼요.</li>
         <li><b>스테이지·이어하기</b> 로비 스테이지 도전 1~10단계, 갈수록 공이 빨라지고 어려워져요. 5·10단계는 강한 상대 에이스와 일반 타격 대결로 승부하고, 점수로 이기면 클리어예요. 첫 클리어와 별이 늘 때만 스테이지 코인이 붙어요. 경기 도중 나가도 로비 이어하기로 그 이닝·점수부터 다시 시작할 수 있고, 결과에는 타이밍 판정 리포트도 나와요. 구조는 무료 배포 <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/44546b1d/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/Goo.java" target="_blank" rel="noopener noreferrer">Shattered Pixel Dungeon</a>(GPLv3)의 단계 진행과 <a href="https://en.wikipedia.org/wiki/SuperTuxKart" target="_blank" rel="noopener noreferrer">SuperTuxKart</a>(GPLv3)의 니트로 가속 구조를 참고했어요. 그림·로고·문구는 복사하지 않았어요.</li>
+        <li><b>콤보 보너스</b> 연속으로 출루하면 콤보가 쌓여요(홈런은 2개로 셈, 아웃이면 끊김). 스코어보드에 콤보 숫자와 보너스가 보이고, 경기가 끝나면 최고 콤보만큼 코인을 받아요(2콤보 30 · 3콤보 60 · 4콤보 100 · 5콤보 이상 150코인).</li>
         <li><b>타이밍 보정</b> 스윙이 계속 빠르거나 늦으면 타이밍 보정이 최대 35ms까지 자동으로 맞춰지고, 설정에서 초기화할 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://en.wikipedia.org/wiki/StepMania" target="_blank" rel="noopener noreferrer">StepMania</a>(MIT)의 타이밍 offset을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>도루·폭투·낫아웃·몸에 맞는 공·구종 셔플백</b> 새 타석 첫 공 전에 주자가 가끔 도루를 시도해요(성공하면 진루, 잡히면 아웃). 낮은 볼이 뒤로 빠지면 폭투로 주자가 한 베이스씩 가고, 삼진 공을 포수가 놓치면 낫아웃으로 1루 승부가 나며, 몸쪽 깊숙한 공은 몸에 맞는 공으로 출루해요. 같은 구종이 세 번 연속 오지는 않아요. 주자는 스코어보드 회 표시 옆에 작게 표시해 투수를 가리지 않아요. 구조는 무료로 공개된 <a href="https://naftali.dev/projects/blipit-legends/" target="_blank" rel="noopener noreferrer">BlipIt Baseball Legends</a>의 감독 작전(도루 등)과 <a href="https://phaser.io/tutorials/game-mechanics" target="_blank" rel="noopener noreferrer">Phaser 게임 메커닉</a>의 셔플백(같은 결과 연속 방지)을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>승률·밸런스</b> 난이도는 내 티어 5개(브론즈→실버→골드→플래티넘→다이아)만 적용돼요. 전체 랭킹 TOP 30은 순위에 따라 다이아부터 브론즈까지 티어가 나뉘고, 상위 티어 자리를 넉넉하게 줘요. 티어가 오를수록 공이 빨라지고 타이밍 창이 좁아져요. 실버부터는 강화·뽑기 카드가 없으면 승률 14~18% 정도라 운이 좋아야 이기고, 카드·강화·세트·전설을 갖추면 30~40%까지 올라가요. 다이아는 전력을 갖춰도 10~20%예요. 연승이 쌓일수록·레벨이 오를수록·티어가 높을수록 다음 경기 공이 빨라지고 타이밍 창이 좁아져 티어 유지가 어려워지고, 계속 지면 반대로 조금 풀리는 밸런스가 걸려요(상한이 있어요). 연승 보너스와 3·5·7·10연승 마일스톤 보상이 함께 커져요. 경기 중에는 타석 결과로 폼이 조금씩 오르내려요. 출루가 이어지면 공이 조금 빨라지고 타이밍 창이 좁아지며, 아웃이 이어지면 반대로 조금 풀리고, 이닝이 바뀌면 폼은 0쪽으로 가라앉아요. 구조는 무료 배포 게임의 동적 난이도 조절·러버밴딩(<a href="https://github.com/zynocode/openboard-arcade/blob/HEAD/README.md" target="_blank" rel="noopener noreferrer">OpenBoard Arcade</a>, MIT)과 타 게임의 동적 난이도(<a href="https://www.gamepur.com/guides/what-is-dynamic-difficulty-in-mlb-the-show-22-and-should-you-turn-it-on" target="_blank" rel="noopener noreferrer">MLB The Show</a>의 출루하면 어려워지고 막히면 풀리는 방식, <a href="https://sortie-launcher.github.io/sortie-zines/field-notes-010/resident-evil-4-thermostat/" target="_blank" rel="noopener noreferrer">바이오하자드 4</a>의 숨은 랭크가 높을수록 빨리 떨어지는 방식)를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
@@ -7418,6 +7457,7 @@
         <span class="count b">B&nbsp;<span class="cnum" id="count-b-num">0</span></span>
         <span class="count s">S&nbsp;<span class="cnum" id="count-s-num">0</span></span>
         <span class="count o">O&nbsp;<span class="cnum" id="count-o-num">0</span></span>
+        <span id="sb-combo" hidden><b id="sb-combo-num">콤보 2</b><i id="sb-combo-bonus">+30</i></span>
         <span class="streak-pill" id="sb-streak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff3c4" d="M13.5 1.5c.6 3.2-.7 5-2.2 6.7C9.8 9.9 8.5 11.4 8.5 13.6a3.7 3.7 0 0 0 7.4 0c0-1.2-.5-2.2-1.2-3.2 2 1.3 3.3 3.4 3.3 5.9A6 6 0 0 1 6 16.3C6 10.8 11.8 7.6 13.5 1.5z"/></svg><b id="sb-streak-num">2연승</b></span>
       </div>
     </div>
@@ -11227,6 +11267,11 @@
   function streakChime(){ // 연속 안타·아이템 획득: 반짝이는 아르페지오
     [880,1174,1568,2093].forEach(function(f,i){ beep(f,.16,"sine",.1,i*.08); });
   }
+  function comboChime(n){ // 콤보가 쌓일수록 음이 높아진다
+    var base = 660 + Math.min(n, 8) * 110;
+    [1, 1.335, 2].forEach(function(m,i){
+      beep(base * m, .18, "triangle", .1, i * .07); });
+  }
   function announceSound(){ // 선수 등장 안내음 + 박수
     beep(523,.22,"triangle",.07); beep(784,.34,"triangle",.07,.16);
     beep(262,.22,"square",.025); beep(392,.34,"square",.025,.16);
@@ -11250,7 +11295,8 @@
     noiseBurst(.07, "highpass", 1300, null, .5 * p, 0, null, null, sprayPan);
     noiseBurst(.1, "bandpass", 2600, 1500, .42 * p, 0, 1.1, null, sprayPan);
     toneDrop(215, 72, .14, .34 * p, 0, null, sprayPan);
-    if(p >= 0.9) toneDrop(110, 45, .3, .3, .01, null, sprayPan); // 홈런급 타격의 묵직한 울림
+    if(p >= 0.8) toneDrop(110, 45, .3, .3 * p, .01, null, sprayPan); // 장타급 타격의 묵직한 울림
+    if(p >= 0.62) noiseBurst(.05, "highpass", 3200, null, .3 * p, 0, null, null, sprayPan); // 배트 스냅
   }
   function cheer(){ /* 환호: 해설 중이면 덕킹해 해설이 묻히지 않게 */
     var scale = voiceBusy() ? 0.4 : 1;
@@ -11291,6 +11337,7 @@
     if(typeof freePrefs !== "undefined" && freePrefs && freePrefs.noflash) return;
     shots = shots || 3;
     if(perfLiteDevice) shots = Math.min(shots, 1);
+    else if(typeof fxLow !== "undefined" && fxLow) shots = Math.min(shots, 3);
     var colors = [my().color, my().trim, "#ffffff", "#ffc72c", my().uniform];
     for(var b=0;b<shots;b++){
       var cx = cv.width*(shots === 1 ? 0.5 : 0.16 + 0.68*b/(shots-1)), cy = cv.height*0.22;
@@ -11676,6 +11723,7 @@
     /* 주자는 1회 옆 미니맵 작은 표시만으로 알리고 필드에는 세우지 않는다 */
     if(typeof updateRunnerChip === "function") updateRunnerChip();
     if(typeof renderStreakUI === "function") renderStreakUI();
+    if(typeof renderComboUI === "function") renderComboUI();
   }
   function runnersText(){
     var r = [];
@@ -12412,31 +12460,57 @@
     var layer = $("impact-layer"); if(!layer) return;
     var pos = ballPos(Math.min(.62, Math.max(.3,
       (gameNow() - pitchStart) / (pitch.dur * 2))));
-    var power = kind === "hr" ? 1.5 : kind === "foul" ? .55
-      : Math.max(.7, 1.25 - Math.abs(dt || 0) / 260);
-    var ring = document.createElement("div");
-    ring.className = "impact-ring";
-    ring.style.left = pos.x + "px"; ring.style.top = pos.y + "px";
-    layer.appendChild(ring);
-    ring.animate([
-      {transform:"scale(.35)", opacity:1},
-      {transform:"scale(" + (1.9 * power) + ")", opacity:0}
-    ], {duration: kind === "hr" ? 520 : 380, easing:"cubic-bezier(.16,.84,.3,1)"})
-      .onfinish = function(){ ring.remove(); };
+    var solid = ["hr","triple","double","single"].indexOf(kind) >= 0;
+    var power = kind === "hr" ? 1.7 : kind === "foul" ? .55
+      : Math.max(.75, 1.35 - Math.abs(dt || 0) / 240);
+    function spawn(cls){
+      var el = document.createElement("div");
+      el.className = cls;
+      el.style.left = pos.x + "px"; el.style.top = pos.y + "px";
+      layer.appendChild(el);
+      return el;
+    }
+    /* 중심 섬광: 맞는 순간 한 번 번쩍인다 */
+    var core = spawn("impact-core");
+    core.animate([
+      {transform:"scale(.4)", opacity:1},
+      {transform:"scale(" + (2.6 * power) + ")", opacity:0}
+    ], {duration: kind === "hr" ? 420 : 300, easing:"cubic-bezier(.16,.84,.3,1)"})
+      .onfinish = function(){ core.remove(); };
+    /* 이중 링: 바깥 금색 링이 먼저, 안쪽 흰 링이 뒤따라 퍼진다 */
+    [0, 70].forEach(function(delayMs, ri){
+      var ring = spawn(ri ? "impact-ring ring2" : "impact-ring");
+      ring.animate([
+        {transform:"scale(.35)", opacity:1},
+        {transform:"scale(" + ((ri ? 1.5 : 2.3) * power) + ")", opacity:0}
+      ], {duration: (kind === "hr" ? 560 : 400) - ri * 80, delay:delayMs,
+          easing:"cubic-bezier(.16,.84,.3,1)"})
+        .onfinish = function(){ ring.remove(); };
+    });
     if(fxLow || (typeof liteOn === "function" && liteOn())) return;
-    var n = kind === "hr" ? 16 : kind === "foul" ? 6 : 11;
+    /* 방사형 줄기: 정타일수록 길고 많다 */
+    var nStreak = kind === "hr" ? 12 : solid ? 9 : kind === "foul" ? 4 : 6;
+    for(var si = 0; si < nStreak; si++){
+      var st = spawn("impact-streak");
+      var sa = (si / nStreak) * Math.PI * 2 + Math.random() * .5;
+      var sd = (46 + Math.random() * 54) * power;
+      st.style.width = Math.round((22 + Math.random() * 22) * power) + "px";
+      st.animate([
+        {transform:"rotate(" + sa + "rad) translateX(6px) scaleX(.4)", opacity:1},
+        {transform:"rotate(" + sa + "rad) translateX(" + sd + "px) scaleX(1)", opacity:0}
+      ], {duration: 300 + Math.random() * 200, easing:"cubic-bezier(.16,.84,.3,1)"})
+        .onfinish = (function(el){ return function(){ el.remove(); }; })(st);
+    }
+    var n = kind === "hr" ? 22 : kind === "foul" ? 6 : solid ? 15 : 10;
     for(var i = 0; i < n; i++){
-      var sp = document.createElement("div");
-      sp.className = "impact-spark";
-      sp.style.left = pos.x + "px"; sp.style.top = pos.y + "px";
-      layer.appendChild(sp);
+      var sp = spawn("impact-spark");
       var a = Math.random() * Math.PI * 2;
-      var d = (34 + Math.random() * 58) * power;
+      var d = (38 + Math.random() * 68) * power;
       sp.animate([
         {transform:"translate(0,0) scale(1)", opacity:1},
         {transform:"translate(" + (Math.cos(a) * d) + "px," +
           (Math.sin(a) * d - 16) + "px) scale(.25)", opacity:0}
-      ], {duration: 340 + Math.random() * 240, easing:"cubic-bezier(.16,.84,.3,1)"})
+      ], {duration: 340 + Math.random() * 260, easing:"cubic-bezier(.16,.84,.3,1)"})
         .onfinish = (function(el){ return function(){ el.remove(); }; })(sp);
     }
   }
@@ -12877,8 +12951,8 @@
         (runs > 1 ? runs + "점 홈런 · " : "") + "펜스 " + Math.round(fence) + "m를 넘겼습니다";
       msg = name + "의 " + runs + "점 홈런! 비거리 " + dist + "m, "+my().wallGa+" 들썩입니다.";
       bannerDelay = 600;
-      crack(1); crowdSwell(0.85, 1.5);
-      buzz([30, 50, 80]);
+      crack(1); crowdSwell(0.9, 1.7);
+      buzz([40, 40, 90, 40, 140]);
       var standsEl = $("stands");
       if(standsEl){ standsEl.classList.add("crowd-up");
         later(function(){ standsEl.classList.remove("crowd-up"); }, 3400); }
@@ -12888,7 +12962,11 @@
       later(function(){ $("hr-cutscene").classList.add("show"); }, 140); /* 컷신 중에도 call-strip 자막은 음성 끝까지 유지 */
       later(function(){
         $("hr-cutscene").classList.remove("show");
-        cheer(); burst(goAhead ? 170 : 120); fireworks(goAhead ? 5 : 3);
+        cheer(); burst(goAhead ? 260 : 190); fireworks(goAhead ? 7 : 5);
+        later(function(){ /* 두 번째 축하 파도 */
+          if(state !== "resolving") return;
+          burst(110); fireworks(3); applause(1200, 0.9);
+        }, 520);
         /* 판정 콜("홈런입니다, 호칭 이름!")은 아래 공통 경로에서 판정 순간
            즉시 자막·음성으로 나간다. 녹음 해설을 앞에 끼워 늦추지 않는다. */
       }, 1050);
@@ -13233,6 +13311,14 @@
             pitch.droppedThirdReach) combo += 1;
     else if(atBatEnd) combo = 0;
     if(combo > maxCombo) maxCombo = combo;
+    if(isHitNow && combo >= 2){
+      comboChime(combo);
+      if(kind !== "hr"){
+        buzz(combo >= 5 ? [25, 40, 60] : 25);
+        if(combo >= 3 && !streakVoice)
+          burst(Math.min(170, 50 + combo * 20));
+      }
+    }
     /* 폼 밸런스: 타석 결과로만 조금씩 움직인다. 희생타는 벌주지 않는다. */
     if(atBatEnd){
       nudgeForm(kind === "hr" ? 0.22
@@ -13245,14 +13331,19 @@
         : (kind === "swingStrike" || kind === "calledStrike") ? -0.14
         : -0.10);
     }
-    if(Math.abs(dt) <= (pitch.effPerfect || perfectMs()) && (kind === "hr" || kind === "triple" || kind === "double")){
+    var perfectHit = Math.abs(dt) <= (pitch.effPerfect || perfectMs());
+    if(kind === "hr" || (perfectHit && (kind === "triple" || kind === "double"))){
       var fl = $("flash");
       fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
     }
-    if(kind === "hr" && !reduceMotion){
+    if(!reduceMotion && (kind === "hr" || kind === "triple" ||
+        kind === "double" || (perfectHit && kind === "single"))){
       var stg = $("stage");
-      stg.classList.remove("shake"); void stg.offsetWidth; stg.classList.add("shake");
-      later(function(){ stg.classList.remove("shake"); }, 560);
+      var shakeCls = kind === "hr" ? "shake-hr" : "shake-sm";
+      stg.classList.remove("shake", "shake-sm", "shake-hr");
+      void stg.offsetWidth; stg.classList.add(shakeCls);
+      later(function(){ stg.classList.remove(shakeCls); },
+        kind === "hr" ? 700 : 340);
     }
     var hitKind = ["hr","triple","double","single","buntSingle"].indexOf(kind) >= 0;
     // 안타·홈런: 배너와 해설이 같은 문구로 외친다.
@@ -13509,9 +13600,12 @@
       var size = start.size + ((arc ? 13 : start.size) - start.size)*t;
       placeBall(pt.x, pt.y, size, t > .92 ? Math.max(0, 1-(t-.92)*8) : 1);
       if(showTrail && state === "resolving"){
-        var pts = [], from = Math.max(0, t - 0.45);
-        for(var i=0;i<=12;i++) pts.push(ballAt(from + (t-from)*i/12));
-        drawTrail(pts, 3.6, 0.9);
+        var trailW = kind === "hr" ? 6.2 : kind === "triple" ? 5.2
+          : kind === "double" ? 4.8 : kind === "single" ? 4.2 : 3.6;
+        var span = kind === "hr" ? 0.72 : 0.5;
+        var pts = [], from = Math.max(0, t - span);
+        for(var i=0;i<=16;i++) pts.push(ballAt(from + (t-from)*i/16));
+        drawTrail(pts, trailW, 0.95);
       }
       if(t < 1 && state === "resolving") requestAnimationFrame(step);
       else if(showTrail) later(hideTrail, 260);
@@ -16083,6 +16177,12 @@
         coins = 25;
         label = "패배 위로 보상 · 오늘 " + exLoss.lossCount + "/3회";
       }
+    }
+    var comboCoins = comboBonusCoins(opts.maxCombo || 0);
+    if(comboCoins > 0){
+      coins += comboCoins;
+      label = (label ? label + " · " : "") +
+        "콤보 " + (opts.maxCombo || 0) + " 보너스 +" + comboCoins + "코인";
     }
     if(coins > 0){
       var text = grantReward({coins:coins}, label);
@@ -21806,6 +21906,26 @@
   var RESUME_KEY = "rapakpick-resume-v1";
   var stageContext = 0; /* 0=일반 경기, 1~10=스테이지 */
   var combo = 0, maxCombo = 0;
+  /* 콤보 보너스: 최고 콤보 기준, 쌓일수록 증가폭이 커진다 (상한 150) */
+  function comboBonusCoins(m){
+    m = Math.floor(Number(m)) || 0;
+    if(m < 2) return 0;
+    return Math.min(150, 10 * m + 5 * m * (m - 1));
+  }
+  var lastComboShown = 0;
+  function renderComboUI(){
+    var el = $("sb-combo"); if(!el) return;
+    if(combo < 2){ el.hidden = true; lastComboShown = combo; return; }
+    el.hidden = false;
+    $("sb-combo-num").textContent = "콤보 " + combo;
+    $("sb-combo-bonus").textContent = "+" + comboBonusCoins(maxCombo);
+    el.classList.toggle("hot", combo >= 3 && combo < 5);
+    el.classList.toggle("inferno", combo >= 5);
+    if(combo > lastComboShown){
+      el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+    }
+    lastComboShown = combo;
+  }
   var timingStats = {perfect:0, good:0, contact:0, foul:0, miss:0, swings:0, dtSum:0, absSum:0};
   var STAGE_ORDER = [8,7,4,3,5,9,6,2,1,0]; /* 약한 상대부터 강한 상대 순 */
   var STAGE_DIFF = ["rookie","rookie","pro","pro","pro","pro","legend","legend","legend","legend"];
