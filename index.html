@@ -6055,6 +6055,23 @@
     #league-panel .lg-menu4 button{min-height:72px;}
     #league-panel .lg-style-btn{min-height:56px;}
     #league-panel .lg-formation .lg-style-btn{min-height:48px;}}
+
+  /* ===== 상단 큰 일시정지 제거 (2026-12-17) =====
+     스코어보드는 화면 전체 폭 한 줄로 정리하고, 일시정지는
+     매치업 줄 오른쪽 끝 작은 아이콘으로만 남긴다. 매치업 글자는
+     양쪽에 같은 여백을 줘 가운데 정렬을 유지하고 겹치지 않는다. */
+  #sb-row{position:relative;display:block;width:100%;}
+  #sb-row #scoreboard{width:100%;flex:none;}
+  #screen-game #scoreboard .matchup{padding-left:46px;padding-right:46px;}
+  #sb-row #btn-pause-game{position:absolute;right:15px;bottom:9px;z-index:5;
+    width:30px;min-width:30px;height:24px;min-height:24px;padding:0;
+    border:0;border-radius:999px;box-shadow:none;
+    background:rgba(255,255,255,.09);color:rgba(255,233,163,.8);}
+  #sb-row #btn-pause-game svg{width:11px;height:11px;}
+  #sb-row #btn-pause-game:active{background:rgba(255,199,44,.3);}
+  @media (max-width:360px){
+    #screen-game #scoreboard .matchup{padding-left:42px;padding-right:42px;}
+    #sb-row #btn-pause-game{right:13px;width:28px;min-width:28px;}}
 </style>
 </head>
 <body>
