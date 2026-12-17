@@ -9559,9 +9559,11 @@
   }
 
   /* ---------- 소리 ---------- */
-  var audioCtx = null, masterGain = null, muted = false, masterVolume = 1;
+  var audioCtx = null, masterGain = null, sfxGain = null, muted = false, masterVolume = 1;
+  var bgAudioSuspended = false; /* 백그라운드에서 우리가 멈춘 오디오인지 */
   var resultOutcome = null; // "win" | "draw" | "lose" — 결과 화면에서 소리를 켜면 음악을 다시 튼다
-  var crowdSrc = null, crowdGain = null, chantTimer = null, noiseBuf = null;
+  var crowdSrc = null, crowdGain = null, crowdLfo = null, crowdFilter = null;
+  var chantTimer = null, noiseBuf = null;
   function ensureAudio(){
     try{
       if(!audioCtx){
@@ -9575,11 +9577,54 @@
         limiter.ratio.value = 8; limiter.attack.value = .003;
         limiter.release.value = .18;
         masterGain.connect(limiter); limiter.connect(audioCtx.destination);
+        /* 효과음 버스: 나가기·새 경기 때 이 버스만 끊으면 이미 예약된
+           타격음·환호·팡파레가 로비까지 따라오지 않는다 */
+        sfxGain = audioCtx.createGain(); sfxGain.connect(masterGain);
+        /* 전화·알림으로 끊긴(iOS interrupted) 오디오는 화면이 보일 때 되살린다 */
+        audioCtx.onstatechange = function(){
+          if((audioCtx.state === "interrupted" || audioCtx.state === "suspended") &&
+             voiceUnlocked && !gamePaused && !document.hidden && !bgAudioSuspended){
+            var rp1 = audioCtx.resume(); if(rp1 && rp1.catch) rp1.catch(function(){});
+          }
+        };
       }
-      if(audioCtx.state !== "running" && !gamePaused){
+      if(audioCtx.state !== "running" && !gamePaused && !document.hidden){
         var rp0 = audioCtx.resume(); if(rp0 && rp0.catch) rp0.catch(function(){}); }
     }catch(e){}
   }
+  function stopSfx(){
+    if(!audioCtx || !sfxGain) return;
+    try{ sfxGain.disconnect(); }catch(e){}
+    sfxGain = audioCtx.createGain(); sfxGain.connect(masterGain);
+  }
+  /* 경기 중이 아닐 때(로비·결과·뽑기) 백그라운드로 가면 관중·음악·해설이
+     화면 밖에서 계속 울리지 않게 멈추고, 돌아오면 이어서 튼다.
+     경기 중에는 기존 자동 일시정지가 같은 일을 한다. */
+  function suspendAudioForBackground(){
+    if(!audioCtx || gamePaused) return;
+    bgAudioSuspended = true;
+    try{ if(window.speechSynthesis && speechSynthesis.speaking)
+      speechSynthesis.pause(); }catch(e){}
+    if(audioCtx.state === "running"){
+      try{ var sp1 = audioCtx.suspend(); if(sp1 && sp1.catch) sp1.catch(function(){}); }
+      catch(e){}
+    }
+  }
+  function resumeAudioFromBackground(){
+    if(!bgAudioSuspended || gamePaused || document.hidden) return;
+    bgAudioSuspended = false;
+    if(audioCtx && audioCtx.state !== "running"){
+      try{ var rp2 = audioCtx.resume(); if(rp2 && rp2.catch) rp2.catch(function(){}); }
+      catch(e){}
+    }
+    try{ if(window.speechSynthesis) speechSynthesis.resume(); }catch(e){}
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) suspendAudioForBackground();
+    else resumeAudioFromBackground();
+  });
+  window.addEventListener("pagehide", suspendAudioForBackground);
+  window.addEventListener("pageshow", resumeAudioFromBackground);
   /* 음소거 없음: 소리는 항상 켜져 있다 (muted는 항상 false) */
   function startAmbience(){
     try{
@@ -9589,15 +9634,17 @@
       var d = buf.getChannelData(0), last = 0;
       for(var i=0;i<len;i++){ var w = Math.random()*2-1; last = (last + 0.02*w) / 1.02; d[i] = last * 3.2; }
       crowdSrc = audioCtx.createBufferSource(); crowdSrc.buffer = buf; crowdSrc.loop = true;
-      var f = audioCtx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 680;
+      crowdFilter = audioCtx.createBiquadFilter();
+      crowdFilter.type = "lowpass"; crowdFilter.frequency.value = 680;
       crowdGain = audioCtx.createGain(); crowdGain.gain.value = 0.055;
-      var lfo = audioCtx.createOscillator(); lfo.frequency.value = 0.07;
+      crowdLfo = audioCtx.createOscillator(); crowdLfo.frequency.value = 0.07;
       var lfoGain = audioCtx.createGain(); lfoGain.gain.value = 0.018;
-      lfo.connect(lfoGain); lfoGain.connect(crowdGain.gain); lfo.start();
-      crowdSrc.connect(f); f.connect(crowdGain); crowdGain.connect(masterGain); crowdSrc.start();
+      crowdLfo.connect(lfoGain); lfoGain.connect(crowdGain.gain); crowdLfo.start();
+      crowdSrc.connect(crowdFilter); crowdFilter.connect(crowdGain);
+      crowdGain.connect(masterGain); crowdSrc.start();
       if(!chantTimer){
         chantTimer = setInterval(function(){
-          if(muted || gamePaused || state === "hero" || state === "result" ||
+          if(muted || gamePaused || document.hidden || state === "hero" || state === "result" ||
              state === "pitching" || state === "resolving") return;
           chant(0, state === "opp" ? opp() : my());
         }, 20000);
@@ -9605,10 +9652,21 @@
     }catch(e){}
   }
   function stopAmbience(){
-    try{ if(crowdSrc){ crowdSrc.stop(); crowdSrc = null; } }catch(e){}
+    try{ if(crowdSrc){ crowdSrc.stop(); crowdSrc.disconnect(); } }catch(e){}
+    crowdSrc = null;
+    /* LFO·필터·게인까지 끊어야 경기마다 오실레이터가 쌓이지 않는다 */
+    try{ if(crowdLfo){ crowdLfo.stop(); crowdLfo.disconnect(); } }catch(e){}
+    crowdLfo = null;
+    try{ if(crowdFilter) crowdFilter.disconnect(); }catch(e){}
+    crowdFilter = null;
+    try{ if(crowdGain) crowdGain.disconnect(); }catch(e){}
+    crowdGain = null;
     if(chantTimer){ clearInterval(chantTimer); chantTimer = null; }
+    chantGen++; /* 해설 뒤로 미뤄 둔 응원 구호가 로비에서 울리지 않게 */
+    if(chantDuckTimer){ clearLater(chantDuckTimer); chantDuckTimer = null; }
     bgmDuckVoice = false; bgmDuckChant = false; applyBgmDuck();
     stopBgm();
+    stopSfx(); /* 예약된 환호·팡파레가 로비까지 따라오지 않게 */
   }
   var voiceUnlocked = false, currentVoice = null, voiceQueue = [];
   var VOICE_FILES = {
@@ -9707,8 +9765,12 @@
     voiceBufferJobs[name] = job;
     return job;
   }
+  /* 실측 음량이 유독 작은 녹음만 재생 게인으로 맞춘다(최대 -4.2dB라 안 찢어진다) */
+  var VOICE_GAIN = {strikeout:1.45, nick7:1.45};
   function makeBufferVoice(name, buf, onEnded){
-    var gain = audioCtx.createGain(); gain.gain.value = masterVolume;
+    /* 볼륨은 masterGain 한 곳에서만 적용한다. 여기서 또 곱하면
+       슬라이더 50%에서 해설만 25%로 줄어든다 */
+    var gain = audioCtx.createGain(); gain.gain.value = VOICE_GAIN[name] || 1;
     gain.connect(masterGain);
     var wrap = {isBufferVoice:true, loading:!buf, paused:true,
       duration:buf ? buf.duration : 10, _offset:0, _startedAt:0,
@@ -9927,8 +9989,22 @@
         };
         speakChunk();
         /* onend가 실제 종료 기준이다. 이 타이머는 onend가 안 오는
-           인앱 브라우저에서 큐가 막히지 않게 하는 안전장치일 뿐이다. */
-        later(finishSay, 2500 + item.text.length * 230);
+           인앱 브라우저에서 큐가 막히지 않게 하는 안전장치일 뿐이다.
+           다만 아직 말하는 중이면 큐를 넘기지 않는다: 넘기면 다음
+           녹음 음성이 해설 위에 겹쳐 나온다. */
+        var sayWatchTries = 0;
+        var sayWatchdog = function(){
+          if(done || token !== sayToken) return;
+          var still = false;
+          try{ still = !!(window.speechSynthesis &&
+            (speechSynthesis.speaking || speechSynthesis.pending)); }catch(e){}
+          if(still && (document.hidden || sayWatchTries < 40)){
+            if(!document.hidden) sayWatchTries++;
+            later(sayWatchdog, 800); return;
+          }
+          finishSay();
+        };
+        later(sayWatchdog, 2500 + item.text.length * 230);
       }catch(e){ speaking = false; pumpVoice(); }
       return;
     }
@@ -10157,14 +10233,15 @@
   }
   var sprayPan = 0; /* 타구 방향 -0.65(좌익)~0.65(우익) */
   function panDest(pan){
-    if(!pan || !audioCtx.createStereoPanner) return masterGain;
+    if(!pan || !audioCtx.createStereoPanner) return sfxGain || masterGain;
     var pn = audioCtx.createStereoPanner();
     pn.pan.value = Math.max(-0.8, Math.min(0.8, pan));
-    pn.connect(masterGain);
+    pn.connect(sfxGain || masterGain);
     return pn;
   }
   function noiseBurst(dur, type, freq, freqEnd, vol, delay, q, attack, pan){
     try{
+      if(document.hidden) return; /* 멈춘 시계에 예약하면 복귀 때 한꺼번에 터진다 */
       ensureAudio(); if(!audioCtx) return;
       var t = audioCtx.currentTime + (delay || 0);
       var src = audioCtx.createBufferSource(); src.buffer = getNoise(); src.loop = true;
@@ -10186,6 +10263,7 @@
   }
   function toneDrop(f1, f2, dur, vol, delay, type, pan){
     try{
+      if(document.hidden) return;
       ensureAudio(); if(!audioCtx) return;
       var t = audioCtx.currentTime + (delay || 0);
       var o = audioCtx.createOscillator(), g = audioCtx.createGain();
@@ -10202,10 +10280,11 @@
   function clap(delay, vol){
     for(var i=0;i<3;i++) noiseBurst(.05, "highpass", 1500, null, vol || .07, (delay||0) + i*.035);
   }
-  var lastChantAt = 0, chantDuckTimer = null;
+  var lastChantAt = 0, chantDuckTimer = null, chantGen = 0;
   function chant(delay, team){ // 응원 구호: 해설 중이면 해설 뒤로 미룬다
-    var startedAt = Date.now() + (delay || 0) * 1000;
+    var startedAt = Date.now() + (delay || 0) * 1000, gen = chantGen;
     later(function tryChant(){
+      if(gen !== chantGen) return; /* 그 사이 홈으로 나갔으면 울리지 않는다 */
       /* 바로 뒤에 해설이 큐에 들어가는 경우까지 잡으려고 첫 확인은
          250ms 뒤에 한다. 해설이 끝나면 그때 울리고, 6초를 넘기면
          볼륨을 낮춰(덕킹) 겹친다. */
@@ -10258,8 +10337,12 @@
         bgmGain = audioCtx.createGain();
         bgmGain.gain.value = 0.5;
         bgmGain.connect(masterGain);
-        applyBgmDuck(); /* chant·해설 덕킹 중이면 처음부터 낮게 */
       }
+      /* 지난 경기 chant 덕킹 타이머가 취소돼 덕킹이 눌린 채 남았으면 풀고,
+         해설 덕킹 중이면 그 상태로 시작한다 */
+      if(chantDuckTimer){ clearLater(chantDuckTimer); chantDuckTimer = null; }
+      bgmDuckChant = false;
+      applyBgmDuck();
       bgmStep = 0;
       /* 팀별 tempo(삼성 220·LG 227 등)를 연주 간격(ms)으로 그대로 써서
          팀마다 템포가 다르게 들린다. 실제 응원가 녹음이 아닌 팀별
@@ -10267,7 +10350,7 @@
       var bgmTick = function(){
         if(gamePaused){ bgmTimer = setTimeout(bgmTick, 250); return; }
         var bgmTeam = state === "opp" ? opp() : my();
-        if(!muted && state !== "hero" && state !== "result"){
+        if(!muted && !document.hidden && state !== "hero" && state !== "result"){
           var s = bgmStep % 32;
           var mel = bgmTeam.melody[s];
           if(mel) bgmNote(mel, .24, "triangle", .075);
@@ -10302,6 +10385,7 @@
   }
   function crowdSwell(intensity, dur, delay, pan){
     try{
+      if(document.hidden) return;
       ensureAudio(); if(!audioCtx) return;
       dur = dur || 1.6;
       var t = audioCtx.currentTime + (delay || 0);
@@ -10478,13 +10562,14 @@
   }
   function beep(freq, dur, type, vol, delay){
     try{
+      if(document.hidden) return;
       ensureAudio(); if(!audioCtx) return;
       var t = audioCtx.currentTime + (delay || 0);
       var o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = type || "sine"; o.frequency.value = freq;
       g.gain.setValueAtTime(vol || 0.12, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g); g.connect(masterGain);
+      o.connect(g); g.connect(sfxGain || masterGain);
       o.start(t); o.stop(t + dur + 0.02);
     }catch(e){}
   }
@@ -11020,6 +11105,7 @@
     renderPitcher(); renderBatter(); showBatterCard(null, true);
     show("screen-game");
     preloadVoices();
+    stopSfx(); /* 결과 팡파레·환호 예약이 새 경기로 넘어오지 않게 */
     startAmbience();
     startBgm();
     crowdSwell(0.8, 2);
@@ -14486,8 +14572,10 @@
         "<span>" + pl.name + " <span class='num'>" + pl.pos + " · " + nickLabel(pl) + "</span></span></li>";
     }).join("");
   }
-  $("btn-info").addEventListener("click", function(){ goTab("my"); });
-  $("btn-season").addEventListener("click", function(){ goTab("my"); });
+  $("btn-info").addEventListener("click", function(){
+    ensureAudio(); beep(880, .1, "triangle", .08); goTab("my"); });
+  $("btn-season").addEventListener("click", function(){
+    ensureAudio(); beep(880, .1, "triangle", .08); goTab("my"); });
   // 선수 카드 드래그 회전 (로비 선수 회전 모방)
   var dragFace = null, dragX = 0, dragRot = 0;
   $("pm-body").addEventListener("pointerdown", function(e){
@@ -14818,6 +14906,7 @@
       return;
     }
     $("pause-ready").hidden = true;
+    bgAudioSuspended = false;
     var pausedMs = performance.now() - pauseStartedAt;
     pausedAccum += pausedMs; /* RAF 애니메이션 시계를 멈춘 만큼 뒤로 민다 */
     gamePaused = false;
@@ -14861,6 +14950,7 @@
   function forceClearPause(){
     if(pauseReadyTimer){ clearTimeout(pauseReadyTimer); pauseReadyTimer = null; }
     gamePaused = false;
+    bgAudioSuspended = false;
     pauseQuitArmed = false;
     pauseVoiceWasPlaying = false;
     document.body.classList.remove("game-paused");
@@ -19352,7 +19442,9 @@
     masterVolume = v / 100;
     if(masterGain && audioCtx)
       masterGain.gain.setTargetAtTime(masterVolume, audioCtx.currentTime, 0.03);
-    if(currentVoice) currentVoice.volume = masterVolume;
+    /* 버퍼 음성은 masterGain으로 이미 조절되니 요소 음성만 직접 맞춘다 */
+    if(currentVoice && !currentVoice.isBufferVoice)
+      currentVoice.volume = masterVolume;
     var range = $("volume-range"), out = $("volume-out");
     if(range) range.value = String(v);
     if(out) out.textContent = v + "%";
@@ -19380,7 +19472,8 @@
     voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
     goTab("match");
   });
-  $("btn-lobby-gacha").addEventListener("click", function(){ goTab("gacha"); });
+  $("btn-lobby-gacha").addEventListener("click", function(){
+    ensureAudio(); beep(880, .1, "triangle", .08); goTab("gacha"); });
   $("btn-lobby-rep").addEventListener("click", function(){
     voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
     openRepPicker();
@@ -19402,10 +19495,14 @@
   $("rep-picker").addEventListener("click", function(e){
     if(e.target === this) closeRepPicker();
   });
-  $("btn-lobby-rank").addEventListener("click", function(){ goTab("rank"); });
-  $("btn-lobby-profile").addEventListener("click", function(){ goTab("my"); });
-  $("lobby-reward-attend").addEventListener("click", function(){ goTab("my"); });
-  $("lobby-reward-mission").addEventListener("click", function(){ goTab("my"); });
+  $("btn-lobby-rank").addEventListener("click", function(){
+    ensureAudio(); beep(880, .1, "triangle", .08); goTab("rank"); });
+  $("btn-lobby-profile").addEventListener("click", function(){
+    ensureAudio(); beep(880, .1, "triangle", .08); goTab("my"); });
+  $("lobby-reward-attend").addEventListener("click", function(){
+    ensureAudio(); beep(880, .1, "triangle", .08); goTab("my"); });
+  $("lobby-reward-mission").addEventListener("click", function(){
+    ensureAudio(); beep(880, .1, "triangle", .08); goTab("my"); });
   $("btn-lobby-settings").addEventListener("click", function(){
     goTab("my");
     var panel = $("settings-panel");
@@ -20830,7 +20927,8 @@
     renderPitcher(); renderBatter(); showBatterCard(null, true);
     renderScoreboard(); renderComboBoss();
     show("screen-game");
-    preloadVoices(); startAmbience(); startBgm(); primeSpeech();
+    preloadVoices(); stopSfx(); clearVoiceQueue();
+    startAmbience(); startBgm(); primeSpeech();
     state = "intro";
     showOverlay("이어하기", (stageContext ? "스테이지 " + stageContext + " · " : "") +
       (derbyMode ? "홈런 " + statHR + "개 · 아웃 " + outs + "개에서 이어갑니다."
