@@ -5799,6 +5799,36 @@
     .lg-team .lg-mascot{height:76px;}
     .lg-style-btn{min-height:48px;}
     .lg-formation .lg-style-btn{min-height:44px;}}
+
+  /* ===== 게임 시스템 추가 (2026-12-17): 주간 미션·업적·교환 상점·방치 보상 =====
+     다른 장르 모바일 게임의 공통 시스템을 내 정보 보상 패널 한 곳에만 넣는다. */
+  .mission-bar{display:block;}
+  .sys-shop{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+  .sys-shop button{min-height:58px;padding:8px 4px;border-radius:13px;cursor:pointer;
+    border:1.5px solid rgba(255,217,94,.7);background:rgba(255,199,44,.14);
+    color:#ffe9a3;font-size:12.5px;font-weight:900;line-height:1.35;word-break:keep-all;}
+  .sys-shop button b{display:block;font-size:14.5px;color:#fff;}
+  .sys-shop button:disabled{opacity:.42;cursor:default;}
+  .sys-more{width:100%;min-height:44px;margin-top:8px;border-radius:12px;cursor:pointer;
+    border:1.5px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);
+    color:#dbe9ff;font-size:13.5px;font-weight:900;}
+  /* 홈: 강화·합성 배너를 빼고 게임 시작 버튼만 크게 */
+  #screen-lobby .lb-play-row{display:block !important;margin-top:10px;}
+  #screen-lobby #btn-lobby-play{width:100%;min-height:74px;font-size:32px;
+    border-radius:18px;}
+  #screen-lobby #btn-lobby-play small{display:block !important;font-size:13px;}
+  @media (max-height:760px){#screen-lobby #btn-lobby-play{min-height:64px;font-size:28px;}}
+  @media (max-height:640px){#screen-lobby #btn-lobby-play{min-height:56px;font-size:25px;}
+    #screen-lobby #btn-lobby-play small{display:none !important;}}
+  /* 뽑기: 강화 배너와 합성 배너를 따로 나란히 */
+  .enh-combine-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;}
+  .enh-combine-row .enhance-banner{margin-top:0;min-height:68px;padding:10px 12px;gap:9px;}
+  .enh-combine-row .enhance-banner .eb-icon{width:40px;height:40px;border-radius:12px;}
+  .enh-combine-row .enhance-banner .eb-icon svg{width:23px;height:23px;}
+  .enh-combine-row .enhance-banner .eb-text b{font-size:21px;white-space:nowrap;}
+  .enh-combine-row .enhance-banner .eb-text small{font-size:11.5px;white-space:normal;
+    line-height:1.3;}
+  .enh-combine-row .enhance-banner .eb-go{display:none;}
 </style>
 </head>
 <body>
@@ -5879,14 +5909,8 @@
           <span class="display" id="lobby-match-vs">삼성<span class="vs">VS</span>LG</span>
         </div>
         <p class="lb-status"><span class="dot" aria-hidden="true"></span><span id="lobby-today">오늘 플레이 중</span><span class="sep" aria-hidden="true">·</span><span id="lobby-my-rank">내 순위 · 등록 전</span><span class="sep" aria-hidden="true">·</span><span id="lobby-season">시즌 0승 0패</span></p>
-        <button id="btn-lobby-enhance" class="enhance-banner" type="button" aria-label="강화·합성 열기. 보유 카드 강화와 재료 합성을 합니다">
-          <span class="eb-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 14V4"/><path d="m6.5 9.5 5.5-5.5 5.5 5.5"/><path d="M5 20h14"/></svg></span>
-          <span class="eb-text"><b class="display">강화·합성</b><small id="lobby-enhance-sub">재료 0개 · 내 카드 0장</small></span>
-          <span class="eb-go" aria-hidden="true">›</span>
-        </button>
         <div class="lb-play-row">
-          <button id="btn-lobby-play" class="display" type="button">경기 시작<small>팀·난이도를 고르고 타격으로 승부해요</small></button>
-          <button id="btn-lobby-league" class="display" type="button" aria-label="리그 모드 열기. 9라운드 시즌 일정과 순위를 확인합니다">리그 모드<small id="lobby-league-sub">9라운드 시즌 · 승급 도전</small></button>
+          <button id="btn-lobby-play" class="display" type="button">게임 시작<small>팀·난이도를 고르고 타격으로 승부해요</small></button>
         </div>
         <nav class="lb-menu" aria-label="로비 메뉴">
           <button id="btn-lobby-gacha" type="button" aria-label="뽑기 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="m12 7 1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.5-2.5 1.5.6-2.8L8 10.2l2.8-.3z"/></svg><span class="q-name">뽑기</span><small id="lobby-gacha-sub">무료 1일 1회</small><span class="badge-dot" id="lobby-gacha-badge" aria-hidden="true" hidden>1</span></button>
@@ -6012,8 +6036,8 @@
       <summary>리그 모드</summary>
       <div id="league-body"></div>
     </details>
-    <details class="panel" id="reward-panel" aria-label="출석과 미션">
-      <summary> <span class="gold">출석·미션</span></summary>
+    <details class="panel" id="reward-panel" aria-label="출석과 미션, 주간 미션, 업적, 교환 상점">
+      <summary> <span class="gold">출석·미션·업적</span></summary>
       <div id="reward-body"></div>
     </details>
     <details class="panel" id="gacha-panel" aria-label="뽑기와 강화">
@@ -6034,6 +6058,7 @@
         <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
         <li><b>선수단·대표 선수</b> 어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼요. 타팀 선수·등급 효과·은퇴 전설은 뽑기로 얻어요. 등급은 실제 실력으로 정해지고, 로비·경기 준비·선수단에서 대표 선수를 골라 모든 타석을 그 선수로 경기해요.</li>
         <li><b>레벨</b> 경기 완료 40·승리 30·홈런 10·수비 성공 40·출석 20·미션 15 경험치를 받아요. 경험치 곡선은 무료로 공개된 고전 RPG 산식(레벨이 오를수록 다음 레벨까지 더 많은 경험치가 필요한 방식)을 참고했어요. 레벨이 오르면 레벨업 보상(코인, 5레벨마다 뽑기 티켓·강화 재료)과 칭호(루키→유망주→주전 선수→올스타→에이스→MVP→레전드)를 받고, 승리 코인 보너스가 5레벨마다 +1%(최대 +10%) 붙어요. 자세한 진행도는 내 정보에서 볼 수 있어요.</li>
+        <li><b>주간 미션·업적·교환·방치</b> 내 정보에서 확인해요. 주간 미션은 월요일마다 초기화되고 완료하면 자동 지급돼요. 업적은 초기화 없이 누적 기록으로 달성해 눌러서 받아요. 교환 상점에서는 코인과 강화 재료를 서로 바꿀 수 있고, 자리를 비우면 시간당 코인 15개가 최대 12시간까지 쌓여 다시 들어올 때 자동 지급돼요.</li>
         <li><b>승률</b> 프로(중상)는 강화·뽑기 카드가 없으면 10판 중 1판 정도, 운이 좋아야 이겨요. 카드·강화·세트·전설을 갖추면 승률이 30~40%까지 올라가요.</li>
         <li><b>등급 기준</b> 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설 카드만이에요. 현역 선수는 A가 최고 등급이에요.</li>
         <li><b>편의 기능</b> 경기 중 화면이 꺼지지 않게 막고, 진동은 설정에서 끄고 켤 수 있어요. 내 정보 설정에서 기록 백업 코드를 복사해 다른 기기로 옮길 수 있고(로그인 정보는 빠집니다), 결과 화면에서는 인스타그램용 결과 카드 이미지를 저장할 수 있어요. 게임패드를 연결하면 A 버튼으로 스윙, 방향 버튼으로 수비 송구, Start로 일시정지해요.</li>
@@ -13439,6 +13464,9 @@
         teamId:"", style:3, formation:"bal", table:{}, fixtures:[],
         claimed:{}, active:null, last:"", titles:0},
       pass:{points:0, claimed:{}},
+      weekly:{week:"", game:0, win:0, hr:0, hits:0, defense:0, claimed:{}},
+      ach:{claimed:{}},
+      idle:{last:0},
       level:{xp:0, claimed:{}, seeded:false},
       volume:100, onboarded:false, repKey:"", repMode:"rep",
       myTeamId:"", oppTeamId:"",
@@ -13573,6 +13601,27 @@
       if(data.level.claimed && typeof data.level.claimed === "object")
         for(var lvi = 2; lvi <= 50; lvi++)
           if(data.level.claimed[lvi]) base.level.claimed[lvi] = true;
+    }
+    if(data.weekly && typeof data.weekly === "object"){
+      base.weekly.week = String(data.weekly.week || "").slice(0, 10);
+      ["game","win","hr","hits","defense"].forEach(function(f){
+        var wn = Math.floor(Number(data.weekly[f]));
+        base.weekly[f] = isFinite(wn) && wn > 0 ? Math.min(999, wn) : 0;
+      });
+      if(data.weekly.claimed && typeof data.weekly.claimed === "object")
+        ["game","win","hr","hits","defense","all"].forEach(function(f){
+          if(data.weekly.claimed[f]) base.weekly.claimed[f] = true;
+        });
+    }
+    if(data.ach && typeof data.ach === "object" &&
+       data.ach.claimed && typeof data.ach.claimed === "object")
+      Object.keys(data.ach.claimed).slice(0, 60).forEach(function(key){
+        if(key === "__proto__" || key === "constructor" || key === "prototype") return;
+        if(data.ach.claimed[key]) base.ach.claimed[key.slice(0, 40)] = true;
+      });
+    if(data.idle && typeof data.idle === "object"){
+      var idleLast = Math.floor(Number(data.idle.last));
+      base.idle.last = isFinite(idleLast) && idleLast > 0 ? idleLast : 0;
     }
     base.lastReward = typeof data.lastReward === "string" ? data.lastReward.slice(0, 160) : "";
     if(data.pendingCombine && typeof data.pendingCombine === "object" &&
@@ -14181,6 +14230,7 @@
     MISSIONS.forEach(function(m){
       var t = claimMission(m.id); if(t) got.push(t);
     });
+    claimWeekly().forEach(function(t){ got.push(t); });
     if(got.length && typeof syncLobbyUI === "function") syncLobbyUI();
     return got;
   }
@@ -14228,6 +14278,12 @@
     if(opts.hr > 0) profile.missions.hr = Math.min(99, profile.missions.hr + opts.hr);
     if((opts.hits || 0) >= 3)
       profile.missions.defense = Math.min(99, profile.missions.defense + 1);
+    ensureWeekly();
+    profile.weekly.game = Math.min(999, profile.weekly.game + 1);
+    if(opts.win) profile.weekly.win = Math.min(999, profile.weekly.win + 1);
+    if(opts.hr > 0) profile.weekly.hr = Math.min(999, profile.weekly.hr + opts.hr);
+    if(opts.hits > 0)
+      profile.weekly.hits = Math.min(999, profile.weekly.hits + opts.hits);
     var coins = 0, label = "";
     if(opts.win){
       /* 난이도 배율(루키 1배·프로 1.5배·레전드 2배) + 일일 상한 600코인 */
@@ -14297,6 +14353,8 @@
   function grantCatchRewards(ok){
     ensureMissionDay();
     if(ok) profile.missions.defense = Math.min(99, profile.missions.defense + 1);
+    ensureWeekly();
+    if(ok) profile.weekly.defense = Math.min(999, profile.weekly.defense + 1);
     saveProfile(); renderRewards();
     autoClaimRewards();
     grantXP(ok ? 40 : 15);
@@ -14313,6 +14371,221 @@
     return (typeof serverProvider === "function" && serverProvider())
       ? "게스트 계정에 저장돼요."
       : "서버 연결 전에는 이 기기에 저장돼요. 연결되면 게스트 계정으로 이어집니다.";
+  }
+
+  /* ---------- 게임 시스템 (야구 아닌 장르 공통 시스템 적용) ----------
+     다른 모바일 게임에서 널리 쓰는 시스템을 기존 화면과 겹치지 않게
+     내 정보 보상 패널 한 곳에만 넣었다. 새 탭·새 배너는 만들지 않는다.
+     ① 주간 미션: 월요일마다 초기화, 완료하면 자동 지급
+     ② 업적: 초기화 없는 누적 마일스톤, 달성하면 눌러서 받기
+     ③ 교환 상점: 코인·재료를 서로 바꾸는 재화 교환소
+     ④ 방치 보상: 자리를 비운 시간만큼 코인 누적(최대 12시간) */
+  function weekKey(){
+    var d = new Date();
+    var day = (d.getDay() + 6) % 7; /* 월요일=0 */
+    d.setDate(d.getDate() - day);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") +
+      "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function ensureWeekly(){
+    if(!profile.weekly)
+      profile.weekly = {week:"", game:0, win:0, hr:0, hits:0, defense:0, claimed:{}};
+    var wk = weekKey();
+    if(profile.weekly.week !== wk)
+      profile.weekly = {week:wk, game:0, win:0, hr:0, hits:0, defense:0, claimed:{}};
+  }
+  var WEEKLY_MISSIONS = [
+    {id:"game", label:"경기 5회 완료", need:5, reward:{coins:300}},
+    {id:"win", label:"3승 하기", need:3, reward:{tickets:1}},
+    {id:"hr", label:"홈런 5개 치기", need:5, reward:{materials:3}},
+    {id:"hits", label:"안타 15개 치기", need:15, reward:{coins:300}},
+    {id:"defense", label:"수비 성공 3회", need:3, reward:{coins:200, materials:2}}];
+  function claimWeekly(){
+    ensureWeekly();
+    var got = [];
+    WEEKLY_MISSIONS.forEach(function(m){
+      if(profile.weekly[m.id] >= m.need && !profile.weekly.claimed[m.id]){
+        profile.weekly.claimed[m.id] = true;
+        got.push(grantReward(m.reward, "주간 미션 완료 · " + m.label));
+        grantXP(30);
+      }
+    });
+    var all = WEEKLY_MISSIONS.every(function(m){
+      return profile.weekly.claimed[m.id]; });
+    if(all && !profile.weekly.claimed.all){
+      profile.weekly.claimed.all = true;
+      got.push(grantReward({tickets:2}, "주간 미션 전부 완료 보너스"));
+      grantXP(50);
+    }
+    return got;
+  }
+  function achValue(kind){
+    if(kind === "games") return season.games || 0;
+    if(kind === "wins") return season.w || 0;
+    if(kind === "hr") return (season.hr || 0) + (season.derbyHr || 0);
+    if(kind === "hits") return season.h || 0;
+    if(kind === "streak") return season.bestWinStreak || 0;
+    if(kind === "catch") return season.catchOk || 0;
+    if(kind === "gacha") return profile.gacha.total || 0;
+    if(kind === "titles") return profile.league.titles || 0;
+    return 0;
+  }
+  var ACHIEVEMENTS = [
+    {id:"games1", kind:"games", need:1, label:"첫 경기 완료", reward:{coins:100}},
+    {id:"games10", kind:"games", need:10, label:"경기 10회 완료", reward:{coins:300}},
+    {id:"games30", kind:"games", need:30, label:"경기 30회 완료", reward:{tickets:1}},
+    {id:"games100", kind:"games", need:100, label:"경기 100회 완료", reward:{tickets:3, materials:5}},
+    {id:"wins1", kind:"wins", need:1, label:"첫 승리", reward:{coins:150}},
+    {id:"wins10", kind:"wins", need:10, label:"10승 달성", reward:{coins:500}},
+    {id:"wins30", kind:"wins", need:30, label:"30승 달성", reward:{tickets:2}},
+    {id:"hr1", kind:"hr", need:1, label:"첫 홈런", reward:{coins:150}},
+    {id:"hr10", kind:"hr", need:10, label:"홈런 10개", reward:{materials:3}},
+    {id:"hr50", kind:"hr", need:50, label:"홈런 50개", reward:{tickets:2, materials:5}},
+    {id:"hits30", kind:"hits", need:30, label:"안타 30개", reward:{coins:300}},
+    {id:"hits100", kind:"hits", need:100, label:"안타 100개", reward:{tickets:1, materials:3}},
+    {id:"streak3", kind:"streak", need:3, label:"3연승", reward:{coins:300}},
+    {id:"streak5", kind:"streak", need:5, label:"5연승", reward:{tickets:1}},
+    {id:"streak10", kind:"streak", need:10, label:"10연승", reward:{tickets:3}},
+    {id:"catch1", kind:"catch", need:1, label:"수비 첫 성공", reward:{coins:150}},
+    {id:"catch10", kind:"catch", need:10, label:"수비 성공 10회", reward:{materials:3}},
+    {id:"gacha10", kind:"gacha", need:10, label:"뽑기 10회", reward:{coins:300}},
+    {id:"gacha50", kind:"gacha", need:50, label:"뽑기 50회", reward:{tickets:2}},
+    {id:"titles1", kind:"titles", need:1, label:"리그 우승", reward:{tickets:2, materials:3}}];
+  function achReadyCount(){
+    if(!profile.ach) profile.ach = {claimed:{}};
+    return ACHIEVEMENTS.filter(function(a){
+      return achValue(a.kind) >= a.need && !profile.ach.claimed[a.id];
+    }).length;
+  }
+  var achExpanded = false;
+  function claimAchievement(id){
+    if(!profile.ach) profile.ach = {claimed:{}};
+    var a = ACHIEVEMENTS.filter(function(x){ return x.id === id; })[0];
+    if(!a || profile.ach.claimed[id] || achValue(a.kind) < a.need) return;
+    profile.ach.claimed[id] = true;
+    grantReward(a.reward, "업적 달성 · " + a.label);
+    grantXP(25);
+    beep(1180, .14, "triangle", .08);
+    renderRewards();
+  }
+  var SHOP_ITEMS = [
+    {id:"ticket", label:"뽑기 티켓 1장", cost:{coins:350}, gain:{tickets:1}},
+    {id:"material", label:"강화 재료 1개", cost:{coins:120}, gain:{materials:1}},
+    {id:"coins", label:"코인 100개", cost:{materials:3}, gain:{coins:100}}];
+  function shopBuy(id){
+    var item = SHOP_ITEMS.filter(function(x){ return x.id === id; })[0];
+    if(!item) return;
+    var field = Object.keys(item.cost)[0];
+    if(profile[field] < item.cost[field]) return;
+    profile[field] -= item.cost[field];
+    Object.keys(item.gain).forEach(function(f){
+      profile[f] += item.gain[f];
+    });
+    profile.lastReward = "교환 상점 · " + item.label + " 교환했어요.";
+    saveProfile(); renderRewards(); renderGacha();
+    if(typeof syncLobbyUI === "function") syncLobbyUI();
+    beep(880, .1, "triangle", .08);
+  }
+  /* 방치 보상: 시간당 코인 15개, 최대 12시간(180개)까지 쌓인다.
+     처음 켠 사용자는 지금부터 세기 시작해 소급 지급하지 않는다. */
+  var IDLE_PER_HOUR = 15, IDLE_MAX_HOURS = 12;
+  function idlePendingCoins(){
+    if(!profile.idle || !profile.idle.last) return 0;
+    var hours = Math.floor((Date.now() - profile.idle.last) / 3600000);
+    if(hours < 1) return 0;
+    return Math.min(hours, IDLE_MAX_HOURS) * IDLE_PER_HOUR;
+  }
+  function claimIdleReward(){
+    if(!profile.idle) profile.idle = {last:0};
+    if(!profile.idle.last){
+      profile.idle.last = Date.now(); saveProfile(); return "";
+    }
+    var coins = idlePendingCoins();
+    if(coins <= 0) return "";
+    profile.idle.last = Date.now();
+    return grantReward({coins:coins},
+      "방치 보상 · 자리를 비운 동안 쌓였어요");
+  }
+  function touchIdle(){
+    if(!profile.idle) profile.idle = {last:0};
+    /* 아직 안 받은 방치 보상이 있으면 기준 시각을 지우지 않는다 */
+    if(idlePendingCoins() > 0) return;
+    profile.idle.last = Date.now();
+    saveProfile();
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) touchIdle();
+    else if(state === "lobby" || state === "hero") claimIdleReward();
+  });
+  window.addEventListener("pagehide", touchIdle);
+  function weeklyHTML(){
+    ensureWeekly();
+    var rows = WEEKLY_MISSIONS.map(function(m){
+      var cur = Math.min(profile.weekly[m.id], m.need);
+      var claimed = !!profile.weekly.claimed[m.id];
+      var done = cur >= m.need;
+      return "<li><span class='m-text'>" + (claimed ? "✓ " : done ? "★ " : "○ ") +
+        m.label + " <span class='" + (done ? "m-done" : "") + "'>(" + cur + "/" +
+        m.need + ")</span> · " + rewardText(m.reward) +
+        "<span class='mission-bar'><i style='width:" +
+        Math.round(cur / m.need * 100) + "%'></i></span></span></li>";
+    }).join("");
+    var allClaimed = !!profile.weekly.claimed.all;
+    return "<div class='reward-sec'><h4>주간 미션 <span>월요일 초기화 · 전부 완료하면 뽑기 티켓 2장</span></h4>" +
+      "<ul class='mission-list'>" + rows + "</ul>" +
+      (allClaimed ? "<p class='reward-note'>이번 주 미션을 전부 완료했어요.</p>" : "") +
+      "</div>";
+  }
+  function achievementsHTML(){
+    if(!profile.ach) profile.ach = {claimed:{}};
+    var sorted = ACHIEVEMENTS.map(function(a){
+      var cur = achValue(a.kind);
+      return {a:a, cur:cur, claimed:!!profile.ach.claimed[a.id],
+        ready:cur >= a.need && !profile.ach.claimed[a.id],
+        pct:Math.min(100, Math.round(cur / a.need * 100))};
+    }).sort(function(x, y){
+      if(x.ready !== y.ready) return x.ready ? -1 : 1;
+      if(x.claimed !== y.claimed) return x.claimed ? 1 : -1;
+      return y.pct - x.pct;
+    });
+    var shown = achExpanded ? sorted : sorted.slice(0, 6);
+    var doneCount = sorted.filter(function(x){ return x.claimed; }).length;
+    var rows = shown.map(function(x){
+      var a = x.a;
+      return "<li><span class='m-text'>" + (x.claimed ? "✓ " : x.ready ? "★ " : "○ ") +
+        a.label + " <span class='" + (x.cur >= a.need ? "m-done" : "") + "'>(" +
+        Math.min(x.cur, a.need) + "/" + a.need + ")</span> · " + rewardText(a.reward) +
+        "<span class='mission-bar'><i style='width:" + x.pct + "%'></i></span></span>" +
+        "<button class='claim-btn' type='button' data-ach-claim='" + a.id + "'" +
+        (x.ready ? "" : " disabled") + ">" +
+        (x.claimed ? "받음" : "받기") + "</button></li>";
+    }).join("");
+    return "<div class='reward-sec'><h4>업적 <span>" + doneCount + "/" +
+      ACHIEVEMENTS.length + " 달성 · 초기화 없음</span></h4>" +
+      "<ul class='mission-list'>" + rows + "</ul>" +
+      "<button class='sys-more' type='button' data-ach-more='1'>" +
+      (achExpanded ? "업적 접기" : "업적 전부 보기 (" + ACHIEVEMENTS.length + "개)") +
+      "</button></div>";
+  }
+  function shopHTML(){
+    var btns = SHOP_ITEMS.map(function(item){
+      var field = Object.keys(item.cost)[0];
+      var costText = field === "coins" ? "코인 " + item.cost[field] + "개"
+        : "강화 재료 " + item.cost[field] + "개";
+      return "<button type='button' data-shop='" + item.id + "'" +
+        (profile[field] >= item.cost[field] ? "" : " disabled") + "><b>" +
+        item.label + "</b>" + costText + "로 교환</button>";
+    }).join("");
+    var idleCoins = idlePendingCoins();
+    return "<div class='reward-sec'><h4>교환 상점 <span>코인 " +
+      profile.coins.toLocaleString() + "개 · 티켓 " + profile.tickets +
+      "장 · 재료 " + profile.materials + "개</span></h4>" +
+      "<div class='sys-shop'>" + btns + "</div>" +
+      "<p class='reward-note'>방치 보상: 자리를 비우면 시간당 코인 " +
+      IDLE_PER_HOUR + "개가 최대 " + IDLE_MAX_HOURS + "시간까지 쌓이고, " +
+      "다시 들어오면 자동으로 받아요." +
+      (idleCoins > 0 ? " 지금 코인 " + idleCoins + "개가 쌓여 있어요." : "") +
+      "</p></div>";
   }
   function renderRewards(){
     var body = $("reward-body"); if(!body) return;
@@ -14343,8 +14616,25 @@
     body.innerHTML = levelHTML() +
       "<div class='reward-sec'><h4>출석</h4>" +
       "<div class='attend-row'>" + attend + "</div></div>" +
-      "<div class='reward-sec'><h4>미션</h4>" +
-      "<ul class='mission-list'>" + missions + "</ul></div>";
+      "<div class='reward-sec'><h4>일일 미션</h4>" +
+      "<ul class='mission-list'>" + missions + "</ul></div>" +
+      weeklyHTML() + achievementsHTML() + shopHTML();
+    body.querySelectorAll("[data-ach-claim]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        ensureAudio(); claimAchievement(btn.getAttribute("data-ach-claim"));
+      });
+    });
+    body.querySelectorAll("[data-ach-more]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        achExpanded = !achExpanded; ensureAudio();
+        beep(740, .08, "triangle", .07); renderRewards();
+      });
+    });
+    body.querySelectorAll("[data-shop]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        ensureAudio(); shopBuy(btn.getAttribute("data-shop"));
+      });
+    });
     renderLeague();
     if(typeof syncLobbyUI === "function") syncLobbyUI();
   }
@@ -15182,7 +15472,7 @@
       (o.count > 1 ? " · " + o.count + "장" : "") + "</div>" +
       "<p class='ld-note'>효과 +" + cardEffectPct(o, key) +
       "% · 강화하면 접촉 창이 더 넓어져요 (최대 +5%).</p>" +
-      "<button type='button' class='ui-popup-back' data-popup='owned'>내 카드 목록으로</button>" +
+      "<button type='button' class='ui-popup-back' data-popup='enhance'>강화 목록으로</button>" +
       "</div>", null);
   }
   /* 안내·라인업·컬렉션·구장·음성 패널: 펼치지 않고 위 팝업으로 연다 */
@@ -15335,7 +15625,8 @@
         expectedWinPct(currentRepEntry() ? currentRepEntry().name : "") + "%예요.</li>" +
         "<li><b>등급</b> · 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만. S는 은퇴 전설만이에요.</li>" +
         "<li><b>카드 효과</b> · 보유 즉시 접촉 창이 넓어져요 (C +0.5% · B +1% · A +1.5% · S +3%). 강화로 최대 +5%까지 올려요.</li>" +
-        "<li><b>강화·합성</b> · 중복 카드는 강화 재료로 바뀌어요. 강화는 확정이고 15% 확률로 2단계 크리티컬이 터져요. 합성은 재료 6개로 B등급 이상 후보 3장 중 1장, 재료 15개로 A등급 후보 3장 중 1장을 골라요.</li>" +
+        "<li><b>강화</b> · 중복 카드는 강화 재료로 바뀌어요. 강화는 확정이고 15% 확률로 2단계 크리티컬이 터져요.</li>" +
+        "<li><b>합성</b> · 재료 6개로 B등급 이상 후보 3장 중 1장, 재료 15개로 A등급 후보 3장 중 1장을 골라요.</li>" +
         "</ul>"},
       packNormal: {title:"일반 선수팩 확률", html:
         "<p class='reward-note'>전 구단 선수가 실력 등급대로 등장해요.</p>" +
@@ -15366,9 +15657,13 @@
             "<span class='lc-name'>" + esc(lg.name) + (has ? " ✓" : "") + "</span>" +
             "<span class='lc-team'>" + esc(lg.teamShort) + " · " + esc(lg.pos) + "</span></button>";
         }).join("") + "</div>"},
-      owned: {title:"강화·합성", html:
+      enhance: {title:"강화", html:
         "<p class='reward-note'>강화 재료 " + profile.materials +
         "개 · 강화는 확정, 15% 확률로 2단계 크리티컬 · 최대 +5%</p>" +
+        ownedHTML},
+      combine: {title:"합성", html:
+        "<p class='reward-note'>강화 재료 " + profile.materials +
+        "개 · 재료로 새 카드 후보를 만들어 1장을 골라요</p>" +
         (profile.pendingCombine
           ? "<p class='reward-note'><b>합성 후보 3장 중 1장을 고르세요.</b> " +
             "재료 " + profile.pendingCombine.cost + "개 사용했어요.</p>" +
@@ -15386,8 +15681,7 @@
             "(후보마다 A 20% · B 80%)</small></button>" +
             "<button class='combine-btn' id='btn-combine-high' type='button'" +
             (profile.materials >= 15 ? "" : " disabled") +
-            ">고급 합성 · 재료 15개<small>A등급 후보 3장 중 1장 선택</small></button>") +
-        ownedHTML}
+            ">고급 합성 · 재료 15개<small>A등급 후보 3장 중 1장 선택</small></button>")}
     };
     body.innerHTML = walletHTML() +
       "<div class='pack-grid'>" +
@@ -15418,11 +15712,18 @@
       Math.round(profile.gacha.pity / 30 * 100) + "%'></i></span></button>" +
       (lastGachaResult ? "<div class='gacha-result grade-" +
         String(lastGachaGrade || "c").toLowerCase() + "'>" + lastGachaResult + "</div>" : "") +
-      "<button type='button' class='enhance-banner' data-popup='owned' " +
-      "aria-label='강화·합성 열기'><span class='eb-icon'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 14V4'/><path d='m6.5 9.5 5.5-5.5 5.5 5.5'/><path d='M5 20h14'/></svg></span>" +
-      "<span class='eb-text'><b class='display'>강화·합성</b><small>재료 " +
+      "<div class='enh-combine-row'>" +
+      "<button type='button' class='enhance-banner' data-popup='enhance' " +
+      "aria-label='강화 열기'><span class='eb-icon'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 14V4'/><path d='m6.5 9.5 5.5-5.5 5.5 5.5'/><path d='M5 20h14'/></svg></span>" +
+      "<span class='eb-text'><b class='display'>강화</b><small>재료 " +
       profile.materials + "개 · 내 카드 " + ownedKeys.length +
-      "장 · 최대 +5%</small></span><span class='eb-go' aria-hidden='true'>›</span></button>" +
+      "장 · 최대 +5%</small></span></button>" +
+      "<button type='button' class='enhance-banner' data-popup='combine' " +
+      "aria-label='합성 열기'><span class='eb-icon'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='8' cy='8' r='4.5'/><circle cx='16' cy='16' r='4.5'/><path d='M11.5 11.5 12.5 12.5'/></svg></span>" +
+      "<span class='eb-text'><b class='display'>합성</b><small>" +
+      (profile.pendingCombine ? "후보 3장 중 1장 고르기"
+        : "재료 6개부터 · 후보 3장 중 1장") +
+      "</small></span></button></div>" +
       "<div class='gacha-menu'>" +
       "<button type='button' data-popup='legend'><span class='gm-num display'>" +
       legendCount + "/" + LEGENDS.length + "</span><span class='gm-name'>전설 카드</span>" +
@@ -16606,6 +16907,7 @@
     MISSIONS.forEach(function(m){
       if(profile.missions[m.id] >= 1 && !profile.missions.claimed[m.id]) n++;
     });
+    n += achReadyCount();
     return n;
   }
   function freeGachaLeft(){ return profile.gacha.lastFree !== profileToday(); }
@@ -16754,6 +17056,7 @@
         $("onboarding").hidden = false;
       }
     }
+    claimIdleReward();
     var got = autoClaimRewards();
     goTab("home");
   }
@@ -16795,15 +17098,7 @@
     voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
     goTab("match");
   });
-  $("btn-lobby-league").addEventListener("click", function(){
-    voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
-    goTab("league");
-  });
   $("btn-lobby-gacha").addEventListener("click", function(){ goTab("gacha"); });
-  $("btn-lobby-enhance").addEventListener("click", function(){
-    voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
-    goTab("gacha"); openGachaPopup("owned");
-  });
   $("btn-lobby-rep").addEventListener("click", function(){
     voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
     openRepPicker();
