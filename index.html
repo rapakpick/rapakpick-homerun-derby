@@ -6277,6 +6277,13 @@
      Batter는 로블록스 스타일+배트지만 다운로드가 US$3 유료이고 파일
      자체 재배포가 금지돼 공개 게임에 넣을 수 없다. Mint Blocky Avatar도
      CC0지만 정적 모델이라 배트만 따로 움직이지 못한다.
+     추가로 더 찾았다(2026-12-17): Vuena 무료 블록형 8종(CC0, rigged)은
+     야구 유니폼·배트·스윙이 없는 일반 캐릭터고, Sneznyj 블록형 야구
+     선수는 US$39.99 유료에 자산 재배포 금지, Vinish 야구 선수는
+     CC BY 4.0이지만 실사 비율에 스윙 클립이 없고, Mint 카툰 야구
+     선수는 CC0지만 정적이다. 블록형+배트·팔 동시 스윙+등급 장비+
+     구단색·등번호·타선 교체를 다 만족하는 더 좋은 무료 배포가 없어
+     현재 캐릭터를 유지한다.
      그래서 실사 정적 이미지를 걷어내고, 블록형 게임 캐릭터를 부위별로
      직접 그렸다(우리 그림이라 라이선스 문제 없음, 로블록스 자산·로고
      복사 없음). 팔·손·배트가 한 그룹이라 스윙 때 같이 돌고, 몸통·
@@ -6349,29 +6356,78 @@
   #batter .p3d-grade{right:16%;}
   #batter .p3d-num{left:12%;}
   #pitcher .p3d-grade{right:6%;}
-  /* --- 타자: 팔·손·배트 한 그룹이 어깨를 축으로 같이 돈다 --- */
+  /* --- 타자 스윙: 공 오는 방향(투수→존, 화면 위→아래)의 반대로 친다 ---
+     예전에는 팔·배트 한 그룹이 어깨 축으로만 돌아 배럴이 머리 위를
+     지나 존으로 내리찍혔고, 판정 순간(누른 뒤 120ms)에는 배트가
+     머리 위를 가리켰다. 이제 손목 힌지(.blk-bat-hinge)를 따로 둬서
+     실제 타격 순서대로 움직인다:
+       로드·코일(12%) → 래그(21%, 손 먼저 나가고 배럴은 뒤에 남음)
+       → 배럴이 몸 앞을 감아 돌며 짧아 보임(24~27%, 원근)
+       → 컨택(30% = 약 126ms, 배럴이 존을 지나 투수 쪽을 가리킴)
+       → 익스텐션(42%, 배럴이 위로 치고 올라감)
+       → 팔로스루(62~100%, 배럴이 머리 뒤로 감김)
+     몸통도 코일(-6도·좁아짐) → 열림(+6~10도·투수 쪽 이동)으로 같이
+     돌고, 앞다리는 스트라이드 뒤 버티고 뒷다리는 피벗한다.
+     좌표는 존 중심(타자 SVG 기준 약 x190·y110)에 배럴이 컨택 때
+     닿도록 맞췄다. 등급별 장비·타선 교체는 그대로다. */
   .blk-swing-arm{transform-box:view-box;transform-origin:104px 92px;
     animation:blkWaggle .58s ease-in-out infinite alternate;}
   @keyframes blkWaggle{from{transform:rotate(-4deg);}
     to{transform:rotate(5deg);}}
-  .blk-body-side{transform-box:view-box;transform-origin:100px 152px;
+  .blk-bat-hinge{transform-box:view-box;transform-origin:84px 74px;}
+  .blk-body-side{transform-box:view-box;transform-origin:100px 128px;
     animation:blkBob .58s ease-in-out infinite alternate;}
   @keyframes blkBob{from{transform:translateY(0) rotate(-.6deg);}
     to{transform:translateY(-2.5px) rotate(.6deg);}}
+  .blk-front-leg{transform-box:view-box;transform-origin:108px 150px;}
+  .blk-back-leg{transform-box:view-box;transform-origin:92px 150px;}
   .blk-trail{opacity:0;}
-  #batter.swing .blk-swing-arm{animation:blkSwing .42s cubic-bezier(.25,.8,.3,1) forwards;}
-  @keyframes blkSwing{0%{transform:rotate(0deg);}
-    18%{transform:rotate(-16deg);}
-    46%{transform:rotate(104deg);}
-    72%{transform:rotate(136deg);}
-    100%{transform:rotate(144deg);}}
-  #batter.swing .blk-body-side{animation:blkBodySwing .42s ease-out forwards;}
-  @keyframes blkBodySwing{0%{transform:rotate(0);}
-    18%{transform:rotate(-4deg) translateX(-3px);}
-    55%{transform:rotate(7deg) translateX(5px);}
-    100%{transform:rotate(10deg) translateX(7px);}}
-  #batter.swing .blk-trail{animation:blkTrail .42s ease-out forwards;}
-  @keyframes blkTrail{0%,18%{opacity:0;}46%{opacity:.85;}100%{opacity:0;}}
+  #batter.swing .blk-swing-arm{animation:blkSwing .42s linear forwards;}
+  @keyframes blkSwing{
+    0%{transform:translate(0px,0px) rotate(0deg);}
+    12%{transform:translate(-5px,2px) rotate(-10deg);}
+    21%{transform:translate(-11px,31px) rotate(55deg);}
+    24%{transform:translate(-23px,35px) rotate(105deg);}
+    27%{transform:translate(-19px,33px) rotate(145deg);}
+    30%{transform:translate(-2px,17px) rotate(173deg);}
+    42%{transform:translate(17px,-9px) rotate(190deg);}
+    62%{transform:translate(11px,-47px) rotate(235deg);}
+    100%{transform:translate(2px,-51px) rotate(250deg);}}
+  #batter.swing .blk-bat-hinge{animation:blkBatHinge .42s linear forwards;}
+  @keyframes blkBatHinge{
+    0%{transform:rotate(0deg) scale(1);}
+    12%{transform:rotate(-3deg) scale(1);}
+    21%{transform:rotate(-76deg) scale(1);}
+    24%{transform:rotate(-66deg) scale(.55);}
+    27%{transform:rotate(-42deg) scale(.75);}
+    30%{transform:rotate(-56deg) scale(1);}
+    42%{transform:rotate(-101deg) scale(1);}
+    62%{transform:rotate(-213deg) scale(.95);}
+    100%{transform:rotate(-251deg) scale(1);}}
+  #batter.swing .blk-body-side{animation:blkBodySwing .42s linear forwards;}
+  @keyframes blkBodySwing{
+    0%{transform:translate(0px,0px) rotate(0deg) scale(1,1);}
+    12%{transform:translate(-5px,1px) rotate(-6deg) scale(.95,1);}
+    21%{transform:translate(1px,0px) rotate(2deg) scale(.94,1);}
+    30%{transform:translate(8px,-1px) rotate(6deg) scale(.90,1);}
+    42%{transform:translate(9px,-2px) rotate(8deg) scale(.88,1);}
+    62%{transform:translate(7px,-2px) rotate(10deg) scale(.86,1);}
+    100%{transform:translate(6px,-1px) rotate(9deg) scale(.87,1);}}
+  #batter.swing .blk-front-leg{animation:blkFrontLeg .42s linear forwards;}
+  @keyframes blkFrontLeg{
+    0%{transform:rotate(0deg);}
+    12%{transform:rotate(-5deg);}
+    21%{transform:rotate(-2deg);}
+    30%{transform:rotate(2deg);}
+    100%{transform:rotate(3deg);}}
+  #batter.swing .blk-back-leg{animation:blkBackLeg .42s linear forwards;}
+  @keyframes blkBackLeg{
+    0%,30%{transform:rotate(0deg);}
+    62%{transform:rotate(-5deg);}
+    100%{transform:rotate(-6deg);}}
+  #batter.swing .blk-trail{animation:blkTrail .42s linear forwards;}
+  @keyframes blkTrail{0%,18%{opacity:0;}30%{opacity:.75;}
+    55%{opacity:.45;}100%{opacity:0;}}
   /* 카드·등장: 정면 배트도 살짝 흔들린다 */
   .blk-front-bat{transform-box:view-box;transform-origin:124px 98px;
     animation:blkFrontWaggle .7s ease-in-out infinite alternate;}
@@ -6412,7 +6468,11 @@
     .p3d.grade-s .p3d-aura,.blk-swing-arm,.blk-body-side,.blk-front-bat,
     .runner .blk-run-leg-a,.runner .blk-run-leg-b,
     .runner .blk-run-arm-a,.runner .blk-run-arm-b{animation:none;}
-    #batter.swing .blk-swing-arm{animation:blkSwing .42s linear forwards;}}
+    #batter.swing .blk-swing-arm{animation:blkSwing .42s linear forwards;}
+    #batter.swing .blk-bat-hinge{animation:blkBatHinge .42s linear forwards;}
+    #batter.swing .blk-body-side{animation:blkBodySwing .42s linear forwards;}
+    #batter.swing .blk-front-leg{animation:blkFrontLeg .42s linear forwards;}
+    #batter.swing .blk-back-leg{animation:blkBackLeg .42s linear forwards;}}
 </style>
 </head>
 <body>
@@ -8045,6 +8105,10 @@
      글러브가 없고, Brojek Blocky Baseball Batter는 배트까지 있지만
      다운로드 US$3 유료에 파일 재배포 금지라 공개 게임에 못 넣는다.
      Mint 블록형도 CC0지만 정적이라 배트가 따로 안 움직인다.
+     추가 탐색(2026-12-17)에서도 Vuena 무료 블록형(CC0)은 야구
+     유니폼·배트·스윙이 없고, Sneznyj 블록형 야구 선수는 유료+
+     재배포 금지, Vinish 야구 선수는 실사 비율+스윙 클립 없음이라
+     현재 캐릭터를 유지한다.
      그래서 실사 정적 이미지를 걷어내고 블록형 캐릭터를 부위별로 직접
      그렸다. 팔·손·배트가 한 그룹(.blk-swing-arm)이라 스윙 때 같이
      돌고, 몸통도 함께 틀어진다. 투수 던지는 팔·다리, 수비수 글러브
@@ -8322,21 +8386,27 @@
         "' stroke='rgba(0,0,0,.25)' stroke-width='2'/></g>" +
         (grade === "S" ? blkStar(34, 42, 9, "#ffd95e") : "");
     }
-    /* 타자 측면: 다리 벌린 스탠스 + 팔·손·배트 동시 스윙 */
+    /* 타자 측면: 다리 벌린 스탠스 + 팔·손·배트 동시 스윙.
+       배트는 손목 힌지(.blk-bat-hinge)로 따로 감아 로드→래그→컨택
+       (존 통과)→팔로스루 순서로 실제 치는 방향으로 돈다. 궤적
+       (.blk-trail)도 존을 지나 위로 올라가는 새 배럴 길을 따른다. */
     return "<ellipse cx='100' cy='230' rx='56' ry='8' fill='rgba(0,0,0,.38)'/>" +
-      "<path class='blk-trail' d='M36 10 Q150 -6 186 78 Q196 128 158 162' fill='none' stroke='" +
+      "<path class='blk-trail' d='M26 52 Q70 80 122 94 Q172 110 206 108 Q212 58 168 24 Q128 -4 91 -8' fill='none' stroke='" +
       (grade === "S" ? "#ffd95e" : grade === "A" ? "#c792ff" : "#bcd7ff") +
-      "' stroke-width='13' stroke-linecap='round' opacity='0'/>" +
+      "' stroke-width='11' stroke-linecap='round' opacity='0'/>" +
+      "<g class='blk-back-leg'>" +
       "<path d='M92 150 L70 196' stroke='#dfe8f4' stroke-width='25' stroke-linecap='round'/>" +
       "<path d='M70 196 L66 210' stroke='" + uni + "' stroke-width='18' stroke-linecap='round'/>" +
       "<path d='M50 208 h34 q8 7 0 12 h-34 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
+      "<path d='M58 214 h20' stroke='#fff' stroke-width='3' stroke-linecap='round'/></g>" +
+      "<g class='blk-front-leg'>" +
       "<path d='M108 150 L132 194' stroke='#f4f7fc' stroke-width='25' stroke-linecap='round'/>" +
       "<path d='M132 194 L138 210' stroke='" + uni + "' stroke-width='18' stroke-linecap='round'/>" +
       "<path d='M122 208 h36 q8 7 0 12 h-36 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
-      "<path d='M58 214 h20 M130 214 h22' stroke='#fff' stroke-width='3' stroke-linecap='round'/>" +
+      "<path d='M130 214 h22' stroke='#fff' stroke-width='3' stroke-linecap='round'/></g>" +
       "<g class='blk-body-side'>" + torso + head + "</g>" +
       "<g class='blk-swing-arm'>" +
-        blkBat(84, 74, 34, 8, 16, kit, uid) +
+        "<g class='blk-bat-hinge'>" + blkBat(84, 74, 34, 8, 16, kit, uid) + "</g>" +
         "<path d='M100 96 L82 78' stroke='" + kit.sleeve +
         "' stroke-width='20' stroke-linecap='round'/>" +
         "<path d='M110 100 L90 80' stroke='" + skin +
