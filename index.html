@@ -6473,6 +6473,73 @@
     #batter.swing .blk-body-side{animation:blkBodySwing .42s linear forwards;}
     #batter.swing .blk-front-leg{animation:blkFrontLeg .42s linear forwards;}
     #batter.swing .blk-back-leg{animation:blkBackLeg .42s linear forwards;}}
+
+  /* ===== 어색함 정리 (2026-12-17 실기 스크린샷) =====
+     - 경기 준비: 시작 9명 명단이 고정 타격 버튼 아래로 잘리던 문제.
+       명단을 3열 칩으로 바꿔 9명 전부가 카드 안에 들어오고, 대표
+       카드·서약·대진 그림을 눌러 명단까지 한 화면에 보이게 한다.
+     - 경기 화면: 오스틴 등장 카드를 작게, 중복 등번호 배지(유니폼
+       번호와 겹침)와 경기장 등급 배지를 빼고, 포수·심판을 타자
+       다리 오른쪽으로 옮겨 가려지지 않게 한다. 스윙 방향·타선
+       교체는 그대로다. 승리 확률 바·무풍 표시는 제거했다. */
+  #lobby-toast{font-size:13.5px;line-height:1.4;padding:9px 12px;
+    width:min(calc(100vw - 24px),420px);border-radius:14px;}
+  body[data-tab="match"] .vt-mascot{height:clamp(82px,14.5dvh,116px);}
+  body[data-tab="match"] .versus-vs{margin-top:30px;}
+  body[data-tab="match"] .mode-btn,
+  body[data-tab="match"] .diff-btn{min-height:48px;}
+  .pledge-label{margin-top:2px;}
+  .pledge-btn{min-height:46px;padding:5px 2px;}
+  .rep-card{grid-template-columns:46px minmax(0,1fr) auto;gap:8px;
+    padding:7px 9px;}
+  .rep-card .lb-rep-portrait{width:46px;height:46px;}
+  .rep-card .lb-rep-portrait svg{height:46px;}
+  .rep-card .lb-rep-info b{font-size:20px;line-height:1.15;}
+  .rep-mode-static{font-size:11.5px;padding:3px 9px;margin-top:2px;}
+  #btn-prep-rep{grid-column:auto;width:auto;min-width:78px;
+    min-height:46px;padding:8px 10px;font-size:14px;white-space:nowrap;}
+  #btn-start9{padding:9px 10px 10px;}
+  #btn-start9 .s9-head{flex-wrap:wrap;gap:3px 7px;font-size:15px;}
+  #btn-start9 .s9-head>b{flex:none;white-space:nowrap;}
+  #start9-count{flex:1 1 110px;min-width:0;font-size:12.5px;
+    line-height:1.3;word-break:keep-all;}
+  #btn-start9 .s9-go{padding:4px 9px;font-size:12px;white-space:nowrap;}
+  #start9-names{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:4px;margin-top:7px;}
+  #start9-names .s9-chip{display:flex;align-items:center;gap:4px;
+    min-width:0;padding:4px 6px;border-radius:8px;white-space:nowrap;
+    overflow:hidden;background:rgba(255,255,255,.07);
+    font-size:13px;font-weight:900;color:#eaf2ff;line-height:1.3;}
+  #start9-names .s9-chip b{flex:none;color:#ffd95e;font-size:11.5px;}
+  #start9-names .s9-chip span{overflow:hidden;text-overflow:ellipsis;}
+  #start9-names .s9-note{grid-column:1/-1;font-size:12px;
+    font-weight:800;color:#9db9e8;line-height:1.35;}
+  body[data-tab="match"] #screen-hero{
+    padding-bottom:calc(var(--tabbar-h) + 100px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  .play-start-btn{min-height:58px;}
+  /* 중복 배지 정리: 등번호 배지는 유니폼 번호와 겹쳐 전부 빼고,
+     등급 배지는 카드 고르는 화면에만 남긴다 */
+  .p3d-num{display:none !important;}
+  #stage .p3d-grade,#batter-intro .p3d-grade,
+  #def-batter-intro .p3d-grade,#batter-card .p3d-grade,
+  .lb-rep-portrait .p3d-grade{display:none !important;}
+  /* 타자 등장 카드 작게: 이름·등번호·포지션·특징만 한눈에 */
+  #batter-intro{padding:6px 10px 6px 6px;gap:8px;border-radius:14px;}
+  #bi-portrait{width:38px;height:48px;overflow:hidden;border-radius:10px;}
+  #bi-name{font-size:21px;line-height:1.12;}
+  #bi-meta{font-size:13px;margin-top:1px;}
+  #bi-nick{font-size:12.5px;margin-top:3px;padding:2px 8px;}
+  #def-batter-intro{padding:6px 10px 6px 6px;gap:8px;border-radius:14px;}
+  #dbi-portrait{width:36px;height:46px;overflow:hidden;border-radius:10px;}
+  #dbi-name{font-size:20px;line-height:1.12;}
+  #dbi-meta{font-size:13px;margin-top:1px;}
+  /* 타자는 조금 작게 왼쪽으로, 포수·심판은 다리 오른쪽에 보이게 */
+  #stage #batter{left:calc(58% - 118px);bottom:1.6%;
+    width:min(clamp(112px,32vw,128px),calc(var(--app-h,100dvh)*.185));}
+  #stage .batter-box{left:calc(58% - 104px);}
+  #stage #catcher-ump{left:calc(58% - 14px);bottom:.6%;z-index:7;
+    width:min(clamp(92px,26vw,106px),calc(var(--app-h,100dvh)*.145));}
 </style>
 </head>
 <body>
@@ -6725,7 +6792,7 @@
         <li><b>레벨</b> 경기 완료 40·승리 30·홈런 10·출석 20·미션 15 경험치를 받아요. 경험치 곡선은 무료로 공개된 고전 RPG 산식(레벨이 오를수록 다음 레벨까지 더 많은 경험치가 필요한 방식)을 참고했어요. 레벨이 오르면 레벨업 보상(코인, 5레벨마다 뽑기 티켓·강화 재료)과 칭호(루키→유망주→주전 선수→올스타→에이스→MVP→레전드)를 받고, 승리 코인 보너스가 5레벨마다 +1%(최대 +10%) 붙어요. 자세한 진행도는 내 정보에서 볼 수 있어요.</li>
         <li><b>주간 미션·업적·교환·방치</b> 내 정보에서 확인해요. 주간 미션은 월요일마다 초기화되고 완료하면 자동 지급돼요. 업적은 초기화 없이 누적 기록으로 달성해 눌러서 받아요. 교환 상점에서는 코인과 강화 재료를 서로 바꿀 수 있고, 자리를 비우면 시간당 코인 15개가 최대 12시간까지 쌓여 다시 들어올 때 자동 지급돼요.</li>
         <li><b>스테이지·보스·콤보·이어하기</b> 로비 스테이지 도전 1~10단계, 갈수록 공이 빨라지고 루키→프로→레전드로 어려워져요. 5·10단계 보스는 에이스 체력을 안타·홈런으로 깎아요. 보스바에 약점 구종이 표시되고 약점을 치면 피해가 1 더 들어가요. 4구마다(각성 후 3구마다) 예고구가 와서 구종을 미리 알려주지만 공이 더 빠르고 게이지가 더 움직이며, 공략하면 피해·콤보가 1씩 더 붙어요. 체력이 절반 이하가 되면 각성해 공이 4% 빨라지고 변화구가 늘어요. 연속 출루 콤보 5부터 피버로 좋음·접촉 구간이 8% 넓어지고, 경기 종료 코인 보너스도 붙어요. 경기 도중 나가도 로비 이어하기로 그 이닝·점수부터 다시 시작할 수 있고, 결과에는 타이밍 판정 리포트도 나와요. 구조는 무료 배포 <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/44546b1d/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/Goo.java" target="_blank" rel="noopener noreferrer">Shattered Pixel Dungeon</a>(GPLv3)의 보스 예고·페이즈와 <a href="https://en.wikipedia.org/wiki/SuperTuxKart" target="_blank" rel="noopener noreferrer">SuperTuxKart</a>(GPLv3)의 니트로 가속 구조를 참고했어요. 그림·로고·문구는 복사하지 않았어요.</li>
-        <li><b>서약·구장 바람·승리 확률·타이밍 보정</b> 경기 준비에서 서약(빠른 공·좁은 존·변화구)을 고르면 그만큼 어려워지는 대신 승리 코인이 30% 더 붙어요. 경기마다 순풍·역풍·무풍이 정해져 홈런 확률과 비거리에 조금씩 영향을 주고, 스코어보드 아래 승리 확률 바와 결과 형세 그래프로 흐름을 볼 수 있어요. 스윙이 계속 빠르거나 늦으면 타이밍 보정이 최대 35ms까지 자동으로 맞춰지고, 설정에서 초기화할 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://en.wikipedia.org/wiki/Dungeon_Crawl_Stone_Soup" target="_blank" rel="noopener noreferrer">Dungeon Crawl Stone Soup</a>(GPL-2.0-or-later)의 conduct, <a href="https://libregamewiki.org/The_Battle_for_Wesnoth" target="_blank" rel="noopener noreferrer">The Battle for Wesnoth</a>(GPLv2+)의 지형·시간대, <a href="https://en.wikipedia.org/wiki/StepMania" target="_blank" rel="noopener noreferrer">StepMania</a>(MIT)의 타이밍 offset, 체스 평가 바 구조를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
+        <li><b>서약·구장 바람·타이밍 보정</b> 경기 준비에서 서약(빠른 공·좁은 존·변화구)을 고르면 그만큼 어려워지는 대신 승리 코인이 30% 더 붙어요. 경기마다 순풍·역풍·무풍이 정해져 홈런 확률과 비거리에 조금씩 영향을 주고, 결과 형세 그래프로 흐름을 볼 수 있어요. 스윙이 계속 빠르거나 늦으면 타이밍 보정이 최대 35ms까지 자동으로 맞춰지고, 설정에서 초기화할 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://en.wikipedia.org/wiki/Dungeon_Crawl_Stone_Soup" target="_blank" rel="noopener noreferrer">Dungeon Crawl Stone Soup</a>(GPL-2.0-or-later)의 conduct, <a href="https://libregamewiki.org/The_Battle_for_Wesnoth" target="_blank" rel="noopener noreferrer">The Battle for Wesnoth</a>(GPLv2+)의 지형·시간대, <a href="https://en.wikipedia.org/wiki/StepMania" target="_blank" rel="noopener noreferrer">StepMania</a>(MIT)의 타이밍 offset, 체스 평가 바 구조를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>승률</b> 프로(중상)는 강화·뽑기 카드가 없으면 10판 중 1판 정도, 운이 좋아야 이겨요. 카드·강화·세트·전설을 갖추면 승률이 30~40%까지 올라가요.</li>
         <li><b>등급 기준</b> 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설 카드만이에요. 현역 선수는 A가 최고 등급이에요.</li>
         <li><b>편의 기능</b> 경기 중 화면이 꺼지지 않게 막고, 진동은 설정에서 끄고 켤 수 있어요. 내 정보 설정에서 기록 백업 코드를 복사해 다른 기기로 옮길 수 있고(로그인 정보는 빠집니다), 결과 화면에서는 QR이 찍힌 인스타그램용 결과 카드 이미지를 저장할 수 있고, 기록 공유 링크를 받은 친구는 내 점수 깨기 도전으로 바로 들어와요. 설정에서 QR 포스터도 저장할 수 있고, 채널별 홍보 링크와 홍보 문구도 복사할 수 있어요. 결과 카드는 저장 없이 바로 공유할 수도 있어요. 설정에서는 인스타 스토리·유튜브 쇼츠용 세로 포스터와 매일 바뀌는 오늘의 매치업 도전 문구도 만들 수 있고, 홈 화면에 추가한 아이콘에는 받을 보상이 있을 때 숫자 배지가 떠요. 카카오톡 안에서 열면 외부 브라우저로 여는 안내가 떠요. 게임패드를 연결하면 A 버튼으로 스윙, 방향 버튼으로 수비 송구, Start로 일시정지해요.</li>
@@ -6840,7 +6907,7 @@
         </div>
         <p id="backup-status" role="status" aria-live="polite"></p>
       </div>
-      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대 · <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴 · <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 효과 설정 · <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 약점 복습 · <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(zlib) 고스트 마커 · <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) 집중 모드 · <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 눈 휴식 · <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 야간 눈편안 · <a href="https://play0ad.com/game-info/project-overview/" target="_blank" rel="noopener noreferrer">0 A.D.</a>(GPL-2.0-or-later) 느긋한 투구 · <a href="https://github.com/ppy/osu" target="_blank" rel="noopener noreferrer">osu!</a>(MIT) 번쩍임 끄기 · <a href="https://github.com/teamnewpipe/newpipe" target="_blank" rel="noopener noreferrer">NewPipe</a>(GPL-3.0) 데이터 절약 · <a href="https://books.libreoffice.org/en/WG262/WG26200-Preface.html" target="_blank" rel="noopener noreferrer">LibreOffice</a>(MPL-2.0) CSV 저장 · 블록형 선수 캐릭터 자체 제작(로블록스 스타일 참고: <a href="https://kenney.nl/assets/blocky-characters" target="_blank" rel="noopener noreferrer">Kenney Blocky Characters</a> CC0 1.0, 자산·로고 미사용)</p>
+      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대 · <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴 · <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 효과 설정 · <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 약점 복습 · <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(zlib) 고스트 마커 · <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) 집중 모드 · <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 눈 휴식 · <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 야간 눈편안 · <a href="https://play0ad.com/game-info/project-overview/" target="_blank" rel="noopener noreferrer">0 A.D.</a>(GPL-2.0-or-later) 느긋한 투구 · <a href="https://github.com/ppy/osu" target="_blank" rel="noopener noreferrer">osu!</a>(MIT) 번쩍임 끄기 · <a href="https://github.com/teamnewpipe/newpipe" target="_blank" rel="noopener noreferrer">NewPipe</a>(GPL-3.0) 데이터 절약 · <a href="https://books.libreoffice.org/en/WG262/WG26200-Preface.html" target="_blank" rel="noopener noreferrer">LibreOffice</a>(MPL-2.0) CSV 저장 · <a href="https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer2d.html" target="_blank" rel="noopener noreferrer">Godot</a>(MIT) 위치 오디오(타구 방향 따라 타격음·환호 좌우 이동) · 블록형 선수 캐릭터 자체 제작(로블록스 스타일 참고: <a href="https://kenney.nl/assets/blocky-characters" target="_blank" rel="noopener noreferrer">Kenney Blocky Characters</a> CC0 1.0, 자산·로고 미사용)</p>
       <div class="panel-btns">
         <button class="btn-small danger" id="btn-my-logout" type="button">로그아웃</button>
       </div>
@@ -6887,11 +6954,6 @@
         <span class="count s">S&nbsp;<span class="cnum" id="count-s-num">0</span></span>
         <span class="count o">O&nbsp;<span class="cnum" id="count-o-num">0</span></span>
         <span class="matchup" id="matchup"><b>타자</b> -<span class="vs">vs</span><b>투수</b> 치리노스</span>
-      </div>
-      <div id="wp-row" aria-label="승리 확률과 구장 바람">
-        <span id="wp-label">승리 확률 <b id="wp-pct">-</b></span>
-        <span id="wp-track"><span id="wp-fill" style="display:block"></span></span>
-        <span id="cond-chip">무풍</span>
       </div>
     </div>
     <button id="btn-pause-game" class="pause-btn" type="button" aria-label="경기 일시정지"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="5" y="4" width="5" height="16" rx="1.5" fill="currentColor"/><rect x="14" y="4" width="5" height="16" rx="1.5" fill="currentColor"/></svg></button>
@@ -9744,7 +9806,15 @@
     }
     return noiseBuf;
   }
-  function noiseBurst(dur, type, freq, freqEnd, vol, delay, q, attack){
+  var sprayPan = 0; /* 타구 방향 -0.65(좌익)~0.65(우익) */
+  function panDest(pan){
+    if(!pan || !audioCtx.createStereoPanner) return masterGain;
+    var pn = audioCtx.createStereoPanner();
+    pn.pan.value = Math.max(-0.8, Math.min(0.8, pan));
+    pn.connect(masterGain);
+    return pn;
+  }
+  function noiseBurst(dur, type, freq, freqEnd, vol, delay, q, attack, pan){
     try{
       ensureAudio(); if(!audioCtx) return;
       var t = audioCtx.currentTime + (delay || 0);
@@ -9761,11 +9831,11 @@
         g.gain.setValueAtTime(vol, t);
         g.gain.exponentialRampToValueAtTime(0.001, t + dur);
       }
-      src.connect(f); f.connect(g); g.connect(masterGain);
+      src.connect(f); f.connect(g); g.connect(panDest(pan));
       src.start(t); src.stop(t + dur + 0.03);
     }catch(e){}
   }
-  function toneDrop(f1, f2, dur, vol, delay, type){
+  function toneDrop(f1, f2, dur, vol, delay, type, pan){
     try{
       ensureAudio(); if(!audioCtx) return;
       var t = audioCtx.currentTime + (delay || 0);
@@ -9775,7 +9845,7 @@
       o.frequency.exponentialRampToValueAtTime(Math.max(30, f2), t + dur);
       g.gain.setValueAtTime(vol, t);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      o.connect(g); g.connect(masterGain);
+      o.connect(g); g.connect(panDest(pan));
       o.start(t); o.stop(t + dur + 0.03);
     }catch(e){}
   }
@@ -9881,7 +9951,7 @@
   function duckBgmForChant(on){ // chant 순간에도 배경음악을 낮춘다
     bgmDuckChant = !!on; applyBgmDuck();
   }
-  function crowdSwell(intensity, dur, delay){
+  function crowdSwell(intensity, dur, delay, pan){
     try{
       ensureAudio(); if(!audioCtx) return;
       dur = dur || 1.6;
@@ -9892,7 +9962,7 @@
       g.gain.setValueAtTime(0.001, t);
       g.gain.exponentialRampToValueAtTime(0.28 * (intensity || 0.7), t + 0.2);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      g.connect(masterGain);
+      g.connect(panDest(pan === undefined ? sprayPan * 0.7 : pan));
       [[500, 0.5, 0.9], [900, 0.35, 1.15], [1400, 0.2, 0.8]].forEach(function(band){
         var src = audioCtx.createBufferSource(); src.buffer = getNoise(); src.loop = true;
         src.playbackRate.value = 0.92 + Math.random() * 0.16;
@@ -9910,7 +9980,8 @@
     var n = Math.round(24 * (intensity || 0.7));
     for(var i=0;i<n;i++)
       noiseBurst(.045, "highpass", 1600, null, .068,
-        (delay || 0) + Math.random() * (durMs || 800) / 1000);
+        (delay || 0) + Math.random() * (durMs || 800) / 1000,
+        null, null, sprayPan * (0.4 + Math.random() * 0.5));
   }
   function crowdOoh(delay){ // 아쉬운 탄성
     noiseBurst(.75, "bandpass", 1050, 480, .11, delay || 0, 1.1);
@@ -9953,6 +10024,7 @@
   /* 투구: 릴리스 스냅 + 공이 날아오는 소리. 빠를수록 높고,
      변화구는 낮게 휘며, 가까워질수록 커진다. */
   function throwSound(){
+    sprayPan = 0;
     var sp = pitch ? clampSpeed(pitch.type, pitch.speed) : 140;
     var typeName = pitch && pitch.type ? pitch.type.name : "직구";
     var dur = pitch ? Math.max(.45, pitch.dur / 1000) : .8;
@@ -10067,10 +10139,10 @@
   }
   function crack(power){ // 배트에 공 맞는 소리: 파열음 + 나무 울림 + 몸통 저음
     var p = power || 0.65;
-    noiseBurst(.07, "highpass", 1300, null, .5 * p);
-    noiseBurst(.1, "bandpass", 2600, 1500, .42 * p, 0, 1.1);
-    toneDrop(215, 72, .14, .34 * p);
-    if(p >= 0.9) toneDrop(110, 45, .3, .3, .01); // 홈런급 타격의 묵직한 울림
+    noiseBurst(.07, "highpass", 1300, null, .5 * p, 0, null, null, sprayPan);
+    noiseBurst(.1, "bandpass", 2600, 1500, .42 * p, 0, 1.1, null, sprayPan);
+    toneDrop(215, 72, .14, .34 * p, 0, null, sprayPan);
+    if(p >= 0.9) toneDrop(110, 45, .3, .3, .01, null, sprayPan); // 홈런급 타격의 묵직한 울림
   }
   function cheer(){ /* 환호: 해설 중이면 덕킹해 해설이 묻히지 않게 */
     var scale = voiceBusy() ? 0.4 : 1;
@@ -11506,6 +11578,7 @@
     var fence = fenceFor(dirX);
     var powerBonus = 0;
     pitch.dirX = dirX;
+    sprayPan = Math.max(-0.65, Math.min(0.65, (dirX - 0.5) * 1.5));
     pitch.sprayLabel = dirX < 0.38 ? "좌익" : dirX < 0.62 ? "중견" : "우익";
     /* 비거리 배수 없음: 비거리는 타구·선수 능력만으로 정해져
        총점(비거리 포함)에 확률 보너스가 섞이지 않는다. */
@@ -15966,23 +16039,27 @@
     var count = $("start9-count"), names = $("start9-names");
     if(!count || !names) return;
     var entries = starting9Entries();
+    var chip = function(name, i){
+      return "<span class='s9-chip'><b>" + (i + 1) + "</b><span>" +
+        esc(name) + "</span></span>";
+    };
     if(entries.length === 9){
       var firstE = entries[firstBatterIndex()];
-      count.textContent = "9/9 완성 · 첫 타자 " + firstE.name +
-        " · 타순대로 경기";
-      names.textContent = entries.map(function(e, i){
-        return (i + 1) + "." + e.name;
-      }).join(" · ");
+      count.textContent = "9/9 · 첫 타자 " + firstE.name;
+      names.innerHTML = entries.map(function(e, i){
+        return chip(e.name, i);
+      }).join("");
     }else if(entries.length){
       count.textContent = entries.length + "/9 · 9명 채우면 적용";
-      names.textContent = entries.map(function(e, i){
-        return (i + 1) + "." + e.name;
-      }).join(" · ") + " · 지금은 " + my().name + " 기본 9명";
+      names.innerHTML = entries.map(function(e, i){
+        return chip(e.name, i);
+      }).join("") + "<span class='s9-note'>지금은 " + esc(my().name) +
+        " 기본 9명으로 경기해요</span>";
     }else{
-      count.textContent = "0/9 · 지금은 " + my().name + " 기본 9명";
-      names.textContent = my().lineup.map(function(pl, i){
-        return (i + 1) + "." + pl.name;
-      }).join(" · ");
+      count.textContent = "0/9 · " + my().name + " 기본 9명";
+      names.innerHTML = my().lineup.map(function(pl, i){
+        return chip(pl.name, i);
+      }).join("");
     }
   }
   function repGradeShort(entry){
@@ -16044,9 +16121,8 @@
     var nextEntry = keys.length === 9
       ? resolveRepEntry(keys[(keys.indexOf(key) + 1) % 9]) : null;
     if(typeof showLobbyToast === "function")
-      showLobbyToast(entry.name + " 첫 타자로 선택 완료" +
-        (nextEntry ? " · 다음 타자는 " + nextEntry.name : "") +
-        " · 로비·경기 준비에 바로 반영됐어요");
+      showLobbyToast(entry.name + " 첫 타자 선택" +
+        (nextEntry ? " · 다음 " + nextEntry.name : ""));
     return true;
   }
   /* 대표 선수 선택창: 로비·경기 준비에서 바로 고른다.
