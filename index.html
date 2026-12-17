@@ -184,8 +184,8 @@
     border:2px solid rgba(255,255,255,.75);border-radius:6px;pointer-events:none;
     box-shadow:0 0 0 1px rgba(0,0,0,.25),inset 0 0 18px rgba(255,255,255,.08);}
   .zone::before,.zone::after{content:"";position:absolute;background:rgba(255,255,255,.35);}
-  .zone::before{left:33.3%;top:0;bottom:0;width:1px;box-shadow:24px 0 0 rgba(255,255,255,.35);}
-  .zone::after{top:33.3%;left:0;right:0;height:1px;box-shadow:0 31px 0 rgba(255,255,255,.35);}
+  .zone::before{left:33.3%;top:0;bottom:0;width:1px;box-shadow:20px 0 0 rgba(255,255,255,.35);}
+  .zone::after{top:33.3%;left:0;right:0;height:1px;box-shadow:0 27px 0 rgba(255,255,255,.35);}
   #pitch-dot{position:absolute;z-index:5;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;
     background:var(--gold);border:2.5px solid #fff;box-shadow:0 0 12px rgba(255,199,44,.95);opacity:0;pointer-events:none;transition:opacity .25s;}
 
@@ -3779,7 +3779,10 @@
     box-shadow:0 0 0 1px rgba(0,0,0,.28);}
   #stage .plate{left:58%;bottom:calc(10% - 13px);width:40px;height:26px;z-index:3;
     box-shadow:0 2px 5px rgba(0,0,0,.4);}
-  #stage .zone{left:58%;top:80%;width:72px;height:92px;z-index:4;}
+  /* 존 박스 = 판정 경계: 코스 |1.0|이 박스 가장자리와 정확히 맞는다
+     (가로 31px·세로 41px 배율 ×2). 볼 공이 존 안에 떨어져 보이거나
+     스트라이크가 존 밖에 찍히는 일이 없다. */
+  #stage .zone{left:58%;top:80%;width:62px;height:82px;z-index:4;}
   /* 포수·심판: 플레이트 뒤, 존 오른쪽 아래에 앉고 선다 */
   #stage #catcher-ump{left:calc(58% - 14px);bottom:.8%;
     width:clamp(112px,30vw,128px);height:auto;z-index:3;}
@@ -4552,14 +4555,23 @@
     animation:cuBob 2.6s ease-in-out infinite alternate;}
   #catcher-ump .cu-mitt{transform-box:view-box;transform-origin:44px 58px;
     animation:cuMitt 2.6s ease-in-out infinite alternate;}
-  #catcher-ump .cu-ump-arm{transform-box:view-box;transform-origin:118px 52px;
+  /* 심판 신호: 회전축은 어깨(128,50)/(100,50)에 정확히 둔다.
+     축이 어깨 밖이면 팔이 몸에서 떨어져 떠 보인다. */
+  #catcher-ump .cu-ump-arm{transform-box:view-box;transform-origin:128px 50px;
+    transition:transform .18s ease-out;}
+  #catcher-ump .cu-ump-arm-l{transform-box:view-box;transform-origin:100px 50px;
     transition:transform .18s ease-out;}
   #catcher-ump.call-strike .cu-ump-arm{transform:rotate(-118deg);}
+  #catcher-ump.call-out .cu-ump-arm{transform:rotate(-142deg);}
+  #catcher-ump.call-foul .cu-ump-arm{transform:rotate(-150deg);}
+  #catcher-ump.call-foul .cu-ump-arm-l{transform:rotate(150deg);}
+  #catcher-ump.call-walk .cu-ump-arm{transform:rotate(-82deg);}
   #catcher-ump.call-ball .cu-mitt{animation:none;transform:translate(-5px,3px);}
   @keyframes cuBob{from{transform:translateY(0);}to{transform:translateY(1.6px);}}
   @keyframes cuMitt{from{transform:translate(0,0);}to{transform:translate(1.5px,-2px);}}
   @media (prefers-reduced-motion:reduce){
-    #catcher-ump .cu-catcher,#catcher-ump .cu-mitt{animation:none;}}
+    #catcher-ump .cu-catcher,#catcher-ump .cu-mitt{animation:none;}
+    #catcher-ump .cu-ump-arm,#catcher-ump .cu-ump-arm-l{transition:none;}}
   /* 리그 전술(해외 클럽 배틀 포메이션 모티브): 이름만 크게 */
   .lg-formation{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;}
   .lg-menu4{grid-template-columns:repeat(4,minmax(0,1fr)) !important;}
@@ -7368,9 +7380,11 @@
           <ellipse cx="130" cy="119" rx="8" ry="3.2" fill="#14161c"/>
           <path d="M96 44 Q114 32 132 42 L130 76 Q113 83 99 75 Z"
             fill="#20242e" stroke="rgba(255,255,255,.22)" stroke-width="1.6"/>
-          <path d="M100 50 Q92 64 96 78" stroke="#20242e" stroke-width="10"
-            fill="none" stroke-linecap="round"/>
-          <circle cx="97" cy="80" r="5" fill="#e8b98a"/>
+          <g class="cu-ump-arm-l">
+            <path d="M100 50 Q92 64 96 78" stroke="#20242e" stroke-width="10"
+              fill="none" stroke-linecap="round"/>
+            <circle cx="97" cy="80" r="5" fill="#e8b98a"/>
+          </g>
           <g class="cu-ump-arm">
             <path d="M128 50 Q140 62 137 78" stroke="#20242e" stroke-width="10"
               fill="none" stroke-linecap="round"/>
@@ -10234,15 +10248,23 @@
       : kind + "-" + pl.teamId + (idx + 1);
     return VOICE_FILES[name] ? name : "";
   }
-  /* 심판 판정 동작: 스트라이크면 팔을 들어 올리고, 볼이면 미트가 움직인다 */
+  /* 심판 판정 동작: 스트라이크=한 팔, 삼진 아웃=주먹 펀치,
+     파울=양손 위, 볼넷·몸맞공·낫아웃 출루=1루 쪽 가리키기,
+     볼=신호 없이 미트만 움직인다(실제 심판과 같다).
+     음성 경로가 아니라 판정(resolve)에서 직접 불러, 음소거·
+     TTS 판정에서도 신호가 빠지지 않는다. */
   var umpCallTimer = null;
+  var UMP_CALLS = ["call-strike", "call-ball", "call-foul",
+                   "call-walk", "call-out"];
   function umpireCall(kind){
     var el = document.getElementById("catcher-ump"); if(!el) return;
-    el.classList.remove("call-strike", "call-ball"); void el.offsetWidth;
-    el.classList.add(kind === "strike" ? "call-strike" : "call-ball");
+    el.classList.remove.apply(el.classList, UMP_CALLS);
+    void el.offsetWidth;
+    el.classList.add("call-" + (UMP_CALLS.indexOf("call-" + kind) >= 0
+      ? kind : "ball"));
     clearTimeout(umpCallTimer);
     umpCallTimer = setTimeout(function(){
-      el.classList.remove("call-strike", "call-ball"); }, 950);
+      el.classList.remove.apply(el.classList, UMP_CALLS); }, 950);
   }
   var voiceCache = {};
   /* 인앱 브라우저(인스타 등)에서는 새 Audio 요소의 play()가 사용자
@@ -10421,8 +10443,11 @@
         : name === "win" ? my().full + " 승리입니다! " + cheerText() + "!" : ""));
       return;
     }
-    if(name === "strike" || name === "strikeout") umpireCall("strike");
-    if(name === "ball" || name === "walk") umpireCall("ball");
+    if(name === "strike") umpireCall("strike");
+    if(name === "strikeout") umpireCall("out");
+    if(name === "foul") umpireCall("foul");
+    if(name === "walk") umpireCall("walk");
+    if(name === "ball") umpireCall("ball");
     if(name === "homerun") clearVoiceQueue(true); // 홈런 음성은 앞 해설을 끊고 즉시(대기 멘트는 뒤에)
     enqueueAheadOfLow({type:"file", name:name, fallback:fallback});
     pumpVoice();
@@ -10652,8 +10677,11 @@
      달라지는 부분만 TTS로 이어 말한다. 앞 해설은 끊고 바로 시작한다. */
   function sayCallSeq(items){
     items.forEach(function(it){
-      if(it.file === "strike" || it.file === "strikeout") umpireCall("strike");
-      if(it.file === "ball" || it.file === "walk") umpireCall("ball");
+      if(it.file === "strike") umpireCall("strike");
+      if(it.file === "strikeout") umpireCall("out");
+      if(it.file === "foul") umpireCall("foul");
+      if(it.file === "walk") umpireCall("walk");
+      if(it.file === "ball") umpireCall("ball");
     });
     var token = ++callToken;
     clearVoiceQueue(true); /* 대기 중 저우선순위 멘트는 판정 뒤로 미룬다 */
@@ -12067,8 +12095,8 @@
     g.setProperty("--bz2", ((pressP+bw)*100) + "%");
     $("pitch-chip").classList.remove("show"); // 구종·구속은 투구 후에 공개
     var ring = $("target-ring");
-    ring.style.left = "calc(50% + " + Math.round(pitch.locX*26) + "px)";
-    ring.style.top = "calc(50% + " + Math.round(pitch.locY*34) + "px)";
+    ring.style.left = "calc(50% + " + Math.round(pitch.locX*31) + "px)";
+    ring.style.top = "calc(50% + " + Math.round(pitch.locY*41) + "px)";
     ring.classList.remove("perfect-now");
     renderScoreboard();
     hideTrail();
@@ -12111,7 +12139,7 @@
     var W = stageW, H = stageH;
     var sx = W*0.58 + 14, sy = H*0.697 - 38; /* 투수 발=그림 속 마운드 중심(69.7%), 손 릴리스와 궤적 시작 일치 */
     var cx = W*0.58, cy = H*0.80;
-    var ex = cx + pitch.locX*26, ey = cy + pitch.locY*34;
+    var ex = cx + pitch.locX*31, ey = cy + pitch.locY*41;
     /* 퍼펙트 순간(pressP)에 공 중심이 목표 링 중심과 정확히 겹친다 */
     var t = Math.min(p/(pitch.pressP || 0.5), 1);
     var ease = t*t*(3-2*t)*0.3 + t*0.7;
@@ -13169,6 +13197,14 @@
     if(scoreTTS) voiceItems.push({tts:scoreTTS});
     if(streakVoice) voiceItems.push({tts:streakVoice}); /* 연속 기록 음성은 판정 콜·점수 뒤에 */
     judgementFx(kind); // 판정마다 다른 효과음, 바로 뒤에 녹음 음성이 이어진다
+    /* 심판 신호는 판정 순간 직접: 녹음 없는 판정(몸맞공·폭투·낫아웃)과
+       음소거에서도 신호가 나온다 */
+    if(kind === "foul") umpireCall("foul");
+    else if(kind === "hbp" || pitch.droppedThirdReach ||
+            (kind === "ball" && balls >= 4)) umpireCall("walk");
+    else if(kind === "ball") umpireCall("ball");
+    else if(kind === "swingStrike" || kind === "calledStrike")
+      umpireCall(strikes >= 3 ? "out" : "strike");
     var voiceMs = voiceItems.length ? voiceSeqMs(voiceItems)
       : 500 + voiceText.length * 178;
     if(voiceItems.length) sayCallSeq(voiceItems);
