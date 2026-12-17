@@ -5356,6 +5356,54 @@
     #screen-lobby .lb-menu button{min-height:44px;}
     #screen-lobby .lb-rep{padding:5px 10px;}
     #screen-lobby .lb-match{padding:7px 12px;}}
+
+  /* ===== 경기 화면 간결화 (2026-12-17): 특징까지만, 아래는 다 뺀다 =====
+     타자 등장 카드는 이름·등번호·포지션·특징 칩에서 끝내고, 그 아래
+     팀 소개·오늘 기록은 보여주지 않는다. 판정 패널도 판정·타이밍·
+     바늘 바까지만 남기고 아래 수치(구속·타구·컨택·발사각·비거리)와
+     빠름/늦음 라벨은 뺀다. 매치업은 이름·등번호 vs 투수 이름만. */
+  #batter-intro{top:8px;bottom:auto;left:8px;right:8px;
+    padding:7px 12px 7px 7px;gap:10px;border-radius:16px;align-items:center;}
+  #bi-portrait{width:46px;height:58px;}
+  .bi-order,#bi-team,#bi-stat{display:none !important;}
+  #bi-name{font-size:25px;line-height:1.1;}
+  #bi-meta{font-size:14px;margin-top:1px;}
+  #bi-nick{font-size:14px;margin-top:4px;padding:2px 10px;}
+  /* 상대 타자 카드도 이름·등번호·포지션·특징에서 끝낸다 */
+  #def-batter-intro{padding:7px 12px 7px 7px;gap:10px;border-radius:16px;
+    align-items:center;}
+  .dbi-order,#dbi-team{display:none !important;}
+  #dbi-portrait{width:42px;height:52px;}
+  #dbi-name{font-size:23px;line-height:1.1;}
+  #dbi-meta{font-size:14px;margin-top:1px;}
+  /* 판정 패널: 판정·타이밍·바까지만, 아래 수치 전부 제거 */
+  #swing-result{width:min(300px,88%);padding:8px 14px 10px;border-radius:16px;}
+  #swing-result .sr-judge{font-size:23px;line-height:1.15;}
+  #swing-result .sr-timing{font-size:14px;margin-top:1px;}
+  #swing-result .sr-bar{margin:7px 0 2px;}
+  #swing-result .sr-labels,#swing-result .sr-data{display:none !important;}
+  /* 판정 배너: 한 단계 작게, 경기장이 더 보이게 */
+  #banner{padding:8px 12px;}
+  #banner .big,#banner .big.short{font-size:clamp(26px,7.8vw,34px);
+    line-height:1.15;padding:2px 4px 0;}
+  #banner .big.small,#banner .big.long{font-size:clamp(21px,6.2vw,27px);}
+  #banner .praise{font-size:14px;padding:2px 4px 0;}
+  #banner .sub{font-size:14px;padding:1px 4px 3px;}
+  /* 매치업·스코어보드: 이름과 점수만 (등급 칩·마스코트 설명 제거) */
+  #scoreboard .matchup{font-size:clamp(13px,3.9vw,15px);justify-content:center;}
+  #scoreboard .matchup .matchup-grade{display:none !important;}
+  #scoreboard .tname small{display:none !important;}
+  .stage-diff-chip{min-height:30px;padding:3px 10px;font-size:14px;}
+  /* 수비 카드: 이름·특징까지만, 아래 송구 기록 제거 */
+  #def-card-stat{display:none !important;}
+  #def-card-name{font-size:19px;}
+  /* 경기 준비: 설명 줄 제거, 이름만 */
+  .howto,.sound-note,#team-basic-note{display:none !important;}
+  .diff-btn small{display:none !important;}
+  .mode-btn,.diff-btn{min-height:50px;}
+  /* 결과: 안내 문구·구장 안내 제거, 점수와 기록만 */
+  .note-session,.season-save-note,.result-guide,
+  .result-mascot-cap{display:none !important;}
 </style>
 </head>
 <body>
@@ -7711,9 +7759,8 @@
     return batterIdx % 9;
   }
   function batterLabel(){
-    return (typeof repModeOn === "function" && repModeOn())
-      ? "대표 " + batter().name
-      : ((batterIdx % 9)+1) + "번 " + batter().name;
+    /* 매치업 한 줄은 이름만: 대표/타순 접두사는 빼서 잘리지 않게 한다 */
+    return batter().name;
   }
   function numLabel(pl){ return pl.num === "★" ? "전설" : "#" + pl.num; }
   function inningLabel(){ return (inning > totalInnings ? "연장 " : "") + inning + "회"; }
@@ -11102,7 +11149,7 @@
       $("def-card-name").innerHTML = "<b>" +
         (pl.pos === "지명타자" ? "수비" : pl.pos) + "</b> " + pl.name +
         " <span style='color:#7db8ff;font-size:14px'>#" + pl.num + "</span>";
-      $("def-card-sub").textContent = nickLabel(pl) + " · 어깨 정확도 " + pl.fld;
+      $("def-card-sub").textContent = nickLabel(pl); /* 특징까지만, 수치 제거 */
       $("def-card-stat").innerHTML = "송구 <b>" + defStats.throws + "번</b> · 아웃 <b>" +
         defStats.outs + "개</b> · 수비 포인트 <b>" + defStats.points +
         "점</b> (총점 반영 " + defScoreBonus() + "점)";
