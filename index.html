@@ -6759,6 +6759,68 @@
     border-radius:999px;background:rgba(255,199,44,.2);
     border:1px solid rgba(255,217,94,.8);color:#ffe9a3;
     font-size:12px;font-weight:900;vertical-align:2px;}
+  /* ===== 스킨: 공·배트·신발·옷만 바꾼다 (캐릭터 얼굴·체형 그대로) ===== */
+  #gacha-body .skin-pack{margin-top:9px;padding:11px 12px;border-radius:16px;
+    border:1.5px solid rgba(94,234,212,.55);
+    background:linear-gradient(135deg,rgba(13,148,136,.22),rgba(4,18,46,.85) 58%,rgba(122,84,0,.28));
+    display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;}
+  #gacha-body .skin-pack .pack-name{font-size:clamp(19px,5.8vw,23px);line-height:1.15;color:#ccfbf1;}
+  #gacha-body .skin-pack .skin-pack-sub{font-size:12px;font-weight:800;color:#a9c3e8;line-height:1.3;margin-top:2px;word-break:keep-all;}
+  #gacha-body .skin-pack button{min-height:52px;border-radius:13px;padding:7px 12px;
+    font-size:14.5px;font-weight:900;cursor:pointer;word-break:keep-all;}
+  #gacha-body .skin-pack .skin-draw-btn{border:1px solid rgba(255,217,94,.8);color:#231a00;
+    background:linear-gradient(180deg,#ffd95e,var(--gold) 55%,var(--gold-deep));
+    box-shadow:0 4px 0 rgba(0,0,0,.45);}
+  #gacha-body .skin-pack .skin-draw-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.45);}
+  #gacha-body .skin-pack .skin-list-btn{border:1.5px solid rgba(94,234,212,.65);
+    background:rgba(13,148,136,.18);color:#ccfbf1;}
+  #gacha-body .skin-pack button:disabled{opacity:1;cursor:default;
+    background:rgba(255,255,255,.07);color:#a9c3e8;
+    border:1.5px dashed rgba(255,255,255,.35);box-shadow:none;}
+  @media (max-width:380px){
+    #gacha-body .skin-pack{grid-template-columns:minmax(0,1fr) auto;}
+    #gacha-body .skin-pack .skin-list-btn{grid-column:1/-1;min-height:44px;}}
+  .skin-preview{display:flex;align-items:center;gap:12px;margin:2px 0 10px;
+    padding:8px 12px;border-radius:16px;border:1.5px solid rgba(157,185,232,.35);
+    background:radial-gradient(120% 140% at 18% 0%,rgba(94,234,212,.16),transparent 55%),rgba(4,18,46,.65);}
+  .skin-preview .sp-char{flex:none;width:74px;height:92px;display:flex;align-items:flex-end;justify-content:center;}
+  .skin-preview .sp-char svg{height:100%;width:auto;display:block;overflow:visible;}
+  .skin-preview .sp-names{min-width:0;display:grid;gap:3px;font-size:13.5px;font-weight:800;color:#bcd7ff;line-height:1.35;}
+  .skin-preview .sp-names b{color:#fff;}
+  .skin-set-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 12px;}
+  .skin-set-row button{min-height:52px;border-radius:13px;cursor:pointer;padding:6px 2px;
+    border:1.5px solid rgba(157,185,232,.45);background:rgba(255,255,255,.06);
+    color:#fff;font-size:13px;font-weight:900;line-height:1.3;word-break:keep-all;}
+  .skin-set-row button small{display:block;font-size:11px;color:#9db9e8;font-weight:800;}
+  .skin-set-row button:disabled{opacity:.45;cursor:default;}
+  .skin-set-row button.on{border-color:var(--gold);background:rgba(255,199,44,.18);color:#ffe9a3;}
+  .skin-sec{margin:0 0 14px;}
+  .skin-sec h4{margin:0 0 7px;font-size:16px;color:#fff;}
+  .skin-sec h4 span{font-size:12.5px;color:#9db9e8;font-weight:800;}
+  .skin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;}
+  @media (max-width:360px){.skin-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  .skin-card{border:1.5px solid rgba(157,185,232,.4);border-radius:14px;
+    padding:8px 5px 7px;text-align:center;background:rgba(255,255,255,.05);
+    color:#fff;cursor:pointer;font:inherit;min-width:0;}
+  .skin-card .sk-icon{display:flex;align-items:center;justify-content:center;height:46px;}
+  .skin-card .sk-icon svg{height:44px;width:44px;display:block;}
+  .skin-card .sk-name{display:block;font-size:12.5px;font-weight:900;line-height:1.3;
+    word-break:keep-all;margin-top:2px;}
+  .skin-card .sk-state{display:block;font-size:11.5px;font-weight:900;line-height:1.35;
+    color:#9db9e8;margin-top:2px;}
+  .skin-card.grade-s{border-color:rgba(255,217,94,.85);}
+  .skin-card.grade-a{border-color:rgba(199,146,255,.8);}
+  .skin-card.grade-b{border-color:rgba(77,195,255,.75);}
+  .skin-card.locked{opacity:.78;cursor:default;}
+  .skin-card.locked .sk-icon{filter:grayscale(.25);} 
+  .skin-card.on{border-color:var(--gold);background:rgba(255,199,44,.18);
+    box-shadow:inset 0 0 0 1px rgba(255,217,94,.5);}
+  .skin-card.on .sk-state{color:#ffe9a3;}
+  .skin-card:focus-visible,.skin-set-row button:focus-visible,
+  #gacha-body .skin-pack button:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+  .gacha-result .skin-result-icon{display:flex;justify-content:center;margin:4px 0 2px;}
+  .gacha-result .skin-result-icon svg{height:58px;width:58px;display:block;}
+  .skin-card .gm-grade{min-width:0;padding:1px 8px;font-size:11px;border-radius:999px;}
 </style>
 </head>
 <body>
@@ -7258,9 +7320,10 @@
       <div id="ball-shadow" aria-hidden="true"></div>
       <div id="ball" aria-hidden="true">
         <svg viewBox="0 0 40 40">
-          <circle cx="20" cy="20" r="18" fill="#fff" stroke="#c9d2e0" stroke-width="1.5"/>
-          <path d="M9 6 Q17 20 9 34" fill="none" stroke="#d33" stroke-width="2.4" stroke-dasharray="3.5 3"/>
-          <path d="M31 6 Q23 20 31 34" fill="none" stroke="#d33" stroke-width="2.4" stroke-dasharray="3.5 3"/>
+          <circle id="ball-base" cx="20" cy="20" r="18" fill="#fff" stroke="#c9d2e0" stroke-width="1.5"/>
+          <g id="ball-pattern"></g>
+          <path class="ball-seam" d="M9 6 Q17 20 9 34" fill="none" stroke="#d33" stroke-width="2.4" stroke-dasharray="3.5 3"/>
+          <path class="ball-seam" d="M31 6 Q23 20 31 34" fill="none" stroke="#d33" stroke-width="2.4" stroke-dasharray="3.5 3"/>
         </svg>
       </div>
 
@@ -8361,19 +8424,213 @@
     var id = (pl && pl.teamId) || (opt && opt.teamId) || my().id;
     return TEAMS.filter(function(t){ return t.id === id; })[0] || my();
   }
-  function blkGradeKit(grade, team){
-    if(grade === "S") return {bat1:"#ffe27a", bat2:"#e8930c", grip:"#7a4a00",
+  /* ===== 스킨 (공·배트·신발·옷) =====
+     무료 배포 에셋(Kenney Sports Pack CC0, itch.io 스포츠 팩 등)을
+     찾아봤지만 픽셀·탑다운·3D 그림이라 지금 블록 캐릭터와 붙이면
+     캐릭터가 망가지고, 팩마다 재배포 조건도 다르다. 그래서 그림은
+     복사하지 않고 우리 캐릭터 부위 색·패턴만 바꾸는 오리지널
+     스킨으로 만들었다. 얼굴·헤어·체형·등번호·구단 헬멧은 그대로고,
+     능력치 효과도 없다(순수 꾸미기라 밸런스가 흔들리지 않는다).
+     테마 4종(민트·라팍 블루·네온·황금) × 부위 4종 = 16종. */
+  var SKIN_SLOTS = [
+    {id:"ball", name:"공"}, {id:"bat", name:"배트"},
+    {id:"shoes", name:"신발"}, {id:"kit", name:"옷"}];
+  var SKIN_THEMES = [
+    {id:"mint", name:"민트 세트"}, {id:"blue", name:"라팍 블루 세트"},
+    {id:"neon", name:"네온 세트"}, {id:"gold", name:"황금 세트"}];
+  var SKINS = [
+    {id:"ball-mint", slot:"ball", grade:"C", theme:"mint", name:"민트 솔기 공",
+     base:"#eafff6", seam:"#0dbb8a", accent:"#0dbb8a", pattern:"dot"},
+    {id:"ball-blue", slot:"ball", grade:"B", theme:"blue", name:"라팍 블루 공",
+     base:"#eaf3ff", seam:"#0057c8", accent:"#39a7ff", pattern:"band"},
+    {id:"ball-neon", slot:"ball", grade:"A", theme:"neon", name:"네온 핑크 공",
+     base:"#fff0f8", seam:"#ff2e93", accent:"#ff7ac0", pattern:"star"},
+    {id:"ball-gold", slot:"ball", grade:"S", theme:"gold", name:"황금 사자 공",
+     base:"#fff6d8", seam:"#e8930c", accent:"#ffd95e", pattern:"star"},
+    {id:"bat-mint", slot:"bat", grade:"C", theme:"mint", name:"민트 배트",
+     c1:"#5eead4", c2:"#0d9488", grip:"#134e4a", ring:"#ccfbf1"},
+    {id:"bat-blue", slot:"bat", grade:"B", theme:"blue", name:"라팍 블루 배트",
+     c1:"#4da3ff", c2:"#0057c8", grip:"#0a2a5e", ring:"#ffffff"},
+    {id:"bat-neon", slot:"bat", grade:"A", theme:"neon", name:"네온 핑크 배트",
+     c1:"#ff7ac0", c2:"#d61c7a", grip:"#4a0e2e", ring:"#ffe3f2"},
+    {id:"bat-gold", slot:"bat", grade:"S", theme:"gold", name:"황금 사자 배트",
+     c1:"#ffe27a", c2:"#e8930c", grip:"#7a4a00", ring:"#fff3c4"},
+    {id:"shoes-mint", slot:"shoes", grade:"C", theme:"mint", name:"민트 스파이크",
+     c1:"#0d9488", accent:"#ccfbf1"},
+    {id:"shoes-blue", slot:"shoes", grade:"B", theme:"blue", name:"라팍 블루 스파이크",
+     c1:"#0057c8", accent:"#ffffff"},
+    {id:"shoes-neon", slot:"shoes", grade:"A", theme:"neon", name:"네온 핑크 스파이크",
+     c1:"#d61c7a", accent:"#ffe3f2"},
+    {id:"shoes-gold", slot:"shoes", grade:"S", theme:"gold", name:"황금 스파이크",
+     c1:"#e8930c", accent:"#fff3c4"},
+    {id:"kit-mint", slot:"kit", grade:"C", theme:"mint", name:"민트 유니폼",
+     jersey1:"#ffffff", jersey2:"#d9f7ec", stripe:"#0dbb8a",
+     sleeve:"#0d9488", band:"#0dbb8a", trim:"#0dbb8a", sock:"#0d9488",
+     num:"#0b6e57"},
+    {id:"kit-blue", slot:"kit", grade:"B", theme:"blue", name:"라팍 블루 유니폼",
+     jersey1:"#ffffff", jersey2:"#dbeafe", stripe:"#0057c8",
+     sleeve:"#0057c8", band:"#39a7ff", trim:"#39a7ff", sock:"#0057c8",
+     num:"#0057c8"},
+    {id:"kit-neon", slot:"kit", grade:"A", theme:"neon", name:"네온 나이트 유니폼",
+     jersey1:"#3b1a6e", jersey2:"#150a30", stripe:"#ff2e93",
+     sleeve:"#d61c7a", band:"#ff7ac0", trim:"#ff7ac0", sock:"#2a1450",
+     num:"#ffffff"},
+    {id:"kit-gold", slot:"kit", grade:"S", theme:"gold", name:"황금 챔피언 유니폼",
+     jersey1:"#fff8dc", jersey2:"#ffe9a3", stripe:"#e8930c",
+     sleeve:"#f5a300", band:"#ffd95e", trim:"#ffd95e", sock:"#e8930c",
+     num:"#7a4a00"}
+  ];
+  var SKIN_RATES = [["S", 4], ["A", 16], ["B", 35], ["C", 45]];
+  var SKIN_COST = 100, SKIN_PITY_MAX = 20; /* 출석 코인 100개로 첫 스킨을 바로 뽑을 수 있게 */
+  function skinById(id){
+    for(var i = 0; i < SKINS.length; i++)
+      if(SKINS[i].id === id) return SKINS[i];
+    return null;
+  }
+  function skinSlotName(slot){
+    for(var i = 0; i < SKIN_SLOTS.length; i++)
+      if(SKIN_SLOTS[i].id === slot) return SKIN_SLOTS[i].name;
+    return slot;
+  }
+  function ensureSkins(){
+    if(typeof profile === "undefined" || !profile) return null;
+    if(!profile.skins || typeof profile.skins !== "object")
+      profile.skins = {owned:{}, equip:{ball:"",bat:"",shoes:"",kit:""},
+        pity:0, total:0};
+    if(!profile.skins.owned) profile.skins.owned = {};
+    if(!profile.skins.equip)
+      profile.skins.equip = {ball:"",bat:"",shoes:"",kit:""};
+    return profile.skins;
+  }
+  function skinOwned(id){
+    var sk = ensureSkins();
+    return !!(sk && id && sk.owned[id]);
+  }
+  function skinCount(){
+    var sk = ensureSkins(), n = 0;
+    if(sk) SKINS.forEach(function(x){ if(sk.owned[x.id]) n++; });
+    return n;
+  }
+  function equippedSkin(slot){
+    var sk = ensureSkins();
+    if(!sk) return null;
+    var skin = skinById(sk.equip[slot] || "");
+    return skin && skin.slot === slot && sk.owned[skin.id] ? skin : null;
+  }
+  function skinPatternSVG(skin, cx, cy, r){
+    if(!skin || !skin.pattern) return "";
+    if(skin.pattern === "dot")
+      return "<circle cx='" + cx + "' cy='" + (cy - r * .45) + "' r='" +
+        (r * .16) + "' fill='" + skin.accent + "'/>" +
+        "<circle cx='" + (cx - r * .5) + "' cy='" + (cy + r * .35) + "' r='" +
+        (r * .13) + "' fill='" + skin.accent + "'/>" +
+        "<circle cx='" + (cx + r * .5) + "' cy='" + (cy + r * .35) + "' r='" +
+        (r * .13) + "' fill='" + skin.accent + "'/>";
+    if(skin.pattern === "band")
+      return "<path d='M" + (cx - r * .92) + " " + (cy + r * .28) +
+        " Q" + cx + " " + (cy + r * .62) + " " + (cx + r * .92) + " " +
+        (cy + r * .28) + "' fill='none' stroke='" + skin.accent +
+        "' stroke-width='" + (r * .22) + "' stroke-linecap='round'/>";
+    return blkStar(cx, cy, r * .42, skin.accent);
+  }
+  /* 경기 공에 착용한 공 스킨을 입힌다. 기본이면 원래 흰 공·빨간 솔기. */
+  function applyBallSkin(){
+    var base = $("ball-base"), pat = $("ball-pattern"), ball = $("ball");
+    if(!base || !pat || !ball) return;
+    var skin = equippedSkin("ball");
+    base.setAttribute("fill", skin ? skin.base : "#fff");
+    base.setAttribute("stroke", skin ? skin.accent : "#c9d2e0");
+    pat.innerHTML = skin ? skinPatternSVG(skin, 20, 20, 18) : "";
+    var seams = ball.querySelectorAll(".ball-seam");
+    for(var i = 0; i < seams.length; i++)
+      seams[i].setAttribute("stroke", skin ? skin.seam : "#d33");
+    ball.style.filter = skin && (skin.grade === "A" || skin.grade === "S")
+      ? "drop-shadow(0 0 6px " + skin.accent + ")" : "";
+  }
+  function skinIconHTML(skin){
+    var slot = skin.slot;
+    if(slot === "ball"){
+      var b = skin.base || "#ffffff", seam = skin.seam || "#d33";
+      return "<svg viewBox='0 0 48 48' aria-hidden='true'>" +
+        "<circle cx='24' cy='24' r='20' fill='" + b +
+        "' stroke='" + (skin.accent || "#c9d2e0") + "' stroke-width='2'/>" +
+        skinPatternSVG(skin.id ? skin : null, 24, 24, 20) +
+        "<path d='M12 8 Q20 24 12 40 M36 8 Q28 24 36 40' fill='none' stroke='" +
+        seam + "' stroke-width='2.6' stroke-dasharray='4 3.4'/></svg>";
+    }
+    if(slot === "bat"){
+      var c1 = skin.c1 || "#d9a05e", c2 = skin.c2 || "#a96f35";
+      return "<svg viewBox='0 0 48 48' aria-hidden='true'>" +
+        "<path d='M10 38 L34 10 q5-5 8-2 q3 3-2 8 L16 42 q-4 3-7 0 q-2-2 1-4 Z' fill='" +
+        c2 + "' stroke='rgba(60,35,5,.5)' stroke-width='1.6'/>" +
+        "<path d='M15 35 L37 11' stroke='" + c1 +
+        "' stroke-width='5' stroke-linecap='round'/>" +
+        "<path d='M9 37 l6 6' stroke='" + (skin.grip || "#5b4632") +
+        "' stroke-width='6' stroke-linecap='round'/>" +
+        (skin.ring ? "<path d='M31 15 l5 5' stroke='" + skin.ring +
+          "' stroke-width='3.4' stroke-linecap='round'/>" : "") + "</svg>";
+    }
+    if(slot === "shoes"){
+      var sh = skin.c1 || "#3a4356";
+      return "<svg viewBox='0 0 48 48' aria-hidden='true'>" +
+        "<path d='M6 32 q10-1 16-8 l5-6 q3 6 9 8 q7 2 7 7 q0 4-5 4 H10 q-5 0-4-5 Z' fill='" +
+        sh + "' stroke='rgba(0,0,0,.35)' stroke-width='1.6'/>" +
+        "<path d='M8 33 h33' stroke='" + (skin.accent || "#ffffff") +
+        "' stroke-width='3.4' stroke-linecap='round'/>" +
+        "<path d='M24 22 l5 3 M20 26 l5 3' stroke='" +
+        (skin.accent || "#ffffff") +
+        "' stroke-width='2.6' stroke-linecap='round'/>" +
+        "<path d='M12 41 l-2 4 M24 41 l-2 4 M36 41 l-2 4' stroke='#c9d2e0' " +
+        "stroke-width='2.6' stroke-linecap='round'/></svg>";
+    }
+    var j1 = skin.jersey1 || "#ffffff", j2 = skin.jersey2 || "#d7e3f2";
+    return "<svg viewBox='0 0 48 48' aria-hidden='true'>" +
+      "<path d='M17 7 L7 14 L13 24 L16 21 V41 h16 V21 l3 3 6-10 L31 7 " +
+      "Q24 13 17 7 Z' fill='" + j2 + "' stroke='rgba(20,40,80,.4)' " +
+      "stroke-width='1.8' stroke-linejoin='round'/>" +
+      "<path d='M20 12 V41 M28 12 V41' stroke='" +
+      (skin.stripe || "#0057c8") + "' stroke-width='2.2' opacity='.55'/>" +
+      "<path d='M17 7 Q24 13 31 7' fill='none' stroke='" +
+      (skin.sleeve || "#0057c8") + "' stroke-width='3'/>" +
+      "<rect x='16' y='36' width='16' height='5' fill='" +
+      (skin.sleeve || "#0057c8") + "'/></svg>";
+  }
+  function blkGradeKit(grade, team, useSkin){
+    var kit;
+    if(grade === "S") kit = {bat1:"#ffe27a", bat2:"#e8930c", grip:"#7a4a00",
       ring:"#fff3c4", band:"#f5a300", sleeve:"#f5a300", star:"#ffd95e",
       trim:"#ffd95e", shoe:"#e8930c"};
-    if(grade === "A") return {bat1:"#c792ff", bat2:"#6d28d9", grip:"#2a1450",
+    else if(grade === "A") kit = {bat1:"#c792ff", bat2:"#6d28d9", grip:"#2a1450",
       ring:"#ffd95e", band:"#a855f7", sleeve:"#7c3aed", star:"#ffd95e",
       trim:"#c792ff", shoe:team.uniform};
-    if(grade === "B") return {bat1:"#e0aa63", bat2:"#a96f35", grip:team.color,
+    else if(grade === "B") kit = {bat1:"#e0aa63", bat2:"#a96f35", grip:team.color,
       ring:"#dbe6f5", band:team.color, sleeve:team.uniform, star:null,
       trim:"#dbe6f5", shoe:team.uniform};
-    return {bat1:"#d9a05e", bat2:"#a96f35", grip:"#5b4632",
+    else kit = {bat1:"#d9a05e", bat2:"#a96f35", grip:"#5b4632",
       ring:null, band:null, sleeve:team.uniform, star:null,
       trim:null, shoe:"#3a4356"};
+    /* 기본값은 지금까지의 그림 그대로. 스킨 착용 시에만 부위별로 덮는다. */
+    kit.jersey1 = "#ffffff"; kit.jersey2 = "#d7e3f2";
+    kit.stripe = team.color; kit.sock = team.uniform;
+    kit.collar = team.uniform; kit.numColor = team.color;
+    kit.shoeStripe = "#ffffff";
+    kit.trail = grade === "S" ? "#ffd95e" : grade === "A" ? "#c792ff" : "#bcd7ff";
+    if(useSkin){
+      var bat = equippedSkin("bat");
+      if(bat){ kit.bat1 = bat.c1; kit.bat2 = bat.c2; kit.grip = bat.grip;
+        kit.ring = bat.ring; kit.trail = bat.c1; }
+      var shoes = equippedSkin("shoes");
+      if(shoes){ kit.shoe = shoes.c1; kit.shoeStripe = shoes.accent; }
+      var cloth = equippedSkin("kit");
+      if(cloth){
+        kit.jersey1 = cloth.jersey1; kit.jersey2 = cloth.jersey2;
+        kit.stripe = cloth.stripe; kit.sleeve = cloth.sleeve;
+        kit.band = cloth.band; kit.trim = cloth.trim;
+        kit.sock = cloth.sock; kit.collar = cloth.sleeve;
+        kit.numColor = cloth.num;
+      }
+    }
+    return kit;
   }
   function blkBat(x1, y1, x2, y2, w, kit, uid){
     /* 손잡이(x1,y1)에서 배럴 끝(x2,y2)으로 굵어지는 배트 */
@@ -8478,13 +8735,13 @@
       "<circle cx='" + x + "' cy='" + (y + r * .18) + "' r='" + (r * .34) +
       "' fill='rgba(0,0,0,.18)'/>";
   }
-  function blkFrontSVG(pl, team, grade, role, uid){
-    var kit = blkGradeKit(grade, team), uni = team.uniform;
+  function blkFrontSVG(pl, team, grade, role, uid, useSkin){
+    var kit = blkGradeKit(grade, team, useSkin), uni = team.uniform;
     var skin = pl.skin || "#f2c79b";
     var stripes = "";
     for(var i = -2; i <= 2; i++)
       stripes += "<line x1='" + (90 + i * 15) + "' y1='92' x2='" + (90 + i * 16) +
-        "' y2='150' stroke='" + team.color + "' stroke-width='2.2' opacity='.32'/>";
+        "' y2='150' stroke='" + kit.stripe + "' stroke-width='2.2' opacity='.32'/>";
     var armL, armR;
     if(role === "bat"){
       armL = "<path d='M56 98 L38 132' stroke='" + kit.sleeve +
@@ -8534,21 +8791,22 @@
       armL +
       "<rect x='58' y='146' width='27' height='56' rx='8' fill='#f4f7fc' stroke='#b8c6dc' stroke-width='2.4'/>" +
       legR + "<rect x='95' y='146' width='27' height='56' rx='8' fill='#e8eef8' stroke='#b8c6dc' stroke-width='2.4'/></g>" +
-      "<rect x='58' y='192' width='27' height='15' fill='" + uni + "'/>" +
-      "<rect x='95' y='192' width='27' height='15' fill='" + uni + "'/>" +
+      "<rect x='58' y='192' width='27' height='15' fill='" + kit.sock + "'/>" +
+      "<rect x='95' y='192' width='27' height='15' fill='" + kit.sock + "'/>" +
       (grade === "B" || grade === "A" || grade === "S"
         ? "<rect x='58' y='197' width='27' height='4' fill='#fff'/><rect x='95' y='197' width='27' height='4' fill='#fff'/>" : "") +
       "<path d='M54 207 h34 q8 7 0 12 h-34 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
       "<path d='M92 207 h34 q8 7 0 12 h-34 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
-      "<path d='M58 213 h24 M96 213 h24' stroke='#fff' stroke-width='3' stroke-linecap='round'/>" +
+      "<path d='M58 213 h24 M96 213 h24' stroke='" + kit.shoeStripe +
+      "' stroke-width='3' stroke-linecap='round'/>" +
       "<path d='M52 92 Q90 80 128 92 L134 152 Q90 162 46 152 Z' fill='url(#" + uid +
       "jer)' stroke='rgba(20,40,80,.35)' stroke-width='2.6' stroke-linejoin='round'/>" +
       stripes +
-      "<path d='M74 86 L90 104 L106 86' fill='none' stroke='" + uni +
+      "<path d='M74 86 L90 104 L106 86' fill='none' stroke='" + kit.collar +
       "' stroke-width='6' stroke-linejoin='round'/>" +
       (pl.num !== undefined && pl.num !== null && pl.num !== "" && pl.num !== "★"
         ? "<text x='90' y='140' text-anchor='middle' font-size='30' font-weight='900' fill='" +
-          team.color + "' stroke='#fff' stroke-width='4' paint-order='stroke'>" + pl.num + "</text>" : "") +
+          kit.numColor + "' stroke='#fff' stroke-width='4' paint-order='stroke'>" + pl.num + "</text>" : "") +
       "<rect x='48' y='148' width='84' height='11' rx='4' fill='#1c2434'/>" +
       "<rect x='82' y='149.5' width='16' height='8' rx='2' fill='" +
       (grade === "S" || grade === "A" ? "#ffd95e" : "#c9d2e0") + "'/>" +
@@ -8556,8 +8814,8 @@
       (grade === "S" ? blkStar(24, 40, 9, "#ffd95e") + blkStar(158, 96, 7, "#ffe27a") : "") +
       (grade === "A" ? blkStar(24, 44, 7, "#c792ff") : "");
   }
-  function blkSideSVG(pl, team, grade, role, uid){
-    var kit = blkGradeKit(grade, team), uni = team.uniform;
+  function blkSideSVG(pl, team, grade, role, uid, useSkin){
+    var kit = blkGradeKit(grade, team, useSkin), uni = team.uniform;
     var skin = pl.skin || "#f2c79b", hair = pl.hair || "#1c1c22";
     var head = "<rect x='94' y='66' width='22' height='20' rx='5' fill='" + skin + "'/>" +
       "<rect x='80' y='14' width='56' height='58' rx='16' fill='" + skin +
@@ -8591,23 +8849,23 @@
       "' stroke='rgba(0,0,0,.3)' stroke-width='2.2'/>";
     var torso = "<path d='M74 88 Q104 78 130 90 L126 152 Q100 160 72 150 Z' fill='url(#" +
       uid + "jer)' stroke='rgba(20,40,80,.35)' stroke-width='2.6' stroke-linejoin='round'/>" +
-      "<path d='M92 84 L94 152 M108 82 L110 154' stroke='" + team.color +
+      "<path d='M92 84 L94 152 M108 82 L110 154' stroke='" + kit.stripe +
       "' stroke-width='2.2' opacity='.32'/>" +
       (pl.num !== undefined && pl.num !== null && pl.num !== "" && pl.num !== "★"
         ? "<text x='101' y='132' text-anchor='middle' font-size='24' font-weight='900' fill='" +
-          team.color + "' stroke='#fff' stroke-width='2' paint-order='stroke'>" + pl.num + "</text>" : "") +
+          kit.numColor + "' stroke='#fff' stroke-width='2' paint-order='stroke'>" + pl.num + "</text>" : "") +
       "<rect x='74' y='146' width='50' height='11' rx='4' fill='#1c2434'/>";
     if(role === "run"){
       return "<ellipse cx='100' cy='230' rx='50' ry='8' fill='rgba(0,0,0,.38)'/>" +
         "<g class='blk-run-leg-b'><path d='M100 150 L84 192' stroke='#dfe8f4' stroke-width='24' stroke-linecap='round'/>" +
-        "<path d='M84 192 L80 208' stroke='" + uni + "' stroke-width='17' stroke-linecap='round'/>" +
+        "<path d='M84 192 L80 208' stroke='" + kit.sock + "' stroke-width='17' stroke-linecap='round'/>" +
         "<path d='M66 206 h30 q8 7 0 12 h-30 q-7-6 0-12 Z' fill='" + kit.shoe + "'/></g>" +
         "<g class='blk-run-arm-b'><path d='M104 94 L84 122' stroke='" + kit.sleeve +
         "' stroke-width='20' stroke-linecap='round'/><circle cx='80' cy='130' r='9.5' fill='" +
         skin + "' stroke='rgba(0,0,0,.25)' stroke-width='2'/></g>" +
         "<g transform='rotate(7 100 150)'>" + torso + head + "</g>" +
         "<g class='blk-run-leg-a'><path d='M102 150 L120 192' stroke='#f4f7fc' stroke-width='24' stroke-linecap='round'/>" +
-        "<path d='M120 192 L126 208' stroke='" + uni + "' stroke-width='17' stroke-linecap='round'/>" +
+        "<path d='M120 192 L126 208' stroke='" + kit.sock + "' stroke-width='17' stroke-linecap='round'/>" +
         "<path d='M112 206 h32 q8 7 0 12 h-32 q-7-6 0-12 Z' fill='" + kit.shoe + "'/></g>" +
         "<g class='blk-run-arm-a'><path d='M106 94 L128 118' stroke='" + kit.sleeve +
         "' stroke-width='20' stroke-linecap='round'/>" +
@@ -8622,18 +8880,20 @@
        (.blk-trail)도 존을 지나 위로 올라가는 새 배럴 길을 따른다. */
     return "<ellipse cx='100' cy='230' rx='56' ry='8' fill='rgba(0,0,0,.38)'/>" +
       "<path class='blk-trail' d='M26 52 Q70 80 122 94 Q172 110 206 108 Q212 58 168 24 Q128 -4 91 -8' fill='none' stroke='" +
-      (grade === "S" ? "#ffd95e" : grade === "A" ? "#c792ff" : "#bcd7ff") +
+      kit.trail +
       "' stroke-width='11' stroke-linecap='round' opacity='0'/>" +
       "<g class='blk-back-leg'>" +
       "<path d='M92 150 L70 196' stroke='#dfe8f4' stroke-width='25' stroke-linecap='round'/>" +
-      "<path d='M70 196 L66 210' stroke='" + uni + "' stroke-width='18' stroke-linecap='round'/>" +
+      "<path d='M70 196 L66 210' stroke='" + kit.sock + "' stroke-width='18' stroke-linecap='round'/>" +
       "<path d='M50 208 h34 q8 7 0 12 h-34 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
-      "<path d='M58 214 h20' stroke='#fff' stroke-width='3' stroke-linecap='round'/></g>" +
+      "<path d='M58 214 h20' stroke='" + kit.shoeStripe +
+      "' stroke-width='3' stroke-linecap='round'/></g>" +
       "<g class='blk-front-leg'>" +
       "<path d='M108 150 L132 194' stroke='#f4f7fc' stroke-width='25' stroke-linecap='round'/>" +
-      "<path d='M132 194 L138 210' stroke='" + uni + "' stroke-width='18' stroke-linecap='round'/>" +
+      "<path d='M132 194 L138 210' stroke='" + kit.sock + "' stroke-width='18' stroke-linecap='round'/>" +
       "<path d='M122 208 h36 q8 7 0 12 h-36 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
-      "<path d='M130 214 h22' stroke='#fff' stroke-width='3' stroke-linecap='round'/></g>" +
+      "<path d='M130 214 h22' stroke='" + kit.shoeStripe +
+      "' stroke-width='3' stroke-linecap='round'/></g>" +
       "<g class='blk-body-side'>" + torso + head + "</g>" +
       "<g class='blk-swing-arm'>" +
         "<g class='blk-bat-hinge'>" + blkBat(84, 74, 34, 8, 16, kit, uid) + "</g>" +
@@ -8656,7 +8916,7 @@
     var grade = opt.grade || playerGradeOf(pl);
     var role = opt.role || (view === "side" ? "bat" : "bat");
     var uid = "blk" + (++blkSeq);
-    var kit = blkGradeKit(grade, team);
+    var kit = blkGradeKit(grade, team, opt.skin);
     var bw = pl.build
       ? Math.max(.88, Math.min(1.13, .93 + (pl.build - .9) * .32)) : 1;
     var bh = pl.height
@@ -8667,15 +8927,16 @@
       : "<span class='p3d-grade'>" + grade + "</span>";
     var vb = view === "side" ? "0 0 200 240" : "0 0 180 240";
     var body = view === "side"
-      ? blkSideSVG(pl, team, grade, role, uid)
-      : blkFrontSVG(pl, team, grade, role, uid);
+      ? blkSideSVG(pl, team, grade, role, uid, opt.skin)
+      : blkFrontSVG(pl, team, grade, role, uid, opt.skin);
     return "<span class='p3d p3d-" + view + " grade-" + grade.toLowerCase() +
       "' aria-hidden='true'><span class='p3d-aura'></span>" +
       "<svg viewBox='" + vb + "' style='transform:scale(" +
       bw.toFixed(3) + "," + bh.toFixed(3) + ")" +
       (opt.flip ? " scaleX(-1)" : "") + "'><defs>" +
       "<linearGradient id='" + uid + "jer' x1='0' y1='0' x2='0' y2='1'>" +
-      "<stop offset='0' stop-color='#ffffff'/><stop offset='1' stop-color='#d7e3f2'/></linearGradient>" +
+      "<stop offset='0' stop-color='" + kit.jersey1 +
+      "'/><stop offset='1' stop-color='" + kit.jersey2 + "'/></linearGradient>" +
       "<linearGradient id='" + uid + "bat' x1='0' y1='1' x2='1' y2='0'>" +
       "<stop offset='0' stop-color='" + kit.bat2 + "'/><stop offset='1' stop-color='" +
       kit.bat1 + "'/></linearGradient></defs>" + body + "</svg>" +
@@ -8685,8 +8946,8 @@
   function batterSVG(pl, vb){
     /* 경기 화면 캐릭터에는 등급·등번호 배지를 만들지 않는다
        (등번호는 유니폼에 이미 있다). 배지는 카드 화면에만 남는다. */
-    if(vb) return player3dHTML(pl, "front", {badge:false, role:"bat"});
-    return player3dHTML(pl, "side", {badge:false, role:"bat"});
+    if(vb) return player3dHTML(pl, "front", {badge:false, role:"bat", skin:true});
+    return player3dHTML(pl, "side", {badge:false, role:"bat", skin:true});
   }
   /* 투수: 정면 블록형, 던지는 팔이 와인드업·릴리스로 움직인다 */
   function pitcherSVG(pl, vb, withBall){
@@ -8695,7 +8956,7 @@
   }
   function runnerPremiumSVG(team){
     return player3dHTML(null, "side",
-      {teamId:team.id, grade:"B", badge:false, role:"run"});
+      {teamId:team.id, grade:"B", badge:false, role:"run", skin:true});
   }
   function runnerSVG(){ return runnerPremiumSVG(my()); }
   var cond = [];
@@ -8878,7 +9139,7 @@
   }
   function renderBatter(){
     $("batter").innerHTML = batterSVG(batter());
-    $("bc-portrait").innerHTML = player3dHTML(batter(), "front", {badge:false, role:"bat"});
+    $("bc-portrait").innerHTML = player3dHTML(batter(), "front", {badge:false, role:"bat", skin:true});
   }
   function renderPitcher(){
     $("pitcher").innerHTML = pitcherSVG(currentPitcher(), null, true);
@@ -10736,7 +10997,7 @@
   var introTimer = null;
   function showBatterIntro(){
     var pl = batter(), i = batterSlot();
-    $("bi-portrait").innerHTML = player3dHTML(pl, "front", {badge:false, role:"bat"});
+    $("bi-portrait").innerHTML = player3dHTML(pl, "front", {badge:false, role:"bat", skin:true});
     $("bi-order").textContent = (i+1) + "번 타자";
     $("bi-name").textContent = pl.name;
     $("bi-meta").textContent = "등번호 " + pl.num + " · " + pl.pos;
@@ -13719,6 +13980,7 @@
       attendance:{last:"", day:0},
       missions:{date:"", game:0, hr:0, defense:0, claimed:{}},
       gacha:{lastFree:"", pity:0, total:0, owned:{}, book:{}},
+      skins:{owned:{}, equip:{ball:"",bat:"",shoes:"",kit:""}, pity:0, total:0},
       winReward:{date:"", coins:0},
       league:{points:0, season:"", best:0, division:0, pendingDivision:-1,
         seasonNo:1, round:1,
@@ -13792,6 +14054,23 @@
             pos: String(src.pos || "").slice(0, 20),
             legendName: String(src.legendName || "").slice(0, 20)};
         });
+    }
+    if(data.skins && typeof data.skins === "object"){
+      if(data.skins.owned && typeof data.skins.owned === "object")
+        SKINS.forEach(function(skin){
+          if(data.skins.owned[skin.id]) base.skins.owned[skin.id] = true;
+        });
+      if(data.skins.equip && typeof data.skins.equip === "object")
+        SKIN_SLOTS.forEach(function(slot){
+          var skin = skinById(String(data.skins.equip[slot.id] || ""));
+          if(skin && skin.slot === slot.id && base.skins.owned[skin.id])
+            base.skins.equip[slot.id] = skin.id;
+        });
+      var skinPity = Math.floor(Number(data.skins.pity));
+      base.skins.pity = isFinite(skinPity)
+        ? Math.max(0, Math.min(SKIN_PITY_MAX - 1, skinPity)) : 0;
+      var skinTotal = Math.floor(Number(data.skins.total));
+      base.skins.total = isFinite(skinTotal) && skinTotal > 0 ? skinTotal : 0;
     }
     if(data.winReward && typeof data.winReward === "object"){
       base.winReward.date = String(data.winReward.date || "").slice(0, 10);
@@ -16462,6 +16741,145 @@
     if(one.grade === "S"){ burst(190); chant(); buzz([40,60,40,60,90]); }
     else if(one.grade === "A") burst(110);
   }
+  /* 스킨팩: 선수팩 확률·천장과 분리된 꾸미기 전용 뽑기.
+     S 4%·A 16%·B 35%·C 45%, 20회 천장 S 확정. 같은 등급에
+     아직 없는 스킨이 있으면 그중에서 나와 수집이 막히지 않고,
+     등급을 다 모은 뒤의 중복만 강화 재료로 바뀐다. 새 스킨은
+     바로 착용돼 경기 화면(공·배트·신발·옷)에 곧장 보인다. */
+  function drawSkin(){
+    var sk = ensureSkins();
+    if(!sk || profile.coins < SKIN_COST) return;
+    profile.coins -= SKIN_COST;
+    sk.total++;
+    var grade;
+    if(sk.pity >= SKIN_PITY_MAX - 1) grade = "S";
+    else{
+      var roll = Math.random() * 100, acc = 0;
+      grade = "C";
+      for(var i = 0; i < SKIN_RATES.length; i++){
+        acc += SKIN_RATES[i][1];
+        if(roll < acc){ grade = SKIN_RATES[i][0]; break; }
+      }
+    }
+    sk.pity = grade === "S" ? 0 : sk.pity + 1;
+    var pool = SKINS.filter(function(x){ return x.grade === grade; });
+    var fresh = pool.filter(function(x){ return !sk.owned[x.id]; });
+    var from = fresh.length ? fresh : pool;
+    var skin = from[Math.floor(Math.random() * from.length)];
+    var dup = !!sk.owned[skin.id], mats = 0;
+    if(dup){
+      mats = GACHA_DUP_MATERIALS[grade];
+      profile.materials += mats;
+    }else{
+      sk.owned[skin.id] = true;
+      sk.equip[skin.slot] = skin.id;
+    }
+    lastGachaGrade = grade;
+    lastGachaResult = "<span class='grade'>" + grade + "등급 스킨" +
+      (dup ? " (중복)" : "") + "</span>" +
+      "<span class='skin-result-icon'>" + skinIconHTML(skin) + "</span>" +
+      esc(skin.name) + "<small>" + skinSlotName(skin.slot) + " 스킨 · " +
+      (dup ? "이미 가진 스킨이라 강화 재료 " + mats + "개로 전환됐어요."
+           : "바로 착용했어요. 스킨 목록에서 바꿀 수 있어요.") +
+      " · 수집 " + skinCount() + "/" + SKINS.length +
+      " · S등급 천장 " + sk.pity + "/" + SKIN_PITY_MAX + "</small>";
+    saveProfile(); renderRewards(); renderGacha();
+    applyBallSkin(); renderBatter();
+    beep(grade === "S" ? 1320 : 880, .16, "triangle", .09);
+    if(grade === "S"){ burst(190); chant(); buzz([40,60,40,60,90]); }
+    else if(grade === "A") burst(110);
+  }
+  function equipSkin(slot, id){
+    var sk = ensureSkins();
+    if(!sk || !SKIN_SLOTS.some(function(x){ return x.id === slot; })) return;
+    if(id){
+      var skin = skinById(id);
+      if(!skin || skin.slot !== slot || !sk.owned[id]) return;
+    }
+    sk.equip[slot] = id || "";
+    saveProfile(); applyBallSkin(); renderBatter(); renderGacha();
+    beep(740, .08, "triangle", .07);
+  }
+  function equipSkinSet(theme){
+    var sk = ensureSkins();
+    if(!sk) return;
+    var set = SKINS.filter(function(x){ return x.theme === theme; });
+    if(set.length !== 4 || set.some(function(x){ return !sk.owned[x.id]; }))
+      return;
+    set.forEach(function(x){ sk.equip[x.slot] = x.id; });
+    saveProfile(); applyBallSkin(); renderBatter(); renderGacha();
+    beep(1040, .12, "triangle", .08); burst(90);
+  }
+  function skinRatesHTML(){
+    var sk = ensureSkins();
+    return "<p class='reward-note'>공·배트·신발·옷 스킨 16종 · 능력치 효과 없이 꾸미기만 바뀌어요. " +
+      "같은 등급에 아직 없는 스킨이 있으면 그중에서 나와요.</p>" +
+      "<ul class='pack-rates'>" + SKIN_RATES.map(function(r){
+        return "<li><b class='gm-grade gm-" + r[0].toLowerCase() + "'>" + r[0] +
+          "등급</b><span class='rate-bar' aria-hidden='true'><i class='rb-" +
+          r[0].toLowerCase() + "' style='width:" + r[1] + "%'></i></span>" +
+          "<span class='r-pct'>" + r[1] + "%</span></li>";
+      }).join("") + "</ul>" +
+      "<p class='reward-note'>S등급이 " + (SKIN_PITY_MAX - 1) +
+      "회 연속 안 나오면 " + SKIN_PITY_MAX + "번째 스킨팩에서 확정이에요 (천장 " +
+      (sk ? sk.pity : 0) + "/" + SKIN_PITY_MAX +
+      "). 등급을 다 모은 뒤 중복이 나오면 강화 재료로 바뀌어요 " +
+      "(S 5개 · A 3개 · B 2개 · C 1개).</p>" +
+      "<button type='button' class='ui-popup-back' data-popup='skin'>스킨 목록으로</button>";
+  }
+  function skinListHTML(){
+    var sk = ensureSkins();
+    var names = SKIN_SLOTS.map(function(slot){
+      var skin = equippedSkin(slot.id);
+      return "<span>" + slot.name + " <b>" +
+        esc(skin ? skin.name : "기본") + "</b></span>";
+    }).join("");
+    var setRow = SKIN_THEMES.map(function(theme){
+      var set = SKINS.filter(function(x){ return x.theme === theme.id; });
+      var have = set.filter(function(x){ return sk && sk.owned[x.id]; }).length;
+      var on = have === 4 && set.every(function(x){
+        return sk.equip[x.slot] === x.id; });
+      return "<button type='button' data-skin-set='" + theme.id + "'" +
+        (have === 4 ? "" : " disabled") + " class='" + (on ? "on" : "") +
+        "' aria-label='" + theme.name + " 한 번에 착용'>" + theme.name +
+        "<small>" + have + "/4" + (on ? " · 착용 중" : "") + "</small></button>";
+    }).join("");
+    var sections = SKIN_SLOTS.map(function(slot){
+      var def = {id:"", slot:slot.id, grade:"기본",
+        name:"기본 " + slot.name};
+      var cards = [def].concat(SKINS.filter(function(x){
+        return x.slot === slot.id;
+      })).map(function(skin){
+        var owned = !skin.id || !!(sk && sk.owned[skin.id]);
+        var on = equippedSkin(slot.id)
+          ? equippedSkin(slot.id).id === skin.id : !skin.id;
+        return "<button type='button' class='skin-card grade-" +
+          String(skin.grade).toLowerCase() + (owned ? "" : " locked") +
+          (on ? " on" : "") + "' data-skin-equip='" + slot.id + ":" +
+          skin.id + "'" + (owned ? "" : " disabled") +
+          " aria-label='" + esc(skin.name) + (owned
+            ? (on ? " 착용 중" : " 착용하기") : " 아직 없음") + "'>" +
+          "<span class='sk-icon'>" + skinIconHTML(skin) + "</span>" +
+          (skin.id ? "<b class='gm-grade gm-" + skin.grade.toLowerCase() +
+            "'>" + skin.grade + "등급</b>" : "") +
+          "<span class='sk-name'>" + esc(skin.name) + "</span>" +
+          "<span class='sk-state'>" + (on ? "✓ 착용 중"
+            : owned ? "착용하기" : "🔒 스킨팩") + "</span></button>";
+      }).join("");
+      var have = SKINS.filter(function(x){
+        return x.slot === slot.id && sk && sk.owned[x.id];
+      }).length;
+      return "<div class='skin-sec'><h4>" + slot.name +
+        " <span>" + have + "/4</span></h4><div class='skin-grid'>" +
+        cards + "</div></div>";
+    }).join("");
+    return "<p class='reward-note'>공·배트·신발·옷만 바뀌고 캐릭터는 그대로예요. " +
+      "<button type='button' class='claim-btn' data-popup='skinPack'>스킨팩 확률 보기</button></p>" +
+      "<div class='skin-preview'><span class='sp-char'>" +
+      player3dHTML(batter(), "front", {badge:false, role:"bat", skin:true}) +
+      "</span><span class='sp-names'>" + names + "</span></div>" +
+      "<div class='skin-set-row'>" + setRow + "</div>" + sections;
+  }
   /* 카드 합성: 다른 모바일 야구 게임의 카드 조합처럼 후보 3장을
      보여주고 1장을 고른다. 재료는 합성을 시작할 때 차감하고, 후보를
      고르기 전에는 팝업을 닫았다 열어도 같은 후보가 남아 다시 뽑을 수 없다.
@@ -16673,6 +17091,16 @@
     if(ownedRow && !t.closest("button")){
       openOwnedPopup(ownedRow.getAttribute("data-owned-key")); return;
     }
+    var skinEquip = t.closest("[data-skin-equip]");
+    if(skinEquip && !skinEquip.disabled){
+      var parts = skinEquip.getAttribute("data-skin-equip").split(":");
+      ensureAudio(); equipSkin(parts[0], parts[1] || ""); return;
+    }
+    var skinSet = t.closest("[data-skin-set]");
+    if(skinSet && !skinSet.disabled){
+      ensureAudio();
+      equipSkinSet(skinSet.getAttribute("data-skin-set")); return;
+    }
     var pop = t.closest("[data-popup]");
     if(pop && !t.closest("#btn-gacha-free,#btn-gacha-ticket,#btn-gacha-coin,#btn-gacha-coin10"))
       openGachaPopup(pop.getAttribute("data-popup"));
@@ -16768,6 +17196,9 @@
     /* 설명·세트덱·도감·전설·내 카드는 팝업 내용으로만 만들고,
        화면에는 재화·팩·천장·메뉴 타일만 남긴다 (상업 게임식). */
     gachaPopups = {
+      skin: {title:"스킨 목록 · " + skinCount() + "/" + SKINS.length,
+        html:skinListHTML()},
+      skinPack: {title:"스킨팩 확률", html:skinRatesHTML()},
       guide: {title:"뽑기 안내", html:
         "<ul class='guide-short'>" +
         "<li><b>기본 9명 지급</b> · 어느 팀이든 기본 선수 9명은 바로 지급돼요. 타팀 선수·등급 효과·은퇴 전설은 뽑기로 얻어요.</li>" +
@@ -16782,6 +17213,9 @@
         "<li><b>소프트 천장·스탬프</b> · 천장 20회를 쌓으면 다음 고급팩부터 S 확률이 오르고(지금 " +
         premiumSRate() + "%), 고급팩 10회마다 티켓 1장을 환급해요(스탬프 " +
         ensureExtra().stamp + "/10). C등급 5연속이면 재료 2개를 받아요.</li>" +
+        "<li><b>스킨팩</b> · 코인 " + SKIN_COST + "개로 공·배트·신발·옷 스킨 16종 중 1종을 뽑아요 " +
+        "(S 4%·A 16%·B 35%·C 45%, " + SKIN_PITY_MAX + "회 천장 S 확정). " +
+        "캐릭터 얼굴·체형은 그대로고 능력치 효과도 없어요. 새 스킨은 바로 착용돼요.</li>" +
         "</ul>"},
       packNormal: {title:"일반 선수팩 확률", html:
         "<p class='reward-note'>전 구단 선수가 실력 등급대로 등장해요.</p>" +
@@ -16867,6 +17301,16 @@
       "<button id='btn-gacha-coin10' type='button'" + (profile.coins >= 2700 ? "" : " disabled") +
       ">10연차 · 2,700<small>A등급 이상 1장 확정</small></button></div>" +
       "</div>" +
+      "<div class='skin-pack'>" +
+      "<div><div class='pack-name display'>스킨팩</div>" +
+      "<div class='skin-pack-sub'>공·배트·신발·옷 " + skinCount() + "/" +
+      SKINS.length + " · S 천장 " + ensureSkins().pity + "/" +
+      SKIN_PITY_MAX + "</div></div>" +
+      "<button class='skin-draw-btn' id='btn-skin-draw' type='button'" +
+      (profile.coins >= SKIN_COST ? "" : " disabled") +
+      ">1회 뽑기 · " + SKIN_COST + "</button>" +
+      "<button class='skin-list-btn' type='button' data-popup='skin'>" +
+      "스킨 목록</button></div>" +
       "<button type='button' class='pity-box" + (profile.gacha.pity >= 20 ? " hot" : "") +
       "' data-popup='pity' aria-label='S등급 천장 안내 보기'>" +
       "<span class='pity-head'><span>S등급 천장</span><b>" +
@@ -16904,6 +17348,10 @@
           ensureAudio(); doGacha(pair[1]);
         });
       });
+    var skinDrawBtn = $("btn-skin-draw");
+    if(skinDrawBtn) skinDrawBtn.addEventListener("click", function(){
+      ensureAudio(); drawSkin();
+    });
     if(typeof syncLobbyUI === "function") syncLobbyUI();
     body.querySelectorAll("[data-enhance]").forEach(function(btn){
       btn.addEventListener("click", function(){
@@ -18345,6 +18793,7 @@
           try{ window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }catch(e){}
           if(profile.nickname) applyNickname(profile.nickname);
           renderItems(); renderSeason(); renderRewards(); renderGacha();
+          applyBallSkin(); renderBatter();
           if(isLoggedIn()){
             claimIdleReward(); autoClaimRewards();
             queueServerProfileSave();
@@ -20527,6 +20976,7 @@
   todayHR = [0,0,0,0,0,0,0,0,0,0];
   todayAB = [0,0,0,0,0,0,0,0,0,0]; todayH = [0,0,0,0,0,0,0,0,0,0]; todayRBI = [0,0,0,0,0,0,0,0,0,0];
   cond = LINEUP.map(function(){ return 85; }); cond.push(85);
+  applyBallSkin();
   renderPitcher(); renderBatter(); showBatterCard();
   setMode(pendingDerbySeed ? "derby" : 3);
   renderTeamSelects();
