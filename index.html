@@ -4792,6 +4792,7 @@
         <div class="opp-select" id="my-select" role="group" aria-label="내 팀 선택"></div>
         <div class="team-pick-label" id="opp-label">상대팀 <b>고르기</b></div>
         <div class="opp-select" id="opp-select" role="group" aria-label="상대팀 선택"></div>
+        <p class="reward-note" id="team-basic-note">꼭 삼성이 아니에요. 어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼요. 타팀 선수·등급 효과·은퇴 전설은 뽑기로 얻어요.</p>
       </details>
       <div class="mode-select" role="group" aria-label="공격 방식 선택">
         <button id="mode-3" class="mode-btn sel" type="button" aria-pressed="true">빠른 경기<small>3이닝</small></button>
@@ -4799,9 +4800,9 @@
         <button id="mode-derby" class="mode-btn" type="button" aria-pressed="false">홈런 더비<small>아웃 10개 · 홈런 5개 이상 승리</small></button>
       </div>
       <div class="diff-select" role="group" aria-label="난이도 선택">
-        <button id="diff-rookie" class="diff-btn" type="button" aria-pressed="false">루키<small>쉬움 · 처음이면 여기</small></button>
-        <button id="diff-pro" class="diff-btn sel" type="button" aria-pressed="true">프로(중상)<small>기본 · 승률 30~40%</small></button>
-        <button id="diff-legend" class="diff-btn" type="button" aria-pressed="false">레전드<small>어려움</small></button>
+        <button id="diff-rookie" class="diff-btn" type="button" aria-pressed="false">루키<small>연습 · 강화 없이 승률 약 20%</small></button>
+        <button id="diff-pro" class="diff-btn sel" type="button" aria-pressed="true">프로(중상)<small>기본 · 강화 없이 약 10% · 갖추면 30~40%</small></button>
+        <button id="diff-legend" class="diff-btn" type="button" aria-pressed="false">레전드<small>어려움 · 강화 없이 5% 미만</small></button>
       </div>
       <div class="rep-card" id="rep-card" aria-label="대표 선수">
         <span class="lb-rep-portrait" id="prep-rep-portrait" aria-hidden="true"></span>
@@ -4870,7 +4871,7 @@
       <div id="gacha-body"></div>
     </details>
     <details class="panel" id="squad-panel" aria-label="선수단과 대표 선수 선택">
-      <summary><span class="gold">선수단 · 대표 선수</span> <span style="font-size:14px;color:#9db9e8">기본 선수 전원 보유 · 실력 등급 · 눌러서 대표 선택</span></summary>
+      <summary><span class="gold">선수단 · 대표 선수</span> <span style="font-size:14px;color:#9db9e8">내 팀 기본 9명 지급 · 나머지는 뽑기 · 눌러서 대표 선택</span></summary>
       <div id="squad-body"></div>
     </details>
     <details class="panel hero-guide" aria-label="구장 안내와 경기 방법">
@@ -4880,7 +4881,8 @@
         <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요.</li>
         <li><b>상대 공격</b> 자동으로 진행되고 결과만 보여줘요. 플레이는 타격만 해요.</li>
         <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
-        <li><b>선수단·대표 선수</b> 기본 선수는 내 팀 전원 보유예요. 등급은 실제 실력으로 정해지고, 뽑으면 그 등급 효과가 붙어요. 로비·경기 준비·선수단에서 대표 선수를 골라 모든 타석을 그 선수로 경기해요. 타선 전체 방식도 고를 수 있어요.</li>
+        <li><b>선수단·대표 선수</b> 어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼요. 타팀 선수·등급 효과·은퇴 전설은 뽑기로 얻어요. 등급은 실제 실력으로 정해지고, 로비·경기 준비·선수단에서 대표 선수를 골라 모든 타석을 그 선수로 경기해요.</li>
+        <li><b>승률</b> 프로(중상)는 강화·뽑기 카드가 없으면 10판 중 1판 정도, 운이 좋아야 이겨요. 카드·강화·세트·전설을 갖추면 승률이 30~40%까지 올라가요.</li>
         <li><b>등급 기준</b> 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설 카드만이에요. 현역 선수는 A가 최고 등급이에요.</li>
         <li><b>경기 방식</b> 빠른 경기 3이닝·풀 경기 9이닝·홈런 더비는 아웃 10개까지 홈런 개수로 승부해요. 홈런이 아닌 타격 결과는 아웃 1개로 세고, 홈런 5개 이상이면 승리예요.</li>
       </ul>
@@ -5351,9 +5353,9 @@
       <img src="data:image/png;base64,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" alt="아기 사자 마스코트" />
       <h2 class="display">라팍픽 홈런 더비에<br />오신 걸 환영해요!</h2>
       <ol class="onboard-steps">
-        <li><b>1</b><span>기본 선수는 전원 보유예요. 선수단에서 대표 선수를 골라 그 선수로 경기해요.</span></li>
+        <li><b>1</b><span>어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼요. 선수단에서 대표를 골라요.</span></li>
         <li><b>2</b><span>공이 커져 목표 링 크기에 맞을 때 화면을 탭하면 스윙해요.</span></li>
-        <li><b>3</b><span>뽑으면 실력 등급 카드와 은퇴 전설 카드를 얻어요. 출석·미션 보상은 자동 지급돼요.</span></li>
+        <li><b>3</b><span>나머지는 뽑기예요. 강화 없이는 프로에서 10판 중 1판 정도 이기고, 갖추면 승률이 올라가요.</span></li>
       </ol>
       <div class="onboard-btns">
         <button id="btn-onboard-play" class="display" type="button">경기 준비하기</button>
@@ -6181,11 +6183,12 @@
       '</g></svg>';
   }
   var cond = [];
-  /* 난이도 밸런스 기준 (3이닝 기준 목표치 — 이 감각을 항상 유지한다)
-     루키:       승률 60-70% · 안타율 40-50% · 수비 성공률 80% 이상
-     프로(중상): 승률 30-40% · 안타율 25-35% · 홈런 1경기 0-2개 · 수비 성공률 60-70%
-                 이기기 어렵지만 할 만하게. 기본값이다.
-     레전드(상): 승률 10-20% · 안타율 15-25% · 수비 성공률 40-50%
+  /* 난이도 밸런스 기준 (3이닝 · 기본 선수만, 뽑기 카드·강화 없음 기준)
+     루키:       승률 약 20% (연습용)
+     프로(중상): 승률 약 10% — 10판 중 1판, 운이 좋아야 이긴다. 기본값이다.
+                 뽑기 카드·강화·팀 세트·전설(합산 전력 최대 +12%)을
+                 갖추면 승률이 30~40%(중상)까지 오른다.
+     레전드(상): 승률 5% 미만, 전력을 갖춰도 10~20%
      우리가 5점 이상 앞설 때만 자동으로 레전드(상)로 올리고,
      점수 차가 5점 미만으로 줄면 직접 고른 난이도로 되돌린다:
      투수 구속이 빨라지고(speed↑) 타이밍 창이 좁아지며(perfect↓)
@@ -6200,22 +6203,21 @@
      연출도 없어, 총점은 실력 점수 100%다. 아이템 효과만 작게 남는다.
      조작 자체(꾹 눌러 떼기·탭 스윙)는 난이도와 무관하게 그대로다. */
   var DIFF = {
-    rookie: {label:"루키", speed:0.80, perfect:62, good:55, contact:112, foulWin:255, /* 접촉 창 상한(229ms)보다 넓게: 파울 판정 도달 가능 */
-             hitBoost:1.10, outShare:0.06, goodOut:0.05, contactOut:0.06, chaseFoul:0.72,
+    rookie: {label:"루키", speed:0.88, perfect:52, good:46, contact:100, foulWin:235,
+             hitBoost:0.95, outShare:0.12, goodOut:0.12, contactOut:0.16, chaseFoul:0.64,
              spdBias:1.5, strikeAdj:0.05, defSweep:1750, defGreen:0.40, bonusScale:1,
              gaugeShift:26, wobbleAmp:1.0, wobbleFreq:0.9, defCenterVar:0.03, defWobble:0.004},
-    pro:    {label:"프로(중상)", speed:1.10, perfect:36, good:38, contact:92, foulWin:195,
-             hitBoost:0.90, outShare:0.18, goodOut:0.18, contactOut:0.22, chaseFoul:0.58,
+    pro:    {label:"프로(중상)", speed:1.16, perfect:30, good:32, contact:80, foulWin:180,
+             hitBoost:0.78, outShare:0.26, goodOut:0.28, contactOut:0.34, chaseFoul:0.50,
              spdBias:0.85, strikeAdj:-0.03, defSweep:1100, defGreen:0.20, bonusScale:0.7,
              gaugeShift:40, wobbleAmp:1.7, wobbleFreq:1.3, defCenterVar:0.07, defWobble:0.014},
-    legend: {label:"레전드", speed:1.24, perfect:24, good:30, contact:78, foulWin:178,
-             hitBoost:0.87, outShare:0.20, goodOut:0.17, contactOut:0.19, chaseFoul:0.5,
+    legend: {label:"레전드", speed:1.30, perfect:22, good:26, contact:68, foulWin:168,
+             hitBoost:0.70, outShare:0.32, goodOut:0.34, contactOut:0.40, chaseFoul:0.44,
              spdBias:0.55, strikeAdj:-0.05, defSweep:960, defGreen:0.17, bonusScale:0.55,
              gaugeShift:56, wobbleAmp:2.6, wobbleFreq:1.9, defCenterVar:0.095, defWobble:0.022}
   };
-  /* 기본 난이도는 프로(중상): 타 모바일 야구 게임 중상 난이도 기준
-     (3이닝 승률 30~40% · 안타율 .250~.350 · 홈런 경기당 0~2개).
-     직접 고른 난이도는 기기에 기억해 다음 접속에도 유지한다. */
+  /* 기본 난이도는 프로(중상): 강화·뽑기 카드가 없으면 승률 약 10%,
+     전력을 갖추면 30~40%. 직접 고른 난이도는 기기에 기억한다. */
   var DIFF_KEY = "rapakpick-lions-difficulty-v2";
   var savedDifficulty = null;
   try{ savedDifficulty = window.localStorage.getItem(DIFF_KEY); }catch(e){}
@@ -7986,9 +7988,12 @@
     state = "break"; half = "top";
     show("screen-game");
     var r = Math.random(), runs;
-    if(difficulty === "legend") runs = r < .30 ? 0 : r < .68 ? 1 : r < .91 ? 2 : 3;
-    else if(difficulty === "pro") runs = r < .38 ? 0 : r < .75 ? 1 : r < .94 ? 2 : 3;
-    else runs = r < .55 ? 0 : r < .87 ? 1 : r < .98 ? 2 : 3;
+    /* 상대 득점: 프로 평균 약 1.16점/이닝. 기본 전력으로는 3이닝
+       3~4점을 내야 이기므로 승률이 약 10%에 머물고, 운 좋은
+       홈런·연속 안타가 있어야 뒤집는다. */
+    if(difficulty === "legend") runs = r < .20 ? 0 : r < .56 ? 1 : r < .86 ? 2 : 3;
+    else if(difficulty === "pro") runs = r < .28 ? 0 : r < .66 ? 1 : r < .90 ? 2 : 3;
+    else runs = r < .45 ? 0 : r < .80 ? 1 : r < .96 ? 2 : 3;
     awayRuns[inning-1] = runs;
     awayScore += runs;
     renderScoreboard();
@@ -8283,15 +8288,17 @@
     /* 레전드(자동 상 포함)에서도 퍼펙트 창 하한 20ms를 보장해
        칠 수 없는 조합이 되지 않게 한다. */
     /* 컨택이 좋은 타자는 퍼펙트 창이 조금 넓다 */
-    var effPerfect = Math.max(20,
+    var effPerfect = Math.max(18,
       perfectMs() * (0.94 + ((cond[batterSlot()] || 80) - 80) / 400) *
-      (0.92 + (batter().con - 70) / 250));
+      (0.92 + (batter().con - 70) / 250) *
+      (1 + enhanceStackBonus(batter().name) * 0.5));
     pitch.effPerfect = effPerfect;
     /* 게이지 구간 폭은 swing()의 실제 판정 창과 같은 식으로 계산한다:
        퍼펙트 ±effPerfect · 좋음 +(난이도 good×컨택) · 접촉 +(contact×컨택×아이템)
        · 파울 foulWin. 표시와 판정이 어긋나지 않는다. */
     var ddG = DIFF[difficulty];
-    var goodWg = ddG.good * (0.88 + (batter().con - 60) / 150);
+    var goodWg = ddG.good * (0.88 + (batter().con - 60) / 150) *
+      (1 + enhanceStackBonus(batter().name) * 0.7);
     var contactWg = ddG.contact * (0.9 + (batter().con - 60) / 200) *
       (hasItem("cap") ? 1.05 : 1) * (hasItem("glove") ? 1.03 : 1) * (1 + enhanceStackBonus(batter().name));
     var pw = effPerfect / (2 * pitch.dur),
@@ -8470,6 +8477,7 @@
         hrProb * typeF * speedF * centerF * DIFF[difficulty].hitBoost *
         (0.92 + (batter().con - 70) / 250) *
         (1 - pitcherQuality() * 0.05)));
+      hrProb *= 1 + enhanceStackBonus(batter().name) * 3; /* 전력 +12%면 홈런 확률 +36% */
       if(hasItem("bat")) hrProb *= 1.05 + itemEnhanceBonus("bat"); // 파워 배트 +5% · 강화 최대 +5%
       var roll = Math.random();
       if(roll < hrProb) return "hr";
@@ -8477,9 +8485,10 @@
       /* 퍼펙트 타이밍의 아웃은 한 번만 굴린다: 컨택이 좋으면 줄고
          에이스 상대면 조금 는다. 뒤의 수비 캐치 확률도 낮춰 이중
          RNG로 좋은 타구가 거듭 아웃되지 않게 했다. */
-      var outShare = Math.max(0.03, Math.min(0.45,
-        DIFF[difficulty].outShare - (batter().con - 78) * 0.002 +
-        pitcherQuality() * 0.02));
+      var outShare = Math.max(0.03, Math.min(0.50,
+        (DIFF[difficulty].outShare - (batter().con - 78) * 0.002 +
+        pitcherQuality() * 0.02) *
+        (1 - enhanceStackBonus(batter().name) * 3))); /* 전력 최대면 아웃 확률 -36% */
       var hitEnd = 1 - outShare;
       if(rest < hitEnd * 0.58) return "double";
       /* 스피드가 빠르면 3루타 비중이 는다 */
@@ -8509,6 +8518,7 @@
       pitch.catchFielder = f;
       var base = quality === "perfect" ? 0.02 : quality === "good" ? 0.05 : 0.08;
       var prob = base + Math.max(0, (f.fld - 78)) * 0.003
+        - enhanceStackBonus(batter().name) * 0.4
         + pitcherQuality() * 0.01
         + (difficulty === "legend" ? 0.015 : difficulty === "rookie" ? -0.03 : 0)
         - (wanted === "triple" ? 0.03 : wanted === "double" ? 0.015 : 0);
@@ -8518,10 +8528,11 @@
       return r < 0.45 ? "lineout" : r < 0.75 ? "groundout" : "flyout";
     }
     var dd = DIFF[difficulty];
+    var powerBonus = enhanceStackBonus(batter().name); /* 0~0.12 */
     /* 컨택: 좋음·접촉 창 폭. 선구: 존 밖 공을 파울로 커트하는 확률 */
-    var goodW = dd.good * (0.88 + (batter().con - 60) / 150);
+    var goodW = dd.good * (0.88 + (batter().con - 60) / 150) * (1 + powerBonus * 0.7);
     var contactW = dd.contact * (0.9 + (batter().con - 60) / 200) *
-      (hasItem("cap") ? 1.05 : 1) * (hasItem("glove") ? 1.03 : 1) * (1 + enhanceStackBonus(batter().name)); // 강화 중첩 총 +5% 상한
+      (hasItem("cap") ? 1.05 : 1) * (hasItem("glove") ? 1.03 : 1) * (1 + powerBonus); // 전력 합산 최대 +12%
     var chaseFoulP = Math.max(0.3, Math.min(0.9,
       dd.chaseFoul + (batter().eye - 75) * 0.004));
     if(adt <= pm){
@@ -8529,13 +8540,13 @@
       else resolve(fieldingCatch(perfectOutcome(), "perfect"), p, dt);
     } else if(adt <= pm + goodW){
       if(chase) resolve(Math.random() < chaseFoulP - 0.15 ? "foul" : "swingStrike", p, dt);
-      else if(Math.random() < dd.goodOut)
+      else if(Math.random() < dd.goodOut * (1 - powerBonus * 3.5))
         resolve(pick(["lineout","flyout","groundout"]), p, dt);
       else if(Math.random() < 0.15) resolve(fieldingCatch("double", "good"), p, dt);
       else resolve(fieldingCatch("single", "good"), p, dt); /* 좋음 구간은 단타 중심 */
     } else if(adt <= pm + contactW){
       if(chase) resolve("swingStrike", p, dt);
-      else if(Math.random() < dd.contactOut)
+      else if(Math.random() < dd.contactOut * (1 - powerBonus * 3.5))
         resolve(pick(["groundout","groundout","lineout"]), p, dt);
       else resolve(fieldingCatch("single", "contact"), p, dt);
     } else if(adt <= dd.foulWin){
@@ -10895,14 +10906,33 @@
     if(typeof renderRepUI === "function") renderRepUI();
     if(typeof renderSquad === "function" && $("squad-body")) renderSquad();
   }
+  function saveTeamChoice(){
+    if(typeof profile === "undefined" || !profile) return;
+    profile.myTeamId = my().id;
+    profile.oppTeamId = opp().id;
+    if(typeof saveProfile === "function") saveProfile();
+  }
   function setMyTeam(i){
     if(i === oppIdx) oppIdx = myIdx; // 상대팀을 내 팀으로 고르면 서로 바꾼다
     myIdx = i;
+    /* 각 팀 기본 선수 지급: 팀을 바꾸면 그 팀 기본 9명이 바로
+       선수단이 된다. 대표가 예전 팀 기본 선수(뽑은 카드 아님)면
+       새 팀 4번 타자로 바꾸고, 뽑은 카드·전설 대표는 유지한다. */
+    if(typeof profile !== "undefined" && profile){
+      var repOwned = profile.repKey && profile.gacha.owned[profile.repKey];
+      if(profile.repKey && !repOwned &&
+         profile.repKey.indexOf("player:" + my().id + ":") !== 0)
+        profile.repKey = "player:" + my().id + ":" + my().lineup[3].name;
+    }
+    saveTeamChoice();
     syncTeams();
+    if(typeof showLobbyToast === "function")
+      showLobbyToast(my().full + " 기본 선수 9명 지급 완료 · 타팀 선수·등급·전설은 뽑기로 얻어요");
   }
   function setOpponent(i){
     if(i === myIdx) myIdx = oppIdx;
     oppIdx = i;
+    saveTeamChoice();
     syncTeams();
   }
   function renderTeamSelects(){
@@ -11590,8 +11620,8 @@
      게스트 로그인이 연결되면 같은 데이터를 게스트 계정(profiles)에
      저장/불러오기 한다. 실시간 대전·채팅은 넣지 않는다.
      보상은 확정 지급만 쓴다(과한 운빨 금지). 뽑기 확률은 공개하고
-     고급팩 30회 천장으로 S등급을 보장한다. 강화 효과는 +1%씩 최대 +5%로
-     작게 유지해 실력 중심 밸런스를 깨지 않는다. */
+     고급팩 30회 천장으로 S등급을 보장한다. 카드 강화는 +1%씩
+     카드당 최대 +5%, 전력 합산 최대 +12%다. */
   var PROFILE_KEY = "rapakpick-lions-profile-v1";
   function profileToday(){
     var d = new Date();
@@ -11608,6 +11638,7 @@
         teamId:"", style:3, table:{}, fixtures:[], claimed:{}, active:null,
         last:"", titles:0},
       volume:100, onboarded:false, repKey:"", repMode:"rep",
+      myTeamId:"", oppTeamId:"",
       lastReward:""};
   }
   function cleanProfile(data){
@@ -11724,6 +11755,9 @@
     }
     base.lastReward = typeof data.lastReward === "string" ? data.lastReward.slice(0, 160) : "";
     base.repKey = typeof data.repKey === "string" ? data.repKey.slice(0, 60) : "";
+    var teamIds = TEAMS.map(function(t){ return t.id; });
+    base.myTeamId = teamIds.indexOf(data.myTeamId) >= 0 ? data.myTeamId : "";
+    base.oppTeamId = teamIds.indexOf(data.oppTeamId) >= 0 ? data.oppTeamId : "";
     base.repMode = data.repMode === "lineup" ? "lineup" : "rep";
     var vol = Math.floor(Number(data.volume));
     base.volume = isFinite(vol) ? Math.max(10, Math.min(100, vol)) : 100;
@@ -11735,6 +11769,15 @@
     catch(e){ return emptyProfile(); }
   }
   var profile = loadProfile();
+  /* 고른 내 팀·상대팀을 이어서 쓴다: 꼭 삼성이 기본이 아니다.
+     처음 한 번만 삼성 vs LG로 시작하고, 바꾸면 그 팀이 내 팀이다. */
+  (function restoreTeams(){
+    var mi = TEAMS.map(function(t){ return t.id; }).indexOf(profile.myTeamId);
+    var oi = TEAMS.map(function(t){ return t.id; }).indexOf(profile.oppTeamId);
+    if(mi >= 0) myIdx = mi;
+    if(oi >= 0 && oi !== myIdx) oppIdx = oi;
+    if(oppIdx === myIdx) oppIdx = (myIdx + 1) % TEAMS.length;
+  })();
   function saveProfile(){
     try{ window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }catch(e){}
     if(typeof queueServerProfileSave === "function") queueServerProfileSave();
@@ -11799,7 +11842,7 @@
     var team = leagueTeamById(lg.teamId);
     if(!forceNew && team && lg.fixtures.length === 9 &&
        Object.keys(lg.table).length >= 10) return false;
-    if(!team) team = my();
+    if(forceNew || !team) team = my(); /* 새 시즌은 지금 고른 내 팀으로 */
     lg.teamId = team.id;
     lg.round = 1;
     lg.claimed = {};
@@ -12005,6 +12048,8 @@
     var team = leagueTeamById(profile.league.teamId) || my();
     myIdx = TEAMS.indexOf(team);
     oppIdx = TEAMS.indexOf(next.opp);
+    profile.myTeamId = team.id;
+    profile.oppTeamId = next.opp.id;
     syncTeams();
     setMode(profile.league.style === 9 ? 9 : 3);
     profile.league.active = {round:next.round, oppId:next.opp.id,
@@ -12335,7 +12380,7 @@
      ④ 중복은 강화 재료, 재료 6개로 B등급 이상 카드 조합
         (타 게임 카드 조합·재료 전환 모티브)
      ⑤ 확률표 공개 + 10연차 A등급 이상 보장 + 고급팩 30회 천장
-     효과는 전부 작게, 접촉 창 중첩 총합은 +5%를 넘지 않는다. */
+     전력 중첩 총합은 +12%를 넘지 않는다(카드5+전설5+세트2). */
   var GRADE_BASE_PCT = {S:3, A:1.5, B:1, C:0.5};
   function cardEffectPct(owned, key){
     if(!owned) return 0;
@@ -12395,8 +12440,10 @@
     }
   }
   var lastGachaResult = "", lastGachaGrade = "";
-  /* 전설 선수 카드: S등급은 옛날 은퇴 선수만이다(현역 없음). 삼성 전설 중심(가중치 2배),
-     다른 구단 전설도 포함한다. 실제 얼굴 사진 없이 오리지널 2D 캐릭터로
+  /* 전설 선수 카드: S등급은 옛날 은퇴 선수만이다(현역 없음).
+     꼭 삼성이 아니다: 뽑을 때 10개 구단을 균등하게 먼저 고르고
+     그 구단 전설 중에서 뽑아, 어느 팀 팬이든 같은 확률이다.
+     실제 얼굴 사진 없이 오리지널 2D 캐릭터로
      그리고, 효과는 내 팀 전설 보유 시 접촉 창 +3%에서 강화로 최대 +5%까지만
      (여러 장이어도 가장 높은 한 장만 적용해 밸런스를 지킨다). */
   var LEGENDS = [
@@ -12461,14 +12508,14 @@
       "선수단에서 대표로 선택하면 이 선수로 경기해요</div></div>";
   }
   function pickLegend(){
-    var total = 0;
-    LEGENDS.forEach(function(lg){ total += lg.teamId === "samsung" ? 2 : 1; });
-    var r = Math.random() * total;
-    for(var i = 0; i < LEGENDS.length; i++){
-      r -= LEGENDS[i].teamId === "samsung" ? 2 : 1;
-      if(r <= 0) return LEGENDS[i];
-    }
-    return LEGENDS[0];
+    /* 구단 균등: 삼성 전설이 6명이라 인원수대로 뽑으면 삼성에
+       쏠리므로, 구단을 먼저 균등 추첨한다. */
+    var teamIds = TEAMS.map(function(t){ return t.id; }).filter(function(id){
+      return LEGENDS.some(function(lg){ return lg.teamId === id; });
+    });
+    var teamId = teamIds[Math.floor(Math.random() * teamIds.length)];
+    var pool = LEGENDS.filter(function(lg){ return lg.teamId === teamId; });
+    return pool[Math.floor(Math.random() * pool.length)];
   }
   /* 전설 효과: 내 팀 전설 보유, 또는 대표로 출전 중인 전설 카드 중
      가장 높은 효과 하나만 (최대 +5%). 대표 전설은 카드 효과로 이미
@@ -12675,7 +12722,8 @@
     if(now && cur)
       now.innerHTML = "지금 대표 <b>" + esc(cur.name) + "</b> · " +
         esc(repGradeShort(cur)) +
-        "<br>카드를 누르면 바로 바뀌고, 다음 경기 모든 타석에 그 선수가 나와요.";
+        "<br>" + esc(my().name) + " 기본 선수 9명 + 뽑은 카드만 골라요. " +
+        "나머지 선수는 뽑아야 대표로 쓸 수 있어요.";
     grid.innerHTML = repPickerEntries().map(function(entry){
       var pl = buildRepPlayer(entry);
       var sel = cur && cur.key === entry.key;
@@ -12787,9 +12835,9 @@
       ? "<div class='squad-grid'>" + drawnEntries.map(function(e){
           return squadCardHTML(e, e.kind === "legend" ? "전설" : "뽑은 카드");
         }).join("") + "</div>"
-      : "<p class='reward-note'>아직 뽑은 전설·다른 팀 카드가 없어요. " +
-        "고급팩에서 S등급 은퇴 전설 카드가 나오면 여기서 대표로 선택해 " +
-        "그 선수로 경기할 수 있어요.</p>" +
+      : "<p class='reward-note'>아직 뽑은 카드가 없어요. 타팀 선수와 " +
+        "S등급 은퇴 전설은 뽑기로만 얻어요. 뽑으면 여기서 대표로 " +
+        "선택해 그 선수로 경기할 수 있어요.</p>" +
         "<button class='claim-btn' type='button' data-go-gacha='1'>" +
         "뽑기 열기</button>";
     var legendOwned = legendBookCount();
@@ -12798,8 +12846,10 @@
       batterSVG(pl, "34 0 152 262") + "</span><span class='lb-rep-info'>" +
       "<small>대표 선수</small><b>" + esc(entry.name) + " " + numLabel(pl) +
       "</b><span>" + repGradeShort(entry) + " · " + repEffectText(entry) +
-      "</span><span>현재 적용 접촉 창 보너스 +" + totalPct +
-      "% (카드·전설·세트 합산 상한 +5%)</span>" +
+      "</span><span>현재 전력 보너스 +" + totalPct +
+      "% (카드 최대 +5 · 전설 최대 +5 · 세트 최대 +2 = 합산 +12%)</span>" +
+      "<span>프로(중상) 예상 승률 약 " + expectedWinPct(entry.name) +
+      "% · 강화·뽑기 없으면 약 10% (10판 중 1판)</span>" +
       "<span class='rep-mode' role='group' aria-label='타격 방식'>" +
       "<button type='button' data-rep-mode='rep' class='" +
       (repModeOn() ? "sel" : "") + "'>대표 전담 · 모든 타석</button>" +
@@ -12810,9 +12860,10 @@
       esc(entry.name) + " 선수로 경기 준비</button>" +
       "</span></span></div>" +
       "<div class='reward-sec'><h4>" + esc(my().name) +
-      " 기본 선수단 <span>전원 보유 · 실력 등급 A 80점↑ · B 70점↑ · C 그 미만</span></h4>" +
-      "<p class='reward-note'>기본 선수는 처음부터 전부 가지고 있어요. " +
-      "등급은 파워·컨택·선구·스피드 실력 점수로 정해져요. 뽑기에서 " +
+      " 기본 선수단 <span>9명 전원 지급 · 실력 등급 A 80점↑ · B 70점↑ · C 그 미만</span></h4>" +
+      "<p class='reward-note'>꼭 삼성이 아니에요. 어느 팀을 골라도 그 팀 " +
+      "기본 선수 9명은 바로 지급돼요. 등급은 파워·컨택·선구·스피드 " +
+      "실력 점수로 정해지고, 기본 선수만으로는 효과가 없어요. 뽑기에서 " +
       "그 선수가 나오면 등급 효과와 능력치 보너스가 붙어요. " +
       "카드를 누르면 대표 선수로 바로 선택돼요.</p>" +
       "<div class='squad-grid'>" + baseCards + "</div></div>" +
@@ -12904,8 +12955,10 @@
     return hasItem(id)
       ? cardEffectPct(profile.gacha.owned["item:" + id]) / 100 : 0;
   }
-  /* 중첩 상한: 선수 카드·전설 카드·세트 효과·모자 카드가 겹쳐도
-     접촉 창 보너스는 총 +5%까지만 (실력 중심 밸런스 유지) */
+  /* 전력 보너스 합산 상한 +12%: 선수 카드 최대 +5% + 전설 최대 +5%
+     + 팀 세트 최대 +2%. 기본 선수만으로는 0%라 프로 승률 약 10%이고,
+     뽑기·강화를 갖출수록 창이 넓어지고 아웃 확률이 줄며 홈런
+     확률이 올라 승률이 30~40%까지 오른다. */
   function enhanceStackBonus(batterName){
     var card = playerEnhanceBonus(batterName), excludeKey = null;
     if(repModeOn()){
@@ -12915,8 +12968,14 @@
         if(entry.kind === "legend") excludeKey = entry.key;
       }
     }
-    return Math.min(0.05, card + legendBonus(excludeKey) +
+    return Math.min(0.12, card + legendBonus(excludeKey) +
       setBonusPct() / 100 + itemEnhanceBonus("cap"));
+  }
+  /* 현재 전력으로 본 프로(중상) 예상 승률: 전력 0%면 약 10%,
+     최대 +12%면 약 40%. 선수단·뽑기 화면에 그대로 보여준다. */
+  function expectedWinPct(batterName){
+    var pct = enhanceStackBonus(batterName) * 100;
+    return Math.min(40, Math.round(10 + pct * 2.5));
   }
   function rollGrade(packId, forceGrade){
     if(forceGrade) return forceGrade;
@@ -13137,8 +13196,14 @@
     body.innerHTML = walletHTML() +
       "<div class='reward-sec'><h4> 뽑으면 뭐가 좋아요?</h4>" +
       "<ul class='gacha-why'>" +
-      "<li><b>기본 선수 전원 보유</b><span>기본 선수는 처음부터 전부 가지고 있어요. " +
-      "뽑으면 그 선수의 실력 등급 카드 효과와 능력치 보너스가 붙어요.</span></li>" +
+      "<li><b>기본 선수 지급 · 나머지 뽑기</b><span>어느 팀을 골라도 그 팀 " +
+      "기본 선수 9명은 바로 지급돼요. 타팀 선수·등급 효과·은퇴 전설은 " +
+      "뽑기로 얻어요.</span></li>" +
+      "<li><b>승률</b><span>프로(중상)는 카드·강화가 없으면 승률 약 10%, " +
+      "10판 중 1판 정도 운이 좋아야 이겨요. 카드·강화·세트·전설을 " +
+      "갖추면 30~40%까지 올라가요. 지금 예상 승률은 약 " +
+      expectedWinPct(currentRepEntry() ? currentRepEntry().name : "") +
+      "%예요.</span></li>" +
       "<li><b>대표 선수</b><span>뽑은 카드와 전설 카드는 선수단에서 대표로 " +
       "선택해 그 캐릭터로 경기할 수 있어요.</span></li>" +
       "<li><b>실력 등급</b><span>파워·컨택·선구·스피드로 매긴 실력 점수 " +
@@ -13176,8 +13241,9 @@
       "<div class='pity-bar' aria-hidden='true'><i style='width:" +
       Math.round(profile.gacha.pity / 30 * 100) + "%'></i></div>" +
       "<p>고급팩에서 S등급이 안 나오면 30번째 고급팩에서 S등급 은퇴 전설 카드가 확정돼요. " +
-      "10연차는 A등급 이상 1장이 확정이에요. 접촉 창 보너스는 카드·전설·세트·모자를 " +
-      "합쳐도 총 +5%를 넘지 않아요.</p></div>" +
+      "10연차는 A등급 이상 1장이 확정이에요. 전력 보너스는 카드 최대 +5% · " +
+      "전설 최대 +5% · 세트 최대 +2%, 합쳐도 총 +12%를 넘지 않아요. " +
+      "S등급 전설은 10개 구단을 균등하게 뽑아요.</p></div>" +
       (lastGachaResult ? "<div class='gacha-result grade-" +
         String(lastGachaGrade || "c").toLowerCase() + "'>" + lastGachaResult + "</div>" : "") +
       setHTML + bookHTML +
@@ -14303,7 +14369,7 @@
     rank:[" <span class='gold'>랭킹</span>", "전체 랭킹 TOP 10과 내 순위를 확인해요"],
     my:["내 <span class='gold'>정보</span>", "보상 · 시즌 기록 · 설정 · 라인업을 한곳에서 봐요"],
     squad:["<span class='gold'>선수단 · 대표 선수</span>",
-      "기본 선수 전원 보유 · 뽑은 카드 중 대표를 골라 그 선수로 경기해요"]
+      "내 팀 기본 9명 지급 · 나머지는 뽑기 · 대표를 골라 그 선수로 경기해요"]
   };
   function goTab(tab){
     if(typeof closeRepPicker === "function") closeRepPicker();
