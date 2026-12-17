@@ -5708,6 +5708,45 @@
   /* 최적화: 탭 지연 제거, 이미지 드래그 방지 */
   button,a{touch-action:manipulation;}
   img{-webkit-user-drag:none;user-select:none;}
+
+  /* ===== 첫 화면 중복 최종 제거 (2026-12-17) =====
+     홈에 남은 것 중 다른 화면에 이미 있는 정보를 전부 뺀다.
+     - 삼성 VS LG 카드: 경기 탭 준비 화면 대진 카드와 중복
+     - 출석·미션 버튼: 내 정보 탭에 있고 하단 탭 배지로도 알린다
+     - 경험치 바·칭호: 내 정보 레벨 카드와 중복 (Lv 배지만 남긴다)
+     - 뽑기권: 뽑기 화면 지갑과 중복 (코인만 남긴다)
+     - 강화 배너 아래 재료·카드 수: 뽑기 화면과 중복 (배너 이름만)
+     - 제작 라팍픽 @rapakpick 글자: 로고의 라팍픽과 중복
+       (인스타그램·유튜브 링크 버튼만 남긴다, 로그인 화면도 같음)
+     - 경기 준비의 보상·뽑기 버튼: 하단 탭과 중복
+     홈에는 프로필·코인, 로고, 대표 선수, 오늘 인원, 강화 배너,
+     제작자 링크만 남고 빈자리만큼 대표 비주얼이 더 보인다. */
+  #screen-lobby .lb-match,
+  #screen-lobby .lb-menu,
+  #screen-lobby .lb-exp,
+  #screen-lobby .lb-title,
+  #screen-lobby .lb-wallet .lb-cur:nth-child(2),
+  #screen-lobby .enhance-banner .eb-text small,
+  .creator-slim>span,
+  #btn-reward,#btn-gacha{display:none !important;}
+  /* 대표 선수 카드는 이름만, 바꾸기는 화살표로 */
+  #screen-lobby .lb-rep{margin-top:10px;}
+  #screen-lobby .lb-rep-go{font-size:0 !important;flex:0 0 38px;
+    width:38px;min-width:38px;height:38px;min-height:0;padding:0;
+    border-radius:50%;}
+  #screen-lobby .lb-rep-go::after{content:"›";font-size:26px;
+    font-weight:900;line-height:1;color:#ffe9a3;}
+  /* 줄어든 만큼 로고·배너를 키워 한 화면을 채운다 */
+  #screen-lobby .lb-logo{width:min(92vw,388px,calc(var(--app-h,100dvh)*.48));}
+  #screen-lobby .lb-status{margin-top:10px;}
+  #screen-lobby .enhance-banner{min-height:74px;margin-top:10px;}
+  #screen-lobby .creator-slim{margin-top:8px;justify-content:center;}
+  @media (max-height:760px){
+    #screen-lobby .lb-logo{width:min(80vw,318px,calc(var(--app-h,100dvh)*.42));}
+    #screen-lobby .enhance-banner{min-height:64px;}}
+  @media (max-height:640px){
+    #screen-lobby .lb-logo{width:min(68vw,262px,calc(var(--app-h,100dvh)*.36));}
+    #screen-lobby .enhance-banner{min-height:56px;}}
 </style>
 </head>
 <body>
@@ -5728,7 +5767,7 @@
         <div id="lobby-login-form">
         <div class="lobby-login-row">
         <input id="lobby-nick" type="text" maxlength="12" autocomplete="off"
-        placeholder="닉네임 입력 (게스트용)" aria-label="닉네임 입력" />
+        placeholder="닉네임 입력" aria-label="닉네임 입력" />
         <button id="btn-lobby-guest" type="button">게스트로 시작</button>
         </div>
         <div class="lobby-login-row sub">
