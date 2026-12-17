@@ -6704,6 +6704,90 @@
   /* 보상 팝업이 떠 있는 동안 토스트는 겹쳐 뜨지 않는다 */
   body:has(#reward-pop.show) #lobby-toast{
     opacity:0 !important;visibility:hidden !important;}
+
+  /* ===== 화면 점검 감독 판정 (2026-12-17) =====
+     1) 인앱에서 visualViewport가 실제 레이아웃보다 작게 잡혀도
+        로그인·로비가 하단 탭 위에 붙는다.
+     2) 리그·뽑기·랭킹은 탭 위 공간을 끝까지 쓰고, 경기 준비는
+        고정 타격 버튼이 아이템 칸을 덮지 않게 압축한다.
+     3) 보상 팝업·타자 카드·일시정지는 중복 글자를 빼고 줄인다. */
+  #screen-login,#screen-lobby{height:max(var(--app-h,100vh),var(--layout-h,100vh));}
+  body[data-tab="match"] .hero-top{
+    min-height:calc(max(var(--app-h,100vh),var(--layout-h,100vh)) -
+      var(--tabbar-h) - 118px);}
+  #login-nick::placeholder{color:#c7dcff;opacity:1;}
+  #screen-lobby .lb-status{max-width:min(72vw,300px);white-space:normal;
+    line-height:1.3;text-align:center;}
+  #reward-pop{top:calc(76px + env(safe-area-inset-top,0px));
+    width:min(calc(100vw - 28px),380px);padding:12px 14px;
+    display:grid;grid-template-columns:42px minmax(0,1fr);
+    column-gap:11px;align-items:center;text-align:left;border-radius:18px;}
+  #reward-pop .rp-icon{grid-row:1 / span 2;width:42px;height:42px;
+    display:flex;align-items:center;justify-content:center;font-size:30px;
+    line-height:1;border-radius:13px;background:rgba(255,199,44,.16);}
+  #reward-pop .rp-title{margin:0;font-size:19px;line-height:1.25;}
+  #reward-pop .rp-body{margin-top:2px;font-size:14px;line-height:1.45;}
+  body.in-game #reward-pop{top:calc(132px + env(safe-area-inset-top,0px));}
+
+  body[data-tab="match"] .vt-mascot{height:clamp(68px,9dvh,78px);}
+  body[data-tab="match"] .versus-vs{margin-top:14px;}
+  body[data-tab="match"] .mode-btn{min-height:50px;}
+  body[data-tab="match"] .diff-btn{min-height:46px;}
+  .pledge-btn{min-height:48px;}
+  .item-box>summary span{font-size:13.5px;}
+
+  body[data-tab="league"] #screen-hero:not([hidden]),
+  body[data-tab="gacha"] #screen-hero:not([hidden]),
+  body[data-tab="rank"] #screen-hero:not([hidden]){
+    min-height:calc(var(--layout-h,100vh) -
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    display:flex;flex-direction:column;}
+  #league-panel::details-content,#gacha-panel::details-content,
+  #rank-panel-hero::details-content{
+    flex:1 1 auto;display:flex;flex-direction:column;min-height:0;}
+  body[data-tab="league"] #screen-hero>#league-panel,
+  body[data-tab="gacha"] #screen-hero>#gacha-panel,
+  body[data-tab="rank"] #screen-hero>#rank-panel-hero{
+    display:flex !important;flex:1 1 auto;flex-direction:column;}
+  #league-body,#gacha-body,#rank-hero{
+    flex:1 1 auto;display:flex;flex-direction:column;min-height:0;}
+  #league-body .lg-menu4{margin-top:auto;padding-top:10px;}
+  #gacha-body .gacha-menu{margin-top:auto;padding-top:10px;}
+  #gacha-body .pack-card button{min-height:72px;}
+  #rank-hero .rank-empty{margin:auto 0;padding:26px 14px;font-size:15px;
+    line-height:1.5;}
+  #rank-hero .rank-session{margin-top:auto;padding-top:12px;}
+
+  body[data-tab="my"] .attend-day{padding:8px 2px;font-size:12px;
+    line-height:1.35;overflow-wrap:break-word;}
+  .extra-reward-btn{min-height:48px;font-size:15px;}
+
+  #batter-intro,#def-batter-intro{width:fit-content;
+    max-width:min(calc(100vw - 24px),430px);}
+  #batter-intro{gap:12px;padding:10px 16px 10px 12px;}
+  #def-batter-intro{gap:12px;padding:10px 16px 10px 12px;}
+  #bi-portrait,#dbi-portrait{width:62px;height:74px;flex:none;}
+  #bi-portrait svg,#dbi-portrait svg{height:74px;width:auto;}
+  .bi-order,.dbi-order,#bi-team,#bi-stat{display:none !important;}
+  #bi-name,#dbi-name{font-size:27px;line-height:1.12;}
+  #bi-meta,#dbi-meta{font-size:15px;line-height:1.3;}
+  #bi-nick,#dbi-team{font-size:14px;line-height:1.35;}
+  #pitch-chip{max-width:calc(100vw - 24px);white-space:normal;
+    text-align:center;line-height:1.35;}
+  .matchup-mascots .mm{flex:0 0 84px;width:84px;height:84px;
+    overflow:hidden;border-radius:14px;}
+  .matchup-mascots .mm img,.matchup-mascots .mm svg{width:100%;height:100%;
+    object-fit:cover;object-position:50% 16%;}
+  #sb-row #btn-pause-game{right:8px;bottom:5px;width:44px;min-width:44px;
+    height:36px;min-height:36px;}
+  #sb-row #btn-pause-game svg{width:14px;height:14px;}
+  #screen-game #scoreboard .matchup{padding-left:52px;padding-right:52px;}
+  #pause-status{display:none !important;}
+  @media (max-height:760px){
+    body[data-tab="match"] .vt-mascot{height:62px;}
+    body[data-tab="match"] .mode-btn{min-height:46px;}
+    body[data-tab="match"] .diff-btn{min-height:44px;}
+    .pledge-btn{min-height:44px;}}
 </style>
 </head>
 <body>
@@ -7580,10 +7664,11 @@
     document.body.classList.add("fx-low");
   /* 실제 보이는 높이 측정: 공개 링크 위쪽 가입하기 바·브라우저 바를 제외한
      visualViewport 높이를 게임 높이에 쓴다. */
-  var lastAppH = 0, lastFitScale = 0;
+  var lastAppH = 0, lastFitScale = 0, lastLayoutH = 0;
   function fitViewport(force){
     var vv = window.visualViewport;
     var h = Math.round((vv && vv.height) || window.innerHeight || 0);
+    var layoutH = Math.round(window.innerHeight || h);
     var w = Math.round((vv && vv.width) || window.innerWidth || 0);
     /* 무료 배포본 두 곳의 화면 맞춤 방식을 우리 게임에 맞게 이식:
        1) 야구 게임 "Five Inning Slugger" (MIT License,
@@ -7595,9 +7680,12 @@
        맞춰 줄이기만 한다. 엔진·규칙은 교체하지 않아 음성·랭킹·저장은 그대로다. */
     var fit = Math.min(1, (w || 430) / 430, (h || 932) / 932);
     fit = Math.round(Math.max(.84, fit) * 100) / 100;
-    if(!force && h === lastAppH && fit === lastFitScale) return;
-    lastAppH = h; lastFitScale = fit;
+    if(!force && h === lastAppH && fit === lastFitScale &&
+       layoutH === lastLayoutH) return;
+    lastAppH = h; lastFitScale = fit; lastLayoutH = layoutH;
     if(h) document.documentElement.style.setProperty("--app-h", h + "px");
+    if(layoutH) document.documentElement.style.setProperty(
+      "--layout-h", layoutH + "px");
     if(w) document.documentElement.style.setProperty("--app-w", w + "px");
     document.documentElement.style.setProperty("--fit-scale", fit);
   }
@@ -7605,7 +7693,6 @@
   window.addEventListener("orientationchange", function(){ setTimeout(fitViewport, 60); });
   if(window.visualViewport){
     window.visualViewport.addEventListener("resize", fitViewport);
-    window.visualViewport.addEventListener("scroll", fitViewport);
   }
   fitViewport();
 
@@ -8486,8 +8573,8 @@
       "<path d='M66 20 Q90 10 114 20' fill='none' stroke='rgba(255,255,255,.55)' stroke-width='4' stroke-linecap='round'/>" +
       (kit.trim ? "<path d='M57 33 Q90 23 123 33' fill='none' stroke='" + kit.trim +
         "' stroke-width='3.4'/>" : "") +
-      "<text x='90' y='27' text-anchor='middle' font-size='17' font-weight='900' fill='#fff' stroke='rgba(0,0,0,.4)' stroke-width='2.6' paint-order='stroke'>" +
-      letter + "</text>" +
+      "<circle cx='90' cy='19' r='5.5' fill='#fff' opacity='.92'/>" +
+      "<circle cx='90' cy='19' r='2.4' fill='" + uni + "'/>" +
       (kit.star ? blkStar(116, 14, 8, kit.star) : "");
     if(role === "bat"){
       return dome +
@@ -8617,8 +8704,8 @@
       "<path d='M88 17 Q109 9 128 17' fill='none' stroke='rgba(255,255,255,.55)' stroke-width='4' stroke-linecap='round'/>" +
       (kit.trim ? "<path d='M79 31 Q108 21 137 31' fill='none' stroke='" + kit.trim +
         "' stroke-width='3.4'/>" : "") +
-      "<text x='108' y='25' text-anchor='middle' font-size='15' font-weight='900' fill='#fff' stroke='rgba(0,0,0,.4)' stroke-width='2.4' paint-order='stroke'>" +
-      (team.letter || "") + "</text>" +
+      "<circle cx='108' cy='17' r='5' fill='#fff' opacity='.92'/>" +
+      "<circle cx='108' cy='17' r='2.2' fill='" + uni + "'/>" +
       (kit.star ? blkStar(132, 12, 8, kit.star) : "") +
       (role === "bat"
         ? "<rect x='76' y='28' width='15' height='32' rx='7' fill='" + uni +
@@ -10724,7 +10811,7 @@
     $("bi-portrait").innerHTML = player3dHTML(pl, "front", {badge:false, role:"bat"});
     $("bi-order").textContent = (i+1) + "번 타자";
     $("bi-name").textContent = pl.name;
-    $("bi-meta").textContent = pl.pos;
+    $("bi-meta").textContent = "등번호 " + pl.num + " · " + pl.pos;
     $("bi-nick").textContent = nickLabel(pl);
     $("bi-team").textContent = (pl.teamId && pl.teamId !== my().id)
       ? pl.teamName + " 카드 · " + my().name +
@@ -10988,8 +11075,7 @@
     renderScoreboard();
     var text = runs === 0 ? opp().name + " 무득점! 우리 타선이 나설 차례예요."
       : opp().name + " " + runs + "점 득점. 타격으로 되갚아 주세요!";
-    showOverlay(inningLabel() + "<b>초</b> 종료", text + " 현재 " +
-      my().name + " " + homeScore + " : " + awayScore + " " + opp().name, true);
+    showOverlay(inningLabel() + "<b>초</b> 종료", text, true);
     say(inningLabel() + "초 종료. " + text + " " + scoreText(),
       {priority:"high", rate:1.05});
     later(function(){ hideOverlay(); startBottom(); }, 1450);
@@ -12485,12 +12571,8 @@
     var chip = $("pitch-chip");
     /* 커브(108-124)와 체인지업(104-120)은 구속이 겹치므로, 범위를
        바꾸지 않고 궤적 차이로 구분된다는 안내를 구종 칩에 표시한다 */
-    var trajNote = pitch.type.name === "커브" ? " · 위에서 뚝 떨어지는 궤적"
-      : pitch.type.name === "체인지업" ? " · 직구처럼 오다 느려지는 궤적" : "";
     chip.innerHTML = pitch.type.name + " <b>" + clampSpeed(pitch.type, pitch.speed) + "km/h</b>" +
-      (pitch.aero ? " · 휘어짐 " + pitch.aero.breakCm + "cm" : "") +
-      trajNote +
-      (pitch.judgeLabel ? " · " + pitch.judgeLabel : kind === "ball" ? " · 볼" : kind === "calledStrike" ? " · 스트라이크" : "");
+      (pitch.aero ? " · 휘어짐 " + pitch.aero.breakCm + "cm" : "");
     chip.classList.toggle("good", pitch.isStrike && pitch.judgeLabel === "좋음");
     if(bannerDelay){ // 비행 중 표시, 배너 뜨면 숨기고 1.25초 뒤엔 완전히 내린다
       chip.classList.add("show");
@@ -13270,8 +13352,8 @@
     $("dbi-portrait").innerHTML = player3dHTML(pl, "front", {badge:false, role:"bat"});
     $("dbi-order").textContent = (orderIdx + 1) + "번 타자";
     $("dbi-name").textContent = pl.name;
-    $("dbi-meta").textContent = pl.pos + " · " + nickLabel(pl);
-    $("dbi-team").textContent = teamTraitText(opp());
+    $("dbi-meta").textContent = "등번호 " + pl.num + " · " + pl.pos;
+    $("dbi-team").textContent = nickLabel(pl);
     el.style.background = "linear-gradient(90deg," + opp().uniform + "," + opp().color + ")";
     el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
     clearLater(defBatterIntroTimer);
@@ -15177,6 +15259,13 @@
     if(r.materials) parts.push("강화 재료 " + r.materials + "개");
     return parts.join(" · ");
   }
+  function rewardShort(r){
+    var parts = [];
+    if(r.coins) parts.push("코인 " + r.coins);
+    if(r.tickets) parts.push("티켓 " + r.tickets + "장");
+    if(r.materials) parts.push("재료 " + r.materials + "개");
+    return parts.join("<br />");
+  }
   /* ---------- 레벨 체계 ----------
      무료로 공개돼 널리 쓰이는 고전 RPG 경험치 곡선(다음 레벨까지
      필요한 경험치가 단계마다 늘어나는 이차 산식)을 참고해 적용했다.
@@ -15403,8 +15492,7 @@
       var ace = next.opp.pitchers && next.opp.pitchers[0];
       fixtureHTML =
         "<div class='lg-fixture'><div class='lg-fixture-head'>" +
-        "<span>라운드 " + next.round + "/9</span>" +
-        "<span>" + diffShort(info.diff) + "</span></div>" +
+        "<span>라운드 " + next.round + "/9</span></div>" +
         "<div class='lg-vs'>" +
         "<div class='lg-team'><div class='lg-mascot'>" + mascotSVG(team, "cheer") + "</div>" +
         "<div class='lg-team-name'>" + esc(team.name) + "</div></div>" +
@@ -16295,7 +16383,7 @@
         : profile.attendance.day < 7 && day <= profile.attendance.day;
       var isNext = !claimedToday && day === nextDay;
       return "<span class='attend-day" + (done ? " done" : isNext ? " next" : "") + "'>" +
-        day + "일차<br />" + rewardText(r) + "</span>";
+        day + "일차<br />" + rewardShort(r) + "</span>";
     }).join("");
     var missions = MISSIONS.map(function(m){
       var done = profile.missions[m.id] >= 1;
@@ -16311,8 +16399,7 @@
     body.innerHTML = levelHTML() +
       "<button class='sys-more extra-reward-btn' type='button' " +
       "data-popup='extraRewards' aria-label='추가 보상 팝업 열기'>" +
-      "추가 보상 · 연속 출석 " + ensureExtra().streak +
-      "일 · 오늘의 특별 미션</button>" +
+      "추가 보상</button>" +
       "<div class='reward-sec'><h4>출석</h4>" +
       "<div class='attend-row'>" + attend + "</div></div>" +
       "<div class='reward-sec'><h4>일일 미션</h4>" +
@@ -16474,7 +16561,7 @@
       helmet:lg.team.uniform, accent:lg.team.color, tc:lg.team.color,
       tu:lg.team.uniform, trim:lg.team.trim, tl:lg.team.letter,
       teamId:lg.teamId, grade:"S", isLegend:true};
-    return player3dHTML(pl, "front", {num:true, grade:"S", role:"bat"});
+    return player3dHTML(pl, "front", {num:true, badge:false, role:"bat"});
   }
   function playerPortraitHTML(pl){
     /* 대표 선수·선수단은 이름만: 등번호·등급 글자는 빼고,
@@ -17712,8 +17799,8 @@
       "<div class='enh-combine-row'>" +
       "<button type='button' class='enhance-banner' data-popup='enhance' " +
       "aria-label='강화 열기'><span class='eb-icon'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 14V4'/><path d='m6.5 9.5 5.5-5.5 5.5 5.5'/><path d='M5 20h14'/></svg></span>" +
-      "<span class='eb-text'><b class='display'>강화</b><small>카드 " +
-      ownedKeys.length + "장 · 최대 +5%</small></span></button>" +
+      "<span class='eb-text'><b class='display'>강화</b><small>" +
+      ownedKeys.length + "장</small></span></button>" +
       "<button type='button' class='enhance-banner' data-popup='combine' " +
       "aria-label='합성 열기'><span class='eb-icon'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='8' cy='8' r='4.5'/><circle cx='16' cy='16' r='4.5'/><path d='M11.5 11.5 12.5 12.5'/></svg></span>" +
       "<span class='eb-text'><b class='display'>합성</b><small>" +
