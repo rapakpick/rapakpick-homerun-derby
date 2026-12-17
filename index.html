@@ -6815,7 +6815,8 @@
     .lg-schedule li{padding:9px 1px;}
     .lg-schedule b{font-size:12.5px;}}
 
-  /* 닉네임 바꾸기: 내 정보 맨 위 한 줄 (바꾸면 랭킹 이름도 바뀐다) */
+  /* 닉네임 바꾸기: 내 정보 맨 위 한 줄 (바꾸면 랭킹 이름도 바뀐다).
+     평소에는 잠겨 있고 연필 버튼을 눌러야 입력칸이 활성화된다. */
   #nickname-panel{display:none;}
   body[data-tab="my"] #screen-hero>#nickname-panel{display:block !important;order:0;}
   .nick-row{display:flex;align-items:center;gap:8px;}
@@ -6825,16 +6826,53 @@
     font-size:16px;font-weight:800;padding:10px 13px;
     user-select:text;-webkit-user-select:text;}
   #my-nick::placeholder{color:#9db9e8;font-weight:700;}
+  #my-nick[readonly]{border-color:rgba(255,255,255,.16);
+    background:rgba(2,11,36,.38);color:#c9d9f5;cursor:default;}
+  #nickname-panel.editing #my-nick{border-color:var(--gold);
+    box-shadow:0 0 0 2px rgba(255,199,44,.35);}
+  #btn-nick-edit{flex:none;width:52px;min-height:52px;border-radius:13px;
+    border:1.5px solid rgba(255,217,94,.55);cursor:pointer;
+    background:rgba(255,199,44,.14);color:#ffe9a3;
+    display:flex;align-items:center;justify-content:center;padding:0;}
+  #btn-nick-edit svg{width:22px;height:22px;display:block;}
+  #btn-nick-edit:active{transform:translateY(2px);}
+  #btn-nick-edit:focus-visible,#btn-nick-change:focus-visible,
+  #btn-nick-cancel:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+  #nickname-panel.editing #btn-nick-edit{display:none;}
+  #btn-nick-change,#btn-nick-cancel{display:none;}
+  #nickname-panel.editing #btn-nick-change,
+  #nickname-panel.editing #btn-nick-cancel{display:block;}
   #btn-nick-change{flex:none;min-height:52px;border-radius:13px;border:0;
-    padding:10px 18px;font-size:1rem;font-weight:900;color:#231a00;cursor:pointer;
+    padding:10px 16px;font-size:1rem;font-weight:900;color:#231a00;cursor:pointer;
     background:linear-gradient(180deg,#ffd95e,var(--gold) 55%,var(--gold-deep));
     box-shadow:0 4px 0 rgba(0,0,0,.45);}
   #btn-nick-change:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.45);}
   #btn-nick-change:disabled{opacity:.55;cursor:default;}
+  #btn-nick-cancel{flex:none;min-height:52px;border-radius:13px;cursor:pointer;
+    border:1.5px solid rgba(255,255,255,.35);background:transparent;
+    padding:10px 12px;font-size:.95rem;font-weight:900;color:#dbe9ff;}
+  #btn-nick-cancel:active{transform:translateY(2px);}
+  #btn-nick-cancel:disabled{opacity:.55;cursor:default;}
+  @media (max-width:380px){
+    .nick-row{gap:6px;}
+    .nick-row label{font-size:14px;}
+    #btn-nick-edit{width:48px;}
+    #btn-nick-change{padding:10px 12px;}
+    #btn-nick-cancel{padding:10px 9px;}}
   #nick-msg{margin:8px 0 0;font-size:14px;font-weight:800;color:#7df0b2;
     line-height:1.45;word-break:keep-all;}
   #nick-msg:empty{display:none;}
   #nick-msg.warn{color:#ffb3bc;}
+
+  /* ===== 랭킹 점검 수정 (2026-12-17) =====
+     랭킹 탭에서는 오늘 플레이 인원을 다시 보여준다(홈과 중복이어도
+     랭킹 화면에서 인원·전체 랭킹이 함께 보여야 한다). 결과 화면의
+     오늘 인원은 계속 숨긴다. 내 기록 행은 초록 테두리로 찾게 한다. */
+  #rank-panel-hero .server-today{display:block !important;}
+  .server-top-list li.is-me{border-color:rgba(55,224,139,.85) !important;
+    background:linear-gradient(90deg,rgba(6,60,34,.75),rgba(4,18,46,.85)) !important;
+    box-shadow:inset 0 0 0 1px rgba(55,224,139,.45);}
+  .server-top-list li.is-me .s-name{color:#7df0b2 !important;}
 </style>
 </head>
 <body>
@@ -7063,8 +7101,15 @@
       <div class="nick-row">
         <label for="my-nick">닉네임</label>
         <input id="my-nick" type="text" maxlength="12" autocomplete="off"
-          placeholder="새 닉네임" aria-label="새 닉네임 입력" />
+          placeholder="닉네임" aria-label="현재 닉네임" readonly />
+        <button id="btn-nick-edit" type="button" aria-label="닉네임 바꾸기"
+          aria-controls="my-nick" aria-expanded="false" title="닉네임 바꾸기">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+            stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg>
+        </button>
         <button id="btn-nick-change" type="button">바꾸기</button>
+        <button id="btn-nick-cancel" type="button">취소</button>
       </div>
       <p id="nick-msg" aria-live="polite"></p>
     </div>
@@ -7536,14 +7581,6 @@
       </div>
       <div class="season-grid" id="season-result"></div>
       <p class="season-save-note">자세한 팀·상대팀·타자·투수 기록은 내 정보 탭에서 볼 수 있어요.</p>
-    </div>
-    <div class="panel result-extra rank-panel" style="width:100%" aria-label="랭킹 TOP 10">
-      <h3> <span class="gold">랭킹 TOP 10</span></h3>
-      <div id="rank-result"></div>
-      <p class="note-session">랭킹은 이번 접속 동안만 유지되고, 시즌 기록은 이 기기에 저장돼 다음 접속에도 이어집니다.</p>
-      <div class="panel-btns">
-        <button class="btn-small danger" data-rank-delete type="button">랭킹 기록 삭제</button>
-      </div>
     </div>
     <div class="panel result-extra server-rank-box" style="width:100%" aria-label="서버 랭킹">
       <h3> <span class="gold">서버 랭킹</span></h3>
@@ -13138,24 +13175,25 @@
       : "이 브라우저에서는 기기 저장이 막혀 있어 시즌 기록이 이번 접속 동안만 유지됩니다.";
   }
   function esc(text){
-    return text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
-               .replace(/"/g,"&quot;");
+    return String(text == null ? "" : text)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
   function rankTableHTML(list, countLabel, countOf){
     var html = "<table class='rank-table'><tr><th>순위</th>" +
       "<th>" + countLabel + "</th><th>모드·난이도</th><th>총점</th><th>날짜</th></tr>";
-    list.slice(0,10).forEach(function(r, i){
-      var cls = (i === 0 ? "top1 " : "") +
+    var shown = list.slice(0,10), rankNo = 0, prevScore = null;
+    shown.forEach(function(r, i){
+      /* 동점은 같은 순위(1·2·2·4)로 센다. 서버 내 순위 계산과 맞춘다. */
+      if(prevScore === null || r.score !== prevScore){ rankNo = i + 1; prevScore = r.score; }
+      var cls = (rankNo === 1 ? "top1 " : "") +
         (lastRecord && r.id === lastRecord.id ? "me" : "");
-      html += "<tr class='" + cls + "'><td>" + (i === 0 ? "★ 1" : (i+1)) + "</td>" +
+      html += "<tr class='" + cls + "'><td>" + (rankNo === 1 ? "★ 1" : rankNo) + "</td>" +
         "<td>" + countOf(r) + "개</td>" +
-        "<td>모드 " + (typeof r.mode === "number" ? r.mode + "이닝" : (r.mode || "3이닝")) +
-        "<small class='rank-item'>난이도 " + (r.diff || "프로(중상)") + "</small>" +
-        "<small class='rank-item" + ((r.items && r.items.length) || (r.dropped && r.dropped.length) ? " on" : "") + "'>" +
-        (r.items && r.items.length ? " 아이템: " + esc(r.items.join("·")) : "아이템 없음 · 실력 기록") +
-        (r.dropped && r.dropped.length ? " · 획득: " + esc(r.dropped.join("·")) : "") +
-        "</small></td>" +
-        "<td><b>" + r.score.toLocaleString() + "</b></td><td>" + r.date + "</td></tr>";
+        "<td>" + esc(typeof r.mode === "number" ? r.mode + "이닝" : (r.mode || "3이닝")) +
+        "<small class='rank-item'>" + esc(r.diff || "프로(중상)") + "</small></td>" +
+        "<td><b>" + Number(r.score || 0).toLocaleString() + "</b></td>" +
+        "<td>" + esc(r.date || "") + "</td></tr>";
     });
     return html + "</table>";
   }
@@ -13183,10 +13221,23 @@
       return "<p class='rank-empty'>아직 기록이 없어요. 첫 경기를 마치고 1위에 올라보세요!</p>";
     return html;
   }
+  /* 모드별 TOP 10을 각각 지킨다. 전체 10개로 자르면 점수가 큰
+     9이닝 기록이 3이닝·더비 기록을 밀어내 모드별 랭킹이 비었다. */
+  function trimRankings(){
+    rankings.sort(function(a,b){ return b.score - a.score; });
+    var kept = {}, out = [];
+    rankings.forEach(function(r){
+      var key = String(r.mode);
+      kept[key] = (kept[key] || 0) + 1;
+      if(kept[key] <= 10) out.push(r);
+    });
+    rankings = out;
+  }
   function renderRankings(){
     var rankHero = $("rank-hero");
     if(rankHero) rankHero.innerHTML = rankingHTML();
-    $("rank-result").innerHTML = rankingHTML();
+    var rankResult = $("rank-result");
+    if(rankResult) rankResult.innerHTML = rankingHTML();
     syncServerPanel(); /* 결과 기록이 생기면 서버 등록 버튼 상태 갱신 */
   }
   /* 점수 산정·표시 단일 기준: 모든 화면(수비 카드·종료 기록·공유·
@@ -13260,8 +13311,7 @@
         diff: DIFF[difficulty].label,
         date: (now.getMonth()+1) + "/" + now.getDate() };
       rankings.push(lastRecord);
-      rankings.sort(function(a,b){ return b.score - a.score; });
-      rankings = rankings.slice(0, 10);
+      trimRankings();
       grantGameRewards({win:win, draw:draw, hr:statHR, hits:statHits,
         home:homeScore, away:awayScore, maxCombo:maxCombo});
       applyStageResult(win);
@@ -13379,8 +13429,7 @@
         diff: DIFF[difficulty].label,
         date: (now.getMonth()+1) + "/" + now.getDate() };
       rankings.push(lastRecord);
-      rankings.sort(function(a,b){ return b.score - a.score; });
-      rankings = rankings.slice(0, 10);
+      trimRankings();
       grantGameRewards({win:statHR >= 5, hr:statHR, hits:statHits, maxCombo:maxCombo});
     }
     var screen = $("screen-result");
@@ -15091,6 +15140,11 @@
         win: false, draw: false, mode: mode, opp: opp().name,
         skillScore: score, diff: DIFF[difficulty].label,
         date: (now.getMonth()+1) + "/" + now.getDate() };
+    }
+    /* 중간 종료 기록도 이번 접속 랭킹에 남긴다(서버 등록과 동일 기준) */
+    if(!rankings.some(function(r){ return r.id === lastRecord.id; })){
+      rankings.push(lastRecord);
+      trimRankings();
     }
     if(typeof autoRegisterRanking === "function") autoRegisterRanking();
   }
@@ -18558,28 +18612,40 @@
     }
   }
   function renderMyRank(){
-    var localRank = null;
+    var localRank = null, localLabel = "";
     if(lastRecord){
-      var idx = rankings.indexOf(lastRecord);
-      
-      if(idx >= 0) localRank = idx + 1;
+      /* 이번 접속 순위는 같은 모드 안에서 센다(표가 모드별로 나뉜다) */
+      var sameMode = rankings.filter(function(r){
+        return String(r.mode) === String(lastRecord.mode);
+      }).sort(function(a,b){ return b.score - a.score; });
+      var idx = sameMode.indexOf(lastRecord);
+      if(idx >= 0){
+        localRank = sameMode.filter(function(r){
+          return r.score > lastRecord.score; }).length + 1;
+        localLabel = (lastRecord.mode === "더비" ? "홈런 더비"
+          : lastRecord.mode + "이닝") + " ";
+      }
     }
+    var best = Math.max(myBestScore(),
+      lastRecord ? Math.round(Number(lastRecord.score) || 0) : 0);
     var text;
     if(serverMyRank) text = "내 순위 · 전체 <b>" + serverMyRank + "위</b>" +
-      (localRank ? " · 이번 접속 " + localRank + "위" : "");
+      (best ? " · 최고 " + best.toLocaleString() + "점" : "") +
+      (localRank ? " · 이번 접속 " + localLabel + localRank + "위" : "");
     else if(!serverProvider()) text = "내 순위 · 서버 연결 준비 중" +
-      (localRank ? " · 이번 접속 <b>" + localRank + "위</b>" : "");
+      (localRank ? " · 이번 접속 " + localLabel + "<b>" + localRank + "위</b>" : "");
     else text = "내 순위 · 경기 기록을 등록하면 전체 순위가 표시돼요" +
-      (localRank ? " · 이번 접속 <b>" + localRank + "위</b>" : "");
+      (localRank ? " · 이번 접속 " + localLabel + "<b>" + localRank + "위</b>" : "");
     var resultRank = $("server-my-rank");
     if(resultRank) resultRank.innerHTML = text;
     var heroRank = $("server-my-rank-hero");
     if(heroRank) heroRank.innerHTML = serverMyRank
-      ? "내 순위 · 전체 <b>" + serverMyRank + "위</b>" : "";
+      ? "내 순위 · 전체 <b>" + serverMyRank + "위</b>" +
+        (best ? " · 최고 " + best.toLocaleString() + "점" : "") : "";
     var lobbyRank = $("lobby-my-rank");
     if(lobbyRank) lobbyRank.innerHTML = serverMyRank
       ? "내 순위 전체 <b>" + serverMyRank + "위</b>"
-      : localRank ? "내 순위 이번 접속 <b>" + localRank + "위</b>"
+      : localRank ? "내 순위 이번 접속 " + localLabel + "<b>" + localRank + "위</b>"
       : "내 순위 · 등록 전";
   }
   function currentNickname(){
@@ -18639,6 +18705,7 @@
      일시적인 연결 실패에도 랭킹이 빈 화면으로 사라지지 않는다. */
   var RANK_CACHE_KEY = "rapakpick-rank-cache-v1";
   var serverTopCacheRows = null, serverTopLoading = false;
+  var serverTopReloadPending = false;
   var serverTopLoadedAt = 0, serverTopSignature = "", serverTopPrevKeys = null;
   function markServerLive(){
     var d = new Date(), pad = function(n){ return (n < 10 ? "0" : "") + n; };
@@ -18684,6 +18751,36 @@
     }
     return cur;
   }
+  /* 내 최고 기록: 등록이 확인된 점수를 기기에 남겨, 다시 접속해도
+     내 순위가 보이고 낮은 점수를 낸 뒤에도 순위가 떨어지지 않는다.
+     예전에는 이번 접속 마지막 기록으로만 순위를 세서, 재접속하면
+     내 순위가 사라지고 나쁜 경기 뒤에는 순위가 내려갔다. */
+  var MY_BEST_KEY = "rapakpick-my-best-v1";
+  function loadMyBest(){
+    try{
+      var b = JSON.parse(window.localStorage.getItem(MY_BEST_KEY) || "null");
+      if(b && isFinite(Number(b.score)) && Number(b.score) > 0) return b;
+    }catch(e){}
+    return null;
+  }
+  function myBestScore(){
+    var b = loadMyBest();
+    if(!b) return 0;
+    /* 다른 계정으로 로그인했으면 이전 계정 최고 기록을 쓰지 않는다 */
+    if(b.user_id && serverUserId && b.user_id !== serverUserId) return 0;
+    return Math.max(0, Math.round(Number(b.score) || 0));
+  }
+  function saveMyBest(score, nickname){
+    score = Math.max(0, Math.round(Number(score) || 0));
+    if(!score) return;
+    var b = loadMyBest();
+    if(b && b.user_id && serverUserId && b.user_id !== serverUserId) b = null;
+    if(b && Number(b.score) > score) return;
+    try{ window.localStorage.setItem(MY_BEST_KEY, JSON.stringify({
+      score:score, nickname:nickname || profile.nickname || "",
+      user_id:serverUserId || (b && b.user_id) || "", at:Date.now()}));
+    }catch(e){}
+  }
   function renderServerTop(rows, note){
     if(Array.isArray(rows))
       rows = rows.map(function(r){
@@ -18691,7 +18788,10 @@
           score:r.score, mode:r.mode};
       });
     /* 내용이 그대로면 화면을 다시 그리지 않는다(깜빡임·스크롤 튐 방지) */
-    var signature = JSON.stringify([rows || null, note || ""]);
+    var myNick = displayNickname(profile.nickname || "");
+    var myScore = Math.max(myBestScore(),
+      lastRecord ? Math.round(Number(lastRecord.score) || 0) : 0);
+    var signature = JSON.stringify([rows || null, note || "", myNick, myScore]);
     if(signature === serverTopSignature) return;
     serverTopSignature = signature;
     if(Array.isArray(rows) && rows.length){
@@ -18708,14 +18808,23 @@
       var rowKeys = rows.map(function(r){
         return [r.nickname || "", r.score || 0, r.mode || ""].join("|");
       });
+      var rankNo = 0, prevScore = null;
       html = "<ol class='server-top-list'>" + rows.map(function(r, i){
+        var score = Math.max(0, Math.round(Number(r.score) || 0));
+        /* 동점은 같은 순위(1·2·2·4). 내 순위 계산(score 초과 개수)과 맞춘다. */
+        if(prevScore === null || score !== prevScore){
+          rankNo = i + 1; prevScore = score;
+        }
         var isNew = serverTopPrevKeys && serverTopPrevKeys.length &&
           serverTopPrevKeys.indexOf(rowKeys[i]) < 0;
-        return "<li class='top" + (i + 1) + (isNew ? " is-new" : "") +
-          "'><span class='s-rank'>" + (i + 1) + "위</span>" +
+        var isMe = !!myNick && (r.nickname || "") === myNick &&
+          (!myScore || score === myScore);
+        return "<li class='top" + rankNo + (isNew ? " is-new" : "") +
+          (isMe ? " is-me" : "") +
+          "'><span class='s-rank'>" + rankNo + "위</span>" +
           "<span class='s-name'>" + esc(r.nickname || "익명") + "</span>" +
           "<span class='s-mode'>" + esc(r.mode || "") + "</span>" +
-          "<span class='s-score'>" + Number(r.score || 0).toLocaleString() + "점</span></li>";
+          "<span class='s-score'>" + score.toLocaleString() + "점</span></li>";
       }).join("") + "</ol>";
       if(rows.length < 10)
         html += "<p class='rank-cache-note'>경기를 끝내면 자동으로 등록돼요</p>";
@@ -18855,6 +18964,13 @@
     }
     applyNickname(nick);
     if(oldNick) saveNickAlias(oldNick, nick);
+    try{
+      var bestRow = loadMyBest();
+      if(bestRow && bestRow.nickname === oldNick){
+        bestRow.nickname = nick;
+        window.localStorage.setItem(MY_BEST_KEY, JSON.stringify(bestRow));
+      }
+    }catch(e){}
     saveAuthSession();
     /* 아직 못 보낸 랭킹 기록도 새 이름으로 나가게 한다 */
     try{
@@ -18872,7 +18988,7 @@
     var jobs = [saveNicknameToServer(nick),
       renameServerRankings(oldNick, nick)];
     return Promise.all(jobs).then(function(results){
-      serverLoadTop(true);
+      serverLoadTop(true); serverLoadMyRank();
       flushRankQueue();
       return {nickname:nick, rankingUpdated:results[1] || 0};
     }, function(){ return {nickname:nick, rankingUpdated:0}; });
@@ -18892,9 +19008,13 @@
     }catch(e){}
   }
   function setAuthSession(data, provider, nickname){
+    var prevUserId = serverUserId;
     serverAccessToken = data.access_token;
     serverRefreshToken = data.refresh_token || serverRefreshToken;
     serverUserId = data.user && data.user.id ? data.user.id : serverUserId;
+    if(prevUserId && serverUserId && prevUserId !== serverUserId){
+      serverMyRank = null; renderMyRank();
+    }
     serverLoginProvider = provider || serverLoginProvider || "guest";
     serverGuestState = serverLoginProvider === "google" ? "google" : "guest";
     var expiresIn = Number(data.expires_in);
@@ -18908,6 +19028,7 @@
     if(state === "login" && typeof enterLobby === "function") enterLobby();
   }
   function clearAuthSession(){
+    serverMyRank = null;
     localGuest = false;
     serverAccessToken = null;
     serverRefreshToken = null;
@@ -18916,7 +19037,7 @@
     serverAuthExpiresAt = 0;
     serverGuestState = "idle";
     saveAuthSession();
-    renderServerAuth();
+    renderServerAuth(); renderMyRank();
     if((state === "lobby" || state === "hero") &&
        typeof goLoginScreen === "function") goLoginScreen();
   }
@@ -19231,14 +19352,19 @@
     attempt = attempt || 0;
     if(serverProvider() === "supabase"){
       /* 이미 불러오는 중이거나 방금 성공했으면 중복 요청을 보내지 않는다 */
-      if(serverTopLoading) return Promise.resolve();
+      if(serverTopLoading){
+        /* 등록 직후처럼 꼭 새로 불러와야 하는 요청은 버리지 않고
+           지금 요청이 끝난 뒤 한 번 더 불러온다(옛 목록이 남는 문제) */
+        if(force && !quiet) serverTopReloadPending = true;
+        return Promise.resolve();
+      }
       if(!force && !attempt && serverTopLoadedAt &&
          Date.now() - serverTopLoadedAt < 10000) return Promise.resolve();
       serverTopLoading = true;
       /* 캐시가 있으면 먼저 보여줘서 빈 화면이 되지 않게 한다 */
       if(serverTopCacheRows && !serverTopLoadedAt)
         renderServerTop(serverTopCacheRows);
-      return serverFetch(supabaseBase() +
+      var loadReq = serverFetch(supabaseBase() +
         "/rankings?select=nickname,score,mode,difficulty" +
         "&order=score.desc&limit=10", { headers: supabasePublicHeaders() })
         .then(function(res){ return res.json(); })
@@ -19279,6 +19405,12 @@
               "<button class='rank-retry-btn' type='button' data-rank-retry='1'>다시 불러오기</button></p>";
           });
         });
+      return loadReq.then(function(){
+        if(serverTopReloadPending){
+          serverTopReloadPending = false;
+          return serverLoadTop(true);
+        }
+      });
     }
     return serverFetch(firebaseBase() + ":runQuery" + firebaseKey(), {
       method: "POST", headers: { "Content-Type": "application/json" },
@@ -19367,7 +19499,20 @@
     saveRankQueue(loadRankQueue().filter(function(x){
       return x.id !== id; }));
   }
-  function postRankPayload(payload, attempt){
+  /* 같은 기록을 등록 요청과 대기열 재전송이 동시에 보내면 랭킹에
+     두 줄이 생겼다. 기록 id별로 진행 중인 요청을 하나만 둔다. */
+  var rankPostInFlight = {};
+  function postRankPayload(id, payload){
+    if(id && rankPostInFlight[id]) return rankPostInFlight[id];
+    var req = postRankPayloadTry(payload, 0);
+    if(id){
+      rankPostInFlight[id] = req;
+      req.then(function(){ delete rankPostInFlight[id]; },
+               function(){ delete rankPostInFlight[id]; });
+    }
+    return req;
+  }
+  function postRankPayloadTry(payload, attempt){
     /* 로그인한 계정으로 등록하면 행에 user_id를 남겨, 나중에
        닉네임을 바꿀 때 내 행만 찾아 이름을 바꿀 수 있다.
        표에 user_id 열이 아직 없으면 서버가 거절하므로, 그때는
@@ -19387,13 +19532,13 @@
       if(ownRow && err && /^server 4/.test(String(err.message || ""))){
         var plain = {nickname:payload.nickname, score:payload.score,
           mode:payload.mode, difficulty:payload.difficulty};
-        return postRankPayload(plain, attempt);
+        return postRankPayloadTry(plain, attempt);
       }
       /* 순간 끊김은 간격을 늘려가며 최대 5번까지 자동 재시도 */
       if(attempt >= 4) throw err;
       return new Promise(function(resolve){
         setTimeout(resolve, [1000, 2500, 5000, 10000][attempt]);
-      }).then(function(){ return postRankPayload(payload, attempt + 1); });
+      }).then(function(){ return postRankPayloadTry(payload, attempt + 1); });
     });
   }
   var rankQueueFlushing = false;
@@ -19406,8 +19551,9 @@
     var chain = Promise.resolve(), sent = 0;
     q.forEach(function(item){
       chain = chain.then(function(){
-        return postRankPayload(item, 0).then(function(){
+        return postRankPayload(item.id, item).then(function(){
           dequeueRankPayload(item.id); sent++;
+          saveMyBest(item.score, item.nickname);
           if(lastRecord && item.id === lastRecord.id)
             serverRegisteredId = item.id;
         }, function(){});
@@ -19434,6 +19580,7 @@
       mode: serverModeCode(),
       difficulty: lastRecord.diff === "루키" ? "rookie"
         : lastRecord.diff === "레전드" ? "legend"
+        : lastRecord.diff && lastRecord.diff.indexOf("프로") === 0 ? "pro"
         : ["rookie","pro","legend"].indexOf(userDifficulty) >= 0
           ? userDifficulty : "pro",
       team: my().name,
@@ -19451,7 +19598,7 @@
     var req;
     if(serverProvider() === "supabase"){
       /* 등록은 공개 정책(anon)이라 만료된 로그인 토큰을 싣지 않는다 */
-      req = postRankPayload(payload, 0);
+      req = postRankPayload(regRecordId, payload);
     } else {
       req = serverFetch(firebaseBase() + "/rankings" + firebaseKey(), {
         method: "POST", headers: { "Content-Type": "application/json" },
@@ -19469,6 +19616,7 @@
     req.then(function(){
       serverRegistering = false;
       dequeueRankPayload(regRecordId);
+      saveMyBest(payload.score, nick);
       serverRegisteredId = regRecordId;
       if(serverAutoPendingId === regRecordId) serverAutoPendingId = null;
       setServerStatus(nick + " 님 기록이 전체 랭킹에 등록됐어요.");
@@ -19553,27 +19701,63 @@
         }
       }).catch(function(){});
   }
+  var serverMyRankSeq = 0, serverRankPopId = null;
   function serverLoadMyRank(){
-    if(serverProvider() !== "supabase" || !lastRecord) return Promise.resolve();
-    return serverFetch(supabaseBase() + "/rankings?select=id&score=gt." +
-      Math.max(0, Math.round(Number(lastRecord.score) || 0)) + "&limit=1",
-      { headers: supabasePublicHeaders({ "Prefer": "count=exact" }) })
-      .then(function(res){
-        var range = res.headers.get("content-range") || "";
-        var total = Number(range.split("/")[1]);
-        if(isFinite(total)){
+    if(serverProvider() !== "supabase") return Promise.resolve();
+    var seq = ++serverMyRankSeq;
+    var freshId = lastRecord && serverRegisteredId === lastRecord.id
+      ? lastRecord.id : null;
+    function rankForScore(score){
+      return serverFetch(supabaseBase() + "/rankings?select=id&score=gt." +
+        score + "&limit=1",
+        { headers: supabasePublicHeaders({ "Prefer": "count=exact" }) })
+        .then(function(res){
+          var range = res.headers.get("content-range") || "";
+          var total = Number(range.split("/")[1]);
+          if(!isFinite(total) || seq !== serverMyRankSeq) return;
           var prevRank = serverMyRank;
           serverMyRank = total + 1; renderMyRank();
-          /* 서버 순위 갱신이 리그 화면 버튼을 다시 그려 포커스·탭을
-             끊지 않게 로비 표시만 맞춘다 */
           if(typeof syncLobbyUI === "function") syncLobbyUI();
-          if(prevRank && serverMyRank < prevRank)
-            showRewardPop("", "랭킹 상승!",
-              "전체 " + prevRank + "위 → " + serverMyRank + "위\n자동 저장된 기록이 순위를 올렸어요!");
-          else if(!prevRank && serverMyRank <= 10)
-            showRewardPop("", "전체 TOP 10 진입!",
-              "전체 " + serverMyRank + "위 · 랭킹이 자동 저장됐어요!");
+          /* 축하 팝업은 방금 등록된 이번 경기 기록일 때만 한 번 띄운다.
+             재접속·주기 갱신에서 같은 팝업이 반복되지 않게 한다. */
+          if(freshId && state === "result" && serverRankPopId !== freshId){
+            serverRankPopId = freshId;
+            if(prevRank && serverMyRank < prevRank)
+              showRewardPop("", "랭킹 상승!",
+                "전체 " + prevRank + "위 → " + serverMyRank +
+                "위\n자동 저장된 기록이 순위를 올렸어요!");
+            else if(!prevRank && serverMyRank <= 10)
+              showRewardPop("", "전체 TOP 10 진입!",
+                "전체 " + serverMyRank + "위 · 랭킹이 자동 저장됐어요!");
+          }
+        });
+    }
+    /* 내 순위는 마지막 기록이 아니라 내 최고 기록 기준이다 */
+    var score = Math.max(myBestScore(),
+      lastRecord ? Math.round(Number(lastRecord.score) || 0) : 0);
+    if(score > 0) return rankForScore(score).catch(function(){});
+    if(!serverUserId){
+      if(serverMyRank){ serverMyRank = null; renderMyRank(); }
+      return Promise.resolve();
+    }
+    /* 기기에 최고 기록이 없으면 내 계정 기록 중 최고점을 서버에서 찾는다.
+       user_id 열이 없거나 내 행이 없으면 조용히 비워 둔다(남의 같은
+       닉네임 기록을 내 순위로 잘못 보여주지 않는다). */
+    return serverFetch(supabaseBase() +
+      "/rankings?select=score&user_id=eq." +
+      encodeURIComponent(serverUserId) + "&order=score.desc&limit=1",
+      { headers: supabaseHeaders() })
+      .then(function(res){ return res.json(); })
+      .then(function(rows){
+        if(seq !== serverMyRankSeq) return;
+        var best = Array.isArray(rows) && rows.length
+          ? Math.max(0, Math.round(Number(rows[0].score) || 0)) : 0;
+        if(!best){
+          if(serverMyRank){ serverMyRank = null; renderMyRank(); }
+          return;
         }
+        saveMyBest(best, profile.nickname);
+        return rankForScore(best);
       }).catch(function(){});
   }
   /* ---------- 실시간 랭킹 자동 갱신 ----------
@@ -19672,15 +19856,52 @@
     if(e.persisted) renderServerAuth();
   });
   $("btn-lobby-logout").addEventListener("click", lobbyLogout);
-  /* 내 정보 닉네임 바꾸기: 바꾸면 랭킹 이름도 새 이름으로 바뀐다 */
+  /* 내 정보 닉네임 바꾸기: 평소에는 잠겨 있고 연필 버튼을 눌러야
+     입력칸이 활성화된다. 바꾸면 랭킹 이름도 새 이름으로 바뀐다. */
+  var nicknameEditing = false;
   function setNickMsg(text, warn){
     var el = $("nick-msg"); if(!el) return;
     el.textContent = text || "";
     el.classList.toggle("warn", !!warn);
   }
-  function submitNicknameChange(){
+  function lockNicknameEdit(){
+    nicknameEditing = false;
+    var panel = $("nickname-panel"), input = $("my-nick"),
+      editBtn = $("btn-nick-edit");
+    if(panel) panel.classList.remove("editing");
+    if(input){
+      input.readOnly = true;
+      input.placeholder = "닉네임";
+      input.setAttribute("aria-label", "현재 닉네임");
+      if(document.activeElement === input) input.blur();
+    }
+    if(editBtn) editBtn.setAttribute("aria-expanded", "false");
+  }
+  function unlockNicknameEdit(){
     if(nicknameChanging) return;
-    var input = $("my-nick"), btn = $("btn-nick-change");
+    nicknameEditing = true;
+    var panel = $("nickname-panel"), input = $("my-nick"),
+      editBtn = $("btn-nick-edit");
+    if(panel) panel.classList.add("editing");
+    if(editBtn) editBtn.setAttribute("aria-expanded", "true");
+    input.readOnly = false;
+    input.placeholder = "새 닉네임";
+    input.setAttribute("aria-label", "새 닉네임 입력");
+    setNickMsg("");
+    input.focus();
+    try{ input.select(); }catch(e){}
+  }
+  function cancelNicknameEdit(){
+    if(nicknameChanging) return;
+    $("my-nick").value = profile.nickname || "";
+    lockNicknameEdit();
+    setNickMsg("");
+    $("btn-nick-edit").focus();
+  }
+  function submitNicknameChange(){
+    if(nicknameChanging || !nicknameEditing) return;
+    var input = $("my-nick"), btn = $("btn-nick-change"),
+      cancelBtn = $("btn-nick-cancel");
     var nick = cleanNickname(input.value);
     if(!nick){
       setNickMsg("닉네임을 입력해 주세요.", true);
@@ -19689,19 +19910,24 @@
     }
     if(nick === cleanNickname(profile.nickname)){
       input.value = nick;
+      lockNicknameEdit();
       setNickMsg("지금 닉네임과 같아요.");
       return;
     }
     nicknameChanging = true;
     btn.disabled = true;
+    if(cancelBtn) cancelBtn.disabled = true;
+    input.readOnly = true;
     btn.textContent = "바꾸는 중…";
     setNickMsg("");
     renameNickname(nick).then(function(done){
       nicknameChanging = false;
       btn.disabled = false;
+      if(cancelBtn) cancelBtn.disabled = false;
       btn.textContent = "바꾸기";
       var doneNick = done && done.nickname ? done.nickname : nick;
       input.value = doneNick;
+      lockNicknameEdit();
       /* 서버 랭킹 행까지 실제로 바뀐 경우에만 그렇게 알린다.
          아직 못 바꾼 경우에도 이 기기 랭킹 표시와 다음 기록은
          새 이름으로 나온다. */
@@ -19711,9 +19937,14 @@
           " 이름으로 나와요.");
     });
   }
+  $("btn-nick-edit").addEventListener("click", unlockNicknameEdit);
   $("btn-nick-change").addEventListener("click", submitNicknameChange);
+  $("btn-nick-cancel").addEventListener("click", cancelNicknameEdit);
   $("my-nick").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); submitNicknameChange(); }
+    else if(e.key === "Escape" && nicknameEditing){
+      e.preventDefault(); cancelNicknameEdit();
+    }
     e.stopPropagation(); /* 닉네임 입력 중 스페이스 등으로 경기가 시작되지 않게 */
   });
   $("lobby-nick").addEventListener("change", function(){
@@ -19922,8 +20153,10 @@
       $("season-panel-hero").open = false;
       $("settings-panel").open = false;
       var myNick = $("my-nick");
-      if(myNick && document.activeElement !== myNick)
-        myNick.value = profile.nickname || "";
+      /* 내 정보에 들어올 때는 닉네임을 다시 잠근 상태로 보여준다.
+         연필 버튼을 눌러야만 입력칸이 활성화된다. */
+      if(typeof lockNicknameEdit === "function") lockNicknameEdit();
+      if(myNick) myNick.value = profile.nickname || "";
       renderRewards(); renderSeason();
       if(typeof window.drawInviteQr === "function") window.drawInviteQr();
     }
