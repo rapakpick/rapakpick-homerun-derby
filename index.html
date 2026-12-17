@@ -6875,8 +6875,8 @@
   .server-top-list li.is-me .s-name{color:#7df0b2 !important;}
 
   /* ===== 랭킹 1·2·3위: 금·은·동 테두리로 확실히 구분 =====
-     1위는 굵은 금테+글로우에 작은 '전설' 배지, 2위는 은테+'은메달',
-     3위는 동테+'동메달'. 순위 숫자도 메달색 알약으로 바꾼다.
+     1위는 굵은 금테+글로우에 작은 '전설' 배지, 2위는 은테+'에이스',
+     3위는 동테+'스타'. 순위 숫자도 메달색 알약으로 바꾼다.
      내 기록(is-me) 초록 테두리보다 메달 테두리가 먼저 보이게 하고,
      내 기록인지는 이름 초록색으로 남긴다. */
   .server-top-list li.top1,.server-top-list li.top2,.server-top-list li.top3{
@@ -13298,9 +13298,9 @@
       if(prevScore === null || r.score !== prevScore){ rankNo = i + 1; prevScore = r.score; }
       var cls = (rankNo <= 3 ? "top" + rankNo + " " : "") +
         (lastRecord && r.id === lastRecord.id ? "me" : "");
-      /* 1·2·3위는 메달색 순위 알약 + 작은 글자(전설·은메달·동메달) */
+      /* 1·2·3위는 메달색 순위 알약 + 작은 글자(전설·에이스·스타) */
       var medalLabel = rankNo === 1 ? "★ 전설" :
-        rankNo === 2 ? "★ 은메달" : rankNo === 3 ? "★ 동메달" : "";
+        rankNo === 2 ? "★ 에이스" : rankNo === 3 ? "★ 스타" : "";
       var rankCell = rankNo <= 3 ?
         "<span class='rank-num'>" + rankNo + "위</span>" +
         "<small class='rank-medal'>" + medalLabel + "</small>" : rankNo;
@@ -18935,10 +18935,10 @@
           serverTopPrevKeys.indexOf(rowKeys[i]) < 0;
         var isMe = !!myNick && (r.nickname || "") === myNick &&
           (!myScore || score === myScore);
-        /* 1·2·3위는 이름 옆에 작은 메달 배지(전설·은메달·동메달) */
+        /* 1·2·3위는 이름 옆에 작은 배지(전설·에이스·스타) */
         var medal = rankNo === 1 ? "<span class='s-medal gold'>★ 전설</span>" :
-          rankNo === 2 ? "<span class='s-medal silver'>★ 은메달</span>" :
-          rankNo === 3 ? "<span class='s-medal bronze'>★ 동메달</span>" : "";
+          rankNo === 2 ? "<span class='s-medal silver'>★ 에이스</span>" :
+          rankNo === 3 ? "<span class='s-medal bronze'>★ 스타</span>" : "";
         return "<li class='top" + rankNo + (isNew ? " is-new" : "") +
           (isMe ? " is-me" : "") +
           "'><span class='s-rank'>" + rankNo + "위</span>" +
