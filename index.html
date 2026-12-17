@@ -5326,7 +5326,7 @@
   .lb-eyebrow{display:none !important;}
   #screen-login .lobby-login-msg:empty{display:none !important;}
   /* 로비 HUD: 이름·레벨·재화만 (리그 상태·경험치 바 제거, 겹침 방지) */
-  #screen-lobby #lobby-state,#screen-lobby .lb-exp{display:none !important;}
+  #screen-lobby #lobby-state{display:none !important;}
   #screen-lobby .lb-who #lobby-name{white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis;}
   #screen-lobby .lb-wallet{flex:none;}
@@ -5585,6 +5585,23 @@
   .combine-pick small{display:block;margin-top:2px;font-size:13px;
     color:#bcd7ff;font-weight:800;}
   .combine-pick:active{transform:translateY(1px);}
+  /* ===== 레벨 체계 (2026-12-17) =====
+     로비는 Lv 배지·칭호·얇은 경험치 바만, 자세한 혜택은 내 정보 한 곳에만. */
+  #screen-lobby .lb-exp{display:block;width:min(84px,100%);height:5px;margin-top:4px;}
+  #screen-lobby .lb-title{font-size:11px;font-weight:900;color:#ffd95e;
+    white-space:nowrap;text-shadow:0 2px 8px rgba(0,0,0,.85);}
+  .level-card{margin:0 0 4px;padding:11px 12px;border-radius:14px;
+    border:1px solid rgba(255,217,94,.45);
+    background:linear-gradient(180deg,rgba(10,42,96,.9),rgba(4,18,46,.95));}
+  .level-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .level-head b{font-size:20px;color:#ffd95e;line-height:1.2;}
+  .level-head span{font-size:13px;font-weight:900;color:#fff;}
+  .level-head small{margin-left:auto;font-size:12px;font-weight:800;color:#bcd7ff;
+    font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .level-card .pass-bar{margin-top:8px;}
+  .level-note{margin:8px 0 0;font-size:12.5px;line-height:1.55;color:#dbe9ff;
+    word-break:keep-all;}
+  .level-note b{color:#ffe9a3;}
 </style>
 </head>
 <body>
@@ -5814,6 +5831,7 @@
         <li><b>상대 공격</b> 자동으로 진행되고 결과만 보여줘요. 플레이는 타격만 해요.</li>
         <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
         <li><b>선수단·대표 선수</b> 어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼요. 타팀 선수·등급 효과·은퇴 전설은 뽑기로 얻어요. 등급은 실제 실력으로 정해지고, 로비·경기 준비·선수단에서 대표 선수를 골라 모든 타석을 그 선수로 경기해요.</li>
+        <li><b>레벨</b> 경기 완료 40·승리 30·홈런 10·수비 성공 40·출석 20·미션 15 경험치를 받아요. 경험치 곡선은 무료로 공개된 고전 RPG 산식(레벨이 오를수록 다음 레벨까지 더 많은 경험치가 필요한 방식)을 참고했어요. 레벨이 오르면 레벨업 보상(코인, 5레벨마다 뽑기 티켓·강화 재료)과 칭호(루키→유망주→주전 선수→올스타→에이스→MVP→레전드)를 받고, 승리 코인 보너스가 5레벨마다 +1%(최대 +10%) 붙어요. 자세한 진행도는 내 정보에서 볼 수 있어요.</li>
         <li><b>승률</b> 프로(중상)는 강화·뽑기 카드가 없으면 10판 중 1판 정도, 운이 좋아야 이겨요. 카드·강화·세트·전설을 갖추면 승률이 30~40%까지 올라가요.</li>
         <li><b>등급 기준</b> 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설 카드만이에요. 현역 선수는 A가 최고 등급이에요.</li>
         <li><b>경기 방식</b> 빠른 경기 3이닝·풀 경기 9이닝·홈런 더비는 아웃 10개까지 홈런 개수로 승부해요. 홈런이 아닌 타격 결과는 아웃 1개로 세고, 홈런 5개 이상이면 승리예요.</li>
@@ -13203,6 +13221,7 @@
         teamId:"", style:3, formation:"bal", table:{}, fixtures:[],
         claimed:{}, active:null, last:"", titles:0},
       pass:{points:0, claimed:{}},
+      level:{xp:0, claimed:{}, seeded:false},
       volume:100, onboarded:false, repKey:"", repMode:"rep",
       myTeamId:"", oppTeamId:"",
       lastReward:"", pendingCombine:null};
@@ -13329,6 +13348,14 @@
           if(data.pass.claimed[at]) base.pass.claimed[at] = true;
         });
     }
+    if(data.level && typeof data.level === "object"){
+      var lxp = Math.floor(Number(data.level.xp));
+      base.level.xp = isFinite(lxp) && lxp > 0 ? Math.min(999999, lxp) : 0;
+      base.level.seeded = !!data.level.seeded;
+      if(data.level.claimed && typeof data.level.claimed === "object")
+        for(var lvi = 2; lvi <= 50; lvi++)
+          if(data.level.claimed[lvi]) base.level.claimed[lvi] = true;
+    }
     base.lastReward = typeof data.lastReward === "string" ? data.lastReward.slice(0, 160) : "";
     if(data.pendingCombine && typeof data.pendingCombine === "object" &&
        Array.isArray(data.pendingCombine.candidates)){
@@ -13397,6 +13424,93 @@
     if(r.materials) parts.push("강화 재료 " + r.materials + "개");
     return parts.join(" · ");
   }
+  /* ---------- 레벨 체계 ----------
+     무료로 공개돼 널리 쓰이는 고전 RPG 경험치 곡선(다음 레벨까지
+     필요한 경험치가 단계마다 늘어나는 이차 산식)을 참고해 적용했다.
+     레벨 L 도달 누적 경험치 = 50*(L-1)^2 + 50*(L-1) (최대 Lv.50).
+     오르면 좋은 점: ① 레벨업 보상(코인, 5레벨마다 뽑기 티켓·강화 재료)
+     ② 칭호 ③ 승리 코인 보너스(5레벨마다 +1%, 최대 +10%). */
+  var LEVEL_MAX = 50;
+  var LEVEL_TITLES = [[50,"라팍픽 레전드"],[40,"명예의 전당"],[30,"레전드"],
+    [25,"MVP"],[20,"에이스"],[15,"올스타"],[10,"주전 선수"],[5,"유망주"],[1,"루키"]];
+  function xpForLevel(lv){
+    if(lv <= 1) return 0;
+    var n = Math.min(LEVEL_MAX, lv) - 1;
+    return 50 * n * n + 50 * n;
+  }
+  function levelTitle(lv){
+    for(var i = 0; i < LEVEL_TITLES.length; i++)
+      if(lv >= LEVEL_TITLES[i][0]) return LEVEL_TITLES[i][1];
+    return "루키";
+  }
+  function levelInfo(){
+    var xp = Math.max(0, Math.floor(Number(profile.level.xp)) || 0);
+    var lv = 1;
+    while(lv < LEVEL_MAX && xp >= xpForLevel(lv + 1)) lv++;
+    var cur = xpForLevel(lv), next = lv >= LEVEL_MAX ? cur : xpForLevel(lv + 1);
+    return {lv:lv, xp:xp, title:levelTitle(lv),
+      into:xp - cur, need:Math.max(0, next - cur), toNext:Math.max(0, next - xp),
+      pct:lv >= LEVEL_MAX ? 100 : Math.min(100, Math.round((xp - cur) / (next - cur) * 100)),
+      coinBonus:Math.min(10, Math.floor(lv / 5))};
+  }
+  function levelReward(lv){
+    return {coins:80 + lv * 10,
+      tickets:lv % 10 === 0 ? 2 : lv % 5 === 0 ? 1 : 0,
+      materials:lv % 5 === 0 ? 2 : lv % 2 === 0 ? 1 : 0};
+  }
+  /* 기존 기록 이어받기: 레벨이 없던 사용자는 시즌 경기·승리로
+     경험치를 환산해 주고, 지난 레벨 보상은 소급 지급하지 않는다. */
+  function seedLevelFromSeason(){
+    if(!profile.level) profile.level = {xp:0, claimed:{}, seeded:false};
+    if(profile.level.seeded) return;
+    var retro = (season.games || 0) * 40 + (season.w || 0) * 30;
+    if(retro > profile.level.xp) profile.level.xp = retro;
+    var lv = levelInfo().lv;
+    for(var i = 2; i <= lv; i++) profile.level.claimed[i] = true;
+    profile.level.seeded = true;
+    saveProfile();
+  }
+  function grantXP(amount){
+    var gain = Math.max(0, Math.floor(Number(amount)) || 0);
+    if(!gain) return 0;
+    if(!profile.level) profile.level = {xp:0, claimed:{}, seeded:true};
+    var before = levelInfo().lv;
+    profile.level.xp = Math.min(999999, profile.level.xp + gain);
+    var info = levelInfo(), rewards = [];
+    for(var lv = before + 1; lv <= info.lv; lv++){
+      if(profile.level.claimed[lv]) continue;
+      profile.level.claimed[lv] = true;
+      var r = levelReward(lv);
+      profile.coins += r.coins || 0;
+      profile.tickets += r.tickets || 0;
+      profile.materials += r.materials || 0;
+      rewards.push("Lv." + lv + " " + rewardText(r));
+    }
+    saveProfile();
+    if(rewards.length){
+      showRewardPop("★", "레벨 업! Lv." + info.lv + " " + info.title,
+        rewards.join("\n") + " 받았어요!" +
+        (info.coinBonus ? "\n승리 코인 보너스 +" + info.coinBonus + "%" : ""));
+      try{ playVoice("levelup", "레벨 업! " + info.title + "입니다!"); }catch(e){}
+    }
+    renderRewards(); renderGacha();
+    if(typeof syncLobbyUI === "function") syncLobbyUI();
+    return gain;
+  }
+  function levelHTML(){
+    var info = levelInfo();
+    var nextReward = info.lv >= LEVEL_MAX ? "최고 레벨이에요"
+      : "다음 Lv." + (info.lv + 1) + " 보상 " + rewardText(levelReward(info.lv + 1));
+    return "<div class='level-card'><div class='level-head'>" +
+      "<b>Lv." + info.lv + "</b><span>" + esc(info.title) + "</span>" +
+      "<small>" + (info.lv >= LEVEL_MAX ? "MAX"
+        : info.into + " / " + info.need + " XP") + "</small></div>" +
+      "<div class='pass-bar'><i style='width:" + info.pct + "%'></i></div>" +
+      "<p class='level-note'>" + nextReward +
+      " · <b>승리 코인 +" + info.coinBonus + "%</b>(5레벨마다 +1%, 최대 +10%)" +
+      "<br />경험치: 경기 완료 40 · 승리 30 · 홈런 10 · 수비 성공 40 · 출석 20 · 미션 15</p></div>";
+  }
+  seedLevelFromSeason();
   /* 리그 모드: 해외 모바일 야구 게임 리그(시즌 일정·순위·승급/강등·보상 상자)와
      다른 모바일 야구 게임 리그(등급 선택·하이라이트/풀 플레이·등급 보상) 모티브.
      10개 구단이 9라운드(상대 9팀과 한 번씩) 시즌을 치르고, 승 3점·무 1점,
@@ -13820,6 +13934,7 @@
     var day = profile.attendance.day >= 7 ? 1 : profile.attendance.day + 1;
     profile.attendance = {last:today, day:day};
     var text = grantReward(ATTEND_REWARDS[day - 1], "출석 " + day + "일차 보상");
+    grantXP(20);
     beep(880, .12, "triangle", .08);
     return text;
   }
@@ -13836,6 +13951,7 @@
     var r = {coins:(m.reward.coins || 0) + (all ? 0 : 0),
              tickets: all ? 1 : 0};
     var text = grantReward(r, "일일 미션 완료" + (all ? " · 전부 완료 보너스 포함" : ""));
+    grantXP(15);
     beep(880, .12, "triangle", .08);
     return text;
   }
@@ -13901,6 +14017,11 @@
       var mult = difficulty === "legend" ? 2 : difficulty === "pro" ? 1.5 : 1;
       coins += Math.round(120 * mult);
       label = "승리 보상 · " + diffShort(difficulty) + " 배율 " + mult + "배";
+      var lvBonus = levelInfo().coinBonus;
+      if(lvBonus > 0){
+        coins += Math.round(coins * lvBonus / 100);
+        label += " · 레벨 보너스 +" + lvBonus + "%";
+      }
       if(season.streak >= 2){
         var bonus = Math.min(150, 30 * (season.streak - 1));
         coins += Math.round(bonus * mult);
@@ -13949,12 +14070,19 @@
         auto.join(" ");
     }
     grantPassPoints(opts);
+    var xpGain = grantXP(40 + (opts.win ? 30 : opts.draw ? 15 : 0) +
+      Math.min(30, (opts.hr || 0) * 10));
+    var elXp = $("result-reward");
+    if(elXp && xpGain)
+      elXp.textContent = (elXp.textContent ? elXp.textContent + " " : "★ ") +
+        "경험치 +" + xpGain + " (Lv." + levelInfo().lv + " " + levelInfo().title + ")";
   }
   function grantCatchRewards(ok){
     ensureMissionDay();
     if(ok) profile.missions.defense = Math.min(99, profile.missions.defense + 1);
     saveProfile(); renderRewards();
     autoClaimRewards();
+    grantXP(ok ? 40 : 15);
   }
 
   function walletHTML(){
@@ -13995,7 +14123,7 @@
     /* 재화(로비·뽑기)·리그(리그 탭)·승리/랭킹 보상 안내는 다른 화면에
        이미 있어 내 정보에서는 빼고, 출석·미션만 남긴다. 보상은 자동 지급이라
        받을 버튼도 두지 않는다. */
-    body.innerHTML =
+    body.innerHTML = levelHTML() +
       "<div class='reward-sec'><h4>출석</h4>" +
       "<div class='attend-row'>" + attend + "</div></div>" +
       "<div class='reward-sec'><h4>미션</h4>" +
@@ -16122,7 +16250,7 @@
           }
           profile = cleanProfile(row.profile);
           if(row.nickname) profile.nickname = String(row.nickname).slice(0, 12);
-          ensureMissionDay();
+          ensureMissionDay(); seedLevelFromSeason();
           try{ window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }catch(e){}
           var nickEl = $("server-nick");
           if(nickEl && profile.nickname) nickEl.value = profile.nickname;
@@ -16276,7 +16404,8 @@
       (serverLoginProvider === "google" ? "Google 사용자" : "게스트");
     var loginState = serverLoginProvider === "google"
       ? "Google 로그인됨" : "게스트 로그인됨";
-    $("lobby-name").textContent = name;
+    $("lobby-name").innerHTML = esc(name) +
+      " <small class='lb-title'>" + esc(levelInfo().title) + "</small>";
     ensureLeagueSeason();
     var lgNow = LEAGUES[leagueDivision()];
     var lgMine = leagueMyRow();
@@ -16285,11 +16414,9 @@
     var lgSub = $("lobby-league-sub");
     if(lgSub) lgSub.textContent = lgNow.name + " 리그 " + leagueRankLabel(lgMine) + " · " +
       Math.min(profile.league.round, 9) + "/9라운드";
-    var lvPoints = (season.games || 0) + (season.w || 0) * 2;
-    var lv = 1 + Math.floor(lvPoints / 6);
-    $("lobby-level-badge").textContent = "Lv." + lv;
-    $("lobby-exp-fill").style.width =
-      Math.round((lvPoints % 6) / 6 * 100) + "%";
+    var lvInfo = levelInfo();
+    $("lobby-level-badge").textContent = "Lv." + lvInfo.lv;
+    $("lobby-exp-fill").style.width = lvInfo.pct + "%";
     $("lobby-coins").textContent = profile.coins.toLocaleString();
     $("lobby-tickets").textContent = profile.tickets.toLocaleString();
     try{
