@@ -5674,7 +5674,15 @@
   #backup-status{min-height:1.4em;margin:7px 0 0;font-size:13px;font-weight:800;color:#7df0b2;word-break:keep-all;}
   .free-credits{margin:10px 0 0;font-size:11.5px;line-height:1.6;color:#8fb0dd;word-break:keep-all;}
   .free-credits a{color:#bcd7ff;}
-  #btn-result-card{grid-column:1/-1;}
+  .promo-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+  #promo-status{min-height:1.4em;margin:7px 0 0;font-size:13px;font-weight:800;
+    color:#7df0b2;word-break:keep-all;}
+  #offline-banner{position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    z-index:400;width:min(94vw,30rem);padding:11px 14px;border-radius:16px;
+    border:1.5px solid #ff8a5c;background:rgba(58,22,4,.96);color:#ffe9dc;
+    font-size:13.5px;font-weight:800;line-height:1.45;text-align:center;
+    word-break:keep-all;box-shadow:0 12px 34px rgba(0,0,0,.55);}
   /* 배포 확장: QR 초대·도전 배너·인앱 브라우저 안내 */
   .invite-qr-wrap{text-align:center;margin-top:8px;}
   #invite-qr{width:168px;height:168px;border-radius:14px;background:#fff;
@@ -5936,6 +5944,7 @@
     <button id="btn-inapp-open" type="button">외부 브라우저로 열기</button>
     <button id="btn-inapp-close" type="button" aria-label="안내 닫기">×</button>
   </div>
+  <div id="offline-banner" hidden role="alert">인터넷이 끊겼어요. 경기는 계속할 수 있고, 랭킹 등록은 연결되면 자동으로 보내요.</div>
 
   <!-- 로그인: Google / 게스트만 고른다 -->
   <section id="screen-login" aria-label="로그인">
@@ -6166,7 +6175,7 @@
         <li><b>주간 미션·업적·교환·방치</b> 내 정보에서 확인해요. 주간 미션은 월요일마다 초기화되고 완료하면 자동 지급돼요. 업적은 초기화 없이 누적 기록으로 달성해 눌러서 받아요. 교환 상점에서는 코인과 강화 재료를 서로 바꿀 수 있고, 자리를 비우면 시간당 코인 15개가 최대 12시간까지 쌓여 다시 들어올 때 자동 지급돼요.</li>
         <li><b>승률</b> 프로(중상)는 강화·뽑기 카드가 없으면 10판 중 1판 정도, 운이 좋아야 이겨요. 카드·강화·세트·전설을 갖추면 승률이 30~40%까지 올라가요.</li>
         <li><b>등급 기준</b> 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설 카드만이에요. 현역 선수는 A가 최고 등급이에요.</li>
-        <li><b>편의 기능</b> 경기 중 화면이 꺼지지 않게 막고, 진동은 설정에서 끄고 켤 수 있어요. 내 정보 설정에서 기록 백업 코드를 복사해 다른 기기로 옮길 수 있고(로그인 정보는 빠집니다), 결과 화면에서는 QR이 찍힌 인스타그램용 결과 카드 이미지를 저장할 수 있고, 기록 공유 링크를 받은 친구는 내 점수 깨기 도전으로 바로 들어와요. 설정에서 QR 포스터도 저장할 수 있어요. 카카오톡 안에서 열면 외부 브라우저로 여는 안내가 떠요. 게임패드를 연결하면 A 버튼으로 스윙, 방향 버튼으로 수비 송구, Start로 일시정지해요.</li>
+        <li><b>편의 기능</b> 경기 중 화면이 꺼지지 않게 막고, 진동은 설정에서 끄고 켤 수 있어요. 내 정보 설정에서 기록 백업 코드를 복사해 다른 기기로 옮길 수 있고(로그인 정보는 빠집니다), 결과 화면에서는 QR이 찍힌 인스타그램용 결과 카드 이미지를 저장할 수 있고, 기록 공유 링크를 받은 친구는 내 점수 깨기 도전으로 바로 들어와요. 설정에서 QR 포스터도 저장할 수 있고, 채널별 홍보 링크와 홍보 문구도 복사할 수 있어요. 결과 카드는 저장 없이 바로 공유할 수도 있어요. 카카오톡 안에서 열면 외부 브라우저로 여는 안내가 떠요. 게임패드를 연결하면 A 버튼으로 스윙, 방향 버튼으로 수비 송구, Start로 일시정지해요.</li>
         <li><b>경기 방식</b> 빠른 경기 3이닝·풀 경기 9이닝·홈런 더비는 아웃 10개까지 홈런 개수로 승부해요. 홈런이 아닌 타격 결과는 아웃 1개로 세고, 홈런 5개 이상이면 승리예요.</li>
       </ul>
     </details>
@@ -6220,6 +6229,19 @@
           <button class="free-btn" id="btn-invite-poster" type="button">QR 포스터 저장</button>
         </div>
         <p id="invite-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="backup-box" id="promo-box">
+        <h4>채널별 홍보 링크 · 문구</h4>
+        <p>채널마다 다른 링크를 쓰면 어디서 들어왔는지 구분돼요. 인스타 프로필·유튜브 설명란에 그대로 붙여넣으세요.</p>
+        <div class="promo-btns">
+          <button class="free-btn" type="button" data-promo-ref="instagram">인스타그램 링크 복사</button>
+          <button class="free-btn" type="button" data-promo-ref="youtube">유튜브 링크 복사</button>
+          <button class="free-btn" type="button" data-promo-ref="kakao">카카오톡 링크 복사</button>
+          <button class="free-btn" type="button" data-promo-ref="threads">쓰레드 링크 복사</button>
+          <button class="free-btn" type="button" data-promo-caption="instagram">인스타 홍보 문구 복사</button>
+          <button class="free-btn" type="button" data-promo-caption="youtube">유튜브 홍보 문구 복사</button>
+        </div>
+        <p id="promo-status" role="status" aria-live="polite"></p>
       </div>
       <div class="backup-box">
         <h4>기록 백업 · 다른 기기로 옮기기</h4>
@@ -6604,7 +6626,8 @@
     </div>
     <div class="result-btns">
       <button id="btn-share" class="btn-main display" type="button">내 기록 공유하기</button>
-      <button id="btn-result-card" class="btn-ghost" type="button">결과 카드 이미지 저장</button>
+      <button id="btn-result-card-share" class="btn-ghost" type="button">결과 카드 공유</button>
+      <button id="btn-result-card" class="btn-ghost" type="button">결과 카드 저장</button>
       <button id="btn-retry" class="btn-ghost" type="button">다시 하기</button>
       <button id="btn-result-league" class="btn-ghost" type="button" hidden>리그 순위 보기</button>
       <button id="btn-home" class="btn-ghost" type="button">홈으로</button>
@@ -17895,6 +17918,119 @@
       };
       if(cv.toBlob) cv.toBlob(save, "image/png"); else save(null);
     });
+  })();
+
+
+  /* ===== 배포 확장 3차 (2026-12-17) =====
+     · 결과 카드 이미지 바로 공유(Web Share 파일 공유): 저장 없이
+       카카오톡·인스타그램으로 이미지+도전 링크를 한 번에 보낸다.
+       파일 공유가 안 되는 브라우저는 이미지 저장으로 대신한다.
+     · 채널별 홍보 링크(ref=instagram/youtube/kakao/threads)와
+       붙여넣기용 홍보 문구: 어디서 유입됐는지 구분된다.
+     · 오프라인 안내 배너 + 기록 저장소 보호(storage.persist):
+       브라우저가 기기 기록을 임의로 지우지 않게 요청한다. */
+  (function(){
+    var shareBtn = $("btn-result-card-share");
+    if(shareBtn) shareBtn.addEventListener("click", function(){
+      if(!lastRecord){ shareBtn.textContent = "경기 기록이 먼저 필요해요"; return; }
+      shareBtn.textContent = "카드 만드는 중…";
+      var img = new Image(), doneFlag = false;
+      var finish = function(){
+        if(doneFlag) return; doneFlag = true;
+        try{
+          var cv = drawResultCard(img.naturalWidth ? img : null);
+          var text = "라팍픽 홈런 더비 " + (lastRecord.score || 0).toLocaleString() +
+            "점! 내 기록 깨기 도전: " + inviteUrl("card", lastRecord.score);
+          var fallbackSave = function(blob){
+            var url = blob ? URL.createObjectURL(blob) : cv.toDataURL("image/png");
+            var a = document.createElement("a");
+            a.href = url; a.download = "rapakpick-result-card.png";
+            document.body.appendChild(a); a.click(); a.remove();
+            if(blob) setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+            shareBtn.textContent = "저장했어요! 사진첩에서 공유하세요";
+            setTimeout(function(){ shareBtn.textContent = "결과 카드 공유"; }, 2600);
+          };
+          if(!cv.toBlob){ fallbackSave(null); return; }
+          cv.toBlob(function(blob){
+            if(!blob){ fallbackSave(null); return; }
+            var file = null;
+            try{ file = new File([blob], "rapakpick-result-card.png",
+              {type:"image/png"}); }catch(e){}
+            if(file && navigator.share && navigator.canShare &&
+               navigator.canShare({files:[file]})){
+              navigator.share({title:"라팍픽 홈런 더비", text:text,
+                files:[file]}).then(function(){
+                shareBtn.textContent = "공유했어요!";
+                setTimeout(function(){ shareBtn.textContent = "결과 카드 공유"; }, 2200);
+                buzz(25);
+              }, function(err){
+                if(err && err.name === "AbortError"){
+                  shareBtn.textContent = "결과 카드 공유"; return;
+                }
+                fallbackSave(blob);
+              });
+            }else fallbackSave(blob);
+          }, "image/png");
+        }catch(e){
+          shareBtn.textContent = "카드를 만들지 못했어요. 다시 눌러보세요";
+        }
+      };
+      img.onload = finish; img.onerror = finish;
+      img.src = "assets/mascot-" + my().id + ".jpg";
+      if(document.fonts && document.fonts.ready)
+        document.fonts.ready.then(function(){ if(img.complete) finish(); });
+    });
+
+    var promoStatus = $("promo-status");
+    function setPromo(t){ if(promoStatus) promoStatus.textContent = t || ""; }
+    function copyText(text, okMsg){
+      function ok(){ setPromo(okMsg); buzz(20); }
+      if(navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(text).then(ok, function(){
+          fallbackCopy(text); ok(); });
+      else { fallbackCopy(text); ok(); }
+    }
+    var promoNames = {instagram:"인스타그램", youtube:"유튜브",
+      kakao:"카카오톡", threads:"쓰레드"};
+    document.querySelectorAll("[data-promo-ref]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var ref = btn.getAttribute("data-promo-ref");
+        copyText(GAME_URL + "?ref=" + ref,
+          promoNames[ref] + " 링크를 복사했어요. 프로필·설명란에 붙여넣으세요.");
+      });
+    });
+    var captions = {
+      instagram: "삼성 라이온즈 홈런 더비 게임 만들었어요!\n" +
+        "KBO 10개 구단과 타격으로 승부하고 실시간 랭킹에 도전해보세요.\n" +
+        "프로필 링크에서 바로 플레이 → " + GAME_URL + "?ref=instagram\n" +
+        "#삼성라이온즈 #KBO #야구게임 #홈런더비 #라팍픽",
+      youtube: "라팍픽 홈런 더비 바로 플레이: " + GAME_URL + "?ref=youtube\n" +
+        "KBO 10개 구단 타격 승부 · 리그 · 뽑기 · 실시간 랭킹까지 무료로 즐겨보세요. " +
+        "내 기록 깨기 도전 링크도 결과 화면에서 만들 수 있어요."
+    };
+    document.querySelectorAll("[data-promo-caption]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var kind = btn.getAttribute("data-promo-caption");
+        copyText(captions[kind],
+          promoNames[kind] + " 홍보 문구를 복사했어요. 게시물에 붙여넣으세요.");
+      });
+    });
+
+    var offlineBanner = $("offline-banner");
+    function syncOnline(){
+      if(offlineBanner) offlineBanner.hidden = navigator.onLine !== false;
+    }
+    window.addEventListener("offline", syncOnline);
+    window.addEventListener("online", function(){
+      syncOnline();
+      if(typeof showLobbyToast === "function")
+        showLobbyToast("인터넷이 다시 연결됐어요 · 랭킹이 자동으로 갱신돼요");
+    });
+    syncOnline();
+    try{
+      if(navigator.storage && navigator.storage.persist)
+        navigator.storage.persist().catch(function(){});
+    }catch(e){}
   })();
 
   /* ---------- 경기 준비 초기화 ---------- */
