@@ -5404,6 +5404,124 @@
   /* 결과: 안내 문구·구장 안내 제거, 점수와 기록만 */
   .note-session,.season-save-note,.result-guide,
   .result-mascot-cap{display:none !important;}
+
+  /* ===== 겹침 최종 정리 (2026-12-17): 스코어부터 팝업까지 =====
+     스코어 박스가 이닝 알약에 붙어 겹쳐 보이던 원인: 점수 칸 고정 폭
+     (1.5em)이 남아 있고 가운데 알약이 커서 양쪽 점수를 밀었다.
+     점수 칸은 두 자리까지 확보하되 화면 폭에 맞춰 줄이고, 알약은
+     작게, 사이 간격은 항상 10px 이상 띄운다. 일시정지는 긴 기둥이
+     아니라 네모 버튼으로 줄여 스코어보드에 폭을 돌려준다. */
+  #sb-row{display:flex;align-items:flex-start;gap:5px;}
+  #sb-row #scoreboard{flex:1 1 0;min-width:0;}
+  #btn-pause-game{flex:0 0 42px;width:42px;min-width:42px;height:42px;
+    min-height:42px;align-self:flex-start;border-radius:12px;}
+  #screen-game #scoreboard{padding:7px 9px 8px !important;}
+  #screen-game .sb-top{display:grid;
+    grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+    align-items:center;column-gap:10px;min-height:38px;padding:0 !important;}
+  #screen-game .sb-team{display:flex;align-items:center;gap:5px;min-width:0;
+    padding:0 !important;overflow:visible;background:transparent;}
+  #screen-game .sb-team.home{justify-content:flex-start;padding-left:2px !important;}
+  #screen-game .sb-team.away{justify-content:flex-end;padding-right:2px !important;}
+  #screen-game .sb-team .bat-mark{flex:none;}
+  #screen-game .sb-team .tname{flex:none;white-space:nowrap;
+    font-size:clamp(14px,4vw,16px) !important;line-height:1.15;}
+  #screen-game .sb-team .tscore{flex:none;width:auto !important;
+    min-width:1.55em;padding:2px 6px;border-radius:9px;text-align:center;
+    white-space:nowrap;font-variant-numeric:tabular-nums;
+    font-size:clamp(23px,6.6vw,28px) !important;line-height:1.05;}
+  #screen-game .sb-mid{display:flex;flex-direction:row;align-items:center;
+    gap:6px;min-width:0 !important;padding:4px 8px;border-radius:999px;
+    background:rgba(0,0,0,.34);}
+  #screen-game .sb-inning{flex:none;white-space:nowrap;
+    font-size:clamp(14px,4vw,16px) !important;line-height:1.15;}
+  #screen-game .diamond{flex:none;width:22px;height:18px;}
+  #screen-game .diamond i{width:8px;height:8px;}
+  #screen-game .diamond i.b2{left:7px;top:0;}
+  #screen-game .diamond i.b1{right:0;top:6px;}
+  #screen-game .diamond i.b3{left:0;top:6px;}
+  /* B/S/O는 가운데 한 줄, 매치업은 아래 전체 폭 한 줄 (빈 공간·겹침 없음) */
+  #screen-game .sb-bottom{display:flex;flex-wrap:wrap;align-items:center;
+    justify-content:center;column-gap:10px;row-gap:5px;min-height:0;
+    padding:6px 0 0 !important;}
+  #screen-game .sb-bottom .count{flex:none;min-width:0;padding:2px 10px;
+    border-radius:999px;background:rgba(255,255,255,.09);
+    font-size:14px;line-height:1.25;}
+  #screen-game .sb-bottom .count .cnum{font-size:17px;line-height:1;}
+  #screen-game #scoreboard .matchup{flex:1 1 100%;width:100%;max-width:100%;
+    box-sizing:border-box;min-width:0;margin:0;padding:4px 8px;
+    justify-content:center;white-space:nowrap;overflow:hidden;}
+  @media (max-width:360px){
+    #btn-pause-game{flex-basis:38px;width:38px;min-width:38px;height:38px;
+      min-height:38px;}
+    #screen-game .sb-top{column-gap:6px;}
+    #screen-game .sb-team{gap:4px;}
+    #screen-game .sb-team .tname{font-size:13.5px !important;}
+    #screen-game .sb-team .tscore{font-size:22px !important;padding:2px 4px;}
+    #screen-game .sb-mid{gap:5px;padding:3px 6px;}
+    #screen-game .sb-inning{font-size:13.5px !important;}
+    #screen-game .diamond{width:19px;}
+    #screen-game .diamond i.b2{left:5.5px;}
+    #screen-game .sb-bottom{column-gap:7px;}
+    #screen-game .sb-bottom .count{padding:2px 8px;}}
+  /* 수비 스코어바도 같은 기준: 숫자·제목이 서로 밀지 않게 */
+  #def-scorebar{gap:8px;padding:7px 10px;}
+  #def-scorebar .def-sb-side{min-width:0;overflow:visible;}
+  #def-scorebar .def-sb-label{font-size:clamp(12.5px,3.6vw,14px);}
+  #def-scorebar .def-sb-num{font-size:clamp(24px,7vw,30px);
+    min-width:1.45em;padding:1px 5px;}
+  #def-scorebar .def-sb-mid{min-width:0;}
+  #def-scorebar .def-sb-title{font-size:clamp(15px,4.4vw,18px);
+    white-space:nowrap;}
+  #def-scorebar .def-sb-goal{font-size:clamp(12px,3.5vw,13.5px);
+    white-space:nowrap;}
+  /* 경기장 위 칩·카드·자막: 한 번에 하나만 보이게 층을 나눈다.
+     타자 등장 카드가 난이도 칩을 덮거나, 판정 자막이 카드 위에
+     겹쳐 뜨지 않는다. */
+  #screen-game.intro-on .stage-diff-chip,
+  #screen-game.intro-on #ghost-marker,
+  #screen-game.intro-on #call-strip,
+  #screen-game.banner-on .stage-diff-chip,
+  #screen-game.banner-on #batter-intro,
+  #screen-game.banner-on #ghost-marker,
+  #screen-game.overlay-on .stage-diff-chip,
+  #screen-game.overlay-on #batter-intro,
+  #screen-game.overlay-on #call-strip,
+  #screen-game.overlay-on #swing-result,
+  #screen-game.overlay-on #ghost-marker,
+  #stage.call-on .stage-diff-chip{visibility:hidden !important;}
+  #call-strip{max-width:calc(100% - 24px);}
+  #pitch-chip{max-width:calc(100% - 128px);white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  /* 이닝 오버레이: 마스코트와 제목 사이 간격 확보 */
+  #overlay .matchup-mascots{margin:0 auto 2px;}
+  #overlay .ov-inning{margin-top:8px;line-height:1.25;}
+  #overlay .ov-sub{margin-top:5px;}
+  /* 경기 준비: 마스코트 그림이 팀 이름을 덮지 않게 */
+  .versus-team .vt-mascot{overflow:hidden;}
+  .versus-team .vt-mascot .mascot-photo{max-width:100%;max-height:100%;}
+  .versus-team .vt-name{margin-top:6px;}
+  /* 결과 점수: 두 자리 점수·긴 팀명도 서로 밀지 않게 */
+  .final-score{gap:10px;max-width:100%;}
+  .final-score .fs-team{min-width:0;}
+  .final-score .fs-name{white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;}
+  .final-score .fs-num{font-size:clamp(40px,12vw,54px);white-space:nowrap;
+    font-variant-numeric:tabular-nums;}
+  /* 팝업 층: 모달(안내·팝업·선수 선택)이 항상 위, 보상·토스트는 그 아래.
+     보상 팝업이 안내창 위에 겹쳐 뜨지 않는다. */
+  #lobby-toast{z-index:84;}
+  #reward-pop{z-index:94;top:14%;}
+  #onboarding,#ui-popup{z-index:95;}
+  #rep-picker{z-index:97;}
+  /* 모달이 열려 있는 동안 보상·토스트는 뒤에 비치지 않게 완전히 숨긴다 */
+  body:has(#onboarding:not([hidden])) #reward-pop,
+  body:has(#onboarding:not([hidden])) #lobby-toast,
+  body:has(#ui-popup:not([hidden])) #reward-pop,
+  body:has(#ui-popup:not([hidden])) #lobby-toast,
+  body:has(#rep-picker:not([hidden])) #reward-pop,
+  body:has(#rep-picker:not([hidden])) #lobby-toast{
+    opacity:0 !important;visibility:hidden !important;}
 </style>
 </head>
 <body>
@@ -13409,8 +13527,12 @@
     rewardPopQueue.push({icon:icon, title:title, body:body});
     if(rewardPopTimer) return;
     (function next(){
-      var ob = $("onboarding");
-      if(ob && !ob.hidden){ rewardPopTimer = setTimeout(next, 600); return; }
+      /* 안내·팝업·선수 선택·일시정지가 열려 있으면 보상 팝업은 겹치지
+         않게 닫힐 때까지 기다렸다가 뜬다 */
+      var modalOpen = ["onboarding","ui-popup","rep-picker","player-modal",
+        "pause-overlay"].some(function(id){
+          var m = $(id); return m && !m.hidden; });
+      if(modalOpen){ rewardPopTimer = setTimeout(next, 600); return; }
       var item = rewardPopQueue.shift(), el = $("reward-pop");
       if(!item || !el){ rewardPopTimer = null; return; }
       $("rp-icon").textContent = item.icon || "★";
@@ -15804,6 +15926,11 @@
   var lobbyToastTimer = null;
   function showLobbyToast(text){
     var el = $("lobby-toast"); if(!el || !text) return;
+    /* 모달이 열려 있으면 토스트가 그 위에 겹치지 않게 닫힌 뒤에 뜬다 */
+    var modalOpen = ["onboarding","ui-popup","rep-picker","player-modal"]
+      .some(function(id){ var m = $(id); return m && !m.hidden; });
+    if(modalOpen){
+      setTimeout(function(){ showLobbyToast(text); }, 600); return; }
     el.textContent = text;
     el.classList.add("show");
     if(lobbyToastTimer) clearTimeout(lobbyToastTimer);
@@ -15952,10 +16079,8 @@
   function enterLobby(){
     if(!isLoggedIn()){ goLoginScreen(); return; }
     ensureLeagueSeason();
-    var got = autoClaimRewards();
-    goTab("home");
-    /* 자동 지급 보상은 보상 팝업으로 보여준다 */
-    /* 첫 사용자 온보딩: 기록이 없는 새 사용자에게만 짧게 보여준다 */
+    /* 첫 사용자 온보딩을 먼저 띄운다. 자동 지급 보상 팝업은 안내창이
+       닫힌 뒤에 떠서 두 창이 겹치지 않는다 */
     if(!profile.onboarded){
       if(season.games > 0 || profile.gacha.total > 0){
         profile.onboarded = true; saveProfile();
@@ -15963,6 +16088,8 @@
         $("onboarding").hidden = false;
       }
     }
+    var got = autoClaimRewards();
+    goTab("home");
   }
   function closeOnboarding(goMatch){
     profile.onboarded = true; saveProfile();
