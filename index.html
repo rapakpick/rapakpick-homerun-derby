@@ -5209,7 +5209,7 @@
       <summary><span class="gold" id="guide-stadium">대구 삼성라이온즈파크 안내</span></summary>
       <p class="hero-note" id="hero-note">대구 삼성라이온즈파크 · 좌우 99.5m · 중간 107m · 중앙 122.5m · 담장 높이 3.6m · 홈런이 잘 나오는 구장</p>
       <ul class="guide-list">
-        <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요.</li>
+        <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요. 투수는 당신의 습관(존 밖 추격·빠른 스윙·지켜보기)을 보고 다음 공 배합을 바꾸니, 한 가지 패턴만 반복하면 공략당해요. 타격 뒤에는 컨택 %가 나와요(90% 이상 퍼펙트).</li>
         <li><b>물리 시스템</b> 투구 궤적은 회전량·회전축으로 계산해요. 커브는 늦게 뚝 떨어지고 슬라이더는 늦게 옆으로 휘며, 투구 뒤 휘어짐(cm)이 표시돼요. 타구 방향은 타이밍으로 정해져요. 빠르면 당겨치고 늦으면 밀어쳐요. 비거리는 타구속도·발사각·방향으로 계산해요. 공기역학 모델은 MIT 라이선스 무료 배포 <a href="https://pypi.org/project/pitchphys/0.2.0/" target="_blank" rel="noopener noreferrer">pitchphys</a>와 <a href="https://github.com/Abhisheksinha1506/five-inning-slugger" target="_blank" rel="noopener noreferrer">Five Inning Slugger</a>의 시뮬레이션 구조를 참고해 적용했어요.</li>
         <li><b>상대 공격</b> 자동으로 진행되고 결과만 보여줘요. 플레이는 타격만 해요.</li>
         <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
@@ -5782,6 +5782,19 @@
         https://github.com/Abhisheksinha1506/five-inning-slugger)
         렌더링과 분리된 순수 시뮬레이션 코어(GF_SIM.step) 구조와
         구종별 타이밍 창 -> 컨택 등급 매핑 방식을 따른다.
+     3) Backyard Slugger (MIT, Frank Force / LittleJS,
+        https://freezexnova.com/backyard-slugger/) 컨택 % 등급:
+        90% 이상 퍼펙트, 65% 이상 솔리드. 빠르면 당겨치고
+        늦으면 밀어치는 방향 규칙도 같은 방식이다.
+     4) Late Innings (무료 브라우저 야구,
+        https://launchwaygames.com/late-innings) 카운트별 구종
+        배합에 더해, 타자 습관(추격 스윙·빠른 스윙·스트라이크
+        지켜보기)을 투수가 학습해 다음 공 배합을 바꾸는 적응 AI.
+     5) baseball-sim-engine (npm 공개 배포,
+        https://socket.dev/npm/package/baseball-sim-engine)
+        투구 품질(코너일수록 높고 한가운데는 낮음)을 결과 확률에
+        연결하는 방식. pitchphys가 말한 솔기 후류(seam-shifted
+        wake)의 늦은 휘어짐도 슬라이더·체인지업 궤적에 더했다.
      타구도 같은 공기역학으로 적분한다: 타구속도·발사각·타구 방향이
      비거리·체공시간을 만들고, 스윙 타이밍(빠름=당겨치기, 늦음=
      밀어치기)이 타구 방향을 만든다. 판정 확률·난이도·구속 범위는
@@ -5867,12 +5880,19 @@
         var u = i / N, idx = Math.min(pts.length - 1,
               Math.round(u * (pts.length - 1))), p = pts[idx];
         var chordZ = REL_Z + (TGT_Z - REL_Z) * Math.min(1, p[1] / PLATE_Y);
-        dev.push([u, -p[0], -(p[2] - chordZ)]);
+        /* 솔기 후류: 슬라이더·체인지업은 홈 직전(진행 65~100%)에
+         회전축만으로 예측 안 되는 늦은 휨이 한 번 더 생긴다.
+         도착 코스는 조준 보정으로 그대로라 판정은 공정하다. */
+      var wake = (typeName === "슬라이더" ? 0.055 :
+                  typeName === "체인지업" ? 0.04 : 0) *
+        Math.sin(Math.PI * Math.max(0, Math.min(1, (u - 0.62) / 0.38)));
+      dev.push([u, -p[0] + wake, -(p[2] - chordZ) + wake * 0.35]);
       }
       dev[0] = [0, 0, 0]; dev[N] = [1, 0, 0];
       return {
         spin: Math.round(spec.rpm * (spinScale || 1)),
-        breakCm: Math.round(Math.sqrt(breakX*breakX + breakZ*breakZ) * 100),
+        breakCm: Math.round(Math.sqrt(breakX*breakX + breakZ*breakZ) * 100) +
+          (typeName === "슬라이더" ? 6 : typeName === "체인지업" ? 4 : 0),
         plateKmh: Math.round(Math.sqrt(s[3]*s[3]+s[4]*s[4]+s[5]*s[5]) * 3.6),
         flightMs: Math.round(t * 1000),
         dev: dev
@@ -5914,8 +5934,23 @@
               Math.max(-220, Math.min(220, dtMs || 0)) / 220 * 0.16;
       return Math.max(0.08, Math.min(0.92, x));
     }
+    /* 컨택 % (Backyard Slugger 방식): 타이밍 오차와 코스 거리로
+       0~100. 90 이상 퍼펙트, 65 이상 솔리드, 그 아래 컨택. */
+    function contactPct(dtMs, foulWin, locX, locY){
+      var timing = Math.max(0, 1 - Math.abs(dtMs || 0) / Math.max(60, foulWin || 180));
+      var loc = Math.max(0, 1 - Math.sqrt((locX||0)*(locX||0) + (locY||0)*(locY||0)) / 2.2);
+      return Math.round(Math.max(0, Math.min(100, (timing * 0.78 + loc * 0.22) * 100)));
+    }
+    /* 투구 품질 0~1 (baseball-sim-engine 방식): 코너에 붙을수록
+       높고 한가운데 몰리면 낮다. 존 밖 유인구는 중간 품질. */
+    function pitchQuality(locX, locY, isStrike){
+      var d = Math.sqrt((locX||0)*(locX||0) + (locY||0)*(locY||0));
+      if(!isStrike) return 0.55;
+      return Math.max(0.08, Math.min(1, d / 1.15));
+    }
     return {aeroPitch:aeroPitch, devAt:devAt, carry:carry,
-            classify:classify, sprayDirX:sprayDirX, SPIN:SPIN};
+            classify:classify, sprayDirX:sprayDirX, SPIN:SPIN,
+            contactPct:contactPct, pitchQuality:pitchQuality};
   })();
   window.RapakSim = SIM; /* 헤드리스 검증용 순수 코어 노출 */
   /* SIM-CORE-END */
@@ -7512,6 +7547,58 @@
     enqueueAheadOfLow({type:"file", name:name, fallback:fallback});
     pumpVoice();
   }
+  /* ===== 음성 배포본 조사 결과 적용 =====
+     · Piper TTS(무료 로컬 신경망 음성)는 한국어 음성(kss)이
+       비상업 데이터셋이라 공개 게임에 못 쓴다. Kokoro(Apache-2.0)는
+       한국어 음성이 없다. 그래서 녹음 mp3 + 기기 한국어 음성 조합을
+       유지하되, 아래 방식으로 기기 음성을 최대한 좋게 쓴다.
+     · CC0 효과음 배포(Kaino/SFXMint, https://kaino.dev/library/sfx ·
+       https://sfxmint.com/sounds/stadium-crowd)는 직접 파일 링크가
+       스크립트 렌더링 뒤에 있어 받지 못해, 관중 소리를 포먼트 대역
+       합성으로 보강했다(아래 crowdSwell).
+     · Web Speech 실전 규칙: voiceschanged로 음성 목록을 다시 읽고,
+       긴 문장은 문장 단위로 나눠 말해 크롬 15초 끊김을 피한다. */
+  var bestKoVoice = null;
+  function pickKoVoice(){
+    try{
+      var vs = speechSynthesis.getVoices() || [], best = null, bestScore = -1;
+      vs.forEach(function(v){
+        if(!v.lang || v.lang.toLowerCase().indexOf("ko") !== 0) return;
+        var n = (v.name || "").toLowerCase(), score = 0;
+        if(v.lang.toLowerCase() === "ko-kr") score += 10;
+        if(/natural|neural|premium|enhanced/.test(n)) score += 30;
+        if(/google/.test(n)) score += 18;          /* 안드로이드 크롬 */
+        if(/heami|injoon|sunhi|hyunsu/.test(n)) score += 16; /* 윈도우 */
+        if(/yuna|sora|jimin/.test(n)) score += 16; /* 애플 */
+        if(v.localService) score += 4;             /* 오프라인 안정성 */
+        if(v.default) score += 2;
+        if(score > bestScore){ bestScore = score; best = v; }
+      });
+      if(best) bestKoVoice = best;
+    }catch(e){}
+    return bestKoVoice;
+  }
+  if(window.speechSynthesis){
+    pickKoVoice();
+    if(speechSynthesis.addEventListener)
+      speechSynthesis.addEventListener("voiceschanged", pickKoVoice);
+  }
+  /* TTS 전용 문장 다듬기: 자막은 그대로 두고 읽는 소리만 자연스럽게.
+     기호·단위를 한국어로 풀고, 괄호 안 부연은 읽지 않는다. */
+  function speakText(text){
+    return String(text || "")
+      .replace(/\([^)]*\)/g, " ")
+      .replace(/km\/h/gi, "킬로미터")
+      .replace(/(\d+(?:\.\d+)?)\s*%/g, "$1퍼센트")
+      .replace(/\bvs\b/gi, "대")
+      .replace(/[·•]/g, ", ")
+      .replace(/\s+/g, " ").trim();
+  }
+  /* 긴 해설을 문장 단위로 나눈다(크롬 긴 발화 끊김 방지) */
+  function splitSentences(text){
+    var parts = String(text).match(/[^.!?]+[.!?]+\s*|[^.!?]+$/g) || [text];
+    return parts.map(function(x){ return x.trim(); }).filter(Boolean);
+  }
   function pumpVoice(){
     if(gamePaused) return; /* 일시정지 중에는 새 음성을 시작하지 않는다 */
     if(currentVoice || speaking || muted || !voiceQueue.length) return;
@@ -7524,11 +7611,6 @@
     var item = voiceQueue.shift();
     if(item.type === "tts"){
       try{
-        var u = new SpeechSynthesisUtterance(item.text);
-        u.lang = "ko-KR"; u.rate = Math.min(1.05, item.rate || 1.05); /* 녹음 1.0과 맞춤 */ u.pitch = 1.05; u.volume = masterVolume;
-        var vs = speechSynthesis.getVoices() || [];
-        for(var i=0;i<vs.length;i++)
-          if(vs[i].lang && vs[i].lang.toLowerCase().indexOf("ko") === 0){ u.voice = vs[i]; break; }
         speaking = true; speakingLow = item.priority === "low";
         var token = ++sayToken, done = false;
         var finishSay = function(){
@@ -7537,9 +7619,26 @@
           if(!voiceQueue.length) duckForVoice(false);
           pumpVoice(); notifyVoiceIdle();
         };
-        u.onend = finishSay; u.onerror = finishSay;
         duckForVoice(true);
-        speechSynthesis.speak(u);
+        /* 문장 단위로 나눠 이어 말한다: 한 문장이 끝나면 다음 문장.
+           중간에 끊기면(cancel) token이 바뀌어 체인이 멈춘다. */
+        var chunks = splitSentences(speakText(item.text));
+        var ci = 0;
+        var speakChunk = function(){
+          if(done || token !== sayToken) return;
+          if(ci >= chunks.length){ finishSay(); return; }
+          var u = new SpeechSynthesisUtterance(chunks[ci++]);
+          u.lang = "ko-KR"; u.rate = Math.min(1.05, item.rate || 1.05); /* 녹음 1.0과 맞춤 */
+          u.pitch = 1.05; u.volume = masterVolume;
+          var kv = pickKoVoice(); if(kv) u.voice = kv;
+          u.onend = speakChunk;
+          u.onerror = function(ev){
+            if(ev && (ev.error === "interrupted" || ev.error === "canceled")) return;
+            speakChunk();
+          };
+          speechSynthesis.speak(u);
+        };
+        speakChunk();
         /* onend가 실제 종료 기준이다. 이 타이머는 onend가 안 오는
            인앱 브라우저에서 큐가 막히지 않게 하는 안전장치일 뿐이다. */
         later(finishSay, 2500 + item.text.length * 230);
@@ -7674,9 +7773,10 @@
   function primeSpeech(){ // 시작 버튼을 누른 순간 음성 합성을 깨워 둔다
     try{
       if(!window.speechSynthesis) return;
-      speechSynthesis.getVoices();
+      pickKoVoice(); /* 탭 순간 음성 목록 확정 + 합성 깨우기 */
       var u = new SpeechSynthesisUtterance(my().name);
       u.lang = "ko-KR"; u.volume = 0; u.rate = 2;
+      if(bestKoVoice) u.voice = bestKoVoice;
       speechSynthesis.speak(u);
     }catch(e){}
   }
@@ -7845,14 +7945,24 @@
       ensureAudio(); if(!audioCtx) return;
       dur = dur || 1.6;
       var t = audioCtx.currentTime + (delay || 0);
-      var src = audioCtx.createBufferSource(); src.buffer = getNoise(); src.loop = true;
-      var f = audioCtx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 900; f.Q.value = 0.55;
+      /* 사람 목소리 포먼트 대역(500·900·1400Hz)을 겹쳐 단순 잡음이
+         아니라 관중 환호처럼 들리게 한다. 전체 음량은 기존과 같다. */
       var g = audioCtx.createGain();
       g.gain.setValueAtTime(0.001, t);
       g.gain.exponentialRampToValueAtTime(0.28 * (intensity || 0.7), t + 0.2);
       g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      src.connect(f); f.connect(g); g.connect(masterGain);
-      src.start(t); src.stop(t + dur + 0.05);
+      g.connect(masterGain);
+      [[500, 0.5, 0.9], [900, 0.35, 1.15], [1400, 0.2, 0.8]].forEach(function(band){
+        var src = audioCtx.createBufferSource(); src.buffer = getNoise(); src.loop = true;
+        src.playbackRate.value = 0.92 + Math.random() * 0.16;
+        var f = audioCtx.createBiquadFilter(); f.type = "bandpass";
+        f.frequency.setValueAtTime(band[0] * 0.9, t);
+        f.frequency.exponentialRampToValueAtTime(band[0] * band[2], t + Math.min(0.45, dur * 0.4));
+        f.Q.value = 0.55;
+        var bg = audioCtx.createGain(); bg.gain.value = band[1];
+        src.connect(f); f.connect(bg); bg.connect(g);
+        src.start(t); src.stop(t + dur + 0.05);
+      });
     }catch(e){}
   }
   function applause(durMs, intensity, delay){
@@ -8371,6 +8481,10 @@
     $("sr-data").innerHTML =
       (pitch ? "<span>" + pitch.type.name + " <b>" + clampSpeed(pitch.type, pitch.speed) + "km/h</b></span>" : "") +
       "<span>타구 <b>" + (velo ? velo + "km/h" : "—") + "</b></span>" +
+      (pitch && pitch.contactPct !== undefined && velo ?
+        "<span>컨택 <b>" + pitch.contactPct + "%" +
+        (pitch.contactPct >= 90 ? " 퍼펙트" : pitch.contactPct >= 65 ? " 솔리드" : "") +
+        "</b></span>" : "") +
       "<span>발사각 <b>" + (angle !== null ? angle + "°" : "—") + "</b></span>" +
       "<span>비거리 <b>" + (dist ? dist + "m" : "—") + "</b></span>";
     $("swing-result").classList.add("show");
@@ -8500,6 +8614,7 @@
     inning = 1; half = "top"; lgOrder = 0; outs = 0; balls = 0; strikes = 0;
     bases = [false,false,false]; batterIdx = 0; pitchCount = 0; newBatter = true;
     sinceCurve = 0;
+    adapt = {chase:0, early:0, late:0, takeStrike:0};
     homeScore = 0; awayScore = 0; awayHits = 0; homeErr = 0; awayErr = 0;
     todayAB = [0,0,0,0,0,0,0,0,0,0]; todayH = [0,0,0,0,0,0,0,0,0,0]; todayRBI = [0,0,0,0,0,0,0,0,0,0];
     homeRuns = []; awayRuns = [];
@@ -8673,6 +8788,8 @@
 
   /* ---------- 투구 ---------- */
   var dailyRng = null, sinceCurve = 0;
+  /* 투수 적응 AI(Late Innings 방식): 타자 습관을 세어 배합을 바꾼다 */
+  var adapt = {chase:0, early:0, late:0, takeStrike:0};
   function gameRandom(){ return derbyMode && dailyRng ? dailyRng() : Math.random(); }
   function choosePitch(){
     var pool = PITCH_TYPES.slice();
@@ -8680,7 +8797,18 @@
     else if(strikes === 2) pool = [PITCH_TYPES[1], PITCH_TYPES[2], PITCH_TYPES[0], PITCH_TYPES[3]];
     var aceBreaking = /에이스|마무리/.test(currentPitcher().role) ? 1.15 : 1;
     var weights = pool.map(function(t){
-      return t.w * (t.name === "직구" ? 1 : aceBreaking); });
+      var w = t.w * (t.name === "직구" ? 1 : aceBreaking);
+      /* 적응: 빨리 휘두르면 느린 공, 늦으면 직구, 존 밖을 쫓으면
+         변화구, 스트라이크를 지켜보면 직구를 더 던진다(각 최대 +45%) */
+      if(adapt.early >= 2 && (t.name === "체인지업" || t.name === "커브"))
+        w *= 1 + Math.min(0.45, adapt.early * 0.12);
+      if(adapt.late >= 2 && t.name === "직구")
+        w *= 1 + Math.min(0.4, adapt.late * 0.1);
+      if(adapt.chase >= 2 && t.name !== "직구")
+        w *= 1 + Math.min(0.45, adapt.chase * 0.12);
+      if(adapt.takeStrike >= 2 && t.name === "직구")
+        w *= 1 + Math.min(0.4, adapt.takeStrike * 0.1);
+      return w; });
     var total = weights.reduce(function(s,w){ return s + w; }, 0);
     var r = gameRandom() * total, type = pool[0];
     for(var i=0;i<pool.length;i++){ r -= weights[i]; if(r <= 0){ type = pool[i]; break; } }
@@ -8701,6 +8829,10 @@
     var speed = clampSpeed(type,
       lo + (hi - lo) * Math.pow(gameRandom(), DIFF[difficulty].spdBias) - fatigueDrop());
     var strikeProb = (balls === 3 ? 0.78 : strikes === 2 ? 0.5 : 0.62) +
+      /* 존 밖을 쫓는 타자에게는 유인구를, 지켜보는 타자에게는
+         스트라이크를 더 던진다 */
+      (adapt.chase >= 2 ? -Math.min(0.12, adapt.chase * 0.03) : 0) +
+      (adapt.takeStrike >= 2 ? Math.min(0.1, adapt.takeStrike * 0.025) : 0) +
       DIFF[difficulty].strikeAdj + pitcherQuality() * 0.02 -
       Math.min(0.12, fatigueDrop() * 0.018);
     var isStrike = gameRandom() < strikeProb;
@@ -9024,6 +9156,10 @@
     /* 바람 소리는 resolve에서 결과(헛스윙·안타·홈런·파울)마다 다르게 낸다 */
     var chase = !pitch.isStrike;
     var pm = pitch.effPerfect || perfectMs();
+    pitch.contactPct = SIM.contactPct(dt, DIFF[difficulty].foulWin, pitch.locX, pitch.locY);
+    pitch.quality = SIM.pitchQuality(pitch.locX, pitch.locY, pitch.isStrike);
+    if(chase) adapt.chase++;
+    if(dt < -70) adapt.early++; else if(dt > 70) adapt.late++;
     /* 퍼펙트라도 무조건 홈런은 아니다: 파워·구종·구속·코스에 따라
        홈런 확률을 나누고 나머지는 2루타·안타·뜬공·땅볼로 분산한다 */
     function perfectOutcome(){
@@ -9033,7 +9169,9 @@
         : pitch.type.name === "슬라이더" ? 0.82
         : pitch.type.name === "커브" ? 0.88 : 1.0;
       var speedF = 1 - Math.max(0, pitch.speed - 145) * 0.012;
-      var centerF = 1 - (Math.abs(pitch.locX) + Math.abs(pitch.locY)) * 0.08;
+      /* 투구 품질: 한가운데 몰린 공(품질 낮음)은 홈런이 쉽고
+         코너에 붙은 공은 어렵다 (±10% 안쪽으로만) */
+      var centerF = 1.1 - (pitch.quality || 0.5) * 0.2;
       /* 컨택·투수 개성도 홈런 확률에 연결한다 */
       hrProb = Math.max(0.05, Math.min(0.68,
         hrProb * typeF * speedF * centerF * DIFF[difficulty].hitBoost *
@@ -9106,13 +9244,13 @@
       else resolve(fieldingCatch(perfectOutcome(), "perfect"), p, dt);
     } else if(tier === "good"){
       if(chase) resolve(Math.random() < chaseFoulP - 0.15 ? "foul" : "swingStrike", p, dt);
-      else if(Math.random() < dd.goodOut * (1 - powerBonus * 3.5))
+      else if(Math.random() < dd.goodOut * (1 - powerBonus * 3.5) * (0.85 + (pitch.quality || 0.5) * 0.3))
         resolve(pick(["lineout","flyout","groundout"]), p, dt);
       else if(Math.random() < 0.15) resolve(fieldingCatch("double", "good"), p, dt);
       else resolve(fieldingCatch("single", "good"), p, dt); /* 좋음 구간은 단타 중심 */
     } else if(tier === "contact"){
       if(chase) resolve("swingStrike", p, dt);
-      else if(Math.random() < dd.contactOut * (1 - powerBonus * 3.5))
+      else if(Math.random() < dd.contactOut * (1 - powerBonus * 3.5) * (0.85 + (pitch.quality || 0.5) * 0.3))
         resolve(pick(["groundout","groundout","lineout"]), p, dt);
       else resolve(fieldingCatch("single", "contact"), p, dt);
     } else if(tier === "foul"){
@@ -9122,6 +9260,7 @@
     }
   }
   function takePitch(){
+    if(pitch.isStrike) adapt.takeStrike++;
     resolve(pitch.isStrike ? "calledStrike" : "ball", 0.6);
   }
 
