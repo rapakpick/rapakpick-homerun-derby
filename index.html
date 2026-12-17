@@ -522,6 +522,9 @@
   .runner .leg-b{animation:legRun .24s ease-in-out infinite alternate-reverse;}
   @keyframes legRun{from{transform:rotate(-38deg);}to{transform:rotate(38deg);}}
   .runner .r-bob{animation:charBob .24s ease-in-out infinite alternate;transform-box:fill-box;}
+  .runner .arm-a,.runner .arm-b{transform-box:view-box;transform-origin:21px 18px;}
+  .runner .arm-a{animation:legRun .24s ease-in-out infinite alternate-reverse;}
+  .runner .arm-b{animation:legRun .24s ease-in-out infinite alternate;}
   /* 타자 카드 포트레이트 + 게임 스탯 */
   #bc-portrait{width:92px;height:112px;flex:none;border-radius:12px;overflow:hidden;
     background:radial-gradient(90% 90% at 50% 20%,#2f7fe0,#062a5e);
@@ -6510,7 +6513,7 @@
       <summary><span class="gold" id="guide-stadium">대구 삼성라이온즈파크 안내</span></summary>
       <p class="hero-note" id="hero-note">대구 삼성라이온즈파크 · 좌우 99.5m · 중간 107m · 중앙 122.5m · 담장 높이 3.6m · 홈런이 잘 나오는 구장</p>
       <ul class="guide-list">
-        <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요. 투수는 당신의 습관(존 밖 추격·빠른 스윙·지켜보기)을 보고 다음 공 배합을 바꾸니, 한 가지 패턴만 반복하면 공략당해요. 타격 뒤에는 컨택 %가 나와요(90% 이상 퍼펙트). 경기장 선수는 무료 배포 실루엣 캐릭터(CC0)에 팀 유니폼과 등번호를 입혀 등장하고, 공 그림자와 타격 임팩트로 거리와 손맛을 살렸어요. 누른 시각 그대로 판정해 입력 지연만큼 억울하게 늦지 않아요.</li>
+        <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요. 투수는 당신의 습관(존 밖 추격·빠른 스윙·지켜보기)을 보고 다음 공 배합을 바꾸니, 한 가지 패턴만 반복하면 공략당해요. 타격 뒤에는 컨택 %가 나와요(90% 이상 퍼펙트). 경기장 선수는 얼굴·헬멧·팀 유니폼·등번호를 갖춘 캐릭터로 등장하고, 공 그림자와 타격 임팩트로 거리와 손맛을 살렸어요. 누른 시각 그대로 판정해 입력 지연만큼 억울하게 늦지 않아요.</li>
         <li><b>물리 시스템</b> 투구 궤적은 회전량·회전축으로 계산해요. 커브는 늦게 뚝 떨어지고 슬라이더는 늦게 옆으로 휘며, 투구 뒤 휘어짐(cm)이 표시돼요. 타구 방향은 타이밍으로 정해져요. 빠르면 당겨치고 늦으면 밀어쳐요. 비거리는 타구속도·발사각·방향으로 계산해요. 공기역학 모델은 MIT 라이선스 무료 배포 <a href="https://pypi.org/project/pitchphys/0.2.0/" target="_blank" rel="noopener noreferrer">pitchphys</a>와 <a href="https://github.com/Abhisheksinha1506/five-inning-slugger" target="_blank" rel="noopener noreferrer">Five Inning Slugger</a>의 시뮬레이션 구조를 참고해 적용했어요.</li>
         <li><b>상대 공격</b> 자동으로 진행되고 결과만 보여줘요. 플레이는 타격만 해요.</li>
         <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
@@ -6633,7 +6636,7 @@
         </div>
         <p id="backup-status" role="status" aria-live="polite"></p>
       </div>
-      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대 · <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴 · <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 효과 설정 · <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 약점 복습 · <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(zlib) 고스트 마커 · <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) 집중 모드 · <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 눈 휴식 · <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 야간 눈편안 · <a href="https://play0ad.com/game-info/project-overview/" target="_blank" rel="noopener noreferrer">0 A.D.</a>(GPL-2.0-or-later) 느긋한 투구 · <a href="https://github.com/ppy/osu" target="_blank" rel="noopener noreferrer">osu!</a>(MIT) 번쩍임 끄기 · <a href="https://github.com/teamnewpipe/newpipe" target="_blank" rel="noopener noreferrer">NewPipe</a>(GPL-3.0) 데이터 절약 · <a href="https://books.libreoffice.org/en/WG262/WG26200-Preface.html" target="_blank" rel="noopener noreferrer">LibreOffice</a>(MPL-2.0) CSV 저장 · 경기장 선수 실루엣 shokunin(Openclipart, CC0) · 배트·글러브 아트워크 <a href="https://game-icons.net/1x1/delapouite/baseball-bat.html" target="_blank" rel="noopener noreferrer">Delapouite (game-icons.net)</a>(CC BY 3.0)</p>
+      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대 · <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴 · <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 효과 설정 · <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 약점 복습 · <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(zlib) 고스트 마커 · <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) 집중 모드 · <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 눈 휴식 · <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 야간 눈편안 · <a href="https://play0ad.com/game-info/project-overview/" target="_blank" rel="noopener noreferrer">0 A.D.</a>(GPL-2.0-or-later) 느긋한 투구 · <a href="https://github.com/ppy/osu" target="_blank" rel="noopener noreferrer">osu!</a>(MIT) 번쩍임 끄기 · <a href="https://github.com/teamnewpipe/newpipe" target="_blank" rel="noopener noreferrer">NewPipe</a>(GPL-3.0) 데이터 절약 · <a href="https://books.libreoffice.org/en/WG262/WG26200-Preface.html" target="_blank" rel="noopener noreferrer">LibreOffice</a>(MPL-2.0) CSV 저장 · 배트·글러브 아트워크 <a href="https://game-icons.net/1x1/delapouite/baseball-bat.html" target="_blank" rel="noopener noreferrer">Delapouite (game-icons.net)</a>(CC BY 3.0)</p>
       <div class="panel-btns">
         <button class="btn-small danger" id="btn-my-logout" type="button">로그아웃</button>
       </div>
@@ -8013,111 +8016,54 @@
       ') scale(' + (flip ? -sc : sc) + ' ' + sc + ') translate(-260 -255)"/>';
   }
 
-  /* 경기장 선수 캐릭터 이미지: shokunin의 스포츠 실루엣 세트(Openclipart,
-     CC0)를 내려받아 팀 유니폼·등번호·피부톤을 입혔다. 타자 Baseball Player
-     Batting, 수비 Baseball Player Holding Ball, 투수·주자 Runner.
-     출처: https://www.clipsafari.com/clips/o76927-baseball-player-batting
-     라이선스: CC0 (복사·수정·상업 이용 가능, 출처 표기는 자발적) */
-  var SIL_BATTER = "M26.01 21.29l-1.021 5.924 3.472 1.226 1.022 2.86-1.839 2.042s-2.656 3.064-2.451 4.494c.204 1.43 3.064 16.546 3.064 16.546l1.43 5.924 3.268 2.043 4.698 4.698 2.656 6.537 2.656 8.988s-.817 2.042.408 2.86c1.226.816-12.256 20.018-12.256 20.018l-6.537 8.58-9.6 13.482s-1.43 4.29-1.022 5.107c.409.817 2.452 7.354 2.452 7.354l.817 15.525 1.43 22.266-13.073 11.03s-6.333 1.43-5.516 2.86 5.107 2.656 6.945 2.452c1.839-.205 18.18-2.452 18.18-2.452l4.29-.204S35 191.041 35 190.224s-.613-6.536-.613-6.536-3.881-5.516-3.881-6.333c0-.817-1.226-12.052-.613-13.482.613-1.43 1.021-5.72 1.021-5.72s2.043-.816 1.839-1.634c-.205-.817-.205-4.085-.613-4.902-.409-.817-1.022-7.558-1.022-8.375 0-.817.205-3.677.205-4.494 0-.817 4.902-7.15 5.515-7.967.613-.817 8.988-8.784 8.988-8.784l8.375-7.558 2.86-1.43-.409 9.397-.612 9.397s-.409 8.579-.409 9.805 1.226 6.128 2.656 6.332c1.43.204 17.567 10.826 17.567 10.826l6.74 5.924 12.257 12.869-1.43 6.741-6.945 8.784s-3.677 2.042-1.635 2.451c2.043.409 11.848-.613 12.665-.817.817-.204 8.58-1.021 8.58-1.021s4.085-4.903 4.698-6.333c.613-1.43 1.839-7.15 1.839-7.15s-3.269-3.064-4.494-4.085-6.129-5.311-6.741-6.128c-.613-.817-2.656-4.903-3.473-5.72-.817-.817-4.903-6.945-4.903-6.945l-4.29-7.15-13.277-12.869 5.107-21.653 3.676-10.622 1.839-11.03.817-10.419-3.064-4.698s-.204-3.881-.409-4.698c-.204-.817-.408-3.677-.408-3.677s5.72 2.247 6.537 3.064c.817.817 6.945.817 6.945.817l.613-3.473-1.839-7.15-2.86-6.332-2.45-2.247.408-2.451-4.29-2.656-2.247-3.88-1.634-1.022.204-4.29-2.043-3.881 6.946-16.546 1.021-3.881-2.86-3.064-3.472.612-2.043 1.839s-1.226 5.107-1.43 5.924c-.204.817-1.634 13.073-1.634 13.073l-5.924-2.043-8.17-2.86-7.355-2.247-3.677-1.838s0-1.43.613-2.247 2.451-4.086 2.656-4.903c.204-.817-.613-6.537-.613-6.537s-2.451-7.762-3.269-8.17c-.817-.41-6.74-3.473-8.783-3.677-2.043-.205-8.375-1.022-10.418.204-2.043 1.225-4.903 2.86-5.311 3.881-.409 1.021-2.452 3.064-2.452 3.881 0 .817.205 2.247.205 2.247l-4.086 1.634-4.494 1.43-1.43.409s2.043 2.043 3.677 3.268c1.634 1.226 5.72 2.043 5.72 2.043l2.247 1.838z";
-  var SIL_CATCH = "M107.47 0c-1.997 0-10.493 2.746-11.991 3.495-1.498.748-5.248 3.987-6.247 5.984-.998 1.997-.989 3.51-1.987 4.259-.999.749-3.495 3.735-3.495 3.735l1.507 1.507 2.73 8.234 1.748 12.23-.743 7.492 1.245 2.49-5.482 4.238-10.484 7.25-8.496 4.238-3.735 1.245L41.313 52.68l-7.23-3.757-2.009-4.98 2.752-7.491 1.005-9.239-1.747-4.237s-2.247-1.514-1.748-2.512c.5-.998-.502-2.25-.502-2.25l-3.495-2.49s-11.978-.24-13.476 1.508c-1.497 1.747-4.253 2.243-6.749 4.74s-6.49 3.238-6.989 5.984c-.499 2.745-1.74 7.75-.742 10.746.998 2.995 1.744 7.968 6.486 10.964 4.743 2.995 10.484 4 12.231 4.499 1.748.5 5.242 2.49 5.242 2.49s3.498 3.251 3.997 4.5c.5 1.247 20.225 14.24 20.225 14.24l8.977 6.726 14.72-1.245 5.505 5.744 4.237 1.748 11.73-5.002 10.745-1.485 14.46 13.716 4.258 4.74-15.223-1.486-5.242-1.507s-4.758-4.484-6.006-3.735c-1.248.75-6.24 4.493-6.99 3.495-.748-.998-3.497-2.749-5.744-2.25-2.246.5-5.984 5.002-5.984 5.002l-.502 8.736s1.248 10.967 3.494 13.214c2.247 2.247 10.75 10.234 14.743 13.978 3.994 3.745 13.476 13.978 13.476 15.726 0 1.748-8.493 7.504-9.74 7.754-1.249.25-10.975 1.23-10.725 2.228.25.998 7.72 6.252 9.217 5.504 1.498-.75 22.715 1.245 22.715 1.245l13.236-6.75 7.732-4.979s-6.487-8-8.234-8.999-2.74-2.986-.743-3.734c1.997-.75 4.25-4.238 4.5-5.985.25-1.747 9.478.24 9.478.24l5.002 2.993s5.233 6.493 5.482 7.491c.25.999 5.002 9.48 5.002 9.48l4.477 9.238s9.485 2.496 10.484 1.747c.999-.749 3.51-2 6.006-3.997 2.497-1.997 5.233-3.975 3.735-5.722s-3.74-4.243-4.74-5.242c-.998-.998-.748-2.01 0-3.757.75-1.747 1.246-5.744 1.246-5.744s-3.492-4.243-4.74-5.242c-1.248-.998-3.488-1.747-2.49-3.494.999-1.748 2.74-5.744 4.237-7.492s5.483-8.986 5.483-10.484c0-1.497-.734-6.471-.983-7.47-.25-.998-.01-5.99.24-6.989.25-.998 1.987-1.516.24-4.761s-3.479-5.978-4.477-6.727c-.999-.749-2.512-3.005-4.26-5.002s-3.737-2.736-4.236-3.734c-.5-.999-5.242-7.248-5.242-8.497s-1.988-7.229-1.988-7.229l-5.001-6.487s-2.743-3.504-2.993-5.001c-.25-1.498-4.74-7.732-4.74-7.732l-8.495-8.999s-11.233-2.73-12.231-2.73c-.999 0-5.492-2.01-5.242-3.756.25-1.748 2.752-3.495 2.752-3.495s.243-4.246-1.005-3.997c-1.248.25-.983-3.994-.983-5.242s-3.014-9.72-3.014-9.72l-3.232-2.008-2.49-6.99S109.468 0 107.472 0zM87.616 19.482h2.49l1.136 2.73-.743 3.626-2.01-1.114-.873-5.242zm2.01 8.736l1.616.24.24 7.732-1.114.503-.743-8.475zm2.118 13.585l.983 5.133s-.87.877-1.245 1.376c-.374.5-1.114-2.14-1.114-2.14l.371-3.604 1.005-.765z";
-  var SIL_RUNNER = "M51.28 0c-1.432-.029-5.844 3.281-5.844 3.281s-4.098 3.036-4.812 3.75c-.715.715-1.594 4.616-1.594 5.688 0 1.071 1.429 5.553 1.25 6.625-.179 1.071-.188 5-.188 5s-1.089 1.062-.375 2.312c.715 1.25 1.612 2.505 1.97 3.219.356.714 3.03 5.344 3.03 5.344l-5.343 2.687-.907 3.031-3.187 2.5-9.313 4.282s-5.509 8.763-5.687 9.656c-.179.893-.188 9.812-.188 9.812L16.53 86.468l-1.813 8.594-3.03 6.406-3.75 17.5-2.126 5.375s-1.794 4.108-1.437 5c.357.893 1.593 4.625 1.593 4.625l-1.406 11.438-1.437 6.782s-3.746 4.308-3.031 4.843c.714.536 3.401.532 3.937-.718s5.344-8.75 5.344-8.75 1.794-5.724 1.437-6.438c-.357-.714.532-2.844.532-2.844l2.5-2.156s.339-1.263-.375-2.156c-.715-.893.906-2.844.906-2.844l.719-5 5.343-10.906 4.47-11.062.53-7.125 3.22-10.562 1.062-7.125 1.625-3.75 1.781 10.875s1.96 12.161 1.781 12.875c-.178.715-1.062 10.348-1.062 11.062 0 .715-2.313 7.5-2.313 7.5s-.544 4.465-.187 6.25c.357 1.786.187 34.281.187 34.281l1.063 13.594 1.593 14.094 2.344 12.844 5.531 11.094 6.594 2.5 6.781-5 .375-8.594.532-7.5-.907 20.72-1.25 5.187-.875 19.094s-.906 9.286-.906 10-1.969 11.812-1.969 11.812l-3.375 5.875-2.156 6.438-1.781 8.75 7.313 3.03 9.656-.53 1.78-4.813-3.218-7.156 3.031-16.594 8.75-23.75 3.407-13.594-1.625-11.406 3.218-14.844-.343-6.25s4.111-9.634 4.468-11.062c.358-1.429 2.121-8.045 1.407-8.938-.715-.893 1.812-8.218 1.812-8.218l2.5-16.938-1.094-9.657 6.782-9.656 12.875-13.188 5.875-8.406s-1.594-9.474-1.594-10.188c0-.714-3.406-10-3.406-10l-6.782-21.781-6.968-9.813-8.75-2.156-8.188-2.656 2.313-4.844s-.728-1.067-2.157-.531c-1.428.536-3.562-.188-3.562-.188l5-3.03-8.219-1.782-1.781-2.125 3.031-4.125s1.246-4.817.531-5.531c-.714-.715-2.125-1.063-2.125-1.063l1.407-9.844-4.282-4.437S52.601.599 51.53.063a.588.588 0 00-.25-.062zm34.688 70.781l4.313 5s3.549 4.62 3.906 6.406c.357 1.786 1.78 6.438 1.78 6.438l1.438 5.344-5.343 8.937-5.72 7.5-5.374 6.781-.344-8.906-1.781-12.5 1.437-12.875 5.688-12.125z";
-  /* 실루엣 몸에 유니폼 구간을 입힌다. zones: [y0,y1,fill] 띠를 실루엣
-     모양으로 잘라 칠하고, 등번호·팀 글자를 얹는다. */
-  function dressedSilhouette(uid, path, w, h, zones, num, numX, numY, numSize, letter, letterX, letterY, mirror){
-    var clip = uid + "-clip";
-    var out = '<clipPath id="' + clip + '"><path d="' + path + '"/></clipPath>' +
-      '<g clip-path="url(#' + clip + ')">';
-    zones.forEach(function(z){
-      out += '<rect x="-4" y="' + z[0] + '" width="' + (w + 8) + '" height="' + (z[1] - z[0]) +
-        '" fill="' + z[2] + '"/>';
-    });
-    out += '<rect x="' + (w * 0.62) + '" y="-4" width="' + (w * 0.42) + '" height="' + (h + 8) +
-      '" fill="rgba(6,16,40,.18)"/>' +
-      '<rect x="-4" y="-4" width="' + (w * 0.30) + '" height="' + (h + 8) +
-      '" fill="rgba(255,255,255,.14)"/></g>' +
-      '<path d="' + path + '" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.1"/>';
-    /* 좌우 반전된 몸에서는 글자만 다시 뒤집어 등번호가 거꾸로 보이지 않게 한다 */
-    function txt(x, y, size, fill, val, fam){
-      var t = '<text x="' + x + '" y="' + y + '" text-anchor="middle" font-size="' + size +
-        '" font-weight="900"' + (fam ? ' font-family="Black Han Sans,sans-serif"' : '') +
-        ' fill="' + fill + '">' + val + '</text>';
-      return mirror ? '<g transform="translate(' + (2 * x) + ' 0) scale(-1 1)">' + t + '</g>' : t;
+  /* 선수 이미지 무료 배포 재검색 기록 (2026-12-17)
+     야구·타 종목·타 장르·타 게임용까지 넓혀 다시 찾았다. 기준은
+     ① 로그인·결제 없이 다운로드 가능 ② 라이선스 확인 가능
+     ③ 실루엣·촌스럽고 유치한 그림 제외 ④ 야간 구장·3D 마스코트와
+     이질감 없음 ⑤ 타자·투수·수비수·주자 전체 + 팀 색·등번호·
+     선수별 체형/얼굴 + 스윙·와인드업 움직임 유지.
+     결과: 기준을 다 넘는 무료 배포는 없었다.
+     - Openclipart·ClipSafari·FreeSVG·Pixabay: 실루엣/빈티지/클립아트뿐
+     - SketchValley·Storyset·GetIllustrations·Freepik(Magnific):
+       플랫 일러스트라 구장과 이질감, 정적 이미지라 스윙 불가,
+       일부는 계정·출처 표기 조건
+     - Kenney·Quaternius·KayKit·vinish.dev·Sketchfab 3D:
+       로우폴리·블록형이라 유치하거나 마네킹처럼 얇고, Sketchfab은
+       다운로드에 로그인 필요, 일부는 타 게임 IP 모델
+     - CraftPix·GameArt2D·itch.io: 픽셀아트·카툰 기사/닌자 등이라
+       유니폼·등번호·10개 구단 색을 입힐 수 없음
+     - LottieFiles 야구 애니메이션: 전부 Premium
+     - ac-illust 등 일본 무료 소재: 로그인 필요 + 애니/치비풍
+     그래서 실루엣을 걷어내고 기존 프리미엄 캐릭터(얼굴·헬멧/모자·
+     유니폼·등번호·선수별 특징, 배트/글러브는 game-icons CC BY 3.0)를
+     경기장 전체에 되돌렸다. 주자도 같은 스타일로 새로 그렸다. */
+  function runnerPremiumSVG(team){
+    var uid = "rn-" + String(team.uniform || "#333").replace("#", "");
+    function leg(cls, knee, foot, pants){
+      return '<g class="' + cls + '">' +
+        '<path d="M20 31 L' + knee + ' L' + foot + '" fill="none" stroke="rgba(10,25,55,.5)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M20 31 L' + knee + ' L' + foot + '" fill="none" stroke="' + pants + '" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<path d="M' + foot + ' l4.5 1.2 q1.6 1.8-.6 2.6 l-5.4.2 q-1.8-1.2 1.5-4 Z" fill="#141a26"/></g>';
     }
-    if(letter) out += txt(letterX, letterY, numSize * 0.52, "#fff", letter, false);
-    if(num !== null && num !== undefined) out +=
-      txt(numX + 0.8, numY + 0.8, numSize, "rgba(6,16,40,.4)", num, true) +
-      txt(numX, numY, numSize, "#fff", num, true);
-    return out;
-  }
-  function batterFieldSVG(pl){
-    var uid = "sb" + pl.num + "-" + String(pl.tc || "#0047a0").replace("#", "");
-    var sx = 1.15 * (0.88 + (pl.build || 1) * 0.14), sy = 1.15 * (pl.height || 1);
-    var zones = [[-4, 20, "url(#" + uid + "-t)"], [20, 40, pl.skin],
-      [40, 104, "url(#" + uid + "-t)"], [104, 112, "#141a26"],
-      [112, 166, "url(#" + uid + "-j)"], [166, 184, "url(#" + uid + "-t)"],
-      [184, 200, "#141a26"]];
-    var body = '<g transform="translate(65 33) scale(' + (-sx) + ' ' + sy + ') translate(-112.63 0)">' +
-      dressedSilhouette(uid, SIL_BATTER, 112.63, 195.63, zones, pl.num, 52, 92, 30, pl.tl, 40, 17, true) +
-      '</g>';
-    var bat = '<g class="bat-arm">' +
-      '<path class="bat-trail" d="M50 13 A95 95 0 0 1 182 108" fill="none" stroke="' + pl.accent +
-      '" stroke-width="11" stroke-linecap="round" stroke-dasharray="4 14"/>' +
-      batArt(uid, 88, 98) +
-      '<circle cx="89" cy="99" r="10" fill="' + pl.accent + '" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/>' +
-      '<circle cx="82" cy="88" r="9.5" fill="' + pl.accent + '" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/></g>';
-    return '<svg viewBox="0 0 220 262" aria-hidden="true">' + premiumDefs(uid, pl.tc || "#0047a0") +
-      '<ellipse cx="122" cy="256" rx="62" ry="8" fill="rgba(0,0,0,.42)"/>' +
-      '<g class="char-bob"><g class="char-body">' + body + bat + '</g></g></svg>';
-  }
-  function fielderFieldSVG(pl, flipSide){
-    var uid = "sf" + pl.num + "-" + String(pl.tc || "#0047a0").replace("#", "");
-    var zones = [[-4, 28, "url(#" + uid + "-t)"], [28, 50, pl.skin],
-      [50, 104, "url(#" + uid + "-t)"], [104, 146, "url(#" + uid + "-j)"],
-      [146, 160, "url(#" + uid + "-t)"], [160, 174, "#141a26"]];
-    var body = '<g transform="translate(12 72) scale(1.05)">' +
-      dressedSilhouette(uid, SIL_CATCH, 187.26, 169.12, zones, pl.num, 118, 96, 30, pl.tl, 104, 24, flipSide) +
-      '</g>';
-    var glove = '<g class="def-glove-arm">' + gloveArt(uid, 36, 124, 58, false) + '</g>';
-    var inner = '<g class="char-bob">' + body + glove + '</g>';
-    if(flipSide) inner = '<g transform="translate(220 0) scale(-1 1)">' + inner + '</g>';
-    return '<svg viewBox="0 0 220 262" aria-hidden="true">' + premiumDefs(uid, pl.tc || "#0047a0") +
-      '<ellipse cx="110" cy="252" rx="72" ry="8" fill="rgba(0,0,0,.42)"/>' + inner + '</svg>';
-  }
-  function pitcherFieldSVG(pl, withBall){
-    var team = opp(), uid = "sp-" + String(team.uniform || "#333").replace("#", "");
-    var zones = [[-4, 34, "url(#" + uid + "-t)"], [34, 62, pl.skin],
-      [62, 142, "url(#" + uid + "-t)"], [142, 150, "#141a26"],
-      [150, 238, "url(#" + uid + "-j)"], [238, 264, "url(#" + uid + "-t)"],
-      [264, 288, "#141a26"]];
-    var body = '<g transform="translate(47 6) scale(0.78)">' +
-      dressedSilhouette(uid, SIL_RUNNER, 109.72, 282.38, zones, null, 0, 0, 26,
-        team.name.charAt(0), 55, 30) + '</g>' +
-      '<text x="90" y="112" text-anchor="middle" font-size="' +
-      (team.name.length > 2 ? 19 : 26) + '" font-weight="900" fill="#fff">' + team.name + '</text>';
-    var glove = gloveArt(uid, 52, 128, 44, true);
-    var arm = '<g class="p-arm">' +
-      '<path d="M118 82 Q136 108 139 138" stroke="url(#' + uid + '-t)" stroke-width="15" fill="none" stroke-linecap="round"/>' +
-      '<circle cx="140" cy="142" r="8" fill="' + pl.skin + '"/>' +
-      '<circle ' + (withBall ? 'id="pitcher-ball" ' : '') +
-      'cx="141" cy="152" r="9.5" fill="#fff" stroke="#c9d2e0" stroke-width="1.4"/>' +
-      '<path d="M135 145 q5 7 0 14 M147 145 q-5 7 0 14" stroke="#d22630" stroke-width="1.8" fill="none" stroke-dasharray="2.6 2.2"/></g>';
-    return '<svg viewBox="0 0 180 232" aria-hidden="true">' + premiumDefs(uid, team.uniform) +
-      '<ellipse cx="90" cy="228" rx="52" ry="7" fill="rgba(0,0,0,.42)"/>' +
-      '<g class="char-bob"><g class="p-body">' + body + glove + arm +
-      '<g class="p-leg"></g></g></g></svg>';
-  }
-  function runnerFieldSVG(team){
-    var uid = "sr-" + String(team.uniform || "#333").replace("#", "");
-    var zones = [[-4, 34, "url(#" + uid + "-t)"], [34, 62, "#f2c79b"],
-      [62, 142, "url(#" + uid + "-t)"], [142, 238, "url(#" + uid + "-j)"],
-      [238, 264, "url(#" + uid + "-t)"], [264, 288, "#141a26"]];
+    var legB = leg("leg-b", "13.5 38.5", "9.5 45.5", "#d7e3f6");
+    var legA = leg("leg-a", "26.5 38", "31 44.5", "#f2f6fd");
+    var armB = '<g class="arm-b"><path d="M19.5 18.5 Q13.5 22 14.5 27.5" fill="none" stroke="url(#' + uid + '-t)" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="14.8" cy="28.6" r="2.6" fill="#e8b184"/></g>';
+    var armA = '<g class="arm-a"><path d="M23 18.5 Q28.5 21 27.5 26.5" fill="none" stroke="url(#' + uid + '-t)" stroke-width="5" stroke-linecap="round"/>' +
+      '<circle cx="27.3" cy="27.6" r="2.6" fill="#f2c79b"/></g>';
+    var torso = '<path d="M15.5 15.5 Q21 12.5 25.5 16 L23.5 31 Q19.5 33.5 16 30.5 Z" fill="url(#' + uid + '-t)" stroke="rgba(255,255,255,.4)" stroke-width="1.2"/>' +
+      '<path d="M20.5 15 L21.5 30.5" stroke="rgba(255,255,255,.65)" stroke-width="1.4"/>' +
+      '<rect x="15.8" y="29.2" width="8.2" height="2.8" rx="1.2" fill="#0d0d11"/>';
+    var head = '<circle cx="24" cy="9" r="6.2" fill="#f2c79b"/>' +
+      '<path d="M18 8.2 Q18.8 2.6 24.4 2.6 Q30 2.6 30.4 8.2 Q24 5.6 18 8.2 Z" fill="url(#' + uid + '-t)" stroke="rgba(10,25,55,.4)" stroke-width=".9"/>' +
+      '<ellipse cx="31.2" cy="8.6" rx="4" ry="1.6" fill="' + team.color + '"/>' +
+      '<circle cx="26.8" cy="9.6" r="1" fill="#1d1a16"/>' +
+      '<path d="M26 12.4 Q27.8 13.4 29.2 12.2" fill="none" stroke="#7a4a3a" stroke-width="1.3" stroke-linecap="round"/>';
     return '<svg viewBox="0 0 40 52" aria-hidden="true">' + premiumDefs(uid, team.uniform) +
-      '<g class="r-bob"><g transform="translate(10.5 1) scale(0.177)">' +
-      dressedSilhouette(uid, SIL_RUNNER, 109.72, 282.38, zones, null, 0, 0, 26, null, 0, 0) +
-      '</g></g></svg>';
+      '<ellipse cx="20" cy="50" rx="13" ry="2.6" fill="rgba(0,0,0,.42)"/>' +
+      '<g class="r-bob">' + armB + legB + torso + head + legA + armA + '</g></svg>';
   }
   function batterSVG(pl, vb){
-    if(!vb) return batterFieldSVG(pl);
     /* 옆자세 타자: 투수(오른쪽)를 바라보고 서서 배트를 뒤쪽 어깨 위로
        젖힌 자세. 정면을 보고 배트를 투수 쪽으로 들던 옛 자세를 바꿨다.
        선수마다 체형·스탠스·배트 각도·피부·헤어·수염·안경·입 모양이 다르다. */
@@ -8205,7 +8151,6 @@
   /* 수비수 캐릭터: 타자 캐릭터와 같은 얼굴·체형·등번호를 쓰되, 배트 대신
      글러브를 높이 든 수비 자세 + 삼성 모자로 그린다. 선수마다 다르다. */
   function fielderSVG(pl, vb, flipSide){
-    if(!vb) return fielderFieldSVG(pl, flipSide);
     var hw = 37 * pl.build, spread = Math.round(38 * (pl.stance || 1));
     var uid = "pf" + pl.num + "-" + String(pl.tc || "#0047a0").replace("#", "");
     var legL = '<path d="M95 164 L' + (110-spread) + ' 238 L' + (110-spread+19) + ' 238 L104 176 Z" fill="url(#' + uid + '-j)" stroke="rgba(10,25,55,.45)" stroke-width="2"/>' +
@@ -8220,8 +8165,10 @@
       '<path d="M' + (110+hw-15) + ' 108 L' + (110+hw-5) + ' 170 L' + (110+hw-19) + ' 172 Q' + (110+hw-13) + ' 138 ' + (110+hw-15) + ' 108 Z" fill="rgba(10,30,70,.13)"/>' +
       '<path d="M96 106 L110 126 L124 106" fill="none" stroke="url(#' + uid + '-t)" stroke-width="5" stroke-linejoin="round"/>' +
       '<path d="M110 126 V166" stroke="' + pl.tc + '" stroke-width="2.2" opacity=".55"/>' +
+      (flipSide ? '<g transform="translate(220 0) scale(-1 1)">' : '') +
       '<text x="111.5" y="157.5" text-anchor="middle" font-size="33" font-family="Black Han Sans,sans-serif" fill="rgba(10,25,55,.28)">' + pl.num + '</text>' +
       '<text x="110" y="156" text-anchor="middle" font-size="33" font-family="Black Han Sans,sans-serif" fill="'+pl.tc+'">' + pl.num + '</text>' +
+      (flipSide ? '</g>' : '') +
       '<rect x="' + (110-hw+3) + '" y="165" width="' + (hw*2-6) + '" height="10" rx="4" fill="'+pl.tu+'"/>' +
       '<rect x="102" y="166.5" width="16" height="7" rx="2" fill="'+pl.trim+'"/>';
     var head = '<rect x="99" y="92" width="22" height="18" rx="7" fill="' + pl.skin + '"/>' +
@@ -8234,7 +8181,9 @@
       '<path d="M88 34 Q104 27 122 29" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4.5" stroke-linecap="round"/>' +
       '<path d="M88 40 Q110 32 132 40" fill="none" stroke="'+pl.trim+'" stroke-width="3" stroke-linecap="round" opacity=".9"/>' +
       '<ellipse cx="110" cy="57" rx="42" ry="8" fill="url(#' + uid + '-t)" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>' +
-      '<text x="110" y="46" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">'+pl.tl+'</text>';
+      (flipSide ? '<g transform="translate(220 0) scale(-1 1)">' : '') +
+      '<text x="110" y="46" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">'+pl.tl+'</text>' +
+      (flipSide ? '</g>' : '');
     // 오른팔: 균형 잡으며 옆으로 뻗는다
     var armR = '<path d="M' + (110+hw-7) + ' 120 Q150 128 162 146" stroke="url(#' + uid + '-t)" stroke-width="17" fill="none" stroke-linecap="round"/>' +
       '<path d="M154 138 L163 147" stroke="' + pl.skin + '" stroke-width="11" stroke-linecap="round"/>' +
@@ -8250,12 +8199,10 @@
       '<ellipse cx="110" cy="252" rx="60" ry="8" fill="rgba(0,0,0,.42)"/>' +
       '<g transform="translate(110 252) scale(1 ' + (pl.height || 1) + ') translate(-110 -252)">' +
       '<g class="char-bob">' + legL + legR + torso + head +
-      (flipSide ? '<g transform="translate(220 0) scale(-1 1)">' + armR + gloveArm + '</g>'
-                : armR + gloveArm) +
+      armR + gloveArm +
       '</g></g></svg>';
   }
   function pitcherSVG(pl, vb, withBall){
-    if(!vb) return pitcherFieldSVG(pl, withBall);
     var team = opp(), hw = 35 * pl.build;
     var uid = "pp-" + String(team.uniform || "#333").replace("#", "");
     var chest = team.name, chestSize = chest.length > 2 ? 19 : 27;
@@ -8300,7 +8247,7 @@
       '<g class="char-bob">' + legL + legR +
       '<g class="p-body">' + torso + head + gloveArm + throwArm + '</g></g></g></svg>';
   }
-  function runnerSVG(){ return runnerFieldSVG(my()); }
+  function runnerSVG(){ return runnerPremiumSVG(my()); }
   var cond = [];
   /* 난이도 밸런스 기준 (3이닝 · 기본 선수만, 뽑기 카드·강화 없음 기준)
      루키:       승률 약 20% (연습용)
@@ -12670,7 +12617,7 @@
     b.style.width = size + "px"; b.style.height = size + "px";
     b.style.opacity = "1";
   }
-  function defRunnerSVG(){ return runnerFieldSVG(opp()); }
+  function defRunnerSVG(){ return runnerPremiumSVG(opp()); }
   function defPlaceRunner(x, y){
     var r = $("def-runner");
     r.style.left = (x + 26) + "px"; r.style.top = (y + 4) + "px"; r.style.opacity = "1";
