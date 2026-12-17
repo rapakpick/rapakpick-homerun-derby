@@ -6001,6 +6001,60 @@
   #combo-chip[hidden]{display:none !important;}
   #combo-chip.fever{background:#ffc72c;color:#231a00;border-color:#fff3c4;}
   .gauge-wrap.fever #gauge{box-shadow:0 0 0 2px #ffd95e,0 0 18px rgba(255,199,44,.75);}
+
+  /* ===== 리그 최적화 2차 (2026-12-17 실기 스크린샷) =====
+     인스타 인앱 837x2047 + 큰 글자 설정에서 상단 카드와 아래 4타일이
+     말줄임으로 잘렸다. 글자를 한 단계 줄이고, 이름·숫자만 남기고,
+     말줄임 대신 줄바꿈으로 바꿔 어떤 글자 크기에서도 안 잘리게 한다. */
+  #league-panel{padding:10px;}
+  #league-panel .lg-hero{padding:11px 12px;}
+  #league-panel .lg-hero-top{gap:8px;}
+  #league-panel .lg-div-badge{width:40px;height:40px;border-radius:12px;
+    font-size:19px;}
+  #league-panel .lg-div-name{font-size:16.5px;line-height:1.25;
+    letter-spacing:-.03em;white-space:normal;overflow:visible;
+    text-overflow:clip;word-break:keep-all;}
+  #league-panel .lg-season{margin-left:6px;font-size:11px;font-weight:900;
+    color:#ffe9a3;white-space:nowrap;}
+  #league-panel .lg-div-sub{margin-top:1px;font-size:11.5px;line-height:1.35;
+    letter-spacing:-.02em;white-space:normal;overflow:visible;
+    text-overflow:clip;word-break:keep-all;}
+  #league-panel .lg-my-rank{flex:0 0 auto;margin-left:auto;
+    padding:5px 10px;border-radius:11px;}
+  #league-panel .lg-my-rank b{font-size:16px;line-height:1.2;
+    white-space:normal;word-break:keep-all;}
+  #league-panel .lg-my-rank span{font-size:10.5px;white-space:nowrap;}
+  #league-panel .lg-progress{margin-top:9px;}
+  #league-panel .lg-progress i{height:8px;}
+  #league-panel .lg-fixture{margin-top:9px;padding:11px;}
+  #league-panel .lg-fixture-head{font-size:12.5px;}
+  #league-panel .lg-fixture-head span{white-space:normal;word-break:keep-all;}
+  #league-panel .lg-team-name{font-size:19px;white-space:normal;
+    overflow:visible;text-overflow:clip;word-break:keep-all;}
+  #league-panel .lg-style{margin-top:9px;gap:7px;}
+  #league-panel .lg-style-btn{min-height:50px;padding:5px 3px;
+    font-size:15px;line-height:1.2;letter-spacing:-.02em;
+    white-space:normal;overflow:visible;word-break:keep-all;}
+  #league-panel .lg-style-btn small{font-size:11px;margin-top:1px;}
+  #league-panel .lg-formation{margin-top:7px;gap:7px;}
+  #league-panel .lg-formation .lg-style-btn{min-height:44px;}
+  #league-panel #btn-league-start{min-height:56px;margin-top:9px;
+    font-size:23px;line-height:1.2;white-space:normal;word-break:keep-all;}
+  #league-panel .lg-menu4{gap:7px;margin-top:9px;}
+  #league-panel .lg-menu4 button{min-height:60px;padding:7px 1px;
+    overflow:visible;}
+  #league-panel .lg-menu4 .gm-num{display:block;font-size:16.5px;
+    line-height:1.2;letter-spacing:-.02em;white-space:normal;
+    overflow:visible;text-overflow:clip;word-break:keep-all;}
+  #league-panel .lg-menu4 .gm-name{display:block;margin-top:2px;
+    font-size:12px;line-height:1.25;letter-spacing:-.03em;
+    white-space:normal;overflow:visible;text-overflow:clip;
+    word-break:keep-all;}
+  @media (min-height:800px){
+    #league-panel .lg-team .lg-mascot{height:104px;}
+    #league-panel .lg-menu4 button{min-height:72px;}
+    #league-panel .lg-style-btn{min-height:56px;}
+    #league-panel .lg-formation .lg-style-btn{min-height:48px;}}
 </style>
 </head>
 <body>
@@ -14211,8 +14265,8 @@
       var ace = next.opp.pitchers && next.opp.pitchers[0];
       fixtureHTML =
         "<div class='lg-fixture'><div class='lg-fixture-head'>" +
-        "<span>라운드 " + next.round + " / 9</span>" +
-        "<span>난이도 " + diffShort(info.diff) + "</span></div>" +
+        "<span>라운드 " + next.round + "/9</span>" +
+        "<span>" + diffShort(info.diff) + "</span></div>" +
         "<div class='lg-vs'>" +
         "<div class='lg-team'><div class='lg-mascot'>" + mascotSVG(team, "cheer") + "</div>" +
         "<div class='lg-team-name'>" + esc(team.name) + "</div></div>" +
@@ -14275,11 +14329,12 @@
     body.innerHTML =
       "<div class='lg-hero'><div class='lg-hero-top'>" +
       "<span class='lg-div-badge' aria-hidden='true'>" + info.name.charAt(0) + "</span>" +
-      "<div><div class='lg-div-name'>" + info.name + " 리그·시즌" + lg.seasonNo + "</div>" +
+      "<div><div class='lg-div-name'>" + info.name + " 리그" +
+      "<span class='lg-season'>시즌 " + lg.seasonNo + "</span></div>" +
       "<div class='lg-div-sub'>" + mine.row.w + "승 " +
-      mine.row.d + "무 " + mine.row.l + "패 · 승점 " + mine.row.pts + "점" +
-      (lg.titles ? " · 우승 " + lg.titles + "회" : "") + "</div></div>" +
-      "<div class='lg-my-rank'><b>" + leagueRankLabel(mine) + "</b><span>현재 순위</span></div></div>" +
+      mine.row.d + "무 " + mine.row.l + "패 · " + mine.row.pts + "점" +
+      (lg.titles ? " · 우승 " + lg.titles : "") + "</div></div>" +
+      "<div class='lg-my-rank'><b>" + leagueRankLabel(mine) + "</b><span>순위</span></div></div>" +
       "<div class='lg-progress' aria-hidden='true'>" + progress + "</div>" +
       "<div class='lg-progress-label'><span>" +
       (lg.round > 9 ? "9라운드 완료" : "라운드 " + lg.round + " 진행 중") +
@@ -14287,14 +14342,14 @@
       fixtureHTML +
       (lg.last ? "<div class='lg-last'>" + esc(lg.last) + "</div>" : "") +
       "<div class='gacha-menu menu-tiles lg-menu4'>" +
-      "<button type='button' data-popup='leagueTable'><span class='gm-num display'>10팀</span>" +
-      "<span class='gm-name'>리그 순위</span></button>" +
-      "<button type='button' data-popup='leagueBoxes'><span class='gm-num display'>3·6·9</span>" +
-      "<span class='gm-name'>보상 상자</span></button>" +
-      "<button type='button' data-popup='leaguePass'><span class='gm-num display'>" +
-      profile.pass.points + "</span><span class='gm-name'>시즌 패스</span></button>" +
-      "<button type='button' data-popup='leagueRules'><span class='gm-num display'>?</span>" +
-      "<span class='gm-name'>리그 규칙</span></button>" +
+      "<button type='button' data-popup='leagueTable' aria-label='리그 순위'><span class='gm-num display'>10팀</span>" +
+      "<span class='gm-name'>순위</span></button>" +
+      "<button type='button' data-popup='leagueBoxes' aria-label='보상 상자'><span class='gm-num display'>3·6·9</span>" +
+      "<span class='gm-name'>보상</span></button>" +
+      "<button type='button' data-popup='leaguePass' aria-label='시즌 패스'><span class='gm-num display'>" +
+      profile.pass.points + "</span><span class='gm-name'>패스</span></button>" +
+      "<button type='button' data-popup='leagueRules' aria-label='리그 규칙'><span class='gm-num display'>?</span>" +
+      "<span class='gm-name'>규칙</span></button>" +
       "</div>";
     uiPopups.leagueTable = {title:"리그 순위", html:
       "<p class='reward-note'>같은 라운드 다른 경기는 자동 진행돼요.</p>" + tableHTML};
