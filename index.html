@@ -6269,6 +6269,150 @@
   body.noflash-on #stage.shake,body.noflash-on #stage.shake-sm{animation:none !important;}
   body.noflash-on .impact-spark{display:none !important;}
   body.noflash-on .score-up{animation:none !important;}
+
+  /* ===== 블록형 게임 캐릭터 · 배트·팔 동시 스윙 (2026-12-17) =====
+     로블록스 스타일 무료 배포를 다시 찾았다: Kenney Blocky Characters는
+     CC0 1.0(상업 사용·수정·재배포 가능, 출처 표기 불필요)이고 rigged·
+     animated지만 야구 유니폼·배트·글러브가 없다. Brojek Blocky Baseball
+     Batter는 로블록스 스타일+배트지만 다운로드가 US$3 유료이고 파일
+     자체 재배포가 금지돼 공개 게임에 넣을 수 없다. Mint Blocky Avatar도
+     CC0지만 정적 모델이라 배트만 따로 움직이지 못한다.
+     그래서 실사 정적 이미지를 걷어내고, 블록형 게임 캐릭터를 부위별로
+     직접 그렸다(우리 그림이라 라이선스 문제 없음, 로블록스 자산·로고
+     복사 없음). 팔·손·배트가 한 그룹이라 스윙 때 같이 돌고, 몸통·
+     앞다리도 함께 움직인다. 투수는 던지는 팔, 수비수는 글러브 팔,
+     주자는 팔·다리가 따로 움직인다.
+     등급마다 장비가 다르다: C 기본 나무 배트, B 팀색 손목밴드+은색
+     배트링, A 보라·금 배트+암슬리브+헬멧 별, S 금 배트+금 트림+별빛.
+     구단색 유니폼·헬멧·양말과 등번호는 전체 선수에 그대로 입힌다. */
+  .p3d{position:relative;display:block;width:100%;height:100%;}
+  .p3d-front{aspect-ratio:180/240;}
+  .p3d-side{aspect-ratio:200/240;}
+  .p3d-aura{position:absolute;left:50%;bottom:1%;width:150%;max-width:190px;
+    aspect-ratio:1;transform:translateX(-50%);border-radius:50%;
+    pointer-events:none;}
+  .p3d.grade-c .p3d-aura{background:radial-gradient(circle,
+    rgba(190,200,215,.18) 0%,rgba(190,200,215,0) 68%);}
+  .p3d.grade-b .p3d-aura{background:radial-gradient(circle,
+    rgba(59,140,255,.34) 0%,rgba(59,140,255,0) 68%);}
+  .p3d.grade-a .p3d-aura{background:radial-gradient(circle,
+    rgba(168,85,247,.42) 0%,rgba(255,199,44,.20) 46%,rgba(168,85,247,0) 72%);}
+  .p3d.grade-s .p3d-aura{background:radial-gradient(circle,
+    rgba(255,214,64,.55) 0%,rgba(255,150,0,.28) 46%,rgba(255,214,64,0) 74%);
+    box-shadow:inset 0 0 0 2px rgba(255,217,94,.55);
+    animation:p3dAura 1.6s ease-in-out infinite alternate;}
+  @keyframes p3dAura{from{opacity:.75;transform:translateX(-50%) scale(.96);}
+    to{opacity:1;transform:translateX(-50%) scale(1.05);}}
+  .p3d svg{position:relative;z-index:1;display:block;width:100%;height:100%;
+    overflow:visible;transform-origin:50% 100%;pointer-events:none;
+    filter:drop-shadow(0 4px 5px rgba(0,0,0,.45));}
+  .p3d.grade-b svg{filter:drop-shadow(0 0 5px rgba(59,140,255,.55))
+    drop-shadow(0 4px 5px rgba(0,0,0,.45));}
+  .p3d.grade-a svg{filter:drop-shadow(0 0 7px rgba(168,85,247,.75))
+    drop-shadow(0 4px 5px rgba(0,0,0,.45));}
+  .p3d.grade-s svg{filter:drop-shadow(0 0 10px rgba(255,199,44,.9))
+    drop-shadow(0 4px 6px rgba(0,0,0,.5));}
+  .p3d-grade{position:absolute;top:2px;right:2px;z-index:2;min-width:1.55em;
+    height:1.55em;padding:0 .3em;border-radius:999px;display:flex;
+    align-items:center;justify-content:center;font-size:.66rem;
+    font-weight:1000;line-height:1;color:#fff;
+    border:1.5px solid rgba(255,255,255,.9);
+    box-shadow:0 2px 6px rgba(0,0,0,.55);}
+  .p3d.grade-c .p3d-grade{background:#6b7280;}
+  .p3d.grade-b .p3d-grade{background:#2563eb;}
+  .p3d.grade-a .p3d-grade{background:linear-gradient(135deg,#a855f7,#6d28d9);
+    border-color:#ffd95e;}
+  .p3d.grade-s .p3d-grade{background:linear-gradient(135deg,#ffe27a,#f5a300);
+    color:#4a2c00;border-color:#fff3c4;font-size:.78rem;}
+  .p3d-num{position:absolute;left:2px;bottom:2px;z-index:2;padding:1px 6px;
+    border-radius:999px;background:rgba(4,18,40,.78);color:#fff;
+    font-size:.66rem;font-weight:1000;line-height:1.35;
+    border:1px solid rgba(255,255,255,.55);}
+  /* 작은 초상은 상반신이 크게 보이게 확대해 쓴다 */
+  #bc-portrait .p3d,#bi-portrait .p3d,#dbi-portrait .p3d,
+  #def-portrait .p3d,.o-portrait .p3d,.lb-rep-portrait .p3d{
+    transform:scale(1.32) translateY(13%);}
+  .pm-face .p3d{transform:scale(1.14) translateY(7%);}
+  #dugout-players .dg .p3d{transform:scale(1.22) translateY(10%);}
+  .squad-portrait .p3d,.rep-pick-portrait .p3d,.legend-portrait .p3d,
+  .legend-chip .lc-portrait .p3d,.legend-detail .ld-portrait .p3d{
+    width:auto;height:100%;margin:0 auto;}
+  .lu-avatar .p3d{transform:scale(2.3) translateY(20%);}
+  .lu-avatar .p3d-grade,.lu-avatar .p3d-num,#hr-face .p3d-num{display:none;}
+  #hr-face .p3d{transform:scale(1.55) translateY(16%);}
+  .base-runner .p3d{width:36px;height:44px;margin:0 auto;}
+  /* 경기 화면 크기 */
+  #batter{width:clamp(104px,34vw,146px);height:auto;aspect-ratio:200/240;}
+  #pitcher{width:clamp(72px,22vw,92px);height:auto;aspect-ratio:180/240;}
+  #def-fielder{width:clamp(88px,27vw,118px);aspect-ratio:180/240;}
+  #def-fielder .def-glove-arm{transform-box:view-box;transform-origin:56px 98px;}
+  #batter .p3d-grade{right:16%;}
+  #batter .p3d-num{left:12%;}
+  #pitcher .p3d-grade{right:6%;}
+  /* --- 타자: 팔·손·배트 한 그룹이 어깨를 축으로 같이 돈다 --- */
+  .blk-swing-arm{transform-box:view-box;transform-origin:104px 92px;
+    animation:blkWaggle .58s ease-in-out infinite alternate;}
+  @keyframes blkWaggle{from{transform:rotate(-4deg);}
+    to{transform:rotate(5deg);}}
+  .blk-body-side{transform-box:view-box;transform-origin:100px 152px;
+    animation:blkBob .58s ease-in-out infinite alternate;}
+  @keyframes blkBob{from{transform:translateY(0) rotate(-.6deg);}
+    to{transform:translateY(-2.5px) rotate(.6deg);}}
+  .blk-trail{opacity:0;}
+  #batter.swing .blk-swing-arm{animation:blkSwing .42s cubic-bezier(.25,.8,.3,1) forwards;}
+  @keyframes blkSwing{0%{transform:rotate(0deg);}
+    18%{transform:rotate(-16deg);}
+    46%{transform:rotate(104deg);}
+    72%{transform:rotate(136deg);}
+    100%{transform:rotate(144deg);}}
+  #batter.swing .blk-body-side{animation:blkBodySwing .42s ease-out forwards;}
+  @keyframes blkBodySwing{0%{transform:rotate(0);}
+    18%{transform:rotate(-4deg) translateX(-3px);}
+    55%{transform:rotate(7deg) translateX(5px);}
+    100%{transform:rotate(10deg) translateX(7px);}}
+  #batter.swing .blk-trail{animation:blkTrail .42s ease-out forwards;}
+  @keyframes blkTrail{0%,18%{opacity:0;}46%{opacity:.85;}100%{opacity:0;}}
+  /* 카드·등장: 정면 배트도 살짝 흔들린다 */
+  .blk-front-bat{transform-box:view-box;transform-origin:124px 98px;
+    animation:blkFrontWaggle .7s ease-in-out infinite alternate;}
+  @keyframes blkFrontWaggle{from{transform:rotate(-2.5deg);}
+    to{transform:rotate(3.5deg);}}
+  /* 투수: 던지는 팔이 와인드업에서 뒤로, 릴리스에서 앞으로 */
+  .blk-throw-arm{transform-box:view-box;transform-origin:126px 98px;
+    transition:transform .3s ease-in-out;}
+  #pitcher.windup .blk-throw-arm{transform:rotate(-118deg);}
+  #pitcher.throw .blk-throw-arm{transform:rotate(42deg);
+    transition-duration:.13s;}
+  .blk-pitch-leg{transform-box:view-box;transform-origin:108px 152px;
+    transition:transform .3s ease-in-out;}
+  #pitcher.windup .blk-pitch-leg{transform:rotate(-34deg) translateY(-4px);}
+  #pitcher.throw .blk-pitch-leg{transform:rotate(10deg);
+    transition-duration:.13s;}
+  #pitcher-ball{display:none;}
+  #pitcher.throw .blk-ball-hand{opacity:0;transition:opacity .08s;}
+  /* 주자: 팔·다리가 번갈아 움직인다 */
+  .blk-run-leg-a,.blk-run-leg-b{transform-box:view-box;
+    transform-origin:100px 150px;}
+  .blk-run-arm-a,.blk-run-arm-b{transform-box:view-box;
+    transform-origin:104px 94px;}
+  .runner .blk-run-leg-a,.base-runner .blk-run-leg-a{
+    animation:blkRunA .26s ease-in-out infinite alternate;}
+  .runner .blk-run-leg-b,.base-runner .blk-run-leg-b{
+    animation:blkRunB .26s ease-in-out infinite alternate;}
+  .runner .blk-run-arm-a,.base-runner .blk-run-arm-a{
+    animation:blkRunB .26s ease-in-out infinite alternate;}
+  .runner .blk-run-arm-b,.base-runner .blk-run-arm-b{
+    animation:blkRunA .26s ease-in-out infinite alternate;}
+  @keyframes blkRunA{from{transform:rotate(-24deg);}
+    to{transform:rotate(26deg);}}
+  @keyframes blkRunB{from{transform:rotate(26deg);}
+    to{transform:rotate(-24deg);}}
+  body.lite-on .p3d.grade-s .p3d-aura{animation:none;}
+  @media (prefers-reduced-motion: reduce){
+    .p3d.grade-s .p3d-aura,.blk-swing-arm,.blk-body-side,.blk-front-bat,
+    .runner .blk-run-leg-a,.runner .blk-run-leg-b,
+    .runner .blk-run-arm-a,.runner .blk-run-arm-b{animation:none;}
+    #batter.swing .blk-swing-arm{animation:blkSwing .42s linear forwards;}}
 </style>
 </head>
 <body>
@@ -6534,7 +6678,7 @@
     <details class="panel" id="lineup-panel" aria-label="선발 라인업">
       <summary>오늘의 <span class="gold" id="lineup-title">삼성 선발 라인업</span></summary>
       <ol class="lineup-list" id="lineup-list"></ol>
-      <p class="bench" id="lineup-bench">선수마다 특징·얼굴·헤어·체형·자세·등번호가 다른 2D 캐릭터로 등장합니다.</p>
+      <p class="bench" id="lineup-bench">블록형 게임 캐릭터에 구단 색과 C·B·A·S 등급별 장비를 입혀 등장합니다. 스윙할 때 팔과 배트가 같이 움직여요.</p>
     </details>
     <details class="panel" id="season-panel-hero" aria-label="시즌 기록">
       <summary>내 <span class="gold">시즌 기록</span></summary>
@@ -6636,7 +6780,7 @@
         </div>
         <p id="backup-status" role="status" aria-live="polite"></p>
       </div>
-      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대 · <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴 · <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 효과 설정 · <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 약점 복습 · <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(zlib) 고스트 마커 · <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) 집중 모드 · <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 눈 휴식 · <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 야간 눈편안 · <a href="https://play0ad.com/game-info/project-overview/" target="_blank" rel="noopener noreferrer">0 A.D.</a>(GPL-2.0-or-later) 느긋한 투구 · <a href="https://github.com/ppy/osu" target="_blank" rel="noopener noreferrer">osu!</a>(MIT) 번쩍임 끄기 · <a href="https://github.com/teamnewpipe/newpipe" target="_blank" rel="noopener noreferrer">NewPipe</a>(GPL-3.0) 데이터 절약 · <a href="https://books.libreoffice.org/en/WG262/WG26200-Preface.html" target="_blank" rel="noopener noreferrer">LibreOffice</a>(MPL-2.0) CSV 저장 · 배트·글러브 아트워크 <a href="https://game-icons.net/1x1/delapouite/baseball-bat.html" target="_blank" rel="noopener noreferrer">Delapouite (game-icons.net)</a>(CC BY 3.0)</p>
+      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대 · <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴 · <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 효과 설정 · <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 약점 복습 · <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(zlib) 고스트 마커 · <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) 집중 모드 · <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 눈 휴식 · <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 야간 눈편안 · <a href="https://play0ad.com/game-info/project-overview/" target="_blank" rel="noopener noreferrer">0 A.D.</a>(GPL-2.0-or-later) 느긋한 투구 · <a href="https://github.com/ppy/osu" target="_blank" rel="noopener noreferrer">osu!</a>(MIT) 번쩍임 끄기 · <a href="https://github.com/teamnewpipe/newpipe" target="_blank" rel="noopener noreferrer">NewPipe</a>(GPL-3.0) 데이터 절약 · <a href="https://books.libreoffice.org/en/WG262/WG26200-Preface.html" target="_blank" rel="noopener noreferrer">LibreOffice</a>(MPL-2.0) CSV 저장 · 블록형 선수 캐릭터 자체 제작(로블록스 스타일 참고: <a href="https://kenney.nl/assets/blocky-characters" target="_blank" rel="noopener noreferrer">Kenney Blocky Characters</a> CC0 1.0, 자산·로고 미사용)</p>
       <div class="panel-btns">
         <button class="btn-small danger" id="btn-my-logout" type="button">로그아웃</button>
       </div>
@@ -7895,357 +8039,368 @@
   var baseRunners = [null, null, null]; /* 베이스별 주자 이름 */
 
 
-  /* ---------- 선수별 2D 캐릭터 생성 ---------- */
-  function hairSides(pl, cx, cy, r){
-    var h = pl.hair, out = "";
-    if(pl.style === "long"){
-      out += '<path d="M' + (cx-r+2) + ' ' + (cy-14) + ' q-7 44 3 74 l17 0 q-7-40-4-74 Z" fill="' + h + '"/>' +
-             '<path d="M' + (cx+r-2) + ' ' + (cy-14) + ' q7 44-3 74 l-17 0 q7-40 4-74 Z" fill="' + h + '"/>';
-    } else if(pl.style === "curly"){
-      [[-r+4,-6],[-r+1,10],[r-4,-6],[r-1,10],[-r+12,-18],[r-12,-18]].forEach(function(o){
-        out += '<circle cx="' + (cx+o[0]) + '" cy="' + (cy+o[1]) + '" r="9" fill="' + h + '"/>';
-      });
-    } else if(pl.style === "spiky"){
-      out += '<path d="M' + (cx-r+1) + ' ' + (cy-8) + ' l-6 20 l13-6 l-2 14 l11-16 Z" fill="' + h + '"/>' +
-             '<path d="M' + (cx+r-1) + ' ' + (cy-8) + ' l6 20 l-13-6 l2 14 l-11-16 Z" fill="' + h + '"/>';
-    } else if(pl.style === "wave"){
-      [[-r+3,0],[-r+5,15],[r-3,0],[r-5,15]].forEach(function(o){
-        out += '<circle cx="' + (cx+o[0]) + '" cy="' + (cy+o[1]) + '" r="8.5" fill="' + h + '"/>';
-      });
-    } else if(pl.style === "twoblock" || pl.style === "buzz"){
-      out += '<path d="M' + (cx-r+2) + ' ' + (cy-10) + ' q-2 16 2 24 l8 0 q-3-12-2-24 Z" fill="' + h + '" opacity=".75"/>' +
-             '<path d="M' + (cx+r-2) + ' ' + (cy-10) + ' q2 16-2 24 l-8 0 q3-12 2-24 Z" fill="' + h + '" opacity=".75"/>';
-    } else if(pl.style === "part"){
-      out += '<path d="M' + (cx-r+1) + ' ' + (cy-14) + ' q-4 30 2 44 l12 0 q-5-22-4-44 Z" fill="' + h + '"/>' +
-             '<path d="M' + (cx+r-1) + ' ' + (cy-14) + ' q3 22 0 34 l-9 0 q3-16 1-34 Z" fill="' + h + '"/>';
-    } else if(pl.style === "fringe"){
-      out += '<path d="M' + (cx-r+1) + ' ' + (cy-12) + ' q-3 22 3 32 l10 0 q-4-16-3-32 Z" fill="' + h + '"/>' +
-             '<path d="M' + (cx+r-1) + ' ' + (cy-12) + ' q3 22-3 32 l-10 0 q4-16 3-32 Z" fill="' + h + '"/>';
-    } else if(pl.style === "short"){
-      out += '<path d="M' + (cx-r+1) + ' ' + (cy-12) + ' q-3 24 3 34 l11 0 q-5-18-4-34 Z" fill="' + h + '"/>' +
-             '<path d="M' + (cx+r-1) + ' ' + (cy-12) + ' q3 24-3 34 l-11 0 q5-18 4-34 Z" fill="' + h + '"/>';
-    }
-    return out;
+  /* ---------- 블록형 게임 캐릭터 (배트·팔 동시 스윙 · 등급별 장비) ----------
+     로블록스 스타일 무료 배포를 다시 찾은 결과: Kenney Blocky
+     Characters는 CC0 1.0이라 라이선스는 확인됐지만 야구 유니폼·배트·
+     글러브가 없고, Brojek Blocky Baseball Batter는 배트까지 있지만
+     다운로드 US$3 유료에 파일 재배포 금지라 공개 게임에 못 넣는다.
+     Mint 블록형도 CC0지만 정적이라 배트가 따로 안 움직인다.
+     그래서 실사 정적 이미지를 걷어내고 블록형 캐릭터를 부위별로 직접
+     그렸다. 팔·손·배트가 한 그룹(.blk-swing-arm)이라 스윙 때 같이
+     돌고, 몸통도 함께 틀어진다. 투수 던지는 팔·다리, 수비수 글러브
+     팔, 주자 팔·다리도 각각 움직인다. 로블록스 자산·로고는 복사하지
+     않았고 실제 선수 사진도 아니다.
+     등급마다 장비가 다르다: C 기본 나무 배트, B 팀색 손목밴드+은색
+     배트링+줄무늬 양말, A 보라·금 배트+암슬리브+헬멧 별, S 금 배트+
+     금 트림+별빛 오라. 구단색·등번호·피부·수염·안경·체형은 선수마다
+     다르게 입힌다. 현역은 실력 등급, 전설은 S, 투수는 역할 강도로 나눈다. */
+  function playerGradeOf(pl){
+    if(!pl) return "C";
+    if(pl.isLegend || pl.grade === "S") return "S";
+    if(pl.grade) return pl.grade;
+    if(pl.pow !== undefined && pl.con !== undefined) return skillGrade(pl);
+    if(pl.boost !== undefined)
+      return pl.boost >= 4 ? "A" : pl.boost >= 0 ? "B" : "C";
+    return "B";
   }
-  function faceSVG(pl, cx, cy, r, mouth){
-    /* fx(선수마다 다른 값)로 눈 간격·눈 크기·눈썹 각도·볼터치·입 너비를 바꾼다 */
-    var fx = pl.fx || 0;
-    var eyeGap = r * (0.32 + (fx % 5) * 0.022);
-    var eyeRx = 3.6 + (fx % 4) * 0.55, eyeRy = 5.2 + ((fx >> 2) % 4) * 0.6;
-    var browTilt = ((fx >> 3) % 5 - 2) * 1.6;
-    var blush = 0.10 + (fx % 4) * 0.05;
-    var mouthW = 9 + (fx % 5);
-    var out = "";
-    if(pl.beard){
-      out += '<path d="M' + (cx-r+5) + ' ' + (cy+4) + ' Q' + (cx-r+7) + ' ' + (cy+r+3) + ' ' + cx + ' ' + (cy+r+4) +
-             ' Q' + (cx+r-7) + ' ' + (cy+r+3) + ' ' + (cx+r-5) + ' ' + (cy+4) +
-             ' Q' + (cx+r-13) + ' ' + (cy+r-9) + ' ' + cx + ' ' + (cy+r-8) +
-             ' Q' + (cx-r+13) + ' ' + (cy+r-9) + ' ' + (cx-r+5) + ' ' + (cy+4) + ' Z" fill="' + pl.hair +
-             '" opacity="' + (pl.beard === 2 ? 0.95 : 0.45) + '"/>';
-    }
-    out += '<circle cx="' + (cx-r*0.52) + '" cy="' + (cy+r*0.34) + '" r="' + (r*0.2) + '" fill="#ff9d8a" opacity="' + blush + '"/>' +
-           '<circle cx="' + (cx+r*0.52) + '" cy="' + (cy+r*0.34) + '" r="' + (r*0.2) + '" fill="#ff9d8a" opacity="' + blush + '"/>';
-    // 눈썹 + 눈 (집중한 표정)
-    out += '<path d="M' + (cx-eyeGap-r*0.18) + ' ' + (cy-r*0.22+browTilt) + ' l' + (r*0.34) + ' ' + (r*0.1-browTilt) + '" stroke="#26221e" stroke-width="3.4" stroke-linecap="round"/>' +
-           '<path d="M' + (cx+eyeGap+r*0.18) + ' ' + (cy-r*0.22+browTilt) + ' l' + (-r*0.34) + ' ' + (r*0.1-browTilt) + '" stroke="#26221e" stroke-width="3.4" stroke-linecap="round"/>' +
-           '<ellipse cx="' + (cx-eyeGap) + '" cy="' + (cy+r*0.04) + '" rx="' + eyeRx + '" ry="' + eyeRy + '" fill="#1d1a16"/>' +
-           '<ellipse cx="' + (cx+eyeGap) + '" cy="' + (cy+r*0.04) + '" rx="' + eyeRx + '" ry="' + eyeRy + '" fill="#1d1a16"/>' +
-           '<circle cx="' + (cx-eyeGap+1.6) + '" cy="' + (cy+r*0.04-2) + '" r="1.5" fill="#fff"/>' +
-           '<circle cx="' + (cx+eyeGap+1.6) + '" cy="' + (cy+r*0.04-2) + '" r="1.5" fill="#fff"/>' +
-           '<path d="M' + cx + ' ' + (cy+r*0.14) + ' q3 6-1 9" stroke="rgba(0,0,0,.35)" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
-    if(pl.glasses){
-      out += '<g fill="none" stroke="#14141a" stroke-width="2.6">' +
-        '<rect x="' + (cx-r*0.62) + '" y="' + (cy-r*0.14) + '" width="' + (r*0.5) + '" height="' + (r*0.42) + '" rx="5"/>' +
-        '<rect x="' + (cx+r*0.12) + '" y="' + (cy-r*0.14) + '" width="' + (r*0.5) + '" height="' + (r*0.42) + '" rx="5"/>' +
-        '<path d="M' + (cx-r*0.12) + ' ' + (cy+r*0.02) + ' h' + (r*0.24) + '"/></g>';
-    }
-    if(mouth === "grit"){
-      out += '<rect x="' + (cx-12) + '" y="' + (cy+r*0.52) + '" width="24" height="9" rx="4" fill="#fff" stroke="#7a4a3a" stroke-width="2"/>' +
-             '<path d="M' + (cx-4) + ' ' + (cy+r*0.52) + ' v9 M' + (cx+4) + ' ' + (cy+r*0.52) + ' v9" stroke="#c9a" stroke-width="1.4"/>';
-    } else {
-      out += '<path d="M' + (cx-mouthW) + ' ' + (cy+r*0.5) + ' Q' + cx + ' ' + (cy+r*0.78) + ' ' + (cx+mouthW) + ' ' + (cy+r*0.5) +
-             '" stroke="#7a4a3a" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
-    }
-    return out;
+  var blkSeq = 0;
+  function blkTeamOf(pl, opt){
+    var id = (pl && pl.teamId) || (opt && opt.teamId) || my().id;
+    return TEAMS.filter(function(t){ return t.id === id; })[0] || my();
   }
-
-  /* ===== 선수 전체 프리미엄 플랫 스타일 (2026-12-17) =====
-     무료 배포를 찾아 비교했다: 빈티지 판화·클립아트·3D 치비는 구장/마스코트와
-     이질감이 커서 제외하고, 라이선스가 확인되는 플랫 벡터 장비 아트워크를
-     실제로 입혔다. 배트·글러브 모양은 Delapouite의 baseball-bat /
-     baseball-glove (game-icons.net, CC BY 3.0)를 내려받아 팀 색·나무색으로
-     다시 칠해 타자·수비수·투수 모두에 같은 스타일로 적용한다.
-     출처: https://game-icons.net/1x1/delapouite/baseball-bat.html
-     라이선스: https://game-icons.net/about.html (Creative Commons 3.0 BY) */
-  var GI_BAT_PATH = "M429.725 54.54c-3.023.094-5.838 1.16-8.16 3.48l-.055.056-.057.055s-115.29 111.285-169.37 169.364c-28.277 30.37-56.8 65.693-88.448 102.922l17.726 17.73c37.02-31.78 72.285-60.387 103.388-88.236 58.86-52.703 169.174-169.187 169.174-169.187l.084-.09.088-.088c11.49-11.49-7.83-35.118-23.063-35.988a14.603 14.603 0 0 0-1.305-.018zM151.89 344.13c-17.598 20.413-36.214 41.272-56.33 62.114l10.327 10.248c20.79-20.14 41.52-38.848 61.828-56.54l-15.824-15.823zm-80.21 63.776-9.9 9.9 32.652 32.4 9.9-9.9-32.652-32.4z";
-  var GI_GLOVE_PATH = "M121.8 28.66c-12.6.28-26.24 11.28-32.89 21.75C56.89 103.1 38.51 167.7 32.92 228c-5.58 60.4 1.9 116.5 19.46 151.1C88.26 450 133.6 475.5 177 481.8c43.3 6.3 85.3-7.4 112.3-19.4 101.7-61.8 148.6-114.8 186-198.7 9.4-21.1 5.7-40.2-1.2-46.6-3.4-3.2-7.1-4.5-14-2.7-6.1 1.6-14.7 6.5-24.2 16.3l8.1-1.3 3.1 18.3-22.4 3.8 9.7 25.5-17.3 6.6-6.6-17.4c-9.2 12.8-19.5 25.9-32.7 39.4l-13.2-13c11.8-12.1 21.2-24 29.8-35.9l-14.2 2.4-3-18.3 22.2-3.8-7.8-20.6 17.3-6.6 6.5 17.1c9.6-18.7 22.2-45.3 24.4-63.4 3.1-22.8-20.6-40.6-32.7-21.5-8.3 14.9-16.6 29.9-25.3 44.8l14-3.3 4.3 18.2-26.2 6.2 6 20.2-17.7 5.4-3.1-10.4c-10.2 14.9-21.4 29.9-34.5 44.6l-13.8-12.4c11.7-13.1 21.8-26.3 31-39.7l-13.8 3.3-4.3-18.2 26.9-6.3-7.3-24.5 17.7-5.3 4.1 13.9c8-13.7 15.7-27.5 23.4-41.4 3.8-44.84-28.2-64.14-48.9-27.8-4.1 12.3-8.3 24.7-13.2 37.1l14.3-3.8 4.7 18-25.5 6.7 8 22.2-17.5 6.2-3.1-8.5c-8.7 15.9-19.3 31.6-32.4 46.4l-14-12.2c13.2-15 23.7-30.8 32.4-47.1l-18.5 4.8-4.8-17.9 25.6-6.7-9.1-25.2 17.5-6.2 5.6 15.4c4.5-11.6 8.6-23.5 12.5-35.3 2.8-18.79 1.5-31.63-1.4-39.68-4.4-14.58-26.4-20.4-33.4-7.57-16 33.19-34.5 81.05-55 119.65-10.3 19.3-21.1 36.4-33.1 48.6-12.1 12.3-26.9 20.3-42.7 16.8-16.5-3.6-28-15.5-33.6-30.4-5.7-14.8-6.7-32.5-5.5-51.8 2.4-37.5 13.9-80.97 24.5-116.64-5.2-9.98-12.5-13.67-20.1-13.5zm34.5 30.04c-2.4 8.48-4.8 17.28-7.1 26.19 19.2 6.59 40.8 11.78 61 14.35 13.4 1.76 26.1 2.16 36.7 1.56 3.7-8.45 7.3-16.81 10.9-24.85-37.4.23-73.9-7.55-101.5-17.25zm23.9 54.2-4.7 22.6c5 1.3 10.1 2.4 15.2 3.5l4.6-23.2c-5.1-.9-10.1-1.8-15.1-2.9zm-42.9 31.8c-.6 5.3-1.2 10.3-1.5 15.3-.2 2.9-.3 5.8-.3 8.7 24.1 8.6 47.8 14.6 70.2 16.1 3.5-5.6 6.9-11.6 10.3-17.9.6-1.3 1.3-2.6 1.9-3.9-27.8-4.5-54.4-11-80.6-18.3zm25.5 51.9-5.3 25.5c1 .3 1.9.6 2.9.8 4.7 1 9.3.2 14.4-2.7l3.9-20c-5.3-1-10.6-2.2-15.9-3.6zm46.5 53.2c56.7 0 103 46.2 103 103 0 28.5-11.8 54.4-30.5 73.1 2.8 1.3 5.6 2.7 8.4 4l-8 16.7c-50.8-24.7-107.6-46.5-182-30.2l-3.94-18.1c6.54-1.4 12.84-2.5 18.94-3.4-5.7-12.9-8.9-27.1-8.9-42.1 0-56.8 46.2-103 103-103zm0 18.5c-24.2 0-46 10.1-61.3 26.3 14.5 16 23.9 35.3 26.8 56.3 1.8 13.7 1 27.9-2.8 42.3 33.9 3 64.1 12.8 91.3 24.5 2.3-1.9 4.5-3.9 6.4-5.9-16.3-20-25.3-41.7-27.3-63.5-1.9-22.5 3.7-44.7 15.8-64.4-13.8-9.8-30.7-15.6-48.9-15.6zm62.9 28c-9 15.9-12.8 33.1-11.3 50.4 1.5 16.7 8 33.8 20.6 50 7.7-12.7 12.2-27.8 12.2-43.9 0-21.8-8.1-41.5-21.5-56.5zm-135.6 13.4c-7.5 12.6-11.8 27.3-11.8 43.1 0 14.5 3.7 28.1 10.1 40 6.1-.4 12.2-.6 18-.5h.2c4.2-13.5 5-26.6 3.3-38.8-2.2-16.1-9-31-19.8-43.8z";
-  function shade(hex, f){
-    if(!hex || hex[0] !== "#" || hex.length < 7) return hex;
-    var n = parseInt(hex.slice(1), 16), r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-    function c(v){ v = f >= 0 ? v + (255 - v) * f : v * (1 + f); return Math.max(0, Math.min(255, Math.round(v))); }
-    return "#" + ((1 << 24) + (c(r) << 16) + (c(g) << 8) + c(b)).toString(16).slice(1);
+  function blkGradeKit(grade, team){
+    if(grade === "S") return {bat1:"#ffe27a", bat2:"#e8930c", grip:"#7a4a00",
+      ring:"#fff3c4", band:"#f5a300", sleeve:"#f5a300", star:"#ffd95e",
+      trim:"#ffd95e", shoe:"#e8930c"};
+    if(grade === "A") return {bat1:"#c792ff", bat2:"#6d28d9", grip:"#2a1450",
+      ring:"#ffd95e", band:"#a855f7", sleeve:"#7c3aed", star:"#ffd95e",
+      trim:"#c792ff", shoe:team.uniform};
+    if(grade === "B") return {bat1:"#e0aa63", bat2:"#a96f35", grip:team.color,
+      ring:"#dbe6f5", band:team.color, sleeve:team.uniform, star:null,
+      trim:"#dbe6f5", shoe:team.uniform};
+    return {bat1:"#d9a05e", bat2:"#a96f35", grip:"#5b4632",
+      ring:null, band:null, sleeve:team.uniform, star:null,
+      trim:null, shoe:"#3a4356"};
   }
-  function premiumDefs(uid, team){
-    return '<defs>' +
-      '<linearGradient id="' + uid + '-j" x1="0" y1="0" x2="0.7" y2="1">' +
-        '<stop offset="0" stop-color="#ffffff"/><stop offset=".55" stop-color="#f2f6fd"/>' +
-        '<stop offset="1" stop-color="#cfdef2"/></linearGradient>' +
-      '<linearGradient id="' + uid + '-t" x1="0" y1="0" x2="0.7" y2="1">' +
-        '<stop offset="0" stop-color="' + shade(team, .28) + '"/>' +
-        '<stop offset=".55" stop-color="' + team + '"/>' +
-        '<stop offset="1" stop-color="' + shade(team, -.32) + '"/></linearGradient>' +
-      '<linearGradient id="' + uid + '-w" x1="0" y1="0" x2="1" y2="1">' +
-        '<stop offset="0" stop-color="#eec27f"/><stop offset=".5" stop-color="#d9a45b"/>' +
-        '<stop offset="1" stop-color="#a96f2e"/></linearGradient>' +
-      '<linearGradient id="' + uid + '-g" x1="0" y1="0" x2="0.8" y2="1">' +
-        '<stop offset="0" stop-color="#a9743f"/><stop offset=".55" stop-color="#8a5a33"/>' +
-        '<stop offset="1" stop-color="#5f3c1d"/></linearGradient>' +
-      '</defs>';
+  function blkBat(x1, y1, x2, y2, w, kit, uid){
+    /* 손잡이(x1,y1)에서 배럴 끝(x2,y2)으로 굵어지는 배트 */
+    var dx = x2 - x1, dy = y2 - y1, len = Math.sqrt(dx * dx + dy * dy);
+    var nx = -dy / len, ny = dx / len, hw = w * .30, bw = w * .62;
+    function pt(x, y, o){ return (x + nx * o).toFixed(1) + "," + (y + ny * o).toFixed(1); }
+    var gx = x1 + dx * .30, gy = y1 + dy * .30;
+    var rx = x1 + dx * .78, ry = y1 + dy * .78;
+    return "<polygon points='" + pt(x1, y1, hw) + " " + pt(x2, y2, bw) + " " +
+      pt(x2 + dx / len * bw * .8, y2 + dy / len * bw * .8, 0) + " " +
+      pt(x2, y2, -bw) + " " + pt(x1, y1, -hw) +
+      "' fill='url(#" + uid + "bat)' stroke='rgba(60,35,5,.55)' stroke-width='2' stroke-linejoin='round'/>" +
+      "<polygon points='" + pt(x1, y1, hw + .6) + " " + pt(gx, gy, hw + 1.6) + " " +
+      pt(gx, gy, -hw - 1.6) + " " + pt(x1, y1, -hw - .6) +
+      "' fill='" + kit.grip + "'/>" +
+      (kit.ring ? "<line x1='" + (rx + nx * bw * .92).toFixed(1) + "' y1='" +
+        (ry + ny * bw * .92).toFixed(1) + "' x2='" + (rx - nx * bw * .92).toFixed(1) +
+        "' y2='" + (ry - ny * bw * .92).toFixed(1) + "' stroke='" + kit.ring +
+        "' stroke-width='4' stroke-linecap='round'/>" : "") +
+      "<circle cx='" + x1 + "' cy='" + y1 + "' r='" + (hw + 2.4) +
+      "' fill='" + kit.grip + "' stroke='rgba(0,0,0,.35)' stroke-width='1.6'/>";
   }
-  function batArt(uid, hx, hy){
-    /* game-icons 배트(손잡이 왼쪽 아래 → 배럴 오른쪽 위)를 손잡이 기준으로
-       돌려 뒤쪽 어깨 위로 젖힌 타자 배트로 입힌다 */
-    return '<path d="' + GI_BAT_PATH + '" fill="url(#' + uid + '-w)" stroke="#6e4517" ' +
-      'stroke-width="16" stroke-linejoin="round" transform="translate(' + hx + ' ' + hy +
-      ') rotate(-69) scale(0.185) translate(-70 -432)"/>';
+  function blkStar(cx, cy, r, fill){
+    return "<path d='M" + cx + " " + (cy - r) + " L" + (cx + r * .32) + " " +
+      (cy - r * .32) + " L" + (cx + r) + " " + cy + " L" + (cx + r * .32) + " " +
+      (cy + r * .32) + " L" + cx + " " + (cy + r) + " L" + (cx - r * .32) + " " +
+      (cy + r * .32) + " L" + (cx - r) + " " + cy + " L" + (cx - r * .32) + " " +
+      (cy - r * .32) + " Z' fill='" + fill + "' stroke='rgba(120,70,0,.6)' stroke-width='1.2'/>";
   }
-  function gloveArt(uid, cx, cy, size, flip){
-    var sc = size / 460;
-    return '<path d="' + GI_GLOVE_PATH + '" fill="url(#' + uid + '-g)" stroke="#4a2d12" ' +
-      'stroke-width="14" stroke-linejoin="round" transform="translate(' + cx + ' ' + cy +
-      ') scale(' + (flip ? -sc : sc) + ' ' + sc + ') translate(-260 -255)"/>';
-  }
-
-  /* 선수 이미지 무료 배포 재검색 기록 (2026-12-17)
-     야구·타 종목·타 장르·타 게임용까지 넓혀 다시 찾았다. 기준은
-     ① 로그인·결제 없이 다운로드 가능 ② 라이선스 확인 가능
-     ③ 실루엣·촌스럽고 유치한 그림 제외 ④ 야간 구장·3D 마스코트와
-     이질감 없음 ⑤ 타자·투수·수비수·주자 전체 + 팀 색·등번호·
-     선수별 체형/얼굴 + 스윙·와인드업 움직임 유지.
-     결과: 기준을 다 넘는 무료 배포는 없었다.
-     - Openclipart·ClipSafari·FreeSVG·Pixabay: 실루엣/빈티지/클립아트뿐
-     - SketchValley·Storyset·GetIllustrations·Freepik(Magnific):
-       플랫 일러스트라 구장과 이질감, 정적 이미지라 스윙 불가,
-       일부는 계정·출처 표기 조건
-     - Kenney·Quaternius·KayKit·vinish.dev·Sketchfab 3D:
-       로우폴리·블록형이라 유치하거나 마네킹처럼 얇고, Sketchfab은
-       다운로드에 로그인 필요, 일부는 타 게임 IP 모델
-     - CraftPix·GameArt2D·itch.io: 픽셀아트·카툰 기사/닌자 등이라
-       유니폼·등번호·10개 구단 색을 입힐 수 없음
-     - LottieFiles 야구 애니메이션: 전부 Premium
-     - ac-illust 등 일본 무료 소재: 로그인 필요 + 애니/치비풍
-     그래서 실루엣을 걷어내고 기존 프리미엄 캐릭터(얼굴·헬멧/모자·
-     유니폼·등번호·선수별 특징, 배트/글러브는 game-icons CC BY 3.0)를
-     경기장 전체에 되돌렸다. 주자도 같은 스타일로 새로 그렸다. */
-  function runnerPremiumSVG(team){
-    var uid = "rn-" + String(team.uniform || "#333").replace("#", "");
-    function leg(cls, knee, foot, pants){
-      return '<g class="' + cls + '">' +
-        '<path d="M20 31 L' + knee + ' L' + foot + '" fill="none" stroke="rgba(10,25,55,.5)" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<path d="M20 31 L' + knee + ' L' + foot + '" fill="none" stroke="' + pants + '" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<path d="M' + foot + ' l4.5 1.2 q1.6 1.8-.6 2.6 l-5.4.2 q-1.8-1.2 1.5-4 Z" fill="#141a26"/></g>';
-    }
-    var legB = leg("leg-b", "13.5 38.5", "9.5 45.5", "#d7e3f6");
-    var legA = leg("leg-a", "26.5 38", "31 44.5", "#f2f6fd");
-    var armB = '<g class="arm-b"><path d="M19.5 18.5 Q13.5 22 14.5 27.5" fill="none" stroke="url(#' + uid + '-t)" stroke-width="5" stroke-linecap="round"/>' +
-      '<circle cx="14.8" cy="28.6" r="2.6" fill="#e8b184"/></g>';
-    var armA = '<g class="arm-a"><path d="M23 18.5 Q28.5 21 27.5 26.5" fill="none" stroke="url(#' + uid + '-t)" stroke-width="5" stroke-linecap="round"/>' +
-      '<circle cx="27.3" cy="27.6" r="2.6" fill="#f2c79b"/></g>';
-    var torso = '<path d="M15.5 15.5 Q21 12.5 25.5 16 L23.5 31 Q19.5 33.5 16 30.5 Z" fill="url(#' + uid + '-t)" stroke="rgba(255,255,255,.4)" stroke-width="1.2"/>' +
-      '<path d="M20.5 15 L21.5 30.5" stroke="rgba(255,255,255,.65)" stroke-width="1.4"/>' +
-      '<rect x="15.8" y="29.2" width="8.2" height="2.8" rx="1.2" fill="#0d0d11"/>';
-    var head = '<circle cx="24" cy="9" r="6.2" fill="#f2c79b"/>' +
-      '<path d="M18 8.2 Q18.8 2.6 24.4 2.6 Q30 2.6 30.4 8.2 Q24 5.6 18 8.2 Z" fill="url(#' + uid + '-t)" stroke="rgba(10,25,55,.4)" stroke-width=".9"/>' +
-      '<ellipse cx="31.2" cy="8.6" rx="4" ry="1.6" fill="' + team.color + '"/>' +
-      '<circle cx="26.8" cy="9.6" r="1" fill="#1d1a16"/>' +
-      '<path d="M26 12.4 Q27.8 13.4 29.2 12.2" fill="none" stroke="#7a4a3a" stroke-width="1.3" stroke-linecap="round"/>';
-    return '<svg viewBox="0 0 40 52" aria-hidden="true">' + premiumDefs(uid, team.uniform) +
-      '<ellipse cx="20" cy="50" rx="13" ry="2.6" fill="rgba(0,0,0,.42)"/>' +
-      '<g class="r-bob">' + armB + legB + torso + head + legA + armA + '</g></svg>';
-  }
-  function batterSVG(pl, vb){
-    /* 옆자세 타자: 투수(오른쪽)를 바라보고 서서 배트를 뒤쪽 어깨 위로
-       젖힌 자세. 정면을 보고 배트를 투수 쪽으로 들던 옛 자세를 바꿨다.
-       선수마다 체형·스탠스·배트 각도·피부·헤어·수염·안경·입 모양이 다르다. */
-    var hw = 27 * pl.build, spread = Math.round(37 * (pl.stance || 1));
-    var uid = "pb" + pl.num + "-" + String(pl.tc || "#0047a0").replace("#", "");
-    var footB = 112 - spread, footF = 112 + spread;
-    function leg(hipX, kneeX, footX, fill){
-      var d = 'M' + hipX + ' 164 L' + kneeX + ' 204 L' + footX + ' 238';
-      return '<path d="' + d + '" fill="none" stroke="rgba(10,25,55,.5)" stroke-width="23" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<path d="' + d + '" fill="none" stroke="' + fill + '" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>' +
-        '<path d="M' + footX + ' 222 L' + footX + ' 236" stroke="url(#' + uid + '-t)" stroke-width="19" stroke-linecap="round"/>' +
-        '<path d="M' + (footX-9) + ' 228 h18" stroke="' + pl.trim + '" stroke-width="3" stroke-linecap="round"/>' +
-        '<path d="M' + (footX-13) + ' 240 h30 q9 2 7 8 h-35 q-7-4 1-8 Z" fill="#141a26" stroke="rgba(255,255,255,.35)" stroke-width="1.4"/>' +
-        '<path d="M' + (footX-13) + ' 247 h36" stroke="' + pl.accent + '" stroke-width="2.6" stroke-linecap="round"/>';
-    }
-    var legs = leg(100, footB + 10, footB, "#eef3fb") +
-               leg(124, footF - 7, footF, "#e2ebfa");
-    var torso = '<path d="M' + (112-hw) + ' 120 Q112 104 ' + (112+hw) + ' 112 L' +
-        (112+hw-4) + ' 168 Q112 177 ' + (112-hw+4) + ' 168 Z" fill="url(#' + uid + '-j)" stroke="rgba(10,25,55,.45)" stroke-width="2.4"/>' +
-      '<path d="M' + (112+hw-16) + ' 110 L' + (112+hw-4) + ' 168 L' + (112+hw-20) + ' 170 Q' +
-        (112+hw-14) + ' 138 ' + (112+hw-16) + ' 110 Z" fill="rgba(10,30,70,.14)"/>' +
-      '<path d="M112 126 V164" stroke="' + pl.tc + '" stroke-width="2.2" opacity=".55"/>' +
-      '<path d="M100 108 L112 126 L126 107" fill="none" stroke="url(#' + uid + '-t)" stroke-width="5" stroke-linejoin="round"/>' +
-      '<text x="113.5" y="156.5" text-anchor="middle" font-size="31" font-family="Black Han Sans,sans-serif" fill="rgba(10,25,55,.28)">' + pl.num + '</text>' +
-      '<text x="112" y="155" text-anchor="middle" font-size="31" font-family="Black Han Sans,sans-serif" fill="' + pl.tc + '">' + pl.num + '</text>' +
-      '<rect x="' + (112-hw+3) + '" y="164" width="' + (hw*2-6) + '" height="10" rx="4" fill="' + pl.tu + '"/>' +
-      '<rect x="104" y="165.5" width="16" height="7" rx="2" fill="' + pl.trim + '"/>';
-    /* 뒤쪽 팔: 팔꿈치를 내리고 손은 뒤쪽 어깨 옆 손잡이 아래쪽 */
-    var armBack = '<path d="M' + (112-hw+8) + ' 124 Q76 132 79 113" fill="none" stroke="url(#' + uid + '-t)" stroke-width="17" stroke-linecap="round"/>' +
-      '<path d="M79 113 Q83 105 89 100" fill="none" stroke="' + pl.skin + '" stroke-width="11" stroke-linecap="round"/>' +
-      '<circle cx="79" cy="115" r="8" fill="' + pl.accent + '" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/>';
-    /* 앞쪽 팔: 가슴을 가로질러 손잡이 위쪽을 잡는다 */
-    var armFront = '<path d="M' + (112+hw-8) + ' 119 Q126 135 109 129" fill="none" stroke="url(#' + uid + '-t)" stroke-width="17" stroke-linecap="round"/>' +
-      '<path d="M109 129 Q95 111 84 94" fill="none" stroke="' + pl.skin + '" stroke-width="11" stroke-linecap="round"/>';
-    var hairBack = "";
-    if(pl.style === "long")
-      hairBack = '<path d="M97 46 Q88 86 94 120 L109 120 Q102 84 105 50 Z" fill="' + pl.hair + '"/>';
-    else if(pl.style === "curly")
-      hairBack = '<circle cx="95" cy="52" r="9" fill="' + pl.hair + '"/><circle cx="93" cy="68" r="8.5" fill="' + pl.hair + '"/><circle cx="97" cy="83" r="8" fill="' + pl.hair + '"/>';
-    else if(pl.style !== "buzz")
-      hairBack = '<path d="M95 50 Q90 72 95 92 L104 92 Q100 70 102 52 Z" fill="' + pl.hair + '" opacity=".9"/>';
-    var beard = pl.beard
-      ? '<path d="M103 76 Q119 95 140 83 Q147 73 145 61 Q139 82 120 84 Q108 84 103 76 Z" fill="' + pl.hair +
-        '" opacity="' + (pl.beard === 2 ? 0.95 : 0.45) + '"/>' : "";
+  function blkFaceFront(pl, cx){
+    var skin = pl.skin || "#f2c79b", hair = pl.hair || "#1c1c22";
     var mouth = pl.mouth === "grit"
-      ? '<rect x="126" y="77" width="17" height="7.5" rx="3" fill="#fff" stroke="#7a4a3a" stroke-width="1.8"/>' +
-        '<path d="M131.5 77 v7.5 M137 77 v7.5" stroke="#c9a" stroke-width="1.2"/>'
-      : '<path d="M128 80 Q136 84 142 79" fill="none" stroke="#7a4a3a" stroke-width="3" stroke-linecap="round"/>';
+      ? "<rect x='" + (cx - 10) + "' y='66' width='20' height='8' rx='3' fill='#fff' stroke='#7a4a3a' stroke-width='2'/>" +
+        "<path d='M" + (cx - 3) + " 66 v8 M" + (cx + 4) + " 66 v8' stroke='#c9a' stroke-width='1.4'/>"
+      : "<path d='M" + (cx - 10) + " 65 Q" + cx + " 74 " + (cx + 10) +
+        " 65' fill='none' stroke='#7a4a3a' stroke-width='3.2' stroke-linecap='round'/>";
+    var beard = pl.beard
+      ? "<path d='M" + (cx - 27) + " 52 Q" + (cx - 26) + " 80 " + cx + " 82 Q" +
+        (cx + 26) + " 80 " + (cx + 27) + " 52 L" + (cx + 18) + " 60 Q" + cx +
+        " 70 " + (cx - 18) + " 60 Z' fill='" + hair + "' opacity='.92'/>" : "";
     var glasses = pl.glasses
-      ? '<g fill="none" stroke="#14141a" stroke-width="2.6"><rect x="127" y="53" width="18" height="16" rx="4"/>' +
-        '<path d="M127 59 L105 57"/></g>' : "";
-    var head = '<rect x="107" y="86" width="21" height="22" rx="7" fill="' + pl.skin + '"/>' +
-      hairBack +
-      '<circle cx="120" cy="62" r="27" fill="' + pl.skin + '"/>' + beard +
-      '<ellipse cx="127" cy="72" rx="6" ry="4.4" fill="#ff9d8a" opacity=".45"/>' +
-      '<path d="M143 63 Q150 69 143 74" fill="none" stroke="rgba(0,0,0,.32)" stroke-width="2.8" stroke-linecap="round"/>' +
-      '<path d="M115 51 L128 55 M130 51 L142 55" stroke="#26221e" stroke-width="3.4" stroke-linecap="round"/>' +
-      '<ellipse cx="122" cy="62" rx="3" ry="4.6" fill="#1d1a16"/>' +
-      '<ellipse cx="136" cy="62" rx="3.4" ry="5" fill="#1d1a16"/>' +
-      '<circle cx="123.6" cy="60" r="1.3" fill="#fff"/><circle cx="137.8" cy="60" r="1.4" fill="#fff"/>' +
-      mouth + glasses +
-      /* 헬멧: 챙은 투수 쪽(오른쪽), 귀덮개는 보는 쪽 귀에 */
-      '<path d="M92 58 Q94 28 121 27 Q148 28 149 56 Q121 44 92 58 Z" fill="url(#' + uid + '-t)" stroke="rgba(10,25,55,.4)" stroke-width="1.6"/>' +
-      '<path d="M100 38 Q114 30 132 33" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4.5" stroke-linecap="round"/>' +
-      '<path d="M100 44 Q121 36 141 43" fill="none" stroke="' + pl.trim + '" stroke-width="3" stroke-linecap="round" opacity=".9"/>' +
-      '<path d="M130 49 Q157 48 164 56 Q158 63 132 60 Z" fill="url(#' + uid + '-t)" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>' +
-      '<circle cx="104" cy="68" r="10.5" fill="url(#' + uid + '-t)" stroke="rgba(255,255,255,.7)" stroke-width="2"/>' +
-      '<circle cx="104" cy="68" r="4.2" fill="rgba(255,255,255,.35)"/>' +
-      '<text x="118" y="44" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">' + pl.tl + '</text>';
-    var batTilt = Math.round((50 - (pl.batAngle || 50)) * 0.5);
-    var bat = '<g class="bat-arm"><g transform="rotate(' + batTilt + ' 88 96)">' +
-      '<path class="bat-trail" d="M50 13 A95 95 0 0 1 182 108" fill="none" stroke="' + pl.accent + '" stroke-width="11" stroke-linecap="round" stroke-dasharray="4 14"/>' +
-      batArt(uid, 88, 98) +
-      '<path d="M86 100 L76 80" stroke="#4a2d12" stroke-width="7" stroke-linecap="round" opacity=".55"/>' +
-      '<circle cx="89" cy="99" r="10" fill="' + pl.accent + '" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/>' +
-      '<circle cx="82" cy="88" r="9.5" fill="' + pl.accent + '" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/>' +
-      '</g></g>';
-    return '<svg viewBox="' + (vb || "0 0 220 262") + '" aria-hidden="true">' +
-      premiumDefs(uid, pl.tc || "#0047a0") +
-      '<ellipse cx="112" cy="254" rx="62" ry="8" fill="rgba(0,0,0,.42)"/>' +
-      '<g transform="translate(112 252) scale(1 ' + (pl.height || 1) + ') translate(-112 -252)">' +
-      '<g class="char-bob">' + legs +
-      '<g class="char-body">' + torso + armBack + head + armFront + bat + '</g></g></g></svg>';
+      ? "<g fill='none' stroke='#22262e' stroke-width='3'><rect x='" + (cx - 25) +
+        "' y='40' width='21' height='17' rx='5'/><rect x='" + (cx + 4) +
+        "' y='40' width='21' height='17' rx='5'/><path d='M" + (cx - 4) +
+        " 46 h8'/></g>" : "";
+    return "<rect x='" + (cx - 13) + "' y='76' width='26' height='18' rx='5' fill='" +
+      skin + "'/>" +
+      "<circle cx='" + (cx - 32) + "' cy='52' r='7' fill='" + skin + "'/>" +
+      "<circle cx='" + (cx + 32) + "' cy='52' r='7' fill='" + skin + "'/>" +
+      "<rect x='" + (cx - 32) + "' y='16' width='64' height='64' rx='17' fill='" +
+      skin + "' stroke='rgba(0,0,0,.22)' stroke-width='2.4'/>" +
+      "<rect x='" + (cx - 32) + "' y='34' width='9' height='30' rx='4' fill='" + hair + "'/>" +
+      "<rect x='" + (cx + 23) + "' y='34' width='9' height='30' rx='4' fill='" + hair + "'/>" +
+      beard +
+      "<ellipse cx='" + (cx - 14) + "' cy='49' rx='7.5' ry='9' fill='#fff'/>" +
+      "<ellipse cx='" + (cx + 14) + "' cy='49' rx='7.5' ry='9' fill='#fff'/>" +
+      "<circle cx='" + (cx - 12) + "' cy='50' r='4.2' fill='#1d1a16'/>" +
+      "<circle cx='" + (cx + 16) + "' cy='50' r='4.2' fill='#1d1a16'/>" +
+      "<circle cx='" + (cx - 10.6) + "' cy='48.4' r='1.5' fill='#fff'/>" +
+      "<circle cx='" + (cx + 17.4) + "' cy='48.4' r='1.5' fill='#fff'/>" +
+      "<path d='M" + (cx - 22) + " 38 Q" + (cx - 14) + " 34 " + (cx - 6) + " 38 M" +
+      (cx + 6) + " 38 Q" + (cx + 14) + " 34 " + (cx + 22) +
+      " 38' fill='none' stroke='" + hair + "' stroke-width='3.6' stroke-linecap='round'/>" +
+      "<path d='M" + cx + " 54 q3 5 0 8' fill='none' stroke='rgba(150,90,50,.7)' stroke-width='2.4' stroke-linecap='round'/>" +
+      "<circle cx='" + (cx - 23) + "' cy='62' r='5.5' fill='#ff9d8a' opacity='.45'/>" +
+      "<circle cx='" + (cx + 23) + "' cy='62' r='5.5' fill='#ff9d8a' opacity='.45'/>" +
+      mouth + glasses;
   }
-  /* 수비수 캐릭터: 타자 캐릭터와 같은 얼굴·체형·등번호를 쓰되, 배트 대신
-     글러브를 높이 든 수비 자세 + 삼성 모자로 그린다. 선수마다 다르다. */
+  function blkHeadFront(pl, team, kit, role){
+    var uni = team.uniform, letter = team.letter || "";
+    var dome = "<path d='M56 34 Q58 6 90 5 Q122 6 124 34 Q90 24 56 34 Z' fill='" +
+      uni + "' stroke='rgba(0,0,0,.3)' stroke-width='2.4'/>" +
+      "<path d='M66 20 Q90 10 114 20' fill='none' stroke='rgba(255,255,255,.55)' stroke-width='4' stroke-linecap='round'/>" +
+      (kit.trim ? "<path d='M57 33 Q90 23 123 33' fill='none' stroke='" + kit.trim +
+        "' stroke-width='3.4'/>" : "") +
+      "<text x='90' y='27' text-anchor='middle' font-size='17' font-weight='900' fill='#fff' stroke='rgba(0,0,0,.4)' stroke-width='2.6' paint-order='stroke'>" +
+      letter + "</text>" +
+      (kit.star ? blkStar(116, 14, 8, kit.star) : "");
+    if(role === "bat"){
+      return dome +
+        "<rect x='52' y='30' width='15' height='34' rx='7' fill='" + uni +
+        "' stroke='rgba(0,0,0,.3)' stroke-width='2.2'/>" +
+        "<ellipse cx='90' cy='35' rx='38' ry='7' fill='" + uni +
+        "' stroke='rgba(0,0,0,.3)' stroke-width='2.2'/>";
+    }
+    return dome +
+      "<ellipse cx='90' cy='36' rx='42' ry='8' fill='" + uni +
+      "' stroke='rgba(0,0,0,.32)' stroke-width='2.2'/>" +
+      "<path d='M54 33 Q90 26 126 33' fill='none' stroke='rgba(255,255,255,.35)' stroke-width='3'/>";
+  }
+  function blkGlove(x, y, r, fill){
+    return "<path d='M" + (x - r) + " " + (y + r * .4) + " Q" + (x - r * 1.15) + " " +
+      (y - r) + " " + (x - r * .35) + " " + (y - r * 1.05) + " L" + (x - r * .1) + " " +
+      (y - r * .35) + " L" + (x + r * .25) + " " + (y - r * 1.1) + " Q" + (x + r * 1.1) +
+      " " + (y - r * .9) + " " + (x + r) + " " + (y + r * .2) + " Q" + (x + r * .9) + " " +
+      (y + r * 1.05) + " " + x + " " + (y + r * 1.05) + " Q" + (x - r * .9) + " " +
+      (y + r * 1.05) + " " + (x - r) + " " + (y + r * .4) + " Z' fill='" + fill +
+      "' stroke='rgba(70,40,10,.55)' stroke-width='2.4' stroke-linejoin='round'/>" +
+      "<path d='M" + (x - r * .55) + " " + (y - r * .2) + " Q" + x + " " + (y + r * .25) +
+      " " + (x + r * .55) + " " + (y - r * .2) +
+      "' fill='none' stroke='rgba(70,40,10,.5)' stroke-width='2.4'/>" +
+      "<circle cx='" + x + "' cy='" + (y + r * .18) + "' r='" + (r * .34) +
+      "' fill='rgba(0,0,0,.18)'/>";
+  }
+  function blkFrontSVG(pl, team, grade, role, uid){
+    var kit = blkGradeKit(grade, team), uni = team.uniform;
+    var skin = pl.skin || "#f2c79b";
+    var stripes = "";
+    for(var i = -2; i <= 2; i++)
+      stripes += "<line x1='" + (90 + i * 15) + "' y1='92' x2='" + (90 + i * 16) +
+        "' y2='150' stroke='" + team.color + "' stroke-width='2.2' opacity='.32'/>";
+    var armL, armR;
+    if(role === "bat"){
+      armL = "<path d='M56 98 L38 132' stroke='" + kit.sleeve +
+        "' stroke-width='21' stroke-linecap='round'/>" +
+        "<path d='M42 124 L36 144' stroke='" + skin +
+        "' stroke-width='15' stroke-linecap='round'/>" +
+        (kit.band ? "<circle cx='38' cy='136' r='9' fill='" + kit.band + "'/>" : "") +
+        "<circle cx='35' cy='150' r='9.5' fill='" + skin +
+        "' stroke='rgba(0,0,0,.25)' stroke-width='2'/>";
+      armR = "<g class='blk-front-bat'>" +
+        blkBat(140, 74, 166, 8, 15, kit, uid) +
+        "<path d='M124 98 L138 78' stroke='" + kit.sleeve +
+        "' stroke-width='21' stroke-linecap='round'/>" +
+        "<circle cx='140' cy='74' r='10' fill='" + skin +
+        "' stroke='rgba(0,0,0,.25)' stroke-width='2'/></g>";
+    } else if(role === "pitch"){
+      armL = "<g class='blk-glove-arm'>" +
+        "<path d='M56 98 L38 126' stroke='" + kit.sleeve +
+        "' stroke-width='21' stroke-linecap='round'/>" +
+        blkGlove(34, 140, 17, "#a96f35") + "</g>";
+      armR = "<g class='blk-throw-arm'>" +
+        "<path d='M124 98 L146 128' stroke='" + kit.sleeve +
+        "' stroke-width='21' stroke-linecap='round'/>" +
+        "<path d='M142 120 L150 140' stroke='" + skin +
+        "' stroke-width='15' stroke-linecap='round'/>" +
+        (kit.band ? "<circle cx='147' cy='132' r='9' fill='" + kit.band + "'/>" : "") +
+        "<circle cx='152' cy='146' r='9.5' fill='" + skin +
+        "' stroke='rgba(0,0,0,.25)' stroke-width='2'/>" +
+        "<g class='blk-ball-hand'><circle cx='158' cy='140' r='10' fill='#fff' stroke='#c9d2e0' stroke-width='2'/>" +
+        "<path d='M151 133 q5 7 0 14 M165 133 q-5 7 0 14' fill='none' stroke='#d22630' stroke-width='2'/></g></g>";
+    } else {
+      armL = "<g class='def-glove-arm blk-glove-arm'>" +
+        "<path d='M56 98 L34 120' stroke='" + kit.sleeve +
+        "' stroke-width='21' stroke-linecap='round'/>" +
+        blkGlove(28, 134, 19, "#a96f35") + "</g>";
+      armR = "<path d='M124 98 L146 124' stroke='" + kit.sleeve +
+        "' stroke-width='21' stroke-linecap='round'/>" +
+        "<path d='M142 116 L152 136' stroke='" + skin +
+        "' stroke-width='15' stroke-linecap='round'/>" +
+        "<circle cx='154' cy='142' r='9.5' fill='" + skin +
+        "' stroke='rgba(0,0,0,.25)' stroke-width='2'/>";
+    }
+    var legR = role === "pitch"
+      ? "<g class='blk-pitch-leg'>" : "<g>";
+    return "<ellipse cx='90' cy='230' rx='52' ry='8' fill='rgba(0,0,0,.38)'/>" +
+      armL +
+      "<rect x='58' y='146' width='27' height='56' rx='8' fill='#f4f7fc' stroke='#b8c6dc' stroke-width='2.4'/>" +
+      legR + "<rect x='95' y='146' width='27' height='56' rx='8' fill='#e8eef8' stroke='#b8c6dc' stroke-width='2.4'/></g>" +
+      "<rect x='58' y='192' width='27' height='15' fill='" + uni + "'/>" +
+      "<rect x='95' y='192' width='27' height='15' fill='" + uni + "'/>" +
+      (grade === "B" || grade === "A" || grade === "S"
+        ? "<rect x='58' y='197' width='27' height='4' fill='#fff'/><rect x='95' y='197' width='27' height='4' fill='#fff'/>" : "") +
+      "<path d='M54 207 h34 q8 7 0 12 h-34 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
+      "<path d='M92 207 h34 q8 7 0 12 h-34 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
+      "<path d='M58 213 h24 M96 213 h24' stroke='#fff' stroke-width='3' stroke-linecap='round'/>" +
+      "<path d='M52 92 Q90 80 128 92 L134 152 Q90 162 46 152 Z' fill='url(#" + uid +
+      "jer)' stroke='rgba(20,40,80,.35)' stroke-width='2.6' stroke-linejoin='round'/>" +
+      stripes +
+      "<path d='M74 86 L90 104 L106 86' fill='none' stroke='" + uni +
+      "' stroke-width='6' stroke-linejoin='round'/>" +
+      (pl.num !== undefined && pl.num !== null && pl.num !== "" && pl.num !== "★"
+        ? "<text x='90' y='140' text-anchor='middle' font-size='30' font-weight='900' fill='" +
+          team.color + "' stroke='#fff' stroke-width='4' paint-order='stroke'>" + pl.num + "</text>" : "") +
+      "<rect x='48' y='148' width='84' height='11' rx='4' fill='#1c2434'/>" +
+      "<rect x='82' y='149.5' width='16' height='8' rx='2' fill='" +
+      (grade === "S" || grade === "A" ? "#ffd95e" : "#c9d2e0") + "'/>" +
+      armR + blkFaceFront(pl, 90) + blkHeadFront(pl, team, kit, role) +
+      (grade === "S" ? blkStar(24, 40, 9, "#ffd95e") + blkStar(158, 96, 7, "#ffe27a") : "") +
+      (grade === "A" ? blkStar(24, 44, 7, "#c792ff") : "");
+  }
+  function blkSideSVG(pl, team, grade, role, uid){
+    var kit = blkGradeKit(grade, team), uni = team.uniform;
+    var skin = pl.skin || "#f2c79b", hair = pl.hair || "#1c1c22";
+    var head = "<rect x='94' y='66' width='22' height='20' rx='5' fill='" + skin + "'/>" +
+      "<rect x='80' y='14' width='56' height='58' rx='16' fill='" + skin +
+      "' stroke='rgba(0,0,0,.22)' stroke-width='2.4'/>" +
+      "<rect x='80' y='34' width='10' height='28' rx='4' fill='" + hair + "'/>" +
+      "<path d='M136 44 q9 4 2 11' fill='" + skin + "' stroke='rgba(0,0,0,.2)' stroke-width='2'/>" +
+      "<ellipse cx='122' cy='44' rx='6.5' ry='8' fill='#fff'/>" +
+      "<circle cx='124.5' cy='45' r='3.8' fill='#1d1a16'/>" +
+      "<circle cx='126' cy='43.4' r='1.3' fill='#fff'/>" +
+      "<path d='M114 34 Q122 30 130 34' fill='none' stroke='" + hair +
+      "' stroke-width='3.6' stroke-linecap='round'/>" +
+      (pl.mouth === "grit"
+        ? "<rect x='116' y='60' width='17' height='7' rx='3' fill='#fff' stroke='#7a4a3a' stroke-width='2'/>"
+        : "<path d='M117 60 Q124 66 132 60' fill='none' stroke='#7a4a3a' stroke-width='3' stroke-linecap='round'/>") +
+      "<circle cx='102' cy='50' r='6.5' fill='" + skin + "' stroke='rgba(0,0,0,.18)' stroke-width='1.8'/>" +
+      (pl.beard ? "<path d='M104 58 Q118 76 134 66 L132 56 Q118 66 106 50 Z' fill='" +
+        hair + "' opacity='.92'/>" : "") +
+      (pl.glasses ? "<rect x='112' y='36' width='22' height='16' rx='5' fill='none' stroke='#22262e' stroke-width='3'/>" : "") +
+      "<path d='M78 32 Q82 4 109 4 Q136 5 138 32 Q108 22 78 32 Z' fill='" + uni +
+      "' stroke='rgba(0,0,0,.3)' stroke-width='2.4'/>" +
+      "<path d='M88 17 Q109 9 128 17' fill='none' stroke='rgba(255,255,255,.55)' stroke-width='4' stroke-linecap='round'/>" +
+      (kit.trim ? "<path d='M79 31 Q108 21 137 31' fill='none' stroke='" + kit.trim +
+        "' stroke-width='3.4'/>" : "") +
+      "<text x='108' y='25' text-anchor='middle' font-size='15' font-weight='900' fill='#fff' stroke='rgba(0,0,0,.4)' stroke-width='2.4' paint-order='stroke'>" +
+      (team.letter || "") + "</text>" +
+      (kit.star ? blkStar(132, 12, 8, kit.star) : "") +
+      (role === "bat"
+        ? "<rect x='76' y='28' width='15' height='32' rx='7' fill='" + uni +
+          "' stroke='rgba(0,0,0,.3)' stroke-width='2.2'/>" : "") +
+      "<ellipse cx='128' cy='33' rx='24' ry='6' fill='" + uni +
+      "' stroke='rgba(0,0,0,.3)' stroke-width='2.2'/>";
+    var torso = "<path d='M74 88 Q104 78 130 90 L126 152 Q100 160 72 150 Z' fill='url(#" +
+      uid + "jer)' stroke='rgba(20,40,80,.35)' stroke-width='2.6' stroke-linejoin='round'/>" +
+      "<path d='M92 84 L94 152 M108 82 L110 154' stroke='" + team.color +
+      "' stroke-width='2.2' opacity='.32'/>" +
+      (pl.num !== undefined && pl.num !== null && pl.num !== "" && pl.num !== "★"
+        ? "<text x='101' y='132' text-anchor='middle' font-size='24' font-weight='900' fill='" +
+          team.color + "' stroke='#fff' stroke-width='2' paint-order='stroke'>" + pl.num + "</text>" : "") +
+      "<rect x='74' y='146' width='50' height='11' rx='4' fill='#1c2434'/>";
+    if(role === "run"){
+      return "<ellipse cx='100' cy='230' rx='50' ry='8' fill='rgba(0,0,0,.38)'/>" +
+        "<g class='blk-run-leg-b'><path d='M100 150 L84 192' stroke='#dfe8f4' stroke-width='24' stroke-linecap='round'/>" +
+        "<path d='M84 192 L80 208' stroke='" + uni + "' stroke-width='17' stroke-linecap='round'/>" +
+        "<path d='M66 206 h30 q8 7 0 12 h-30 q-7-6 0-12 Z' fill='" + kit.shoe + "'/></g>" +
+        "<g class='blk-run-arm-b'><path d='M104 94 L84 122' stroke='" + kit.sleeve +
+        "' stroke-width='20' stroke-linecap='round'/><circle cx='80' cy='130' r='9.5' fill='" +
+        skin + "' stroke='rgba(0,0,0,.25)' stroke-width='2'/></g>" +
+        "<g transform='rotate(7 100 150)'>" + torso + head + "</g>" +
+        "<g class='blk-run-leg-a'><path d='M102 150 L120 192' stroke='#f4f7fc' stroke-width='24' stroke-linecap='round'/>" +
+        "<path d='M120 192 L126 208' stroke='" + uni + "' stroke-width='17' stroke-linecap='round'/>" +
+        "<path d='M112 206 h32 q8 7 0 12 h-32 q-7-6 0-12 Z' fill='" + kit.shoe + "'/></g>" +
+        "<g class='blk-run-arm-a'><path d='M106 94 L128 118' stroke='" + kit.sleeve +
+        "' stroke-width='20' stroke-linecap='round'/>" +
+        (kit.band ? "<circle cx='124' cy='112' r='9' fill='" + kit.band + "'/>" : "") +
+        "<circle cx='132' cy='126' r='9.5' fill='" + skin +
+        "' stroke='rgba(0,0,0,.25)' stroke-width='2'/></g>" +
+        (grade === "S" ? blkStar(34, 42, 9, "#ffd95e") : "");
+    }
+    /* 타자 측면: 다리 벌린 스탠스 + 팔·손·배트 동시 스윙 */
+    return "<ellipse cx='100' cy='230' rx='56' ry='8' fill='rgba(0,0,0,.38)'/>" +
+      "<path class='blk-trail' d='M36 10 Q150 -6 186 78 Q196 128 158 162' fill='none' stroke='" +
+      (grade === "S" ? "#ffd95e" : grade === "A" ? "#c792ff" : "#bcd7ff") +
+      "' stroke-width='13' stroke-linecap='round' opacity='0'/>" +
+      "<path d='M92 150 L70 196' stroke='#dfe8f4' stroke-width='25' stroke-linecap='round'/>" +
+      "<path d='M70 196 L66 210' stroke='" + uni + "' stroke-width='18' stroke-linecap='round'/>" +
+      "<path d='M50 208 h34 q8 7 0 12 h-34 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
+      "<path d='M108 150 L132 194' stroke='#f4f7fc' stroke-width='25' stroke-linecap='round'/>" +
+      "<path d='M132 194 L138 210' stroke='" + uni + "' stroke-width='18' stroke-linecap='round'/>" +
+      "<path d='M122 208 h36 q8 7 0 12 h-36 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
+      "<path d='M58 214 h20 M130 214 h22' stroke='#fff' stroke-width='3' stroke-linecap='round'/>" +
+      "<g class='blk-body-side'>" + torso + head + "</g>" +
+      "<g class='blk-swing-arm'>" +
+        blkBat(84, 74, 34, 8, 16, kit, uid) +
+        "<path d='M100 96 L82 78' stroke='" + kit.sleeve +
+        "' stroke-width='20' stroke-linecap='round'/>" +
+        "<path d='M110 100 L90 80' stroke='" + skin +
+        "' stroke-width='15' stroke-linecap='round'/>" +
+        (kit.band ? "<circle cx='94' cy='84' r='9' fill='" + kit.band + "'/>" : "") +
+        "<circle cx='84' cy='74' r='10' fill='" + skin +
+        "' stroke='rgba(0,0,0,.25)' stroke-width='2'/>" +
+        "<circle cx='93' cy='80' r='9' fill='" + skin +
+        "' stroke='rgba(0,0,0,.25)' stroke-width='2'/></g>" +
+      (grade === "S" ? blkStar(168, 34, 9, "#ffd95e") + blkStar(24, 96, 7, "#ffe27a") : "") +
+      (grade === "A" ? blkStar(168, 38, 7, "#c792ff") : "");
+  }
+  function player3dHTML(pl, view, opt){
+    opt = opt || {};
+    pl = pl || {};
+    var team = blkTeamOf(pl, opt);
+    var grade = opt.grade || playerGradeOf(pl);
+    var role = opt.role || (view === "side" ? "bat" : "bat");
+    var uid = "blk" + (++blkSeq);
+    var kit = blkGradeKit(grade, team);
+    var bw = pl.build
+      ? Math.max(.88, Math.min(1.13, .93 + (pl.build - .9) * .32)) : 1;
+    var bh = pl.height
+      ? Math.max(.95, Math.min(1.07, pl.height)) : 1;
+    var num = opt.num && pl.num !== undefined && pl.num !== null && pl.num !== ""
+      ? "<span class='p3d-num'>" + pl.num + "</span>" : "";
+    var badge = opt.badge === false ? ""
+      : "<span class='p3d-grade'>" + grade + "</span>";
+    var vb = view === "side" ? "0 0 200 240" : "0 0 180 240";
+    var body = view === "side"
+      ? blkSideSVG(pl, team, grade, role, uid)
+      : blkFrontSVG(pl, team, grade, role, uid);
+    return "<span class='p3d p3d-" + view + " grade-" + grade.toLowerCase() +
+      "' aria-hidden='true'><span class='p3d-aura'></span>" +
+      "<svg viewBox='" + vb + "' style='transform:scale(" +
+      bw.toFixed(3) + "," + bh.toFixed(3) + ")" +
+      (opt.flip ? " scaleX(-1)" : "") + "'><defs>" +
+      "<linearGradient id='" + uid + "jer' x1='0' y1='0' x2='0' y2='1'>" +
+      "<stop offset='0' stop-color='#ffffff'/><stop offset='1' stop-color='#d7e3f2'/></linearGradient>" +
+      "<linearGradient id='" + uid + "bat' x1='0' y1='1' x2='1' y2='0'>" +
+      "<stop offset='0' stop-color='" + kit.bat2 + "'/><stop offset='1' stop-color='" +
+      kit.bat1 + "'/></linearGradient></defs>" + body + "</svg>" +
+      num + badge + "</span>";
+  }
+  /* 타자: 측면 블록형, 팔·손·배트가 같이 스윙한다 */
+  function batterSVG(pl, vb){
+    if(vb && vb.indexOf("58 2") === 0)
+      return player3dHTML(pl, "front", {num:true, role:"bat"});
+    if(vb)
+      return player3dHTML(pl, "front", {num:true, role:"bat"});
+    return player3dHTML(pl, "side", {num:true, role:"bat"});
+  }
+  /* 수비수: 정면 블록형 + 글러브 팔 */
   function fielderSVG(pl, vb, flipSide){
-    var hw = 37 * pl.build, spread = Math.round(38 * (pl.stance || 1));
-    var uid = "pf" + pl.num + "-" + String(pl.tc || "#0047a0").replace("#", "");
-    var legL = '<path d="M95 164 L' + (110-spread) + ' 238 L' + (110-spread+19) + ' 238 L104 176 Z" fill="url(#' + uid + '-j)" stroke="rgba(10,25,55,.45)" stroke-width="2"/>' +
-               '<path d="M' + (110-spread-4) + ' 238 h27 q7 7-3 10 h-26 q-7-4 2-10 Z" fill="#141a26"/>' +
-               '<rect x="' + (110-spread+1) + '" y="224" width="17" height="12" fill="url(#' + uid + '-t)"/>' +
-               '<path d="M' + (110-spread+1) + ' 229 h17" stroke="' + pl.trim + '" stroke-width="2.6"/>';
-    var legR = '<path d="M125 164 L' + (110+spread) + ' 238 L' + (110+spread-19) + ' 238 L116 176 Z" fill="url(#' + uid + '-j)" stroke="rgba(10,25,55,.45)" stroke-width="2"/>' +
-               '<path d="M' + (110+spread-23) + ' 238 h27 q7 7-3 10 h-26 q-7-4 2-10 Z" fill="#141a26"/>' +
-               '<rect x="' + (110+spread-18) + '" y="224" width="17" height="12" fill="url(#' + uid + '-t)"/>' +
-               '<path d="M' + (110+spread-18) + ' 229 h17" stroke="' + pl.trim + '" stroke-width="2.6"/>';
-    var torso = '<path d="M' + (110-hw) + ' 114 Q110 100 ' + (110+hw) + ' 114 L' + (110+hw-5) + ' 170 Q110 179 ' + (110-hw+5) + ' 170 Z" fill="url(#' + uid + '-j)" stroke="rgba(10,25,55,.45)" stroke-width="2.4"/>' +
-      '<path d="M' + (110+hw-15) + ' 108 L' + (110+hw-5) + ' 170 L' + (110+hw-19) + ' 172 Q' + (110+hw-13) + ' 138 ' + (110+hw-15) + ' 108 Z" fill="rgba(10,30,70,.13)"/>' +
-      '<path d="M96 106 L110 126 L124 106" fill="none" stroke="url(#' + uid + '-t)" stroke-width="5" stroke-linejoin="round"/>' +
-      '<path d="M110 126 V166" stroke="' + pl.tc + '" stroke-width="2.2" opacity=".55"/>' +
-      (flipSide ? '<g transform="translate(220 0) scale(-1 1)">' : '') +
-      '<text x="111.5" y="157.5" text-anchor="middle" font-size="33" font-family="Black Han Sans,sans-serif" fill="rgba(10,25,55,.28)">' + pl.num + '</text>' +
-      '<text x="110" y="156" text-anchor="middle" font-size="33" font-family="Black Han Sans,sans-serif" fill="'+pl.tc+'">' + pl.num + '</text>' +
-      (flipSide ? '</g>' : '') +
-      '<rect x="' + (110-hw+3) + '" y="165" width="' + (hw*2-6) + '" height="10" rx="4" fill="'+pl.tu+'"/>' +
-      '<rect x="102" y="166.5" width="16" height="7" rx="2" fill="'+pl.trim+'"/>';
-    var head = '<rect x="99" y="92" width="22" height="18" rx="7" fill="' + pl.skin + '"/>' +
-      hairSides(pl, 110, 64, 35) +
-      '<circle cx="76" cy="68" r="7" fill="' + pl.skin + '"/><circle cx="144" cy="68" r="7" fill="' + pl.skin + '"/>' +
-      '<circle cx="110" cy="64" r="35" fill="' + pl.skin + '"/>' +
-      faceSVG(pl, 110, 64, 35, pl.mouth) +
-      // 삼성 모자 (파란 캡 + 금색 줄 + S)
-      '<path d="M74 56 Q76 24 110 23 Q144 24 146 56 Q110 44 74 56 Z" fill="url(#' + uid + '-t)" stroke="rgba(10,25,55,.4)" stroke-width="1.6"/>' +
-      '<path d="M88 34 Q104 27 122 29" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4.5" stroke-linecap="round"/>' +
-      '<path d="M88 40 Q110 32 132 40" fill="none" stroke="'+pl.trim+'" stroke-width="3" stroke-linecap="round" opacity=".9"/>' +
-      '<ellipse cx="110" cy="57" rx="42" ry="8" fill="url(#' + uid + '-t)" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/>' +
-      (flipSide ? '<g transform="translate(220 0) scale(-1 1)">' : '') +
-      '<text x="110" y="46" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">'+pl.tl+'</text>' +
-      (flipSide ? '</g>' : '');
-    // 오른팔: 균형 잡으며 옆으로 뻗는다
-    var armR = '<path d="M' + (110+hw-7) + ' 120 Q150 128 162 146" stroke="url(#' + uid + '-t)" stroke-width="17" fill="none" stroke-linecap="round"/>' +
-      '<path d="M154 138 L163 147" stroke="' + pl.skin + '" stroke-width="11" stroke-linecap="round"/>' +
-      '<circle cx="165" cy="149" r="10" fill="' + pl.accent + '" stroke="rgba(0,0,0,.3)" stroke-width="1.6"/>';
-    // 왼팔 + 글러브: 높이 들어 공을 기다린다
-    var gloveArm = '<g class="def-glove-arm">' +
-      '<path d="M' + (110-hw+7) + ' 120 Q66 104 54 76" stroke="url(#' + uid + '-t)" stroke-width="17" fill="none" stroke-linecap="round"/>' +
-      '<path d="M60 92 L53 74" stroke="' + pl.skin + '" stroke-width="11" stroke-linecap="round"/>' +
-      gloveArt(uid, 48, 52, 66, false) +
-      '</g>';
-    return '<svg viewBox="' + (vb || "0 0 220 262") + '" aria-hidden="true">' +
-      premiumDefs(uid, pl.tc || "#0047a0") +
-      '<ellipse cx="110" cy="252" rx="60" ry="8" fill="rgba(0,0,0,.42)"/>' +
-      '<g transform="translate(110 252) scale(1 ' + (pl.height || 1) + ') translate(-110 -252)">' +
-      '<g class="char-bob">' + legL + legR + torso + head +
-      armR + gloveArm +
-      '</g></g></svg>';
+    return player3dHTML(pl, "front", {num:true, role:"field", flip:!!flipSide});
   }
+  /* 투수: 정면 블록형, 던지는 팔이 와인드업·릴리스로 움직인다 */
   function pitcherSVG(pl, vb, withBall){
-    var team = opp(), hw = 35 * pl.build;
-    var uid = "pp-" + String(team.uniform || "#333").replace("#", "");
-    var chest = team.name, chestSize = chest.length > 2 ? 19 : 27;
-    var capLetter = team.name.charAt(0);
-    var legL = '<path d="M76 148 L64 216 L84 216 L90 160 Z" fill="url(#' + uid + '-j)" stroke="rgba(10,25,55,.45)" stroke-width="2"/>' +
-               '<path d="M58 216 h29 q7 7-3 10 h-28 q-7-4 2-10 Z" fill="#141a26"/>' +
-               '<rect x="66" y="202" width="17" height="12" fill="url(#' + uid + '-t)"/>' +
-               '<path d="M66 207 h17" stroke="' + team.trim + '" stroke-width="2.4"/>';
-    var legR = '<g class="p-leg"><path d="M104 148 L118 216 L98 216 L92 160 Z" fill="url(#' + uid + '-j)" stroke="rgba(10,25,55,.45)" stroke-width="2"/>' +
-               '<path d="M94 216 h29 q7 7-3 10 h-28 q-7-4 2-10 Z" fill="#141a26"/>' +
-               '<rect x="99" y="202" width="17" height="12" fill="url(#' + uid + '-t)"/>' +
-               '<path d="M99 207 h17" stroke="' + team.trim + '" stroke-width="2.4"/></g>';
-    var torso = '<path d="M' + (90-hw) + ' 102 Q90 90 ' + (90+hw) + ' 102 L' + (90+hw-5) + ' 154 Q90 162 ' + (90-hw+5) + ' 154 Z" fill="url(#' + uid + '-t)" stroke="rgba(255,255,255,.35)" stroke-width="2.4"/>' +
-      '<path d="M' + (90+hw-14) + ' 98 L' + (90+hw-5) + ' 154 L' + (90+hw-17) + ' 156 Q' + (90+hw-11) + ' 126 ' + (90+hw-14) + ' 98 Z" fill="rgba(0,0,0,.22)"/>' +
-      '<path d="M77 95 L90 113 L103 95" fill="none" stroke="' + team.trim + '" stroke-width="5" stroke-linejoin="round"/>' +
-      '<text x="90" y="142" text-anchor="middle" font-size="' + chestSize + '" font-weight="900" fill="#fff">' + chest + '</text>' +
-      '<rect x="' + (90-hw+3) + '" y="149" width="' + (hw*2-6) + '" height="9" rx="4" fill="#0d0d11"/>' +
-      '<rect x="82" y="150.5" width="16" height="6" rx="2" fill="' + team.color + '"/>';
-    var head = '<rect x="80" y="80" width="20" height="16" rx="6" fill="' + pl.skin + '"/>' +
-      hairSides(pl, 90, 56, 32) +
-      '<circle cx="59" cy="60" r="6.5" fill="' + pl.skin + '"/><circle cx="121" cy="60" r="6.5" fill="' + pl.skin + '"/>' +
-      '<circle cx="90" cy="56" r="32" fill="' + pl.skin + '"/>' +
-      faceSVG(pl, 90, 56, 32, "grit") +
-      // 상대팀 모자 (유니폼 색 + 팀 색 챙)
-      '<path d="M57 50 Q59 19 90 18 Q121 19 123 50 Q90 39 57 50 Z" fill="url(#' + uid + '-t)" stroke="rgba(10,25,55,.4)" stroke-width="1.6"/>' +
-      '<path d="M70 30 Q84 23 100 25" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="4" stroke-linecap="round"/>' +
-      '<ellipse cx="112" cy="48" rx="26" ry="7" fill="' + team.color + '" stroke="rgba(255,255,255,.4)" stroke-width="1.2"/>' +
-      '<text x="90" y="40" text-anchor="middle" font-size="17" font-weight="900" fill="#fff">' + capLetter + '</text>';
-    var gloveArm = '<path d="M' + (90-hw+7) + ' 108 Q48 118 42 134" stroke="url(#' + uid + '-t)" stroke-width="16" fill="none" stroke-linecap="round"/>' +
-      gloveArt(uid, 40, 144, 48, false);
-    var throwArm = '<g class="p-arm">' +
-      '<path d="M' + (90+hw-7) + ' 108 Q132 118 138 136" stroke="url(#' + uid + '-t)" stroke-width="16" fill="none" stroke-linecap="round"/>' +
-      '<path d="M130 124 L138 137" stroke="' + pl.skin + '" stroke-width="11" stroke-linecap="round"/>' +
-      '<circle cx="140" cy="142" r="8" fill="' + pl.skin + '"/>' +
-      '<circle ' + (withBall ? 'id="pitcher-ball" ' : '') + 'cx="141" cy="150" r="9.5" fill="#fff" stroke="#c9d2e0" stroke-width="1.4"/>' +
-      '<path d="M135 143 q5 7 0 14 M147 143 q-5 7 0 14" stroke="#d22630" stroke-width="1.8" fill="none" stroke-dasharray="2.6 2.2"/>' +
-      '</g>';
-    return '<svg viewBox="' + (vb || "0 0 180 232") + '" aria-hidden="true">' +
-      premiumDefs(uid, team.uniform) +
-      '<ellipse cx="90" cy="228" rx="50" ry="7" fill="rgba(0,0,0,.42)"/>' +
-      '<g transform="translate(90 228) scale(1 ' + (pl.height || 1) + ') translate(-90 -228)">' +
-      '<g class="char-bob">' + legL + legR +
-      '<g class="p-body">' + torso + head + gloveArm + throwArm + '</g></g></g></svg>';
+    return player3dHTML(pl, "front", {teamId:opp().id, role:"pitch"}) +
+      (withBall ? "<span id='pitcher-ball' aria-hidden='true'></span>" : "");
+  }
+  function runnerPremiumSVG(team){
+    return player3dHTML(null, "side",
+      {teamId:team.id, grade:"B", badge:false, role:"run"});
   }
   function runnerSVG(){ return runnerPremiumSVG(my()); }
   var cond = [];
@@ -13506,7 +13661,7 @@
     $("lineup-panel").setAttribute("aria-label", m.full + " 선발 라인업");
     $("lineup-bench").textContent = m.name + " 선발 투수 " + m.pitchers[0].name +
       " · 상대 선발 " + o.pitchers[0].name +
-      " — 선수마다 특징·얼굴·헤어·체형·자세·등번호가 다른 2D 캐릭터로 등장합니다.";
+      " — 블록형 게임 캐릭터에 구단 색과 C·B·A·S 등급별 장비를 입혀 등장합니다. 스윙할 때 팔과 배트가 같이 움직여요.";
     var wallNames = document.querySelectorAll(".wall-name");
     for(var w=0;w<wallNames.length;w++) wallNames[w].textContent = m.wall;
     var wallDists = document.querySelectorAll(".wall-dist");
@@ -15495,18 +15650,18 @@
       skin:["#f6cfa6","#eebd93","#f2c79b","#e8b98a"][h % 4],
       hair:["#1c1c22","#2a2018","#191919","#3a3a3a"][(h >> 3) % 4],
       helmet:lg.team.uniform, accent:lg.team.color, tc:lg.team.color,
-      tu:lg.team.uniform, trim:lg.team.trim, tl:lg.team.letter};
-    return /투수/.test(lg.pos) ? fielderSVG(pl, "34 0 152 262")
-      : batterSVG(pl, "34 0 152 262");
+      tu:lg.team.uniform, trim:lg.team.trim, tl:lg.team.letter,
+      teamId:lg.teamId, grade:"S", isLegend:true};
+    return player3dHTML(pl, "front", {num:true, grade:"S", role:"bat"});
   }
   function playerPortraitHTML(pl){
-    /* 대표 선수·선수단은 이름만: 초상 속 등번호·구단 글자도 뺀다 */
-    return batterSVG(pl, "34 0 152 262")
-      .replace(/<text[\s\S]*?<\/text>/g, "");
+    /* 대표 선수·선수단은 이름만: 등번호·등급 글자는 빼고,
+       등급은 이미지 빛깔로만 다르게 보인다 */
+    return player3dHTML(pl, "front", {badge:false, role:"bat"});
   }
-  /* 등장 카드·선수 카드: 실제 사진 없이 오리지널 캐릭터로만 그린다 */
+  /* 등장 카드·선수 카드: 정면 블록형 + 등번호 + 등급 배지 */
   function playerSVG(pl, vb){
-    return batterSVG(pl, vb);
+    return player3dHTML(pl, "front", {num:true, role:"bat"});
   }
   function legendEffectPct(level){
     return Math.min(5, 3 + Math.max(0, Math.min(5, level || 0)) * 0.5);
