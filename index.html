@@ -5067,6 +5067,164 @@
     #batter.swing .bat-arm,#batter.swing .char-body,
     #batter.swing .bat-trail{animation:none;}
   }
+
+  /* ===== 뽑기 확률은 팝업으로 (2026-12-17) =====
+     공개 배포된 오픈소스 가챠 시뮬레이터들의 공통 표기 방식을 참고했다
+     (코드 복사 없이 원리만): 팩 카드에는 확률을 늘어놓지 않고,
+     등급별 확률표·비율 막대·평균 횟수·천장/확정 안내는 팝업 한곳에 모은다. */
+  #gacha-body .pack-card button{min-height:clamp(52px,8dvh,68px);}
+  #gacha-body .pack-card .pack-rate-btn{min-height:36px;padding:4px 6px;
+    border-radius:10px;border:1px solid rgba(157,185,232,.55);
+    background:rgba(4,18,46,.65);color:#bcd7ff;font-size:12.5px;font-weight:900;
+    white-space:nowrap;}
+  #gacha-body .pack-card.premium .pack-rate-btn{
+    border-color:rgba(255,217,94,.65);color:#ffe9a3;}
+  #gacha-body .pack-card .pack-rate-btn:active{transform:translateY(1px);}
+  .ui-popup-body .pack-rates{gap:8px;margin:12px 0 6px;}
+  .ui-popup-body .pack-rates li{display:grid;
+    grid-template-columns:66px minmax(0,1fr) 54px;align-items:center;gap:9px;
+    font-size:15px;}
+  .ui-popup-body .pack-rates .gm-grade{min-width:0;padding:4px 6px;
+    font-size:13px;white-space:nowrap;}
+  .rate-bar{height:9px;border-radius:999px;background:rgba(255,255,255,.14);
+    overflow:hidden;}
+  .rate-bar i{display:block;height:100%;min-width:3px;border-radius:999px;}
+  .rate-bar .rb-s{background:linear-gradient(90deg,#ffc72c,#ffe27a);}
+  .rate-bar .rb-a{background:linear-gradient(90deg,#a855f7,#d8b4fe);}
+  .rate-bar .rb-b{background:linear-gradient(90deg,#2f7fe0,#7dd3fc);}
+  .rate-bar .rb-c{background:linear-gradient(90deg,#7d8aa0,#c7d5ea);}
+  .ui-popup-body .pack-rates .r-pct{text-align:right;font-weight:900;color:#fff;
+    font-variant-numeric:tabular-nums;white-space:nowrap;}
+  @media (max-height:700px){
+    #gacha-body .pack-card button{min-height:46px;}
+    #gacha-body .pack-card .pack-rate-btn{min-height:32px;}
+  }
+
+  /* ===== 랭킹 복구: 서버 TOP 10 + 이번 접속 기록 + 다시 불러오기 ===== */
+  #rank-panel-hero .server-empty{padding:18px 6px;}
+  .rank-retry-btn{min-height:46px;margin-top:12px;padding:8px 20px;
+    border:0;border-radius:12px;font-size:14px;font-weight:900;color:#231a00;
+    background:linear-gradient(180deg,#ffd95e,var(--gold) 55%,var(--gold-deep));
+    box-shadow:0 4px 0 #9a6b00;touch-action:manipulation;}
+  .rank-retry-btn:active{transform:translateY(1px);}
+  #rank-panel-hero .rank-local-title{margin:18px 2px 6px;font-size:17px;
+    font-weight:900;color:#ffe9a3;line-height:1.3;word-break:keep-all;}
+  #rank-panel-hero .rank-local-title span{font-size:12px;color:#9db9e8;}
+  #rank-hero .rank-empty{text-align:center;padding:14px 6px;font-size:13.5px;}
+  #rank-hero .rank-table{font-size:12.5px;}
+  #rank-hero .rank-table th,#rank-hero .rank-table td{padding:6px 2px;}
+
+  /* ===== 내 정보 한 화면 최적화 (2026-12-17) =====
+     뽑기 탭과 같은 원칙: 제목·패널 여백을 줄이고, 선수단 카드는
+     3열 고정으로 9명이 3줄에 딱 맞게(빈 칸 없이) 압축한다.
+     중복 제목(선수단·시즌 기록 summary)은 숨기고 안쪽 제목만 남긴다. */
+  body[data-tab="my"] #screen-hero{
+    padding:8px 10px calc(var(--tabbar-h) + 14px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  body[data-tab="my"] .tab-page-head{margin:0 auto;}
+  body[data-tab="my"] .tab-page-head h2{font-size:21px;line-height:1.15;}
+  body[data-tab="my"] .tab-page-head p{margin-top:2px;font-size:11.5px;
+    line-height:1.3;white-space:nowrap;}
+  body[data-tab="my"] #screen-hero>.panel{margin-top:8px;
+    padding:11px 11px 12px;border-radius:16px;}
+  body[data-tab="my"] #squad-panel>summary,
+  body[data-tab="my"] #season-panel-hero>summary{display:none !important;}
+  body[data-tab="my"] #screen-hero details.panel>summary{
+    font-size:15px;min-height:40px;line-height:1.3;}
+  /* 대표 선수 머리 카드 */
+  body[data-tab="my"] .squad-head{gap:10px;padding:10px 11px;border-radius:15px;}
+  body[data-tab="my"] #squad-body .squad-head .squad-portrait{height:66px;}
+  body[data-tab="my"] #squad-body .squad-head .squad-portrait svg{height:66px;}
+  body[data-tab="my"] .squad-head .lb-rep-info b{font-size:17px;}
+  body[data-tab="my"] .squad-head .lb-rep-info>span{
+    font-size:11.5px;line-height:1.35;}
+  body[data-tab="my"] .squad-head .rep-mode{margin-top:5px;}
+  body[data-tab="my"] .squad-head .rep-mode button{
+    min-height:40px;font-size:12px;padding:5px 4px;}
+  body[data-tab="my"] #squad-body .menu-tiles{margin-top:8px;}
+  body[data-tab="my"] #squad-body .menu-tiles button{min-height:44px !important;}
+  body[data-tab="my"] #squad-body .menu-tiles .gm-name{font-size:13px;}
+  /* 선수단 카드 3열 고정 */
+  body[data-tab="my"] .reward-sec{margin-top:12px;}
+  body[data-tab="my"] .reward-sec h4{display:flex;flex-wrap:wrap;
+    align-items:baseline;gap:2px 7px;margin:0 0 6px;font-size:14.5px;
+    line-height:1.35;}
+  body[data-tab="my"] .reward-sec h4 span{font-size:11.5px;}
+  body[data-tab="my"] #squad-body .squad-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px;}
+  body[data-tab="my"] #squad-body .squad-card{
+    min-width:0;padding:8px 3px;gap:1px;border-radius:13px;}
+  body[data-tab="my"] #squad-body .squad-portrait{height:58px;}
+  body[data-tab="my"] #squad-body .squad-portrait svg{height:58px;}
+  body[data-tab="my"] .squad-name{font-size:13.5px;white-space:nowrap;}
+  body[data-tab="my"] .squad-meta,body[data-tab="my"] .squad-fx{
+    font-size:10.5px;line-height:1.3;}
+  body[data-tab="my"] .grade-badge{font-size:10px;padding:1px 6px;
+    white-space:nowrap;}
+  body[data-tab="my"] .squad-pick{min-height:38px;min-width:0;width:100%;
+    margin-top:4px;padding:4px 2px;border-radius:9px;font-size:11.5px;
+    white-space:nowrap;}
+  body[data-tab="my"] .reward-note{margin-top:6px;font-size:12.5px;
+    line-height:1.55;}
+  body[data-tab="my"] #squad-body .claim-btn{width:100%;min-height:46px;
+    margin-top:8px;font-size:14px;}
+  /* 보상: 지갑·출석·미션·타일 */
+  body[data-tab="my"] #reward-body .wallet-row{gap:6px;margin:0 0 8px;}
+  body[data-tab="my"] #reward-body .wallet-chip{padding:8px 4px 9px;
+    font-size:11.5px;line-height:1.25;white-space:nowrap;border-radius:12px;}
+  body[data-tab="my"] #reward-body .wallet-chip b{font-size:15px;margin-top:1px;}
+  body[data-tab="my"] .attend-row{gap:4px;}
+  body[data-tab="my"] .attend-day{padding:6px 1px;font-size:10.5px;
+    line-height:1.35;border-radius:9px;}
+  body[data-tab="my"] .mission-list{gap:2px;}
+  body[data-tab="my"] .mission-list li{font-size:12.5px;line-height:1.45;
+    padding:6px 0;}
+  body[data-tab="my"] #reward-body .claim-btn{min-height:38px;
+    padding:6px 10px;font-size:12px;}
+  body[data-tab="my"] #reward-body .gacha-menu{gap:7px;margin-top:10px;}
+  body[data-tab="my"] #reward-body .gacha-menu button{min-height:62px;
+    padding:7px 3px 6px;border-radius:14px;gap:1px;}
+  body[data-tab="my"] #reward-body .gacha-menu .gm-num{font-size:18px;}
+  body[data-tab="my"] #reward-body .gacha-menu .gm-name{font-size:12.5px;
+    white-space:nowrap;}
+  body[data-tab="my"] #reward-body .gacha-menu .gm-sub{font-size:10.5px;
+    white-space:nowrap;}
+  body[data-tab="my"] .reward-log{margin-top:8px;font-size:12.5px;}
+  /* 시즌 기록 */
+  body[data-tab="my"] .season-head{gap:9px;margin-bottom:6px;}
+  body[data-tab="my"] .season-face{width:38px;height:38px;}
+  body[data-tab="my"] .season-head h3{font-size:16px;line-height:1.3;}
+  body[data-tab="my"] .season-grid{font-size:12.5px;gap:5px 10px;
+    line-height:1.45;}
+  body[data-tab="my"] .season-grid b{font-size:13.5px;}
+  body[data-tab="my"] .season-save-note{margin-top:6px;font-size:11.5px;
+    line-height:1.5;}
+  body[data-tab="my"] .season-detail{margin-top:10px;gap:10px;}
+  body[data-tab="my"] .season-detail h4{margin:0 0 4px;font-size:13.5px;
+    line-height:1.35;}
+  body[data-tab="my"] .season-detail h4 span{font-size:11.5px;}
+  body[data-tab="my"] .season-table{font-size:12px;}
+  body[data-tab="my"] .season-table th,body[data-tab="my"] .season-table td{
+    padding:5px 2px;}
+  body[data-tab="my"] .panel-btns{gap:7px;margin-top:10px;}
+  body[data-tab="my"] .panel-btns .btn-small{flex:1 1 0;min-height:44px;
+    padding:8px 6px;font-size:13px;}
+  /* 설정·라인업·안내·구장 */
+  body[data-tab="my"] .settings-row{margin-top:6px;font-size:14px;}
+  body[data-tab="my"] .settings-row input[type="range"]{height:40px;}
+  body[data-tab="my"] .lineup-list{gap:5px;}
+  body[data-tab="my"] .lineup-list li{font-size:13.5px;line-height:1.4;}
+  body[data-tab="my"] .guide-list{gap:7px;margin-top:8px;}
+  body[data-tab="my"] .guide-list li{font-size:13px;line-height:1.55;}
+  body[data-tab="my"] .stadium-list li{font-size:13px;line-height:1.5;
+    padding:7px 2px;}
+  @media (max-height:700px){
+    body[data-tab="my"] #squad-body .squad-portrait{height:50px;}
+    body[data-tab="my"] #squad-body .squad-portrait svg{height:50px;}
+    body[data-tab="my"] #squad-body .squad-head .squad-portrait{height:58px;}
+    body[data-tab="my"] #squad-body .squad-head .squad-portrait svg{height:58px;}
+    body[data-tab="my"] .squad-pick{min-height:36px;}
+  }
 </style>
 </head>
 <body>
@@ -5401,6 +5559,8 @@
       <div class="server-top-title">전체 랭킹 TOP 10</div>
       <div id="server-top-hero"><p class="server-empty">불러오는 중…</p></div>
       <p class="server-my-rank" id="server-my-rank-hero"></p>
+      <div class="rank-local-title">이번 접속 내 기록 <span>모드별 랭킹</span></div>
+      <div id="rank-hero"><p class="rank-empty">아직 기록이 없어요. 첫 경기를 마치고 1위에 올라보세요!</p></div>
     </details>
     <details class="panel stadium-guide" id="stadium-panel" aria-label="10개 구단 구장 안내">
       <summary>10개 구단 <span class="gold">구장 안내</span></summary>
@@ -14198,15 +14358,14 @@
       lineupCount + "/" + LINEUP.length + "장</span></h4>" +
       "<p class='reward-note'>카드를 모은 기록은 그대로 남아요. 단계마다 보상을 한 번씩 받아요.</p>" +
       "<ul class='book-list'>" + bookRows + "</ul></div>";
-    function rateLine(packId){
-      return "<div class='pack-rates-line'>" + GACHA_PACKS[packId].rates.map(function(r){
-        return "<b class='gm-grade gm-" + r[0].toLowerCase() + "'>" + r[0] + " " + r[1] + "%</b>";
-      }).join("") + "</div>";
-    }
+    /* 확률 표기: 공개 배포된 오픈소스 가챠 시뮬레이터들의 공통 방식
+       (등급 칩 + 비율 막대 + %)을 참고해 팝업에서만 보여준다. */
     function rateRows(packId){
       return "<ul class='pack-rates'>" + GACHA_PACKS[packId].rates.map(function(r){
         return "<li><b class='gm-grade gm-" + r[0].toLowerCase() + "'>" + r[0] +
-          "등급</b><span>" + r[1] + "%</span></li>";
+          "등급</b><span class='rate-bar' aria-hidden='true'><i class='rb-" +
+          r[0].toLowerCase() + "' style='width:" + r[1] + "%'></i></span>" +
+          "<span class='r-pct'>" + r[1] + "%</span></li>";
       }).join("") + "</ul>";
     }
     /* 설명·세트덱·도감·전설·내 카드는 팝업 내용으로만 만들고,
@@ -14221,11 +14380,17 @@
         "<li><b>카드 효과</b> · 보유 즉시 접촉 창이 넓어져요 (C +0.5% · B +1% · A +1.5% · S +3%). 강화로 최대 +5%까지 올려요.</li>" +
         "<li><b>중복</b> · 강화 재료로 바뀌고, 재료 6개로 B등급 이상 카드와 조합할 수 있어요.</li>" +
         "</ul>"},
-      packNormal: {title:"일반 선수팩", html:
-        "<p class='reward-note'>전 구단 선수가 실력 등급대로 등장해요.</p>" + rateRows("normal")},
-      packPremium: {title:"고급 선수팩", html:
-        "<p class='reward-note'>S등급 은퇴 전설이 등장하고 대표로 출전할 수 있어요. 10연차는 A등급 이상 1장이 확정이에요.</p>" +
-        rateRows("premium")},
+      packNormal: {title:"일반 선수팩 확률", html:
+        "<p class='reward-note'>전 구단 선수가 실력 등급대로 등장해요.</p>" +
+        rateRows("normal") +
+        "<p class='reward-note'>A등급은 평균 50회 뽑으면 1장꼴이에요. " +
+        "확률은 매회 독립이라 보장 횟수는 없어요.</p>"},
+      packPremium: {title:"고급 선수팩 확률", html:
+        "<p class='reward-note'>S등급 은퇴 전설이 등장하고 대표로 출전할 수 있어요.</p>" +
+        rateRows("premium") +
+        "<p class='reward-note'>S등급은 평균 약 33회 뽑으면 1장꼴이고, " +
+        "30회까지 안 나오면 30번째 고급팩에서 확정이에요(천장 " +
+        profile.gacha.pity + "/30). 10연차는 A등급 이상 1장이 확정이에요.</p>"},
       pity: {title:"S등급 천장", html:
         "<p class='reward-note'>고급팩에서 S등급이 안 나오면 30번째 고급팩에서 S등급 은퇴 전설 카드가 확정돼요. " +
         "전력 보너스는 카드 최대 +5% · 전설 최대 +5% · 세트 최대 +2%, 합쳐도 총 +12%를 넘지 않아요. " +
@@ -14258,14 +14423,18 @@
       "<div class='pack-grid'>" +
       "<div class='pack-card' data-popup='packNormal'>" +
       "<div class='pack-name display'>일반 선수팩</div>" +
-      "<div class='pack-sub'>전 구단 선수</div>" + rateLine("normal") +
+      "<div class='pack-sub'>전 구단 선수</div>" +
+      "<button class='pack-rate-btn' type='button' data-popup='packNormal' " +
+      "aria-label='일반 선수팩 확률 보기'>확률 보기</button>" +
       "<button id='btn-gacha-free' type='button'" + (freeLeft ? "" : " disabled") + ">" +
       (freeLeft ? "무료 뽑기" : "무료 · 내일 다시") + "</button>" +
       "<button id='btn-gacha-ticket' type='button'" + (profile.tickets >= 1 ? "" : " disabled") +
       ">티켓 뽑기 · 1장</button></div>" +
       "<div class='pack-card premium' data-popup='packPremium'>" +
       "<div class='pack-name display'>고급 선수팩</div>" +
-      "<div class='pack-sub'>S등급 은퇴 전설 등장</div>" + rateLine("premium") +
+      "<div class='pack-sub'>S등급 은퇴 전설 등장</div>" +
+      "<button class='pack-rate-btn' type='button' data-popup='packPremium' " +
+      "aria-label='고급 선수팩 확률 보기'>확률 보기</button>" +
       "<button id='btn-gacha-coin' type='button'" + (profile.coins >= 300 ? "" : " disabled") +
       ">1회 뽑기 · 300</button>" +
       "<button id='btn-gacha-coin10' type='button'" + (profile.coins >= 2700 ? "" : " disabled") +
@@ -14991,7 +15160,8 @@
         .catch(function(){
           ["server-top", "server-top-hero"].forEach(function(id){
             var el = $(id);
-            if(el) el.innerHTML = "<p class='server-empty'>불러오지 못했어요</p>";
+            if(el) el.innerHTML = "<p class='server-empty'>랭킹을 불러오지 못했어요<br />" +
+              "<button class='rank-retry-btn' type='button' data-rank-retry='1'>다시 불러오기</button></p>";
           });
         });
     }
@@ -15015,7 +15185,8 @@
     }).catch(function(){
       ["server-top", "server-top-hero"].forEach(function(id){
         var el = $(id);
-        if(el) el.innerHTML = "<p class='server-empty'>불러오지 못했어요</p>";
+        if(el) el.innerHTML = "<p class='server-empty'>랭킹을 불러오지 못했어요<br />" +
+              "<button class='rank-retry-btn' type='button' data-rank-retry='1'>다시 불러오기</button></p>";
       });
     });
   }
@@ -15405,7 +15576,7 @@
     league:[" <span class='gold'>리그 모드</span>",
       "9라운드 시즌 · 승급·강등"],
     gacha:[" <span class='gold'>뽑기</span>",
-      "일반팩 A2·B18·C80 / 고급팩 S3·A12·B40·C45"],
+      "확률은 팩의 확률 보기 · 천장 30회"],
     rank:[" <span class='gold'>랭킹</span>", ""],
     my:["내 <span class='gold'>정보</span>", "보상 · 시즌 기록 · 설정"],
     squad:["<span class='gold'>선수단 · 대표 선수</span>",
@@ -15433,23 +15604,30 @@
       $("tab-page-sub").textContent = head[1];
     }
     show("screen-hero");
+    /* 탭에 들어오면 항상 맨 위부터 보여준다 */
+    var heroScreen = $("screen-hero");
+    if(heroScreen) heroScreen.scrollTop = 0;
+    /* 패널을 먼저 열고 그린다. 그리기가 실패해도 빈 화면이 되지 않게. */
     if(tab === "league"){
-      renderLeague();
       $("league-panel").open = true;
+      renderLeague();
     }else if(tab === "squad"){
-      renderSquad();
       $("squad-panel").open = true;
+      renderSquad();
     }else if(tab === "gacha"){
-      renderGacha();
       $("gacha-panel").open = true;
+      renderGacha();
     }else if(tab === "rank"){
-      renderRankings(); renderLeague();
       $("rank-panel-hero").open = true;
+      renderRankings();
+      /* 랭킹 탭에 들어올 때마다 서버 랭킹을 새로 불러온다.
+         접속 때 한 번 실패하면 계속 비어 보이던 문제 방지. */
+      serverLoadTop(); serverLoadToday(); serverLoadMyRank();
     }else if(tab === "my"){
-      renderRewards(); renderSeason(); renderSquad();
       $("squad-panel").open = true;
       $("reward-panel").open = true;
       $("season-panel-hero").open = true;
+      renderRewards(); renderSeason(); renderSquad();
     }
     syncLobbyUI();
   }
@@ -15496,6 +15674,16 @@
       ensureAudio(); beep(700, .07, "triangle", .05);
       goTab(btn.getAttribute("data-tab"));
     });
+  });
+  /* 랭킹 다시 불러오기 (결과 화면·랭킹 탭 공통) */
+  document.addEventListener("click", function(e){
+    if(!e.target.closest || !e.target.closest("[data-rank-retry]")) return;
+    ensureAudio(); beep(880, .1, "triangle", .08);
+    ["server-top", "server-top-hero"].forEach(function(id){
+      var el = $(id);
+      if(el) el.innerHTML = "<p class='server-empty'>불러오는 중…</p>";
+    });
+    serverLoadTop(); serverLoadToday(); serverLoadMyRank();
   });
   $("btn-lobby-play").addEventListener("click", function(){
     voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
