@@ -4877,6 +4877,113 @@
   #squad-body .squad-portrait svg{height:96px;}
   #squad-body .squad-card{padding:12px 4px 10px;}
   .menu-tiles{margin-top:10px;}
+
+  /* ===== 경기 준비 최적화 (무료 배포본 FIT 배율 이식) =====
+     원칙: 준비 화면에서는 줄임표로 자르지 않는다. 전부 줄바꿈으로
+     보여주고, 칸은 minmax(0,1fr) 격자로 고정해 서로 밀어내지 않는다.
+     글자 크기는 --fit-scale(디자인 430x932 대비 실제 화면)로 함께 준다. */
+  :root{--fit-scale:1;--app-w:100vw;}
+  #screen-hero{overflow-x:clip;}
+  body[data-tab="match"] #screen-hero{
+    padding:10px 12px calc(var(--tabbar-h) + 92px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  .hero-top{width:100%;max-width:432px;margin:0 auto;gap:8px;
+    justify-content:flex-start;}
+  .hero-top>*{min-width:0;max-width:100%;}
+  .hero-logo{gap:8px;min-height:38px;min-width:0;}
+  .logo-badge{flex:none;width:36px;height:36px;font-size:20px;border-radius:11px;}
+  .hero-logo>div{min-width:0;flex:1 1 auto;}
+  .logo-name{font-size:calc(17px * var(--fit-scale));line-height:1.2;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .logo-sub{font-size:calc(12.5px * var(--fit-scale));line-height:1.3;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .live-chip{display:none !important;}
+  .versus-card{padding:10px 10px 8px;border-radius:20px;}
+  .versus-row{display:flex;gap:6px;align-items:flex-start;}
+  .versus-team{flex:1 1 0;min-width:0;}
+  .vt-mascot{height:clamp(100px,17dvh,142px);width:100%;}
+  .vt-mascot .mascot-photo{height:100%;max-width:100%;}
+  .vt-mascot-label{display:none !important;}
+  .versus-team .vt-name{font-size:calc(24px * var(--fit-scale));line-height:1.15;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .versus-team .vt-sub{font-size:calc(12.5px * var(--fit-scale));line-height:1.3;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .versus-vs{flex:none;width:40px;height:40px;font-size:15px;margin-top:42px;}
+  .versus-place{margin-top:7px;padding-top:7px;
+    font-size:calc(12.5px * var(--fit-scale));line-height:1.35;text-align:center;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .team-fold{border-radius:15px;min-width:0;}
+  .team-fold>summary{min-height:48px;padding:10px 12px;text-align:center;
+    font-size:calc(15px * var(--fit-scale));line-height:1.3;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .opp-select{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;}
+  .opp-btn{min-width:0;min-height:44px;padding:5px 1px;
+    font-size:calc(13px * var(--fit-scale));line-height:1.25;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .mode-select,.diff-select{display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;margin:0;}
+  .mode-btn,.diff-btn{min-width:0;min-height:66px;padding:7px 2px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    font-size:max(13.5px,calc(16px * var(--fit-scale)));line-height:1.2;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;
+    border-radius:15px;}
+  .mode-btn small,.diff-btn small{display:block;
+    font-size:max(10.5px,calc(11.5px * var(--fit-scale)));line-height:1.3;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;margin:0;}
+  .rep-card{display:grid;grid-template-columns:52px minmax(0,1fr) auto;
+    align-items:center;gap:9px;width:100%;margin:0;padding:9px 10px;border-radius:16px;}
+  .rep-card .lb-rep-portrait{width:52px;height:52px;}
+  .lb-rep-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
+  .rep-card .lb-rep-info{flex:none;}
+  .lb-rep-info small{font-size:11.5px;line-height:1.3;word-break:keep-all;}
+  .lb-rep-info b{font-size:max(16px,calc(19px * var(--fit-scale)));line-height:1.2;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .lb-rep-info>span,#prep-rep-sub,#lobby-rep-sub{
+    font-size:calc(12px * var(--fit-scale));line-height:1.35;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .rep-mode{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:5px;width:100%;margin-top:6px;}
+  .rep-mode button{min-width:0;min-height:38px;padding:5px 2px;
+    font-size:calc(12.5px * var(--fit-scale));line-height:1.25;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  #btn-prep-rep{min-width:72px;min-height:52px;padding:8px 6px;
+    font-size:calc(13.5px * var(--fit-scale));line-height:1.25;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .item-box{border-radius:15px;padding:4px 10px;min-width:0;}
+  .item-box>summary{min-height:46px;display:flex;align-items:center;
+    justify-content:center;flex-wrap:wrap;gap:2px 8px;text-align:center;
+    font-size:calc(14.5px * var(--fit-scale));line-height:1.35;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .item-box>summary span{font-size:calc(12px * var(--fit-scale));
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .item-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+  .item-btn{min-width:0;min-height:58px;padding:6px 2px;
+    font-size:calc(12px * var(--fit-scale));line-height:1.25;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .item-btn .it-name,.item-btn small{white-space:normal;overflow:visible;
+    text-overflow:clip;word-break:keep-all;}
+  .prep-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;}
+  .prep-info .pi{min-width:0;padding:8px 4px;border-radius:14px;text-align:center;}
+  .prep-info .pi-label{display:block;font-size:11.5px;line-height:1.3;word-break:keep-all;}
+  .prep-info .pi-value{display:block;margin-top:2px;
+    font-size:max(13px,calc(14.5px * var(--fit-scale)));line-height:1.3;
+    white-space:normal;overflow:visible;text-overflow:clip;word-break:keep-all;}
+  .play-start{position:fixed;left:50%;transform:translateX(-50%);z-index:70;
+    bottom:calc(var(--tabbar-h) + 10px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(calc(var(--app-w,100vw) - 24px),432px);display:block;}
+  .play-start-btn{width:100%;min-height:64px;border-radius:18px;padding:8px 12px;}
+  @media (max-width:360px){
+    .rep-card{grid-template-columns:46px minmax(0,1fr);}
+    .rep-card .lb-rep-portrait{width:46px;height:46px;}
+    #btn-prep-rep{grid-column:1/-1;width:100%;min-height:46px;}
+    .versus-vs{width:34px;height:34px;font-size:13px;margin-top:36px;}
+  }
+  @media (max-height:700px){
+    .vt-mascot{height:clamp(88px,15dvh,116px);}
+    .mode-btn,.diff-btn{min-height:60px;}
+    .versus-vs{margin-top:32px;}
+  }
 </style>
 </head>
 <body>
@@ -5039,7 +5146,7 @@
         <button id="btn-prep-rep" class="lb-rep-go" type="button" aria-haspopup="dialog" aria-label="대표 선수 바꾸기. 눌러서 선수를 바로 고릅니다">선수 바꾸기</button>
       </div>
       <details class="item-box" aria-label="아이템 인벤토리. 타격 승리 보상으로 획득하고 최대 2개까지 장착합니다. 이 기기에 저장됩니다">
-        <summary><b> 아이템 장착</b><span id="item-equip-note">승리 보상 획득 · 최대 2개</span></summary>
+        <summary><b> 아이템 장착</b><span id="item-equip-note">승리 보상 획득 · 최대 2개 · 기기 저장</span></summary>
         <div class="item-row" id="item-row"></div>
       </details>
       <div class="hero-tools">
@@ -5632,12 +5739,26 @@
   var $ = function(id){ return document.getElementById(id); };
   /* 실제 보이는 높이 측정: 공개 링크 위쪽 가입하기 바·브라우저 바를 제외한
      visualViewport 높이를 게임 높이에 쓴다. */
-  var lastAppH = 0;
+  var lastAppH = 0, lastFitScale = 0;
   function fitViewport(force){
-    var h = Math.round((window.visualViewport && window.visualViewport.height) || window.innerHeight || 0);
-    if(!force && h === lastAppH) return;
-    lastAppH = h;
+    var vv = window.visualViewport;
+    var h = Math.round((vv && vv.height) || window.innerHeight || 0);
+    var w = Math.round((vv && vv.width) || window.innerWidth || 0);
+    /* 무료 배포본 두 곳의 화면 맞춤 방식을 우리 게임에 맞게 이식:
+       1) 야구 게임 "Five Inning Slugger" (MIT License,
+          Copyright (c) 2026 game-factory contributors) fx.js의
+          고정 스테이지 배율 k = min(화면너비/스테이지너비, 화면높이/스테이지높이)
+       2) Phaser 3 프로젝트 템플릿 (MIT License, Copyright (c) 2021
+          Yannick Deubel)의 Scale.FIT + CENTER_BOTH
+       디자인 해상도 430x932를 실제 보이는 화면(인스타 인앱 브라우저 포함)에
+       맞춰 줄이기만 한다. 엔진·규칙은 교체하지 않아 음성·랭킹·저장은 그대로다. */
+    var fit = Math.min(1, (w || 430) / 430, (h || 932) / 932);
+    fit = Math.round(Math.max(.84, fit) * 100) / 100;
+    if(!force && h === lastAppH && fit === lastFitScale) return;
+    lastAppH = h; lastFitScale = fit;
     if(h) document.documentElement.style.setProperty("--app-h", h + "px");
+    if(w) document.documentElement.style.setProperty("--app-w", w + "px");
+    document.documentElement.style.setProperty("--fit-scale", fit);
   }
   window.addEventListener("resize", fitViewport);
   window.addEventListener("orientationchange", function(){ setTimeout(fitViewport, 60); });
