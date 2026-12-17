@@ -6873,6 +6873,116 @@
     background:linear-gradient(90deg,rgba(6,60,34,.75),rgba(4,18,46,.85)) !important;
     box-shadow:inset 0 0 0 1px rgba(55,224,139,.45);}
   .server-top-list li.is-me .s-name{color:#7df0b2 !important;}
+
+  /* ===== 랭킹 1·2·3위: 금·은·동 테두리로 확실히 구분 =====
+     1위는 굵은 금테+글로우에 작은 '전설' 배지, 2위는 은테+'은메달',
+     3위는 동테+'동메달'. 순위 숫자도 메달색 알약으로 바꾼다.
+     내 기록(is-me) 초록 테두리보다 메달 테두리가 먼저 보이게 하고,
+     내 기록인지는 이름 초록색으로 남긴다. */
+  .server-top-list li.top1,.server-top-list li.top2,.server-top-list li.top3{
+    border-radius:14px;padding:9px 11px;margin-top:7px;}
+  .server-top-list li.top1{
+    border:3px solid #ffd23e !important;
+    background:linear-gradient(90deg,rgba(122,84,0,.88),rgba(58,40,2,.92) 55%,rgba(4,18,46,.92)) !important;
+    box-shadow:0 0 0 1px rgba(255,233,163,.65),0 0 20px rgba(255,199,44,.55),0 10px 24px rgba(0,0,0,.5);}
+  .server-top-list li.top2{
+    border:3px solid #eef4ff !important;
+    background:linear-gradient(90deg,rgba(96,116,142,.82),rgba(38,52,74,.92) 55%,rgba(4,18,46,.92)) !important;
+    box-shadow:0 0 0 1px rgba(255,255,255,.65),0 0 20px rgba(201,218,240,.6),0 10px 24px rgba(0,0,0,.5);}
+  .server-top-list li.top3{
+    border:3px solid #ffb37a !important;
+    background:linear-gradient(90deg,rgba(122,66,26,.86),rgba(66,36,14,.92) 55%,rgba(4,18,46,.92)) !important;
+    box-shadow:0 0 0 1px rgba(255,217,184,.65),0 0 20px rgba(224,138,76,.6),0 10px 24px rgba(0,0,0,.5);}
+  .server-top-list li.top1 .s-rank,.server-top-list li.top2 .s-rank,
+  .server-top-list li.top3 .s-rank{
+    justify-self:center;min-width:44px;padding:5px 4px;border-radius:999px;
+    text-align:center;line-height:1.15;}
+  .server-top-list li.top1 .s-rank,#rank-panel-hero .server-top-list li.top1 .s-rank{color:#4a2f00;
+    background:linear-gradient(180deg,#fff3c4,#ffd23e 55%,#e8a400);
+    border:2px solid #ffe9a3;text-shadow:none;
+    box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 14px rgba(255,199,44,.7);}
+  .server-top-list li.top2 .s-rank,#rank-panel-hero .server-top-list li.top2 .s-rank{color:#16263d;
+    background:linear-gradient(180deg,#ffffff,#e6eef9 55%,#b9cadd);
+    border:2px solid #ffffff;text-shadow:none;
+    box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 14px rgba(201,218,240,.75);}
+  .server-top-list li.top3 .s-rank,#rank-panel-hero .server-top-list li.top3 .s-rank{color:#331803;
+    background:linear-gradient(180deg,#ffe3c8,#f2a868 55%,#c97a3e);
+    border:2px solid #ffd9b8;text-shadow:none;
+    box-shadow:0 3px 10px rgba(0,0,0,.45),0 0 14px rgba(224,138,76,.75);}
+  #rank-panel-hero .server-top-list li.top2 .s-name,
+  #rank-panel-hero .server-top-list li.top3 .s-name{font-size:18px;}
+  #rank-panel-hero .server-top-list li.top2 .s-name{color:#eef4ff;}
+  #rank-panel-hero .server-top-list li.top3 .s-name{color:#ffd9b8;}
+  #rank-panel-hero .server-top-list li.top2 .s-score{font-size:19px;color:#eef4ff;}
+  #rank-panel-hero .server-top-list li.top3 .s-score{font-size:19px;color:#ffd9b8;}
+  .server-top-list li.top1 .s-mode{color:#ffe9a3;}
+  .server-top-list li.top2 .s-mode{color:#c9daf0;}
+  .server-top-list li.top3 .s-mode{color:#f0c9a3;}
+  /* 이름 옆 작은 메달 배지 */
+  .s-medal{display:inline-block;margin-left:7px;padding:3px 10px;border-radius:999px;
+    font-size:13.5px;font-weight:900;line-height:1.35;vertical-align:2px;white-space:nowrap;
+    text-shadow:none;}
+  .s-medal.gold{color:#4a2f00;border:1.5px solid #ffe9a3;
+    background:linear-gradient(180deg,#fff3c4,#ffd23e 60%,#e8a400);
+    box-shadow:0 0 12px rgba(255,199,44,.7);}
+  .s-medal.silver{color:#16263d;border:1.5px solid #ffffff;
+    background:linear-gradient(180deg,#ffffff,#e6eef9 60%,#b9cadd);
+    box-shadow:0 0 12px rgba(201,218,240,.8);}
+  .s-medal.bronze{color:#331803;border:1.5px solid #ffd9b8;
+    background:linear-gradient(180deg,#ffe3c8,#f2a868 60%,#c97a3e);
+    box-shadow:0 0 12px rgba(224,138,76,.8);}
+  /* 이번 접속 내 기록 표도 같은 금·은·동 테두리 */
+  .rank-table{border-collapse:separate;border-spacing:0 5px;}
+  .rank-table th:nth-child(1),.rank-table td:nth-child(1){width:48px;}
+  .rank-table tr.top1 td,.rank-table tr.top2 td,.rank-table tr.top3 td{
+    border-top:2.5px solid;border-bottom:2.5px solid;}
+  .rank-table tr.top1 td{border-color:#ffd23e;color:#ffe9a3;font-weight:900;
+    background:linear-gradient(90deg,rgba(122,84,0,.75),rgba(4,18,46,.85));}
+  .rank-table tr.top2 td{border-color:#d9e6f5;color:#eef4ff;font-weight:900;
+    background:linear-gradient(90deg,rgba(96,116,142,.6),rgba(4,18,46,.85));}
+  .rank-table tr.top3 td{border-color:#e59a5c;color:#ffd9b8;font-weight:900;
+    background:linear-gradient(90deg,rgba(122,66,26,.65),rgba(4,18,46,.85));}
+  .rank-table tr.top1 td:first-child,.rank-table tr.top2 td:first-child,
+  .rank-table tr.top3 td:first-child{border-left:2.5px solid;border-radius:12px 0 0 12px;}
+  .rank-table tr.top1 td:last-child,.rank-table tr.top2 td:last-child,
+  .rank-table tr.top3 td:last-child{border-right:2.5px solid;border-radius:0 12px 12px 0;}
+  .rank-table tr.top1 td:first-child{border-left-color:#ffd23e;}
+  .rank-table tr.top2 td:first-child{border-left-color:#d9e6f5;}
+  .rank-table tr.top3 td:first-child{border-left-color:#e59a5c;}
+  .rank-table tr.top1 td:last-child{border-right-color:#ffd23e;}
+  .rank-table tr.top2 td:last-child{border-right-color:#d9e6f5;}
+  .rank-table tr.top3 td:last-child{border-right-color:#e59a5c;}
+  .rank-num{display:inline-block;min-width:34px;padding:3px 5px;border-radius:999px;
+    font-weight:900;line-height:1.2;}
+  .rank-table tr.top1 .rank-num{color:#4a2f00;
+    background:linear-gradient(180deg,#fff3c4,#ffd23e 55%,#e8a400);border:2px solid #ffe9a3;
+    box-shadow:0 0 12px rgba(255,199,44,.7);}
+  .rank-table tr.top2 .rank-num{color:#16263d;
+    background:linear-gradient(180deg,#ffffff,#e6eef9 55%,#b9cadd);border:2px solid #ffffff;
+    box-shadow:0 0 12px rgba(201,218,240,.8);}
+  .rank-table tr.top3 .rank-num{color:#331803;
+    background:linear-gradient(180deg,#ffe3c8,#f2a868 55%,#c97a3e);border:2px solid #ffd9b8;
+    box-shadow:0 0 12px rgba(224,138,76,.8);}
+  .rank-medal{display:block;width:fit-content;margin:4px auto 0;padding:2px 8px;
+    border-radius:999px;font-size:11.5px;font-weight:900;line-height:1.3;
+    white-space:nowrap;text-shadow:none;}
+  .rank-table tr.top1 .rank-medal{color:#4a2f00;border:1.5px solid #ffe9a3;
+    background:linear-gradient(180deg,#fff3c4,#ffd23e 60%,#e8a400);
+    box-shadow:0 0 10px rgba(255,199,44,.65);}
+  .rank-table tr.top2 .rank-medal{color:#16263d;border:1.5px solid #ffffff;
+    background:linear-gradient(180deg,#ffffff,#e6eef9 60%,#b9cadd);
+    box-shadow:0 0 10px rgba(201,218,240,.75);}
+  .rank-table tr.top3 .rank-medal{color:#331803;border:1.5px solid #ffd9b8;
+    background:linear-gradient(180deg,#ffe3c8,#f2a868 60%,#c97a3e);
+    box-shadow:0 0 10px rgba(224,138,76,.75);}
+  @media (max-width:380px){
+    .server-top-list li.top1 .s-rank,.server-top-list li.top2 .s-rank,
+    .server-top-list li.top3 .s-rank{min-width:40px;font-size:15px;}
+    #rank-panel-hero .server-top-list li.top2 .s-name,
+    #rank-panel-hero .server-top-list li.top3 .s-name{font-size:16.5px;}
+    #rank-panel-hero .server-top-list li.top2 .s-score,
+    #rank-panel-hero .server-top-list li.top3 .s-score{font-size:17px;}
+    .s-medal{font-size:12.5px;padding:2px 8px;margin-left:5px;}}
 </style>
 </head>
 <body>
@@ -13186,9 +13296,15 @@
     shown.forEach(function(r, i){
       /* 동점은 같은 순위(1·2·2·4)로 센다. 서버 내 순위 계산과 맞춘다. */
       if(prevScore === null || r.score !== prevScore){ rankNo = i + 1; prevScore = r.score; }
-      var cls = (rankNo === 1 ? "top1 " : "") +
+      var cls = (rankNo <= 3 ? "top" + rankNo + " " : "") +
         (lastRecord && r.id === lastRecord.id ? "me" : "");
-      html += "<tr class='" + cls + "'><td>" + (rankNo === 1 ? "★ 1" : rankNo) + "</td>" +
+      /* 1·2·3위는 메달색 순위 알약 + 작은 글자(전설·은메달·동메달) */
+      var medalLabel = rankNo === 1 ? "★ 전설" :
+        rankNo === 2 ? "★ 은메달" : rankNo === 3 ? "★ 동메달" : "";
+      var rankCell = rankNo <= 3 ?
+        "<span class='rank-num'>" + rankNo + "위</span>" +
+        "<small class='rank-medal'>" + medalLabel + "</small>" : rankNo;
+      html += "<tr class='" + cls + "'><td>" + rankCell + "</td>" +
         "<td>" + countOf(r) + "개</td>" +
         "<td>" + esc(typeof r.mode === "number" ? r.mode + "이닝" : (r.mode || "3이닝")) +
         "<small class='rank-item'>" + esc(r.diff || "프로(중상)") + "</small></td>" +
@@ -18819,10 +18935,14 @@
           serverTopPrevKeys.indexOf(rowKeys[i]) < 0;
         var isMe = !!myNick && (r.nickname || "") === myNick &&
           (!myScore || score === myScore);
+        /* 1·2·3위는 이름 옆에 작은 메달 배지(전설·은메달·동메달) */
+        var medal = rankNo === 1 ? "<span class='s-medal gold'>★ 전설</span>" :
+          rankNo === 2 ? "<span class='s-medal silver'>★ 은메달</span>" :
+          rankNo === 3 ? "<span class='s-medal bronze'>★ 동메달</span>" : "";
         return "<li class='top" + rankNo + (isNew ? " is-new" : "") +
           (isMe ? " is-me" : "") +
           "'><span class='s-rank'>" + rankNo + "위</span>" +
-          "<span class='s-name'>" + esc(r.nickname || "익명") + "</span>" +
+          "<span class='s-name'>" + esc(r.nickname || "익명") + medal + "</span>" +
           "<span class='s-mode'>" + esc(r.mode || "") + "</span>" +
           "<span class='s-score'>" + score.toLocaleString() + "점</span></li>";
       }).join("") + "</ol>";
