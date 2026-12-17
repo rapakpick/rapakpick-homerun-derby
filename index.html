@@ -4590,6 +4590,69 @@
     .gacha-multi li,.attend-day.next{animation:none !important;}
   }
   @media (max-width:380px){.squad-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+  /* ===== 대표 선수 선택: 로비·경기 준비·선수단 어디서든 바로 눌린다 ===== */
+  .lb-rep{min-height:72px;touch-action:manipulation;}
+  .lb-rep svg,.rep-card svg,.squad-card svg,.rep-pick-card svg{pointer-events:none;}
+  .lb-rep-go{display:inline-flex;align-items:center;justify-content:center;
+    min-height:48px;min-width:76px;touch-action:manipulation;}
+  .rep-card{cursor:pointer;touch-action:manipulation;}
+  #btn-prep-rep{border:0;min-height:54px;min-width:88px;padding:10px 14px;
+    font-size:14px;}
+  .squad-card{touch-action:manipulation;}
+  .squad-pick{min-height:44px;min-width:88px;touch-action:manipulation;}
+  body[data-tab="my"] #squad-panel{order:1;}
+  #rep-picker{position:fixed;inset:0;z-index:97;display:flex;align-items:flex-end;
+    justify-content:center;background:rgba(1,5,18,.78);
+    padding:14px 10px calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  #rep-picker[hidden]{display:none !important;}
+  .rep-picker-sheet{width:min(100%,460px);max-height:calc(100dvh - 28px);
+    overflow-y:auto;-webkit-overflow-scrolling:touch;border-radius:22px;
+    border:2px solid rgba(255,217,94,.8);padding:16px 14px 14px;color:#fff;
+    background:linear-gradient(180deg,#0d2c63,#020b24 72%);
+    box-shadow:0 28px 70px rgba(0,0,0,.75);}
+  .rep-picker-head{display:flex;align-items:flex-start;gap:10px;}
+  .rep-picker-head h2{margin:0;font-size:24px;line-height:1.2;color:#fff;}
+  .rep-picker-head p{margin:4px 0 0;font-size:13px;font-weight:800;
+    color:#bcd7ff;line-height:1.45;word-break:keep-all;}
+  .rep-picker-head p b{color:#ffd95e;}
+  #btn-rep-picker-x{margin-left:auto;flex:none;width:46px;height:46px;min-height:46px;
+    border-radius:50%;border:1.5px solid rgba(255,255,255,.5);
+    background:rgba(255,255,255,.1);color:#fff;font-size:17px;font-weight:900;}
+  .rep-picker-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;margin-top:14px;}
+  .rep-pick-card{position:relative;display:flex;flex-direction:column;
+    align-items:center;gap:2px;min-height:168px;padding:10px 5px 9px;
+    border-radius:15px;cursor:pointer;color:#fff;text-align:center;
+    border:1.5px solid rgba(109,182,255,.4);touch-action:manipulation;
+    background:linear-gradient(180deg,rgba(10,42,96,.95),rgba(3,12,34,.98));
+    box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.09);}
+  .rep-pick-card:active{transform:translateY(1px);}
+  .rep-pick-card.sel{border-color:#ffd95e;
+    box-shadow:0 0 0 2px rgba(255,199,44,.6),0 14px 30px rgba(0,0,0,.55),0 0 24px rgba(255,199,44,.25);}
+  .rep-pick-card.legend{border-color:rgba(255,217,94,.85);
+    background:radial-gradient(120% 70% at 50% 0%,rgba(255,233,163,.32),transparent 55%),linear-gradient(165deg,#3a2a05,#0a1028 58%,#2a1e04);}
+  .rep-pick-portrait{height:72px;display:flex;align-items:flex-end;
+    justify-content:center;overflow:hidden;}
+  .rep-pick-portrait svg{height:72px;width:auto;
+    filter:drop-shadow(0 8px 10px rgba(0,0,0,.55));}
+  .rep-pick-name{font-size:15px;font-weight:900;line-height:1.2;word-break:keep-all;}
+  .rep-pick-meta{font-size:11px;font-weight:800;color:#9db9e8;
+    line-height:1.35;word-break:keep-all;}
+  .rep-pick-state{margin-top:auto;font-size:12px;font-weight:900;
+    padding:7px 10px;border-radius:10px;border:1px solid rgba(157,185,232,.55);
+    color:#d7e6ff;background:rgba(4,18,46,.9);}
+  .rep-pick-card.sel .rep-pick-state{border-color:#ffd95e;color:#231a00;
+    background:linear-gradient(180deg,#ffd95e,#ffc72c 55%,#d99a00);}
+  .rep-picker-foot{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;}
+  .rep-picker-foot button{min-height:52px;border-radius:14px;font-size:15px;
+    font-weight:900;touch-action:manipulation;}
+  #btn-rep-picker-squad{border:1.5px solid rgba(255,217,94,.75);
+    background:rgba(255,199,44,.14);color:#ffe9a3;}
+  #btn-rep-picker-close{border:0;color:#231a00;
+    background:linear-gradient(180deg,#ffd95e,#ffc72c 55%,#d99a00);
+    box-shadow:0 4px 0 #9a6b00;}
+  @media (max-width:380px){
+    .rep-picker-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
 </style>
 </head>
 <body>
@@ -4661,10 +4724,10 @@
       </div>
       <div class="lb-spacer"></div>
       <div class="lb-bottom">
-        <button id="btn-lobby-rep" class="lb-rep" type="button" aria-label="대표 선수 바꾸기. 선수단에서 캐릭터를 고릅니다">
+        <button id="btn-lobby-rep" class="lb-rep" type="button" aria-haspopup="dialog" aria-label="대표 선수 바꾸기. 눌러서 선수를 바로 고릅니다">
           <span class="lb-rep-portrait" id="lobby-rep-portrait" aria-hidden="true"></span>
-          <span class="lb-rep-info"><small>대표 선수</small><b id="lobby-rep-name">-</b><span id="lobby-rep-sub"></span></span>
-          <span class="lb-rep-go">선수단</span>
+          <span class="lb-rep-info"><small>대표 선수 · 눌러서 바꾸기</small><b id="lobby-rep-name">-</b><span id="lobby-rep-sub"></span></span>
+          <span class="lb-rep-go">선수 바꾸기</span>
         </button>
         <div class="lb-match" aria-label="오늘의 경기">
           <span class="display" id="lobby-match-vs">삼성<span class="vs">VS</span>LG</span>
@@ -4736,8 +4799,8 @@
         <button id="mode-derby" class="mode-btn" type="button" aria-pressed="false">홈런 더비<small>아웃 10개 · 홈런 5개 이상 승리</small></button>
       </div>
       <div class="diff-select" role="group" aria-label="난이도 선택">
-        <button id="diff-rookie" class="diff-btn sel" type="button" aria-pressed="true">루키<small>쉬움 · 처음이면 여기</small></button>
-        <button id="diff-pro" class="diff-btn" type="button" aria-pressed="false">프로(중상)<small>보통</small></button>
+        <button id="diff-rookie" class="diff-btn" type="button" aria-pressed="false">루키<small>쉬움 · 처음이면 여기</small></button>
+        <button id="diff-pro" class="diff-btn sel" type="button" aria-pressed="true">프로(중상)<small>기본 · 승률 30~40%</small></button>
         <button id="diff-legend" class="diff-btn" type="button" aria-pressed="false">레전드<small>어려움</small></button>
       </div>
       <div class="rep-card" id="rep-card" aria-label="대표 선수">
@@ -4748,7 +4811,7 @@
             <button id="rep-mode-lineup" type="button" aria-pressed="false">타선 전체</button>
           </span>
         </span>
-        <button id="btn-prep-rep" class="lb-rep-go" type="button" aria-label="선수단에서 대표 선수 고르기">바꾸기</button>
+        <button id="btn-prep-rep" class="lb-rep-go" type="button" aria-haspopup="dialog" aria-label="대표 선수 바꾸기. 눌러서 선수를 바로 고릅니다">선수 바꾸기</button>
       </div>
       <details class="item-box" aria-label="아이템 인벤토리. 타격 승리 보상으로 획득하고 최대 2개까지 장착합니다. 이 기기에 저장됩니다">
         <summary><b> 아이템 장착</b><span id="item-equip-note">승리 보상 획득 · 최대 2개</span></summary>
@@ -4803,11 +4866,11 @@
       <div id="reward-body"></div>
     </details>
     <details class="panel" id="gacha-panel" aria-label="뽑기와 강화">
-      <summary> <span class="gold">뽑기·강화</span> <span style="font-size:14px;color:#9db9e8">등급·승급·팀 세트덱·도감 · 고급팩 30회 천장</span></summary>
+      <summary> <span class="gold">뽑기·강화</span> <span style="font-size:14px;color:#9db9e8">실력 등급·팀 세트덱·도감 · 고급팩 30회 천장</span></summary>
       <div id="gacha-body"></div>
     </details>
     <details class="panel" id="squad-panel" aria-label="선수단과 대표 선수 선택">
-      <summary><span class="gold">선수단 · 대표 선수</span> <span style="font-size:14px;color:#9db9e8">기본 선수 전원 보유 · 뽑으면 더 좋은 카드</span></summary>
+      <summary><span class="gold">선수단 · 대표 선수</span> <span style="font-size:14px;color:#9db9e8">기본 선수 전원 보유 · 실력 등급 · 눌러서 대표 선택</span></summary>
       <div id="squad-body"></div>
     </details>
     <details class="panel hero-guide" aria-label="구장 안내와 경기 방법">
@@ -4817,8 +4880,8 @@
         <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요.</li>
         <li><b>상대 공격</b> 자동으로 진행되고 결과만 보여줘요. 플레이는 타격만 해요.</li>
         <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
-        <li><b>선수단·대표 선수</b> 기본 선수는 10개 구단 전원 보유예요. 뽑기로 등급이 오르고, 선수단에서 뽑은 카드 중 대표 선수를 골라 모든 타석을 그 선수로 경기해요. 타선 전체 방식도 고를 수 있어요.</li>
-        <li><b>전설 카드</b> 고급팩 S등급은 전설 카드예요. 대표로 선택하면 그 선수가 타자로 나오고 접촉 창 효과가 바로 적용돼요.</li>
+        <li><b>선수단·대표 선수</b> 기본 선수는 내 팀 전원 보유예요. 등급은 실제 실력으로 정해지고, 뽑으면 그 등급 효과가 붙어요. 로비·경기 준비·선수단에서 대표 선수를 골라 모든 타석을 그 선수로 경기해요. 타선 전체 방식도 고를 수 있어요.</li>
+        <li><b>등급 기준</b> 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설 카드만이에요. 현역 선수는 A가 최고 등급이에요.</li>
         <li><b>경기 방식</b> 빠른 경기 3이닝·풀 경기 9이닝·홈런 더비는 아웃 10개까지 홈런 개수로 승부해요. 홈런이 아닌 타격 결과는 아웃 1개로 세고, 홈런 5개 이상이면 승리예요.</li>
       </ul>
     </details>
@@ -5290,7 +5353,7 @@
       <ol class="onboard-steps">
         <li><b>1</b><span>기본 선수는 전원 보유예요. 선수단에서 대표 선수를 골라 그 선수로 경기해요.</span></li>
         <li><b>2</b><span>공이 커져 목표 링 크기에 맞을 때 화면을 탭하면 스윙해요.</span></li>
-        <li><b>3</b><span>뽑으면 더 좋은 등급 카드와 전설 카드를 얻어요. 출석·미션 보상은 자동 지급돼요.</span></li>
+        <li><b>3</b><span>뽑으면 실력 등급 카드와 은퇴 전설 카드를 얻어요. 출석·미션 보상은 자동 지급돼요.</span></li>
       </ol>
       <div class="onboard-btns">
         <button id="btn-onboard-play" class="display" type="button">경기 준비하기</button>
@@ -5302,6 +5365,22 @@
     <div class="pm-card">
       <button id="pm-close" type="button" aria-label="선수 카드 닫기">✕</button>
       <div id="pm-body"></div>
+    </div>
+  </div>
+  <div id="rep-picker" hidden role="dialog" aria-modal="true" aria-labelledby="rep-picker-title">
+    <div class="rep-picker-sheet">
+      <div class="rep-picker-head">
+        <div>
+          <h2 class="display" id="rep-picker-title">대표 선수 고르기</h2>
+          <p id="rep-picker-now">카드를 누르면 바로 선택되고, 다음 경기 모든 타석에 그 선수가 나와요.</p>
+        </div>
+        <button id="btn-rep-picker-x" type="button" aria-label="대표 선수 고르기 닫기">✕</button>
+      </div>
+      <div class="rep-picker-grid" id="rep-picker-grid" role="group" aria-label="대표 선수 목록"></div>
+      <div class="rep-picker-foot">
+        <button id="btn-rep-picker-squad" type="button">선수단 전체 보기</button>
+        <button id="btn-rep-picker-close" type="button">닫기</button>
+      </div>
     </div>
   </div>
   <div id="pause-ready" hidden aria-hidden="true"><span class="display">준비</span></div>
@@ -6126,7 +6205,7 @@
              spdBias:1.5, strikeAdj:0.05, defSweep:1750, defGreen:0.40, bonusScale:1,
              gaugeShift:26, wobbleAmp:1.0, wobbleFreq:0.9, defCenterVar:0.03, defWobble:0.004},
     pro:    {label:"프로(중상)", speed:1.10, perfect:36, good:38, contact:92, foulWin:195,
-             hitBoost:0.93, outShare:0.16, goodOut:0.13, contactOut:0.15, chaseFoul:0.58,
+             hitBoost:0.90, outShare:0.18, goodOut:0.18, contactOut:0.22, chaseFoul:0.58,
              spdBias:0.85, strikeAdj:-0.03, defSweep:1100, defGreen:0.20, bonusScale:0.7,
              gaugeShift:40, wobbleAmp:1.7, wobbleFreq:1.3, defCenterVar:0.07, defWobble:0.014},
     legend: {label:"레전드", speed:1.24, perfect:24, good:30, contact:78, foulWin:178,
@@ -6134,13 +6213,14 @@
              spdBias:0.55, strikeAdj:-0.05, defSweep:960, defGreen:0.17, bonusScale:0.55,
              gaugeShift:56, wobbleAmp:2.6, wobbleFreq:1.9, defCenterVar:0.095, defWobble:0.022}
   };
-  /* 신규 기본 난이도는 루키. 직접 고른 난이도는 기기에 기억해 다음 접속에도
-     유지하고, 고른 적 없는 신규 사용자만 루키로 시작한다. */
-  var DIFF_KEY = "rapakpick-lions-difficulty-v1";
+  /* 기본 난이도는 프로(중상): 타 모바일 야구 게임 중상 난이도 기준
+     (3이닝 승률 30~40% · 안타율 .250~.350 · 홈런 경기당 0~2개).
+     직접 고른 난이도는 기기에 기억해 다음 접속에도 유지한다. */
+  var DIFF_KEY = "rapakpick-lions-difficulty-v2";
   var savedDifficulty = null;
   try{ savedDifficulty = window.localStorage.getItem(DIFF_KEY); }catch(e){}
   var difficulty = ["rookie","pro","legend"].indexOf(savedDifficulty) >= 0
-    ? savedDifficulty : "rookie";
+    ? savedDifficulty : "pro";
   var userDifficulty = difficulty;
   var autoHigh = false;         // 점수 차 5점 이상으로 상(레전드)에 자동 변경된 상태
   var manualDiffOverride = false; // 직접 바꿨으면 자동 변경을 걸지 않는다
@@ -7811,7 +7891,7 @@
       : half === "top"
       ? "<b>" + opp().name + " 공격 자동 진행</b><span class='vs'>·</span><b>타격 준비</b>"
       : "<b class='matchup-batter'>" + batterLabel() + " " + numLabel(batter()) +
-        (repModeOn() ? " · " + repGradeShort(currentRepEntry()) : "") +
+        (repModeOn() ? " · " + repGradeTiny(currentRepEntry()) : "") +
         "</b><span class='vs'>vs</span><b class='matchup-pitcher'>" +
         currentPitcher().name + "</b>";
     var diffChip = $("diff-chip");
@@ -7907,7 +7987,7 @@
     show("screen-game");
     var r = Math.random(), runs;
     if(difficulty === "legend") runs = r < .30 ? 0 : r < .68 ? 1 : r < .91 ? 2 : 3;
-    else if(difficulty === "pro") runs = r < .42 ? 0 : r < .78 ? 1 : r < .95 ? 2 : 3;
+    else if(difficulty === "pro") runs = r < .38 ? 0 : r < .75 ? 1 : r < .94 ? 2 : 3;
     else runs = r < .55 ? 0 : r < .87 ? 1 : r < .98 ? 2 : 3;
     awayRuns[inning-1] = runs;
     awayScore += runs;
@@ -8379,14 +8459,14 @@
        홈런 확률을 나누고 나머지는 2루타·안타·뜬공·땅볼로 분산한다 */
     function perfectOutcome(){
       var pow = batter().pow;
-      var hrProb = 0.18 + (pow - 55) / 41 * 0.52;              // 파워 55→18%, 96→70%
+      var hrProb = 0.12 + (pow - 55) / 41 * 0.42;              // 파워 55→12%, 96→54% (퍼펙트 기준)
       var typeF = pitch.type.name === "체인지업" ? 1.08
         : pitch.type.name === "슬라이더" ? 0.82
         : pitch.type.name === "커브" ? 0.88 : 1.0;
       var speedF = 1 - Math.max(0, pitch.speed - 145) * 0.012;
       var centerF = 1 - (Math.abs(pitch.locX) + Math.abs(pitch.locY)) * 0.08;
       /* 컨택·투수 개성도 홈런 확률에 연결한다 */
-      hrProb = Math.max(0.06, Math.min(0.82,
+      hrProb = Math.max(0.05, Math.min(0.68,
         hrProb * typeF * speedF * centerF * DIFF[difficulty].hitBoost *
         (0.92 + (batter().con - 70) / 250) *
         (1 - pitcherQuality() * 0.05)));
@@ -12234,14 +12314,14 @@
     });
   }
 
-  /* 뽑기: 다른 모바일 야구 게임들의 공통 구조(일반/고급 선수팩 +
-     등급 확률표 공개)를 모티브로 한 오리지널 구성. 실제 그림·로고·
-     응원가는 복제하지 않는다. 일반팩 A 3%·B 12%·C 85%,
-     고급팩 S 1%·A 19%·B 80% (S등급 전설은 고급팩에서만),
-     고급팩 30회 천장으로 S등급을 보장하고 중복은 강화 재료가 된다. */
+  /* 뽑기 확률: 타 모바일 야구 게임 기준(일반팩은 대부분 하위 등급,
+     고급팩에서만 최고 등급·천장·10연차 보장). 등급 자체는 운이
+     아니라 선수 실력으로 정해지고, 확률은 그 등급 선수가 나올
+     확률이다. 일반팩 A 2%·B 18%·C 80%,
+     고급팩 S(은퇴 전설) 3%·A 12%·B 40%·C 45%, 30회 천장 S 보장. */
   var GACHA_PACKS = {
-    normal:{name:"일반 선수팩", rates:[["A", 3], ["B", 12], ["C", 85]]},
-    premium:{name:"고급 선수팩", rates:[["S", 1], ["A", 19], ["B", 80]]}
+    normal:{name:"일반 선수팩", rates:[["A", 2], ["B", 18], ["C", 80]]},
+    premium:{name:"고급 선수팩", rates:[["S", 3], ["A", 12], ["B", 40], ["C", 45]]}
   };
   var GACHA_DUP_MATERIALS = {S:5, A:3, B:2, C:1};
   /* 뽑으면 뭐가 좋은가 — 다른 모바일 야구 게임들의 공통 구조를
@@ -12257,10 +12337,11 @@
      ⑤ 확률표 공개 + 10연차 A등급 이상 보장 + 고급팩 30회 천장
      효과는 전부 작게, 접촉 창 중첩 총합은 +5%를 넘지 않는다. */
   var GRADE_BASE_PCT = {S:3, A:1.5, B:1, C:0.5};
-  function cardEffectPct(owned){
+  function cardEffectPct(owned, key){
     if(!owned) return 0;
     if(owned.kind === "legend") return legendEffectPct(owned.level);
-    return Math.min(5, (GRADE_BASE_PCT[owned.grade] || 0.5) + (owned.level || 0));
+    var grade = key ? ownedGrade(key, owned) : owned.grade;
+    return Math.min(5, (GRADE_BASE_PCT[grade] || 0.5) + (owned.level || 0));
   }
   /* 세트 효과: 내 팀 선수 카드 종류 수 + 내 팀 전설은 2장으로 계산 */
   var SET_STEPS = [[3, 0.5], [5, 1], [7, 1.5], [9, 2]];
@@ -12314,7 +12395,7 @@
     }
   }
   var lastGachaResult = "", lastGachaGrade = "";
-  /* 전설 선수 카드: S등급은 전설 카드 확정. 삼성 전설 중심(가중치 2배),
+  /* 전설 선수 카드: S등급은 옛날 은퇴 선수만이다(현역 없음). 삼성 전설 중심(가중치 2배),
      다른 구단 전설도 포함한다. 실제 얼굴 사진 없이 오리지널 2D 캐릭터로
      그리고, 효과는 내 팀 전설 보유 시 접촉 창 +3%에서 강화로 최대 +5%까지만
      (여러 장이어도 가장 높은 한 장만 적용해 밸런스를 지킨다). */
@@ -12370,7 +12451,7 @@
   }
   function legendCardHTML(lg, level){
     return "<div class='legend-card'>" +
-      "<span class='legend-grade'>S등급 · 전설</span>" +
+      "<span class='legend-grade'>S등급 · 은퇴 전설</span>" +
       "<div class='legend-portrait'>" + legendPortrait(lg) + "</div>" +
       "<div class='legend-name display'>" + esc(lg.name) + "</div>" +
       "<div class='legend-meta'>" + esc(lg.teamName) + " · " + esc(lg.pos) + "</div>" +
@@ -12405,12 +12486,40 @@
     return best / 100;
   }
 
-  /* ===== 선수단 · 대표 선수 =====
-     기본 선수는 10개 구단 전원 보유로 시작한다. 뽑기는 기본 카드를
-     더 좋은 등급(C·B·A)으로 승급시키고, 고급팩 S등급은 전설 카드다.
-     선수단에서 기본 선수·뽑은 카드·전설 카드 중 대표를 고르면
-     그 캐릭터로 경기한다. 그림·로고·문구는 전부 우리 것이다. */
-  var GRADE_STAT_BONUS = {"기본":0, C:1, B:2, A:3, S:4};
+  /* ===== 선수단 · 대표 선수 · 실력 등급 =====
+     기본 선수는 내 팀 전원 보유로 시작한다. 등급은 운이 아니라
+     실제 선수 실력으로 나눈다: 실력 점수(파워34·컨택34·선구17·
+     스피드15) A 80점 이상(스타) · B 70~79점(주전) · C 70점 미만,
+     S는 옛날 은퇴 선수 전설 카드만이다. 현역 선수는 아무리 잘해도
+     A가 최고 등급이다. 뽑기는 그 등급 선수를 뽑는 것이고, 뽑은
+     카드에만 등급 효과·능력치 보너스가 붙는다. */
+  var GRADE_STAT_BONUS = {C:1, B:2, A:3, S:4};
+  function skillScore(pl){
+    if(!pl) return 0;
+    return Math.round((pl.pow * 0.34 + pl.con * 0.34 +
+      pl.eye * 0.17 + pl.spd * 0.15) * 10) / 10;
+  }
+  function skillGrade(pl){
+    var s = skillScore(pl);
+    return s >= 80 ? "A" : s >= 70 ? "B" : "C";
+  }
+  function playerByKey(key){
+    if(!key || key.indexOf("player:") !== 0) return null;
+    var rest = key.slice(7), cut = rest.indexOf(":");
+    if(cut < 0) return null;
+    var team = TEAMS.filter(function(t){
+      return t.id === rest.slice(0, cut); })[0];
+    if(!team) return null;
+    return team.lineup.filter(function(x){
+      return x.name === rest.slice(cut + 1); })[0] || null;
+  }
+  /* 예전에 운으로 붙은 등급이 저장돼 있어도 실력 등급으로 바로잡는다 */
+  function ownedGrade(key, owned){
+    if(owned && owned.kind === "legend") return "S";
+    var pl = playerByKey(key);
+    if(pl) return skillGrade(pl);
+    return owned ? owned.grade : "C";
+  }
   function repModeOn(){
     return typeof profile !== "undefined" && !!profile &&
       profile.repMode !== "lineup";
@@ -12438,10 +12547,12 @@
       var pl = team.lineup.filter(function(x){ return x.name === name; })[0];
       if(!pl) return null;
       if(teamId !== my().id && !owned) return null;
+      var grade = skillGrade(pl);
       return {key:key, kind:"player", name:name, teamId:teamId, team:team,
-        legend:null, pl:pl, grade:owned ? owned.grade : "기본",
+        legend:null, pl:pl, grade:grade, score:skillScore(pl),
         level:owned ? (owned.level || 0) : 0,
-        effect:owned ? cardEffectPct(owned) : 0,
+        effect:owned ? Math.min(5, (GRADE_BASE_PCT[grade] || 0.5) +
+          (owned.level || 0)) : 0,
         drawn:!!owned, basic:!owned};
     }
     return null;
@@ -12452,7 +12563,7 @@
   }
   function buildRepPlayer(entry){
     if(!entry) return null;
-    var boost = GRADE_STAT_BONUS[entry.grade] || 0, pl;
+    var boost = entry.drawn ? (GRADE_STAT_BONUS[entry.grade] || 0) : 0, pl;
     if(entry.kind === "legend"){
       var lg = entry.legend, h = nameHash(lg.name);
       var pitcher = /투수/.test(lg.pos);
@@ -12488,13 +12599,19 @@
   function repGradeShort(entry){
     if(!entry) return "";
     if(entry.kind === "legend")
-      return "S 전설" + (entry.level ? " +" + entry.level + "강" : "");
-    if(entry.basic) return "기본 카드";
-    return entry.grade + "등급" + (entry.level ? " +" + entry.level + "강" : "");
+      return "S 은퇴 전설" + (entry.level ? " +" + entry.level + "강" : "");
+    return entry.grade + "등급 · 실력 " + entry.score + "점" +
+      (entry.basic ? " · 기본 보유" :
+        (entry.level ? " · +" + entry.level + "강" : ""));
+  }
+  function repGradeTiny(entry){
+    if(!entry) return "";
+    if(entry.kind === "legend") return "S 전설";
+    return entry.grade + " " + entry.score + "점";
   }
   function repEffectText(entry){
     if(!entry) return "";
-    if(entry.basic) return "뽑으면 등급 업";
+    if(entry.basic) return "뽑으면 " + entry.grade + "등급 효과 적용";
     return "접촉 창 +" + entry.effect + "%" +
       (entry.kind === "legend" ? " · 전설 효과" : "") +
       " · 능력치 +" + (GRADE_STAT_BONUS[entry.grade] || 0);
@@ -12515,13 +12632,84 @@
   }
   function setRep(key){
     var entry = resolveRepEntry(key);
-    if(!entry) return;
+    if(!entry) return false;
     profile.repKey = key; profile.repMode = "rep";
     saveProfile(); refreshRepSurfaces();
     ensureAudio(); beep(1040, .14, "triangle", .08);
     if(typeof showLobbyToast === "function")
       showLobbyToast("대표 선수 " + entry.name + " · " +
-        repGradeShort(entry) + " 선택 완료");
+        repGradeShort(entry) + " 선택 완료 · 다음 경기에 출전해요");
+    return true;
+  }
+  /* 대표 선수 선택창: 로비·경기 준비에서 바로 고른다.
+     기본 선수 전원 + 뽑은 카드·전설 카드를 한 목록에 보여주고,
+     카드를 누르는 즉시 대표로 저장돼 경기 타자로 반영된다. */
+  function repPickerEntries(){
+    var seen = {}, list = [];
+    my().lineup.forEach(function(p, i){
+      var e = resolveRepEntry("player:" + my().id + ":" + p.name);
+      if(e && !seen[e.key]){ seen[e.key] = 1; e.orderLabel = (i + 1) + "번"; list.push(e); }
+    });
+    Object.keys(profile.gacha.owned)
+      .map(function(key){ return resolveRepEntry(key); })
+      .filter(function(e){
+        return e && !(e.kind === "player" && e.teamId === my().id);
+      })
+      .sort(function(a, b){
+        var order = {S:0, A:1, B:2, C:3};
+        return (order[a.grade] || 9) - (order[b.grade] || 9);
+      })
+      .forEach(function(e){
+        if(!seen[e.key]){
+          seen[e.key] = 1;
+          e.orderLabel = e.kind === "legend" ? "전설" : "뽑은 카드";
+          list.push(e);
+        }
+      });
+    return list;
+  }
+  function renderRepPicker(){
+    var grid = $("rep-picker-grid"); if(!grid) return;
+    var cur = currentRepEntry();
+    var now = $("rep-picker-now");
+    if(now && cur)
+      now.innerHTML = "지금 대표 <b>" + esc(cur.name) + "</b> · " +
+        esc(repGradeShort(cur)) +
+        "<br>카드를 누르면 바로 바뀌고, 다음 경기 모든 타석에 그 선수가 나와요.";
+    grid.innerHTML = repPickerEntries().map(function(entry){
+      var pl = buildRepPlayer(entry);
+      var sel = cur && cur.key === entry.key;
+      return "<button class='rep-pick-card" + (sel ? " sel" : "") +
+        (entry.kind === "legend" ? " legend" : "") +
+        "' type='button' data-rep-pick-key='" + esc(entry.key) +
+        "' aria-pressed='" + !!sel +
+        "' aria-label='대표 선수 " + esc(entry.name) + " 선택'>" +
+        "<span class='grade-badge g-" +
+        entry.grade.toLowerCase() + "'>" +
+        (entry.kind === "legend" ? "S 은퇴 전설" :
+          entry.grade + "등급 · " + entry.score + "점") + "</span>" +
+        "<span class='rep-pick-portrait'>" +
+        batterSVG(pl, "34 0 152 262") + "</span>" +
+        "<span class='rep-pick-name'>" + esc(entry.name) + "</span>" +
+        "<span class='rep-pick-meta'>" + esc(entry.orderLabel || "") +
+        " · " + numLabel(pl) + " " + esc(pl.pos) + " · " +
+        esc(entry.team.name) + "</span>" +
+        "<span class='rep-pick-state'>" +
+        (sel ? "✓ 대표 선수" : "대표로 선택") + "</span></button>";
+    }).join("");
+  }
+  function openRepPicker(){
+    if(typeof isLoggedIn === "function" && !isLoggedIn()){
+      if(typeof goLoginScreen === "function") goLoginScreen();
+      return;
+    }
+    renderRepPicker();
+    var box = $("rep-picker"); if(!box) return;
+    box.hidden = false;
+    var x = $("btn-rep-picker-x"); if(x) x.focus();
+  }
+  function closeRepPicker(){
+    var box = $("rep-picker"); if(box) box.hidden = true;
   }
   function setRepMode(mode){
     profile.repMode = mode === "lineup" ? "lineup" : "rep";
@@ -12563,15 +12751,18 @@
       "' aria-pressed='" + !!sel + "' aria-label='대표 선수 " +
       esc(entry.name) + " 선택'>" +
       "<span class='grade-badge g-" +
-      (entry.basic ? "base" : entry.grade.toLowerCase()) + "'>" +
-      repGradeShort(entry) + "</span>" +
+      entry.grade.toLowerCase() + "'>" +
+      (entry.kind === "legend" ? "S 은퇴 전설" :
+        entry.grade + "등급 · " + entry.score + "점") + "</span>" +
       "<span class='squad-portrait'>" + batterSVG(pl, "34 0 152 262") + "</span>" +
       "<span class='squad-name'>" + esc(entry.name) + "</span>" +
       "<span class='squad-meta'>" + (orderLabel ? orderLabel + " · " : "") +
       numLabel(pl) + " " + esc(pl.pos) + " · " + esc(entry.team.name) + "</span>" +
       "<span class='squad-fx'>" + repEffectText(entry) + "</span>" +
       "<button class='squad-pick' type='button' data-rep-pick='" +
-      esc(entry.key) + "'>" + (sel ? "대표 선수" : "대표로 선택") + "</button>" +
+      esc(entry.key) + "' aria-pressed='" + !!sel +
+      "' aria-label='" + esc(entry.name) + " 대표로 선택하기'>" +
+      (sel ? "✓ 대표 선수" : "대표로 선택") + "</button>" +
       enhance + "</div>";
   }
   function renderSquad(){
@@ -12597,7 +12788,7 @@
           return squadCardHTML(e, e.kind === "legend" ? "전설" : "뽑은 카드");
         }).join("") + "</div>"
       : "<p class='reward-note'>아직 뽑은 전설·다른 팀 카드가 없어요. " +
-        "고급팩에서 S등급 전설 카드가 나오면 여기서 대표로 선택해 " +
+        "고급팩에서 S등급 은퇴 전설 카드가 나오면 여기서 대표로 선택해 " +
         "그 선수로 경기할 수 있어요.</p>" +
         "<button class='claim-btn' type='button' data-go-gacha='1'>" +
         "뽑기 열기</button>";
@@ -12614,30 +12805,25 @@
       (repModeOn() ? "sel" : "") + "'>대표 전담 · 모든 타석</button>" +
       "<button type='button' data-rep-mode='lineup' class='" +
       (!repModeOn() ? "sel" : "") + "'>타선 전체 · 9명 회전</button>" +
+      "</span><span class='rep-mode'>" +
+      "<button type='button' data-go-match='1' class='sel'>" +
+      esc(entry.name) + " 선수로 경기 준비</button>" +
       "</span></span></div>" +
       "<div class='reward-sec'><h4>" + esc(my().name) +
-      " 기본 선수단 <span>전원 보유 · 뽑으면 등급 업</span></h4>" +
+      " 기본 선수단 <span>전원 보유 · 실력 등급 A 80점↑ · B 70점↑ · C 그 미만</span></h4>" +
       "<p class='reward-note'>기본 선수는 처음부터 전부 가지고 있어요. " +
-      "뽑기에서 같은 선수가 나오면 C·B·A등급으로 승급하고 능력치와 " +
-      "접촉 창 효과가 붙어요. 카드를 누르면 대표 선수로 선택돼요.</p>" +
+      "등급은 파워·컨택·선구·스피드 실력 점수로 정해져요. 뽑기에서 " +
+      "그 선수가 나오면 등급 효과와 능력치 보너스가 붙어요. " +
+      "카드를 누르면 대표 선수로 바로 선택돼요.</p>" +
       "<div class='squad-grid'>" + baseCards + "</div></div>" +
-      "<div class='reward-sec'><h4>뽑은 카드 · 전설 카드 <span>전설 " +
+      "<div class='reward-sec'><h4>뽑은 카드 · 은퇴 전설 카드 <span>전설 " +
       legendOwned + "/" + LEGENDS.length + "명 보유</span></h4>" +
-      "<p class='reward-note'>전설 카드를 대표로 선택하면 그 선수가 " +
+      "<p class='reward-note'>S등급은 옛날 은퇴 선수만이에요. 전설 카드를 대표로 선택하면 그 선수가 " +
       "타자로 나오고 전설 효과(접촉 창 +3%, 강화 최대 +5%)가 바로 " +
       "적용돼요. 다른 팀 전설도 대표로 출전할 수 있어요.</p>" +
       drawnHTML + "</div>";
-    body.querySelectorAll("[data-rep]").forEach(function(card){
-      card.addEventListener("click", function(e){
-        if(e.target.closest && e.target.closest("[data-enhance]")) return;
-        setRep(card.getAttribute("data-rep"));
-      });
-      card.addEventListener("keydown", function(e){
-        if(e.key === "Enter" || e.key === " "){
-          e.preventDefault(); setRep(card.getAttribute("data-rep"));
-        }
-      });
-    });
+    /* 카드 클릭은 아래 문서 위임 핸들러가 받는다. 선수단을 다시
+       그려도(선택 직후 포함) 클릭이 끊기지 않게 하기 위해서다. */
     body.querySelectorAll("[data-enhance]").forEach(function(btn){
       btn.addEventListener("click", function(e){
         e.stopPropagation();
@@ -12653,17 +12839,55 @@
       btn.addEventListener("click", function(){ goTab("gacha"); });
     });
   }
+  /* 대표 선수 선택 위임: 선택창 카드·선수단 카드·선택 버튼을
+     문서에서 한 번에 받는다. 화면을 다시 그려도 핸들러가 남는다. */
+  document.addEventListener("click", function(e){
+    if(!e.target.closest) return;
+    var pickKey = e.target.closest("[data-rep-pick-key]");
+    if(pickKey){
+      if(setRep(pickKey.getAttribute("data-rep-pick-key")))
+        closeRepPicker();
+      return;
+    }
+    if(e.target.closest("#squad-body [data-enhance]")) return;
+    var goMatch = e.target.closest("#squad-body [data-go-match]");
+    if(goMatch){ goTab("match"); return; }
+    var squadPick = e.target.closest("#squad-body [data-rep-pick]");
+    if(squadPick){
+      setRep(squadPick.getAttribute("data-rep-pick"));
+      return;
+    }
+    var squadCard = e.target.closest("#squad-body [data-rep]");
+    if(squadCard) setRep(squadCard.getAttribute("data-rep"));
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ closeRepPicker(); return; }
+    if((e.key !== "Enter" && e.key !== " ") || !e.target.closest) return;
+    if(e.target.closest("button")) return;
+    var squadCard = e.target.closest("#squad-body [data-rep]");
+    if(squadCard){
+      e.preventDefault();
+      setRep(squadCard.getAttribute("data-rep"));
+    }
+  });
 
-  function gachaPool(){
-    var players = LINEUP.map(function(pl){
-      return {key:"player:" + my().id + ":" + pl.name, kind:"player",
-        name:pl.name + " 선수 카드", label:pl.name};
+  /* 뽑기 풀: 전 구단 현역 선수 중 그 실력 등급인 선수만 나온다.
+     A등급을 뽑으면 실제로 A등급(실력 80점 이상) 스타가 나오고,
+     C등급을 뽑으면 C등급 선수가 나온다. */
+  function gachaPool(grade){
+    var players = [];
+    TEAMS.forEach(function(team){
+      team.lineup.forEach(function(pl){
+        if(skillGrade(pl) !== grade) return;
+        players.push({key:"player:" + team.id + ":" + pl.name,
+          kind:"player", name:team.name + " " + pl.name + " 선수 카드",
+          label:pl.name, teamId:team.id, teamName:team.full,
+          pos:pl.pos, score:skillScore(pl)});
+      });
     });
-    var items = ITEMS.map(function(it){
-      return {key:"item:" + it.id, kind:"item", itemId:it.id,
-        name:it.icon + " " + it.name, label:it.name};
-    });
-    return players.concat(items);
+    /* 표기 확률과 실제가 어긋나지 않게 뽑기는 선수 카드만 나온다.
+       아이템은 경기 승리 보상으로 따로 얻는다. */
+    return players;
   }
   function enhanceLevelOf(key){
     var owned = profile.gacha.owned[key];
@@ -12673,7 +12897,8 @@
      효과(C +0.5%·B +1%·A +1.5%)가 붙고 강화마다 +1%씩, 최대 +5%.
      아이템 카드는 장착 효과에 같은 방식으로 더해진다. */
   function playerEnhanceBonus(name){
-    return cardEffectPct(profile.gacha.owned["player:" + my().id + ":" + name]) / 100;
+    var k = "player:" + my().id + ":" + name;
+    return cardEffectPct(profile.gacha.owned[k], k) / 100;
   }
   function itemEnhanceBonus(id){
     return hasItem(id)
@@ -12710,31 +12935,27 @@
       profile.gacha.pity = grade === "S" ? 0 : profile.gacha.pity + 1;
     profile.gacha.total++;
     var legend = grade === "S" ? pickLegend() : null;
-    var pool = gachaPool();
+    var pool = gachaPool(grade);
     var pickCard = legend
-      ? {key:legend.key, kind:"legend", name:legend.name + " 전설 카드", label:legend.name}
+      ? {key:legend.key, kind:"legend", name:legend.name + " 은퇴 전설 카드", label:legend.name}
       : pool[Math.floor(Math.random() * pool.length)];
     var owned = profile.gacha.owned[pickCard.key];
     var dupText = "";
     if(owned){
       owned.count++;
+      owned.grade = grade; /* 등급은 실력으로 고정, 운으로 승급하지 않는다 */
       var mats = GACHA_DUP_MATERIALS[grade];
       profile.materials += mats;
-      var gradeOrder = {S:0, A:1, B:2, C:3};
-      if(gradeOrder[grade] < gradeOrder[owned.grade]){
-        dupText = "중복이지만 " + owned.grade + "등급에서 " + grade +
-          "등급으로 승급했어요! 강화 재료 " + mats + "개도 받았어요.";
-        owned.grade = grade;
-      }else{
-        dupText = "중복이라 강화 재료 " + mats + "개로 전환됐어요.";
-      }
+      dupText = "이미 가진 카드라 강화 재료 " + mats + "개로 전환됐어요.";
     }else{
       profile.gacha.owned[pickCard.key] = {kind:pickCard.kind,
         name:pickCard.name, grade:grade, level:0, count:1,
-        teamId:legend ? legend.teamId : "", teamName:legend ? legend.teamName : "",
-        pos:legend ? legend.pos : "", legendName:legend ? legend.name : ""};
+        teamId:legend ? legend.teamId : (pickCard.teamId || ""),
+        teamName:legend ? legend.teamName : (pickCard.teamName || ""),
+        pos:legend ? legend.pos : (pickCard.pos || ""),
+        legendName:legend ? legend.name : ""};
       if(pickCard.kind === "legend") {
-        dupText = legend.teamName + " · " + legend.pos + " 전설 카드예요. " +
+        dupText = legend.teamName + " · " + legend.pos + " 은퇴 전설 카드예요. " +
           "선수단에서 대표로 선택하면 " + legend.name +
           " 선수로 경기하고 전설 효과 접촉 창 +3%가 바로 적용돼요 (강화 최대 +5%).";
       }else if(pickCard.kind === "item"){
@@ -12743,8 +12964,8 @@
         dupText = "아이템 인벤토리에 들어갔어요. 장착하면 등급 기본 효과 +" +
           GRADE_BASE_PCT[grade] + "%가 붙고, 강화마다 +1%씩 늘어요 (최대 +5%).";
       }else{
-        dupText = "기본 카드가 " + grade + "등급으로 승급했어요. " +
-          "그 선수 접촉 창 +" + GRADE_BASE_PCT[grade] +
+        dupText = "실력 " + pickCard.score + "점, " + grade +
+          "등급 선수예요. 그 선수 접촉 창 +" + GRADE_BASE_PCT[grade] +
           "%와 능력치 +" + (GRADE_STAT_BONUS[grade] || 0) +
           "이 붙고, 강화마다 접촉 창이 +1%씩 넓어져요 (최대 +5%). " +
           "선수단에서 대표로 선택할 수 있어요.";
@@ -12798,7 +13019,7 @@
     var one = drawOnce(packId, null);
     lastGachaGrade = one.grade;
     lastGachaResult = one.legend
-      ? "<span class='grade'>S등급 전설!</span>" + legendCardHTML(one.legend, 0) +
+      ? "<span class='grade'>S등급 은퇴 전설!</span>" + legendCardHTML(one.legend, 0) +
         "<small>" + one.dupText + "</small>"
       : "<span class='grade'>" + one.grade + "등급</span>" +
         esc(one.name) + "<small>" + one.dupText + "</small>";
@@ -12837,7 +13058,7 @@
         "% (최대 +5%) · 재료 " + cost + "개 사용</small>"
       : "<span class='grade'>+" + owned.level + "</span>" +
         esc(owned.name) + " 강화 완료<small>등급 기본 + 강화 효과 +" +
-        cardEffectPct(owned) + "% (최대 +5%) · 재료 " + cost + "개 사용</small>";
+        cardEffectPct(owned, key) + "% (최대 +5%) · 재료 " + cost + "개 사용</small>";
     saveProfile(); renderRewards(); renderGacha(); renderSquad(); renderRepUI();
     beep(1040, .14, "triangle", .08);
     burst(owned.grade === "S" ? 130 : 70);
@@ -12849,14 +13070,15 @@
     var freeLeft = profile.gacha.lastFree !== today;
     var ownedKeys = Object.keys(profile.gacha.owned).sort(function(a, b){
       var order = {S:0, A:1, B:2, C:3};
-      return order[profile.gacha.owned[a].grade] - order[profile.gacha.owned[b].grade];
+      return order[ownedGrade(a, profile.gacha.owned[a])] -
+        order[ownedGrade(b, profile.gacha.owned[b])];
     });
     var ownedHTML = ownedKeys.length ? "<ul class='owned-list'>" + ownedKeys.map(function(key){
       var o = profile.gacha.owned[key];
       var cost = o.level + 1;
       var lg = o.kind === "legend" ? legendByKey(key) : null;
-      var effect = cardEffectPct(o);
-      return "<li><span class='o-grade'>" + o.grade + (lg ? " 전설" : "") + "</span>" +
+      var effect = cardEffectPct(o, key);
+      return "<li><span class='o-grade'>" + ownedGrade(key, o) + (lg ? " 은퇴 전설" : "") + "</span>" +
         (lg ? "<span class='o-portrait'>" + legendPortrait(lg) + "</span>" : "") +
         "<span class='o-text'>" + esc(o.name) + " <b>+" + o.level + "</b>" +
         (lg ? "<br />" + esc(lg.teamName) + " · " + esc(lg.pos) : "") +
@@ -12874,7 +13096,7 @@
     var setHTML = "<div class='reward-sec'><h4> " + esc(my().name) +
       " 팀 세트덱 <span>뽑은 내 팀 카드 " + setCount + "장 · 현재 접촉 창 +" +
       setPct + "%</span></h4>" +
-      "<p class='reward-note'>뽑기로 승급한 같은 팀 카드를 모을수록 전 타자 접촉 창이 넓어져요. 기본 카드는 세지 않아요. " +
+      "<p class='reward-note'>뽑은 같은 팀 카드를 모을수록 전 타자 접촉 창이 넓어져요. 기본 카드는 세지 않아요. " +
       "내 팀 전설 카드는 2장으로 계산돼요.</p><div class='set-steps'>" +
       SET_STEPS.map(function(step){
         return "<span class='set-step" + (setCount >= step[0] ? " on" : "") +
@@ -12916,11 +13138,12 @@
       "<div class='reward-sec'><h4> 뽑으면 뭐가 좋아요?</h4>" +
       "<ul class='gacha-why'>" +
       "<li><b>기본 선수 전원 보유</b><span>기본 선수는 처음부터 전부 가지고 있어요. " +
-      "뽑기는 기본 카드를 더 좋은 등급으로 승급시키는 거예요.</span></li>" +
+      "뽑으면 그 선수의 실력 등급 카드 효과와 능력치 보너스가 붙어요.</span></li>" +
       "<li><b>대표 선수</b><span>뽑은 카드와 전설 카드는 선수단에서 대표로 " +
       "선택해 그 캐릭터로 경기할 수 있어요.</span></li>" +
-      "<li><b>등급·승급</b><span>기본 → C → B → A → S 전설 순서로 등급이 올라가요. " +
-      "높은 등급으로 다시 뽑으면 보유 카드가 그 등급으로 승급해요.</span></li>" +
+      "<li><b>실력 등급</b><span>파워·컨택·선구·스피드로 매긴 실력 점수 " +
+      "A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설만이에요. " +
+      "확률은 그 등급 선수가 나올 확률이에요.</span></li>" +
       "<li><b>카드 효과·강화</b><span>선수 카드는 보유 즉시 그 타자 접촉 창이 넓어져요 " +
       "(C +0.5% · B +1% · A +1.5% · S 전설 +3%). 강화 재료로 +1%씩, 최대 +5%까지 올려요.</span></li>" +
       "<li><b>팀 세트덱</b><span>같은 팀 카드를 3·5·7·9장 모으면 전 타자 접촉 창 " +
@@ -12928,12 +13151,12 @@
       "<li><b>도감 보상</b><span>전설 카드와 타선 카드를 모으면 단계마다 코인·티켓·" +
       "강화 재료를 받아요.</span></li>" +
       "<li><b>중복 처리</b><span>중복 카드는 강화 재료로 바뀌고, 재료 6개로 " +
-      "B등급 이상 카드와 조합할 수 있어요. 높은 등급으로 다시 뽑으면 카드가 승급해요.</span></li>" +
+      "B등급 이상 카드와 조합할 수 있어요.</span></li>" +
       "</ul></div>" +
       "<div class='pack-grid'>" +
       "<div class='pack-card'>" +
       "<div class='pack-name display'>일반 선수팩</div>" +
-      "<div class='pack-sub'>기본 선수를 더 좋은 등급으로 · C등급 이상</div>" +
+      "<div class='pack-sub'>전 구단 선수 · 실력 등급대로 등장</div>" +
       "<ul class='pack-rates'>" + rateRows("normal") + "</ul>" +
       "<button id='btn-gacha-free' type='button'" + (freeLeft ? "" : " disabled") + ">" +
       (freeLeft ? "무료 뽑기 · 1일 1회" : "무료 뽑기 · 내일 다시") + "</button>" +
@@ -12941,7 +13164,7 @@
       ">티켓 뽑기 ·  1장</button></div>" +
       "<div class='pack-card premium'>" +
       "<div class='pack-name display'>고급 선수팩</div>" +
-      "<div class='pack-sub'>S등급 전설 카드 등장 · 대표로 출전 가능</div>" +
+      "<div class='pack-sub'>S등급 은퇴 전설 등장 · 대표로 출전 가능</div>" +
       "<ul class='pack-rates'>" + rateRows("premium") + "</ul>" +
       "<button id='btn-gacha-coin' type='button'" + (profile.coins >= 300 ? "" : " disabled") +
       ">1회 뽑기 ·  300개</button>" +
@@ -12952,13 +13175,13 @@
       profile.gacha.pity + " / 30</b></div>" +
       "<div class='pity-bar' aria-hidden='true'><i style='width:" +
       Math.round(profile.gacha.pity / 30 * 100) + "%'></i></div>" +
-      "<p>고급팩에서 S등급이 안 나오면 30번째 고급팩에서 S등급 전설 카드가 확정돼요. " +
+      "<p>고급팩에서 S등급이 안 나오면 30번째 고급팩에서 S등급 은퇴 전설 카드가 확정돼요. " +
       "10연차는 A등급 이상 1장이 확정이에요. 접촉 창 보너스는 카드·전설·세트·모자를 " +
       "합쳐도 총 +5%를 넘지 않아요.</p></div>" +
       (lastGachaResult ? "<div class='gacha-result grade-" +
         String(lastGachaGrade || "c").toLowerCase() + "'>" + lastGachaResult + "</div>" : "") +
       setHTML + bookHTML +
-      "<div class='reward-sec'><h4>★ S등급 전설 선수 카드 <span>이승엽·양준혁·오승환·이만수 등 " +
+      "<div class='reward-sec'><h4>★ S등급 은퇴 전설 선수 카드 <span>이승엽·양준혁·오승환·이만수 등 " +
       LEGENDS.length + "명</span></h4><div class='legend-preview'>" +
       LEGENDS.map(function(lg){
         var has = !!profile.gacha.owned[lg.key];
@@ -14076,13 +14299,14 @@
     league:[" <span class='gold'>리그 모드</span>",
       "9라운드 시즌 · 순위와 승급·강등, 보상 상자를 확인해요"],
     gacha:[" <span class='gold'>뽑기</span>",
-      "일반팩 A 3% · B 12% · C 85% / 고급팩 S 1% · A 19% · B 80% · 고급팩 30회 천장"],
+      "일반팩 A 2% · B 18% · C 80% / 고급팩 S 3% · A 12% · B 40% · C 45% · 30회 천장 · 등급은 실제 실력 기준"],
     rank:[" <span class='gold'>랭킹</span>", "전체 랭킹 TOP 10과 내 순위를 확인해요"],
     my:["내 <span class='gold'>정보</span>", "보상 · 시즌 기록 · 설정 · 라인업을 한곳에서 봐요"],
     squad:["<span class='gold'>선수단 · 대표 선수</span>",
       "기본 선수 전원 보유 · 뽑은 카드 중 대표를 골라 그 선수로 경기해요"]
   };
   function goTab(tab){
+    if(typeof closeRepPicker === "function") closeRepPicker();
     if(!isLoggedIn()){ goLoginScreen(); return; }
     document.querySelectorAll("#bottom-tabs .tab-btn").forEach(function(btn){
       btn.setAttribute("aria-selected",
@@ -14116,7 +14340,8 @@
       renderRankings(); renderLeague();
       $("rank-panel-hero").open = true;
     }else if(tab === "my"){
-      renderRewards(); renderSeason();
+      renderRewards(); renderSeason(); renderSquad();
+      $("squad-panel").open = true;
       $("reward-panel").open = true;
       $("season-panel-hero").open = true;
     }
@@ -14177,10 +14402,24 @@
   $("btn-lobby-gacha").addEventListener("click", function(){ goTab("gacha"); });
   $("btn-lobby-rep").addEventListener("click", function(){
     voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
-    goTab("squad");
+    openRepPicker();
   });
-  $("btn-prep-rep").addEventListener("click", function(){
-    ensureAudio(); beep(880, .1, "triangle", .08); goTab("squad");
+  $("btn-prep-rep").addEventListener("click", function(e){
+    e.stopPropagation();
+    ensureAudio(); beep(880, .1, "triangle", .08); openRepPicker();
+  });
+  /* 경기 준비 대표 카드 전체(타격 방식 버튼 제외)를 눌러도 선택창이 열린다 */
+  $("rep-card").addEventListener("click", function(e){
+    if(e.target.closest && e.target.closest(".rep-mode")) return;
+    ensureAudio(); beep(880, .1, "triangle", .08); openRepPicker();
+  });
+  $("btn-rep-picker-x").addEventListener("click", closeRepPicker);
+  $("btn-rep-picker-close").addEventListener("click", closeRepPicker);
+  $("btn-rep-picker-squad").addEventListener("click", function(){
+    closeRepPicker(); goTab("squad");
+  });
+  $("rep-picker").addEventListener("click", function(e){
+    if(e.target === this) closeRepPicker();
   });
   $("rep-mode-rep").addEventListener("click", function(){ setRepMode("rep"); });
   $("rep-mode-lineup").addEventListener("click", function(){ setRepMode("lineup"); });
