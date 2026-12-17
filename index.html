@@ -5946,9 +5946,9 @@
   body.a11y-on #needle{background:#000;border-color:#fff;
     box-shadow:0 0 0 2px #000,0 0 14px #fff;}
   body.a11y-on #banner{background:#000;border:3px solid #fff;}
-  body.a11y-on #banner .praise{font-size:17px;color:#fff;}
-  body.a11y-on #banner .sub{font-size:16px;color:#fff;}
-  body.a11y-on #call-strip{background:#000;border-color:#fff;color:#fff;font-size:17px;}
+  body.a11y-on #banner .praise{font-size:20px;color:#fff;}
+  body.a11y-on #banner .sub{font-size:17px;color:#fff;}
+  body.a11y-on #call-strip{background:#000;border-color:#fff;color:#fff;font-size:19px;}
   body.a11y-on .gauge-labels,body.a11y-on .gauge-hint{color:#fff;}
   body.a11y-on .gauge-labels .gl-mid b{color:#7dd3fc;}
   body.a11y-on .zone{outline:3px solid #fff;outline-offset:2px;}
@@ -5992,7 +5992,7 @@
      · LibreOffice(MPL-2.0) CSV 내보내기: 시즌 기록 CSV 저장 */
   body.noflash-on #flash{display:none !important;}
   body.noflash-on #stage.shake,body.noflash-on #stage.shake-sm{animation:none !important;}
-  body.noflash-on .impact-spark{display:none !important;}
+  body.noflash-on .impact-spark,body.noflash-on .impact-ring{display:none !important;}
   body.noflash-on .score-up{animation:none !important;}
 
   /* ===== 블록형 게임 캐릭터 · 배트·팔 동시 스윙 (2026-12-17) =====
@@ -11197,6 +11197,7 @@
   }); sizeCanvas();
   function burst(n){
     if(typeof liteOn === "function" && liteOn()) return;
+    if(typeof freePrefs !== "undefined" && freePrefs && freePrefs.noflash) return;
     if(reduceMotion) n = Math.min(n, 30);
     if((typeof fxLow !== "undefined" && fxLow) || perfLiteDevice)
       n = Math.ceil(n / 2);
@@ -11215,6 +11216,7 @@
   function fireworks(shots){
     if(reduceMotion) return;
     if(typeof liteOn === "function" && liteOn()) return;
+    if(typeof freePrefs !== "undefined" && freePrefs && freePrefs.noflash) return;
     shots = shots || 3;
     if(perfLiteDevice) shots = Math.min(shots, 1);
     var colors = [my().color, my().trim, "#ffffff", "#ffc72c", my().uniform];
@@ -19555,6 +19557,8 @@
           if(profile.nickname) applyNickname(profile.nickname);
           renderItems(); renderSeason(); renderRewards(); renderGacha();
           applyBallSkin(); renderBatter();
+          if(typeof applyVolume === "function") applyVolume(profile.volume);
+          if(typeof renderCalibStatus === "function") renderCalibStatus();
           if(isLoggedIn()){
             claimIdleReward(); autoClaimRewards();
             queueServerProfileSave();
@@ -19761,6 +19765,53 @@
         if(typeof renderGacha === "function") renderGacha();
         if(typeof applyBallSkin === "function") applyBallSkin();
         if(typeof syncLobbyUI === "function") syncLobbyUI();
+        /* 볼륨·타이밍 보정도 다른 탭 값으로 맞춘다. 안 그러면
+           슬라이더·실제 소리만 옛 값으로 남는다. */
+        if(typeof applyVolume === "function") applyVolume(profile.volume);
+        if(typeof renderCalibStatus === "function") renderCalibStatus();
+      }catch(err){}
+      return;
+    }
+    /* 설정 토글도 다른 탭과 맞춘다. 안 그러면 이 탭의 다음 토글
+       저장이 다른 탭에서 바꾼 설정을 통째로 덮는다. */
+    if(typeof FREE_KEY !== "undefined" && FREE_KEY &&
+       e.key === FREE_KEY && e.newValue){
+      try{
+        var fs = JSON.parse(e.newValue);
+        if(fs && typeof fs === "object" &&
+           typeof freePrefs !== "undefined" && freePrefs){
+          freePrefs.wake = fs.wake !== false;
+          freePrefs.vibe = fs.vibe !== false;
+          freePrefs.a11y = fs.a11y === true;
+          freePrefs.lite = fs.lite === true;
+          freePrefs.ghost = fs.ghost === true;
+          freePrefs.zen = fs.zen === true;
+          freePrefs.brk = fs.brk === true;
+          freePrefs.night = fs.night === true;
+          freePrefs.calm = fs.calm === true;
+          freePrefs.noflash = fs.noflash === true;
+          freePrefs.saver = fs.saver === true;
+          if(typeof renderFreeToggles === "function") renderFreeToggles();
+          if(typeof syncWake === "function") syncWake();
+        }
+      }catch(err){}
+      return;
+    }
+    if(e.key === "rapakpick-pitch-review-v1" && e.newValue){
+      try{
+        var rs = JSON.parse(e.newValue), nextReview = {};
+        if(rs && typeof rs === "object" && !Array.isArray(rs)){
+          Object.keys(rs).slice(0, 20).forEach(function(name){
+            var r = rs[name];
+            if(!r || typeof r !== "object") return;
+            function rnum2(v){ var m = Math.floor(Number(v));
+              return isFinite(m) && m > 0 ? Math.min(9999, m) : 0; }
+            nextReview[name.slice(0, 20)] =
+              {seen:rnum2(r.seen), miss:rnum2(r.miss), good:rnum2(r.good)};
+          });
+          pitchReview = nextReview;
+          if(typeof renderReviewLine === "function") renderReviewLine();
+        }
       }catch(err){}
       return;
     }
@@ -20153,7 +20204,8 @@
     if(goMatch) goTab("match");
   }
   function applyVolume(pct){
-    var v = Math.max(10, Math.min(100, Math.floor(Number(pct)) || 100));
+    var n = Math.floor(Number(pct));
+    var v = isFinite(n) ? Math.max(10, Math.min(100, n)) : 100;
     masterVolume = v / 100;
     if(masterGain && audioCtx)
       masterGain.gain.setTargetAtTime(masterVolume, audioCtx.currentTime, 0.03);
@@ -20289,8 +20341,19 @@
       try{
         if(navigator.wakeLock && navigator.wakeLock.request){
           navigator.wakeLock.request("screen").then(function(sentinel){
+            /* 요청이 늦게 도착했는데 이미 껐거나 경기 밖이면
+               잠금을 들고 있지 말고 바로 푼다 */
+            if(!wakeWanted()){
+              wakeOn = false;
+              try{ var rp = sentinel.release();
+                if(rp && rp.catch) rp.catch(function(){}); }catch(e2){}
+              return;
+            }
             wakeSentinel = sentinel;
-            sentinel.addEventListener("release", function(){ wakeOn = false; });
+            sentinel.addEventListener("release", function(){
+              wakeOn = false;
+              if(wakeSentinel === sentinel) wakeSentinel = null;
+            });
           }, function(){ wakeOn = false; });
         }else{
           /* Wake Lock이 없는 인앱 브라우저에서만 NoSleep을 받아 온다 */
@@ -20307,7 +20370,8 @@
     }else if(!wakeWanted() && wakeOn){
       wakeOn = false;
       try{ if(noSleep) noSleep.disable(); }catch(e){}
-      try{ if(wakeSentinel) wakeSentinel.release(); }catch(e){}
+      try{ if(wakeSentinel){ var rp2 = wakeSentinel.release();
+        if(rp2 && rp2.catch) rp2.catch(function(){}); } }catch(e){}
       wakeSentinel = null;
     }
   }
@@ -20334,7 +20398,9 @@
     if(w){ w.setAttribute("aria-pressed", freePrefs.wake ? "true" : "false");
       $("toggle-wake-state").textContent = freePrefs.wake ? "켜짐 · 경기 중 유지" : "꺼짐"; }
     if(v){ v.setAttribute("aria-pressed", freePrefs.vibe ? "true" : "false");
-      $("toggle-vibe-state").textContent = freePrefs.vibe ? "켜짐" : "꺼짐"; }
+      $("toggle-vibe-state").textContent =
+        (freePrefs.vibe ? "켜짐" : "꺼짐") +
+        (navigator.vibrate ? "" : " · 이 기기 미지원"); }
     var a = $("toggle-a11y"), l = $("toggle-lite");
     if(a){ a.setAttribute("aria-pressed", freePrefs.a11y ? "true" : "false");
       $("toggle-a11y-state").textContent = freePrefs.a11y ? "켜짐 · 색약 배합" : "꺼짐 · 색약 배합"; }
@@ -20405,6 +20471,9 @@
   });
   $("toggle-saver").addEventListener("click", function(){
     freePrefs.saver = !freePrefs.saver; saveFreePrefs(); renderFreeToggles();
+    /* 절약을 끄면 다음 경기까지 기다리지 않고 미리받기를 잇는다 */
+    if(!freePrefs.saver && typeof preloadVoices === "function")
+      preloadVoices();
     beep(880, .1, "triangle", .08);
   });
 
@@ -20539,7 +20608,7 @@
     var el = $("review-line"); if(!el) return;
     var w = reviewWeak();
     el.innerHTML = w
-      ? "<b>약점 복습</b> · " + w.name + " 약점 비율 " +
+      ? "<b>약점 복습</b> · " + esc(w.name) + " 약점 비율 " +
         Math.round(w.rate * 100) + "% (" + w.miss + "/" + w.seen +
         "구) · 다음 경기부터 조금 더 자주 나와요"
       : "<b>약점 복습</b> · 구종별 10구부터 표시돼요";
