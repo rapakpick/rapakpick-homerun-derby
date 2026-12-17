@@ -6532,6 +6532,117 @@
   #base-diamond,.runner-dest,.base-runner span{display:none !important;}
   .runner{width:44px;height:56px;margin:-50px 0 0 -22px;}
   .runner .p3d-aura,.base-runner .p3d-aura{display:none !important;}
+
+  /* ===== 글씨 가독성 전체 점검 (2026-12-17 실기 스크린샷) =====
+     원인: 노란 배지 위 연한 파란 글자(.lb-rep-info span 규칙이
+     .rep-mode-static보다 세서 덮음), 반투명 칸 위 연한 파란 작은
+     글자, 명단 7·8·9번이 고정 타격 버튼에 가림.
+     전 화면: 연한 파란 글자는 밝게, 칸 배경은 진하게, 작은 글자는
+     한 단계 크게. 경기 준비는 대진 그림을 줄여 시작 9명 9명 전부가
+     타격하기 버튼 위에 한 화면으로 들어오게 한다. */
+  /* --- 전 화면 공통: 연한 글자 밝히기 --- */
+  .hero-note,.logo-sub,.versus-team .vt-sub,.versus-place,.team-pick-label,
+  .tab-page-head p,.reward-note,.reward-log,.squad-meta,.rep-pick-meta,
+  .lg-div-sub,.lg-fixture-head span,.lg-style-btn small,.pack-sub,
+  .gacha-menu .gm-sub,.lb-menu button small,.creator-slim,.tab-btn,
+  .item-box>summary span,.prep-info .pi-label,.gauge-hint,.bc-stat-row,
+  #bi-meta,#dbi-meta,.rank-table th,.linescore th,#ov-lines th,
+  .season-table th,.lg-table th,.server-status,.rank-cache-note,
+  .stage-head p,.backup-box p,.free-credits,.pitch-speed-note,
+  .lobby-login-msg,.login-credit,.attend-day,.combine-pick small{
+    color:#d9e9ff;}
+  #screen-hero details.panel>summary span{color:#d9e9ff !important;}
+  .reward-note,.reward-log{font-size:13.5px;}
+  .tab-btn{font-size:14px;font-weight:900;}
+  .lb-menu button small{font-size:12.5px;font-weight:800;}
+  .creator-slim{font-size:13px;font-weight:800;}
+  .gauge-labels{color:#fff;}
+  /* 잠긴 카드도 이름은 읽히게 (흐림 완화) */
+  .squad-card.locked{opacity:.82;}
+  .stage-node.locked{opacity:.65;}
+  /* --- 경기 준비: 대비·크기 --- */
+  body[data-tab="match"] .hero-top{gap:6px;}
+  body[data-tab="match"] .vt-mascot{height:clamp(64px,9.5dvh,88px);}
+  body[data-tab="match"] .versus-vs{margin-top:18px;}
+  body[data-tab="match"] .versus-card{padding:8px 10px 7px;
+    background:rgba(3,16,48,.88);}
+  .team-fold>summary{background:rgba(3,16,48,.88);color:#fff;
+    font-size:16px;font-weight:900;}
+  .mode-btn,.diff-btn{background:rgba(3,16,48,.88);color:#fff;
+    border-color:rgba(255,255,255,.55);}
+  body[data-tab="match"] .mode-btn,body[data-tab="match"] .diff-btn{
+    min-height:54px;font-size:17.5px;font-weight:900;}
+  .mode-btn small,.diff-btn small{color:#cfe2ff;font-size:13.5px;
+    font-weight:800;}
+  .mode-btn.sel,.diff-btn.sel{background:rgba(74,52,4,.92);color:#fff;}
+  .mode-btn.sel small,.diff-btn.sel small{color:#ffd95e;}
+  .pledge-label{font-size:15.5px;color:#fff;margin-top:0;}
+  .pledge-btn{min-height:52px;font-size:15.5px;color:#fff;
+    background:rgba(3,16,48,.88);border-color:rgba(255,255,255,.55);}
+  .pledge-btn small{font-size:12.5px;color:#cfe2ff;font-weight:800;}
+  .pledge-btn.sel{background:rgba(74,52,4,.92);}
+  .pledge-btn.sel small{color:#ffd95e;}
+  .rep-card{background:rgba(3,16,48,.9);}
+  .rep-card .lb-rep-info b{font-size:22px;color:#fff;}
+  .rep-card .lb-rep-info .rep-mode-static,.lb-rep-info .rep-mode-static{
+    color:#231a00;background:#ffc72c;font-size:13.5px;font-weight:900;
+    padding:4px 11px;white-space:nowrap;overflow:visible;}
+  #btn-prep-rep{font-size:15.5px;color:#231a00;}
+  /* --- 시작 9명: 9명 전부, 크게, 안 가리게 --- */
+  #btn-start9{background:rgba(3,16,48,.94);padding:10px 11px 11px;
+    border-color:rgba(255,217,94,.85);}
+  #btn-start9 .s9-head{font-size:17px;color:#fff;gap:4px 8px;}
+  #start9-count{font-size:14.5px;color:#ffd95e;font-weight:900;}
+  #btn-start9 .s9-go{font-size:13.5px;color:#231a00;padding:6px 12px;}
+  #start9-names{gap:5px;margin-top:8px;}
+  #start9-names .s9-chip{padding:7px 7px;border-radius:9px;
+    background:rgba(255,255,255,.14);font-size:15px;color:#fff;}
+  #start9-names .s9-chip b{color:#ffd95e;font-size:13px;}
+  #start9-names .s9-note{font-size:13px;color:#d9e9ff;}
+  /* 스크롤 끝에서도 명단이 고정 버튼 위에 완전히 올라오게 */
+  body[data-tab="match"] #screen-hero{
+    padding-bottom:calc(var(--tabbar-h) + 136px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  /* --- 로비·뽑기·리그·내 정보 작은 글자 --- */
+  .lb-rep-info span{color:#d9e9ff;}
+  .squad-name{color:#fff;}
+  .start9-slot .s9-name{font-size:14.5px;color:#fff;}
+  .start9-slot .s9-team{font-size:12px;color:#d9e9ff;}
+  .start9-slot .s9-order{font-size:12.5px;}
+  .start9-slot.empty{color:#d9e9ff;font-size:14px;}
+  .locked-group>summary{color:#fff;font-size:15px;}
+  .item-btn{color:#fff;font-size:13.5px;}
+  .item-btn small{color:#d9e9ff;font-size:12px;}
+  .prep-info .pi-label{font-size:12.5px;font-weight:800;}
+  .prep-info .pi-value{font-size:15px;color:#fff;}
+  .howto span{color:#fff;}
+  .sound-note{color:#ffe9a3;}
+  @media (max-height:820px){
+    body[data-tab="match"] .vt-mascot{height:56px;}
+    body[data-tab="match"] .mode-btn,body[data-tab="match"] .diff-btn{
+      min-height:50px;font-size:16.5px;}
+    .pledge-btn{min-height:48px;}
+    #start9-names .s9-chip{padding:6px 7px;font-size:14.5px;}}
+
+  /* 해외 무료 배포 점검 기준 적용 (2026-12-17):
+     W3C WCAG 2.1 AA 대비 기준(작은 글자 4.5:1 이상)과
+     axe-core(MPL-2.0 무료 배포) 접근성 점검 방식에서 배워,
+     기기 고대비 설정을 켠 사용자에게는 글자를 흰색·테두리를
+     굵게 강제하고, 강제 색상 모드에서도 버튼 경계가 남게 한다.
+     코드·그림·문구는 복사하지 않고 기준만 적용. */
+  @media (prefers-contrast: more){
+    .mode-btn,.diff-btn,.pledge-btn,#btn-start9,.rep-card,.team-fold>summary{
+      background:#020b24;color:#fff;border-width:2.5px;
+      border-color:#fff;}
+    .mode-btn small,.diff-btn small,.pledge-btn small,
+    #start9-names .s9-chip,.reward-note,.squad-meta,.tab-btn{color:#fff;}
+    #start9-count,.pledge-label b{color:#ffe27a;}
+    .rep-card .lb-rep-info .rep-mode-static,#btn-start9 .s9-go{
+      background:#ffd95e;color:#000;}}
+  @media (forced-colors: active){
+    .mode-btn,.diff-btn,.pledge-btn,#btn-start9,.rep-card,
+    .play-start-btn,.tab-btn{border:2px solid ButtonText;
+      forced-color-adjust:none;}}
 </style>
 </head>
 <body>
