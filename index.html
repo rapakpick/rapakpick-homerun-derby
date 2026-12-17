@@ -5264,6 +5264,98 @@
   .rep-card{padding:8px 10px;}
   .rep-card .lb-rep-portrait{width:44px;height:44px;}
   .rep-card .lb-rep-portrait svg{height:44px;}
+  /* ===== 로비 간결화: 이름만 남기고 아래 설명 글자 제거 =====
+     대표 선수 이름만 남긴 것과 같은 방식. 삼성 vs LG 아래 구장·난이도·
+     이닝 글자는 없애고, 상태는 오늘 플레이 인원 한 줄만, 경기 시작·
+     리그 모드·메뉴 버튼은 이름만 보여준다. 줄어든 높이만큼 메뉴가
+     하단 탭에 가려지지 않고 한 화면에 들어온다. */
+  #screen-lobby .lb-rep{margin-top:8px;padding:7px 12px;}
+  #screen-lobby .lb-match{margin-top:8px;padding:10px 16px;border-radius:18px;
+    flex-direction:row;align-items:center;justify-content:center;}
+  #screen-lobby .lb-match #lobby-match-vs{font-size:27px;line-height:1.15;}
+  #screen-lobby .lb-status{margin-top:8px;padding:6px 14px;flex-wrap:nowrap;
+    white-space:nowrap;font-size:13px;}
+  #screen-lobby .lb-status .sep,#lobby-my-rank,#lobby-season{
+    display:none !important;}
+  #screen-lobby #btn-lobby-play small,#btn-lobby-league small,
+  #screen-lobby .lb-menu button small{display:none !important;}
+  #screen-lobby .lb-play-row{margin-top:10px;}
+  #screen-lobby #btn-lobby-play,#btn-lobby-league{min-height:58px;}
+  #screen-lobby .lb-menu{margin-top:9px;}
+  #screen-lobby .lb-menu button{min-height:54px;gap:3px;}
+  #screen-lobby .creator-slim{margin-top:5px;}
+
+  /* ===== 인스타 인앱 최적화 (2026-12-17): 전 화면 이름만 =====
+     인스타 링크로 들어오면 위쪽 인스타 바만큼 높이가 줄어든다.
+     대표 선수를 이름만 남긴 것과 같은 방식으로 전 화면의 보조
+     설명 글자를 없애고, 잘리는 줄은 말줄임으로 막는다. */
+  /* 로그인: 로고와 버튼만 */
+  .lb-eyebrow{display:none !important;}
+  #screen-login .lobby-login-msg:empty{display:none !important;}
+  /* 로비 HUD: 이름·레벨·재화만 (리그 상태·경험치 바 제거, 겹침 방지) */
+  #screen-lobby #lobby-state,#screen-lobby .lb-exp{display:none !important;}
+  #screen-lobby .lb-who #lobby-name{white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;}
+  #screen-lobby .lb-wallet{flex:none;}
+  /* 탭 제목 아래 설명줄 제거 */
+  .tab-page-head p{display:none !important;}
+  /* 경기 준비: 팀 이름만 (구단 설명·구장·마스코트 라벨 제거) */
+  .logo-sub,.versus-team .vt-sub,.versus-place,.vt-mascot-label,
+  #item-equip-note{display:none !important;}
+  body[data-tab="match"] .hero-one,
+  body[data-tab="match"] .credit-text{display:none !important;}
+  /* 패널 제목 중복·보조 설명 제거 */
+  #league-panel>summary,#gacha-panel>summary{display:none !important;}
+  #screen-hero details.panel>summary>span[style]{display:none !important;}
+  /* 리그: 이름과 숫자만 */
+  .lg-fixture-meta,.lg-team-sub,#btn-league-start small{display:none !important;}
+  .lg-div-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    font-size:clamp(16px,4.8vw,20px);}
+  .lg-div-badge{width:48px;height:48px;}
+  .lg-hero-top>div{min-width:0;}
+  .lg-my-rank{flex:none;}
+  .lg-div-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* 뽑기·메뉴 타일: 이름과 숫자만 */
+  .gacha-menu .gm-sub,.pack-sub{display:none !important;}
+  .gacha-menu button{min-height:66px;}
+  /* 타자 등장 카드: 이름·등번호·포지션·특징만, 경기장 덜 가리게 작게 */
+  #batter-intro{top:8px;bottom:auto;left:8px;right:8px;
+    padding:8px 12px 8px 8px;gap:10px;border-radius:16px;align-items:center;}
+  #bi-portrait{width:50px;height:64px;}
+  .bi-order,#bi-team,#bi-stat{display:none !important;}
+  #bi-name{font-size:27px;line-height:1.1;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  #bi-meta{font-size:15px;margin-top:2px;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;}
+  #bi-nick{font-size:14px;margin-top:5px;padding:3px 10px;
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* 상대 타자 등장 카드도 같은 방식 */
+  #def-batter-intro{padding:8px 12px 8px 8px;gap:10px;border-radius:16px;}
+  #dbi-team{display:none !important;}
+  #dbi-name{font-size:24px;white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;}
+  #dbi-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* 매치업 한 줄: 가운데 정렬로 양쪽이 잘리지 않게 말줄임 */
+  #scoreboard .matchup{font-size:clamp(13px,3.9vw,15px);
+    justify-content:center;}
+  #scoreboard .matchup .matchup-batter,
+  #scoreboard .matchup .matchup-pitcher{flex:0 1 auto;min-width:0;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  /* 인스타 바만큼 짧아진 화면: 로고·버튼·마스코트만 줄여 한 화면 유지 */
+  @media (max-height:760px){
+    #screen-lobby .lb-logo{width:min(62vw,242px,calc(var(--app-h,100dvh)*.30));}
+    #screen-login .lg-logo{width:min(72vw,300px);}
+    #screen-lobby #btn-lobby-play,#btn-lobby-league{min-height:52px;}
+    #screen-lobby .lb-menu button{min-height:48px;}
+    .vt-mascot{height:clamp(84px,14dvh,112px) !important;}
+    .mode-btn,.diff-btn{min-height:52px;}
+    #batter-intro{padding:6px 10px 6px 6px;}
+    #bi-name{font-size:24px;}}
+  @media (max-height:640px){
+    #screen-lobby .lb-logo{width:min(54vw,208px,calc(var(--app-h,100dvh)*.26));}
+    #screen-lobby .lb-menu button{min-height:44px;}
+    #screen-lobby .lb-rep{padding:5px 10px;}
+    #screen-lobby .lb-match{padding:7px 12px;}}
 </style>
 </head>
 <body>
@@ -5291,7 +5383,7 @@
         <button id="btn-lobby-google" type="button" aria-label="Google로 로그인">
         <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C36.9 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
         Google로 로그인</button>
-        <p class="lobby-login-msg" id="lobby-login-msg" aria-live="polite">닉네임을 입력하고 게스트로 시작하거나 Google로 로그인하세요</p>
+        <p class="lobby-login-msg" id="lobby-login-msg" aria-live="polite"></p>
         </div>
         </div>
         <div class="lobby-login-done" id="lobby-login-done" hidden>
@@ -5342,7 +5434,6 @@
         </button>
         <div class="lb-match" aria-label="오늘의 경기">
           <span class="display" id="lobby-match-vs">삼성<span class="vs">VS</span>LG</span>
-          <span class="lb-match-meta" id="lobby-match-place">대구 삼성라이온즈파크</span>
         </div>
         <p class="lb-status"><span class="dot" aria-hidden="true"></span><span id="lobby-today">오늘 플레이 중</span><span class="sep" aria-hidden="true">·</span><span id="lobby-my-rank">내 순위 · 등록 전</span><span class="sep" aria-hidden="true">·</span><span id="lobby-season">시즌 0승 0패</span></p>
         <div class="lb-play-row">
@@ -5408,12 +5499,12 @@
       <div class="mode-select" role="group" aria-label="공격 방식 선택">
         <button id="mode-3" class="mode-btn sel" type="button" aria-pressed="true">빠른 경기<small>3이닝</small></button>
         <button id="mode-9" class="mode-btn" type="button" aria-pressed="false">풀 경기<small>9이닝</small></button>
-        <button id="mode-derby" class="mode-btn" type="button" aria-pressed="false">홈런 더비<small>아웃 10개 · 홈런 5개 이상 승리</small></button>
+        <button id="mode-derby" class="mode-btn" type="button" aria-pressed="false">홈런 더비<small>아웃 10개</small></button>
       </div>
       <div class="diff-select" role="group" aria-label="난이도 선택">
-        <button id="diff-rookie" class="diff-btn" type="button" aria-pressed="false">루키<small>연습 · 강화 없이 승률 약 20%</small></button>
-        <button id="diff-pro" class="diff-btn sel" type="button" aria-pressed="true">프로(중상)<small>기본 · 강화 없이 약 10% · 갖추면 30~40%</small></button>
-        <button id="diff-legend" class="diff-btn" type="button" aria-pressed="false">레전드<small>어려움 · 강화 없이 5% 미만</small></button>
+        <button id="diff-rookie" class="diff-btn" type="button" aria-pressed="false">루키<small>쉬움</small></button>
+        <button id="diff-pro" class="diff-btn sel" type="button" aria-pressed="true">프로(중상)<small>기본</small></button>
+        <button id="diff-legend" class="diff-btn" type="button" aria-pressed="false">레전드<small>어려움</small></button>
       </div>
       <div class="rep-card" id="rep-card" aria-label="대표 선수">
         <span class="lb-rep-portrait" id="prep-rep-portrait" aria-hidden="true"></span>
@@ -5960,15 +6051,15 @@
   <div id="onboarding" hidden role="dialog" aria-modal="true" aria-label="처음 안내">
     <div class="onboard-card">
       <img src="data:image/png;base64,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" alt="아기 사자 마스코트" />
-      <h2 class="display">라팍픽 홈런 더비에<br />오신 걸 환영해요!</h2>
+      <h2 class="display">환영해요!</h2>
       <ol class="onboard-steps">
-        <li><b>1</b><span>어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼요. 선수단에서 대표를 골라요.</span></li>
-        <li><b>2</b><span>공이 커져 목표 링 크기에 맞을 때 화면을 탭하면 스윙해요.</span></li>
-        <li><b>3</b><span>나머지는 뽑기예요. 강화 없이는 프로에서 10판 중 1판 정도 이기고, 갖추면 승률이 올라가요.</span></li>
+        <li><b>1</b><span>선수단에서 대표 선수를 골라요.</span></li>
+        <li><b>2</b><span>공이 목표 링 크기가 될 때 탭하면 스윙!</span></li>
+        <li><b>3</b><span>뽑기로 더 강한 선수를 얻어요.</span></li>
       </ol>
       <div class="onboard-btns">
-        <button id="btn-onboard-play" class="display" type="button">경기 준비하기</button>
-        <button id="btn-onboard-close" type="button">로비 둘러보기</button>
+        <button id="btn-onboard-play" class="display" type="button">경기 시작</button>
+        <button id="btn-onboard-close" type="button">로비 보기</button>
       </div>
     </div>
   </div>
@@ -8731,8 +8822,7 @@
       ? (pl.isLegend ? "대표 선수 · S 전설" : "대표 선수")
       : (i+1) + "번 타자";
     $("bi-name").textContent = pl.name;
-    $("bi-meta").textContent = numLabel(pl) + " · " + pl.pos +
-      (pl.isRep ? " · " + repGradeShort(currentRepEntry()) : "");
+    $("bi-meta").textContent = numLabel(pl) + " · " + pl.pos;
     $("bi-nick").textContent = nickLabel(pl);
     $("bi-team").textContent = (pl.isRep && pl.teamId !== my().id)
       ? pl.teamName + " 카드 · " + my().name + " 대표로 출전"
@@ -10950,7 +11040,7 @@
     var el = $("def-batter-intro");
     if(!el || !pl) return;
     $("dbi-portrait").innerHTML = playerSVG(pl, "16 0 198 262");
-    $("dbi-order").textContent = opp().full + " · " + (orderIdx + 1) + "번 타자";
+    $("dbi-order").textContent = (orderIdx + 1) + "번 타자";
     $("dbi-name").textContent = pl.name;
     $("dbi-meta").textContent = "#" + pl.num + " · " + pl.pos + " · " + nickLabel(pl);
     $("dbi-team").textContent = teamTraitText(opp());
@@ -13050,30 +13140,22 @@
       var ace = next.opp.pitchers && next.opp.pitchers[0];
       fixtureHTML =
         "<div class='lg-fixture'><div class='lg-fixture-head'>" +
-        "<span>라운드 " + next.round + " / 9 · 다음 경기</span>" +
-        "<span>" + esc(team.stadium) + "</span></div>" +
+        "<span>라운드 " + next.round + " / 9</span></div>" +
         "<div class='lg-vs'>" +
         "<div class='lg-team'><div class='lg-mascot'>" + mascotSVG(team, "cheer") + "</div>" +
-        "<div class='lg-team-name'>" + esc(team.name) + "</div>" +
-        "<div class='lg-team-sub'>" + leagueRankLabel(mine) + " · " + mine.row.pts + "점</div></div>" +
+        "<div class='lg-team-name'>" + esc(team.name) + "</div></div>" +
         "<div class='lg-vs-mark display'>VS</div>" +
         "<div class='lg-team'><div class='lg-mascot'>" + mascotSVG(next.opp, "normal") + "</div>" +
-        "<div class='lg-team-name'>" + esc(next.opp.name) + "</div>" +
-        "<div class='lg-team-sub'>상대 에이스 " + esc(ace ? ace.name : "-") + "</div></div>" +
+        "<div class='lg-team-name'>" + esc(next.opp.name) + "</div></div>" +
         "</div>" +
-        "<div class='lg-fixture-meta'>" + info.icon + " " + info.name +
-        " 리그 · 난이도 " + diffShort(info.diff) + " 고정 · 승리하면 리그 보상 " +
-        esc(leagueRewardText(info.winReward)) + " 추가</div>" +
         "<div class='lg-style' role='group' aria-label='리그 진행 방식 선택'>" +
         "<button class='lg-style-btn" + (style === 3 ? " sel" : "") +
         "' type='button' data-lg-style='3' aria-pressed='" + (style === 3) +
-        "'>하이라이트<small>3이닝 직접 플레이</small></button>" +
+        "'>하이라이트<small>3이닝</small></button>" +
         "<button class='lg-style-btn" + (style === 9 ? " sel" : "") +
         "' type='button' data-lg-style='9' aria-pressed='" + (style === 9) +
-        "'>풀 플레이<small>9이닝 직접 플레이</small></button></div>" +
-        "<button id='btn-league-start' class='display' type='button'>리그 경기 시작" +
-        "<small>" + esc(team.name) + " vs " + esc(next.opp.name) + " · " +
-        (style === 9 ? "9이닝 풀 플레이" : "3이닝 하이라이트") + "</small></button>" +
+        "'>풀 플레이<small>9이닝</small></button></div>" +
+        "<button id='btn-league-start' class='display' type='button'>리그 경기 시작</button>" +
         "</div>";
     } else {
       fixtureHTML = "<div class='lg-fixture'><div class='lg-fixture-head'>" +
@@ -13115,15 +13197,14 @@
       "<div class='lg-hero'><div class='lg-hero-top'>" +
       "<span class='lg-div-badge' aria-hidden='true'>" + info.icon + "</span>" +
       "<div><div class='lg-div-name'>" + info.name + " 리그 · 시즌 " + lg.seasonNo + "</div>" +
-      "<div class='lg-div-sub'>" + esc(team.full) + " · " + mine.row.w + "승 " +
+      "<div class='lg-div-sub'>" + mine.row.w + "승 " +
       mine.row.d + "무 " + mine.row.l + "패 · 승점 " + mine.row.pts + "점" +
       (lg.titles ? " · 우승 " + lg.titles + "회" : "") + "</div></div>" +
       "<div class='lg-my-rank'><b>" + leagueRankLabel(mine) + "</b><span>현재 순위</span></div></div>" +
       "<div class='lg-progress' aria-hidden='true'>" + progress + "</div>" +
       "<div class='lg-progress-label'><span>" +
       (lg.round > 9 ? "9라운드 완료" : "라운드 " + lg.round + " 진행 중") +
-      "</span><span>시즌 종료 보상 " + esc(leagueRewardText(info.seasonReward)) +
-      "부터</span></div></div>" +
+      "</span></div></div>" +
       fixtureHTML +
       (lg.last ? "<div class='lg-last'>" + esc(lg.last) + "</div>" : "") +
       "<div class='gacha-menu menu-tiles'>" +
@@ -13958,9 +14039,7 @@
       ? "<div class='squad-grid'>" + drawnEntries.map(function(e){
           return squadCardHTML(e, e.kind === "legend" ? "전설" : "뽑은 카드");
         }).join("") + "</div>"
-      : "<p class='reward-note'>아직 뽑은 카드가 없어요. 타팀 선수와 " +
-        "S등급 은퇴 전설은 뽑기로만 얻어요. 뽑으면 여기서 대표로 " +
-        "선택해 그 선수로 경기할 수 있어요.</p>" +
+      : "<p class='reward-note'>아직 뽑은 카드가 없어요.</p>" +
         "<button class='claim-btn' type='button' data-go-gacha='1'>" +
         "뽑기 열기</button>";
     var legendOwned = legendBookCount();
@@ -13970,20 +14049,19 @@
       "<b>" + esc(entry.name) + "</b>" +
       "<span class='rep-mode' role='group' aria-label='타격 방식'>" +
       "<button type='button' data-rep-mode='rep' class='" +
-      (repModeOn() ? "sel" : "") + "'>대표 전담 · 모든 타석</button>" +
+      (repModeOn() ? "sel" : "") + "'>대표 전담</button>" +
       "<button type='button' data-rep-mode='lineup' class='" +
-      (!repModeOn() ? "sel" : "") + "'>타선 전체 · 9명 회전</button>" +
+      (!repModeOn() ? "sel" : "") + "'>타선 전체</button>" +
       "</span><span class='rep-mode'>" +
-      "<button type='button' data-go-match='1' class='sel'>" +
-      esc(entry.name) + " 선수로 경기 준비</button>" +
+      "<button type='button' data-go-match='1' class='sel'>경기 준비</button>" +
       "</span></span></div>" +
       "<div class='gacha-menu menu-tiles' style='grid-template-columns:1fr'>" +
       "<button type='button' data-popup='squadGuide' style='min-height:52px'>" +
-      "<span class='gm-name'>선수단 안내 · 등급·효과·대표 선택</span></button></div>" +
+      "<span class='gm-name'>선수단 안내</span></button></div>" +
        "<div class='reward-sec'><h4>" + esc(my().name) + " 선수단</h4>" +
       "<div class='squad-grid'>" + baseCards + "</div></div>" +
-      "<div class='reward-sec'><h4>뽑은 카드 · 은퇴 전설 <span>전설 " +
-      legendOwned + "/" + LEGENDS.length + "명 보유</span></h4>" +
+      "<div class='reward-sec'><h4>뽑은 카드 <span>전설 " +
+      legendOwned + "/" + LEGENDS.length + "</span></h4>" +
       drawnHTML + "</div>";
     uiPopups.squadGuide = {title:"선수단 안내", html:
       "<ul class='guide-short'>" +
@@ -15725,9 +15803,6 @@
     try{
       $("lobby-match-vs").innerHTML = esc(my().name) +
         '<span class="vs">VS</span>' + esc(opp().name);
-      $("lobby-match-place").textContent = my().stadium + " · " +
-        diffShort(difficulty) + " · " +
-        (derbyMode ? "홈런 더비" : selectedMode + "이닝");
     }catch(e){}
     try{
       var ace = opp().pitchers && opp().pitchers[0];
@@ -15765,14 +15840,11 @@
     if(typeof renderRepUI === "function") renderRepUI();
   }
   var TAB_TITLES = {
-    league:[" <span class='gold'>리그 모드</span>",
-      "9라운드 시즌 · 승급·강등"],
-    gacha:[" <span class='gold'>뽑기</span>",
-      "확률은 팩의 확률 보기 · 천장 30회"],
+    league:[" <span class='gold'>리그 모드</span>", ""],
+    gacha:[" <span class='gold'>뽑기</span>", ""],
     rank:[" <span class='gold'>랭킹</span>", ""],
-    my:["내 <span class='gold'>정보</span>", "보상 · 시즌 기록 · 설정"],
-    squad:["<span class='gold'>선수단 · 대표 선수</span>",
-      "기본 9명 지급 · 대표 선택"]
+    my:["내 <span class='gold'>정보</span>", ""],
+    squad:["<span class='gold'>선수단 · 대표 선수</span>", ""]
   };
   function goTab(tab){
     if(typeof closeRepPicker === "function") closeRepPicker();
