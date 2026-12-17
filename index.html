@@ -6814,6 +6814,27 @@
     #league-panel #btn-league-start{min-height:64px;}
     .lg-schedule li{padding:9px 1px;}
     .lg-schedule b{font-size:12.5px;}}
+
+  /* 닉네임 바꾸기: 내 정보 맨 위 한 줄 (바꾸면 랭킹 이름도 바뀐다) */
+  #nickname-panel{display:none;}
+  body[data-tab="my"] #screen-hero>#nickname-panel{display:block !important;order:0;}
+  .nick-row{display:flex;align-items:center;gap:8px;}
+  .nick-row label{flex:none;font-size:15px;font-weight:900;color:#ffe9a3;}
+  #my-nick{flex:1 1 auto;min-width:0;min-height:52px;border-radius:13px;
+    border:1.5px solid rgba(255,255,255,.4);background:rgba(2,11,36,.75);color:#fff;
+    font-size:16px;font-weight:800;padding:10px 13px;
+    user-select:text;-webkit-user-select:text;}
+  #my-nick::placeholder{color:#9db9e8;font-weight:700;}
+  #btn-nick-change{flex:none;min-height:52px;border-radius:13px;border:0;
+    padding:10px 18px;font-size:1rem;font-weight:900;color:#231a00;cursor:pointer;
+    background:linear-gradient(180deg,#ffd95e,var(--gold) 55%,var(--gold-deep));
+    box-shadow:0 4px 0 rgba(0,0,0,.45);}
+  #btn-nick-change:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.45);}
+  #btn-nick-change:disabled{opacity:.55;cursor:default;}
+  #nick-msg{margin:8px 0 0;font-size:14px;font-weight:800;color:#7df0b2;
+    line-height:1.45;word-break:keep-all;}
+  #nick-msg:empty{display:none;}
+  #nick-msg.warn{color:#ffb3bc;}
 </style>
 </head>
 <body>
@@ -7038,6 +7059,15 @@
       </div>
     </div>
 
+    <div class="panel" id="nickname-panel" aria-label="닉네임 바꾸기">
+      <div class="nick-row">
+        <label for="my-nick">닉네임</label>
+        <input id="my-nick" type="text" maxlength="12" autocomplete="off"
+          placeholder="새 닉네임" aria-label="새 닉네임 입력" />
+        <button id="btn-nick-change" type="button">바꾸기</button>
+      </div>
+      <p id="nick-msg" aria-live="polite"></p>
+    </div>
     <details class="panel" id="league-panel" aria-label="리그 모드">
       <summary>리그 모드</summary>
       <div id="league-body"></div>
@@ -18384,6 +18414,21 @@
          for select to anon, authenticated using (true);
        create policy "anon insert rankings" on public.rankings
          for insert to anon, authenticated with check (score >= 0 and score <= 100000);
+       -- 닉네임을 바꾸면 내 랭킹 행 이름도 바뀌게 하려면 소유자 열이
+       -- 필요하다. 이름만으로 행을 찾으면 같은 닉네임의 다른 사람
+       -- 기록까지 바뀌므로 그렇게 하지 않는다.
+       --   alter table public.rankings add column user_id uuid;
+       --   grant update (nickname) on public.rankings to authenticated;
+       --   create policy "own rankings rename" on public.rankings
+       --     for update to authenticated
+       --     using (auth.uid() = user_id)
+       --     with check (auth.uid() = user_id
+       --       and char_length(nickname) <= 20);
+       --   등록 정책도 user_id가 비었거나 본인일 때만 허용하게 바꾼다:
+       --   with check (score >= 0 and score <= 100000
+       --     and (user_id is null or auth.uid() = user_id))
+       -- 이 열·정책이 없으면 서버 행 수정은 막히고, 이 기기 표시와
+       -- 이후 등록부터 새 이름이 적용된다(renameServerRankings 참고).
        create policy "anon read visits" on public.visits
          for select to anon, authenticated using (true);
        create policy "anon insert visits" on public.visits
@@ -18609,7 +18654,42 @@
     if(cachedRank && Array.isArray(cachedRank.rows) && cachedRank.rows.length)
       serverTopCacheRows = cachedRank.rows;
   }catch(e){}
+  /* 닉네임 바꾸기: 옛 이름 -> 새 이름 대응을 기기에 남겨, 이미
+     등록된 랭킹 기록도 새 이름으로 보인다. 서버 행 자체도
+     renameServerRankings가 수정을 시도하고, 정책이 열려 있으면
+     다른 기기에서도 새 이름으로 바뀐다. */
+  var NICK_ALIAS_KEY = "rapakpick-nick-alias-v1";
+  function loadNickAliases(){
+    try{
+      var a = JSON.parse(window.localStorage.getItem(NICK_ALIAS_KEY) || "{}");
+      return a && typeof a === "object" && !Array.isArray(a) ? a : {};
+    }catch(e){ return {}; }
+  }
+  function saveNickAlias(oldNick, newNick){
+    if(!oldNick || !newNick || oldNick === newNick) return;
+    var aliases = loadNickAliases();
+    aliases[oldNick] = newNick;
+    var keys = Object.keys(aliases);
+    if(keys.length > 20)
+      keys.slice(0, keys.length - 20).forEach(function(k){
+        delete aliases[k]; });
+    try{ window.localStorage.setItem(NICK_ALIAS_KEY,
+      JSON.stringify(aliases)); }catch(e){}
+  }
+  function displayNickname(name){
+    var aliases = loadNickAliases(), cur = String(name || ""), seen = {};
+    while(aliases[cur] && !seen[cur]){
+      seen[cur] = true;
+      cur = aliases[cur];
+    }
+    return cur;
+  }
   function renderServerTop(rows, note){
+    if(Array.isArray(rows))
+      rows = rows.map(function(r){
+        return {nickname:displayNickname(r.nickname),
+          score:r.score, mode:r.mode};
+      });
     /* 내용이 그대로면 화면을 다시 그리지 않는다(깜빡임·스크롤 튐 방지) */
     var signature = JSON.stringify([rows || null, note || ""]);
     if(signature === serverTopSignature) return;
@@ -18730,12 +18810,72 @@
     if(!nick) return "";
     profile.nickname = nick;
     saveProfile();
-    ["lobby-nick", "server-nick"].forEach(function(id){
+    ["lobby-nick", "server-nick", "my-nick"].forEach(function(id){
       var el = $(id);
       if(el && document.activeElement !== el) el.value = nick;
     });
     if(typeof queueServerProfileSave === "function") queueServerProfileSave();
+    /* 로비 이름·로그인 이름도 바로 새 닉네임으로 맞춘다 */
+    try{ renderServerAuth(); }catch(e){}
+    try{
+      if(typeof syncLobbyUI === "function") syncLobbyUI();
+    }catch(e){}
     return nick;
+  }
+  /* 이미 등록된 내 서버 랭킹 행의 이름도 바꾼다. 행은 닉네임이
+     아니라 로그인한 내 계정(user_id)으로만 찾는다. 같은 닉네임의
+     다른 사람 기록은 건드리지 않는다. rankings 표에 user_id 열과
+     본인 행만 수정하는 정책이 아직 없으면 0건으로 끝나고, 그때는
+     기기에 남긴 옛->새 이름 대응(displayNickname)으로 이 기기
+     랭킹 표시가 바뀌며 이후 기록은 새 이름으로 등록된다. */
+  function renameServerRankings(oldNick, newNick){
+    if(serverProvider() !== "supabase" || !oldNick || !newNick ||
+       oldNick === newNick || !serverAccessToken || !serverUserId)
+      return Promise.resolve(0);
+    return serverFetch(supabaseBase() + "/rankings?user_id=eq." +
+      encodeURIComponent(serverUserId), {
+        method: "PATCH",
+        headers: supabaseHeaders({ "Prefer": "return=representation" }),
+        body: JSON.stringify({nickname:newNick})
+      }).then(function(res){ return res.json(); })
+      .then(function(rows){
+        return Array.isArray(rows) ? rows.length : 0;
+      }).catch(function(){ return 0; });
+  }
+  var nicknameChanging = false;
+  /* 닉네임 바꾸기 한 곳: 기기 프로필·로그인 정보·대기 중 랭킹
+     기록·이미 등록된 랭킹 표시까지 전부 새 이름으로 맞춘다. */
+  function renameNickname(rawNick){
+    var nick = cleanNickname(rawNick);
+    if(!nick) return Promise.resolve("");
+    var oldNick = cleanNickname(profile.nickname);
+    if(nick === oldNick){
+      applyNickname(nick);
+      return Promise.resolve(nick);
+    }
+    applyNickname(nick);
+    if(oldNick) saveNickAlias(oldNick, nick);
+    saveAuthSession();
+    /* 아직 못 보낸 랭킹 기록도 새 이름으로 나가게 한다 */
+    try{
+      var queue = loadRankQueue(), queueChanged = false;
+      queue.forEach(function(item){
+        if(item && item.nickname === oldNick){
+          item.nickname = nick; queueChanged = true;
+        }
+      });
+      if(queueChanged) saveRankQueue(queue);
+    }catch(e){}
+    /* 랭킹 목록에 옛 이름이 남아 있으면 바로 새 이름으로 다시 그린다 */
+    serverTopSignature = "";
+    if(serverTopCacheRows) renderServerTop(serverTopCacheRows);
+    var jobs = [saveNicknameToServer(nick),
+      renameServerRankings(oldNick, nick)];
+    return Promise.all(jobs).then(function(results){
+      serverLoadTop(true);
+      flushRankQueue();
+      return {nickname:nick, rankingUpdated:results[1] || 0};
+    }, function(){ return {nickname:nick, rankingUpdated:0}; });
   }
   function saveAuthSession(){
     try{
@@ -18812,9 +18952,13 @@
       }).then(function(res){ return res.json(); }).then(function(user){
         if(user && user.id) serverUserId = user.id;
         var meta = (user && user.user_metadata) || {};
-        var nick = cleanNickname(meta.nickname || meta.name ||
-          meta.full_name || meta.preferred_username ||
-          (user && user.email ? String(user.email).split("@")[0] : ""));
+        /* 직접 바꾼 닉네임(meta.nickname)이 있으면 그 이름이 기준이다.
+           Google 계정 이름은 닉네임이 아직 없을 때만 처음 이름으로 쓴다.
+           그래야 바꾼 닉네임이 다음 로그인 때 옛 이름으로 돌아가지 않는다. */
+        var nick = cleanNickname(meta.nickname) ||
+          (profile.nickname ? "" : cleanNickname(meta.name ||
+            meta.full_name || meta.preferred_username ||
+            (user && user.email ? String(user.email).split("@")[0] : "")));
         if(nick) applyNickname(nick);
         saveAuthSession();
         renderServerAuth();
@@ -18869,8 +19013,10 @@
           expires_in: hashParams.expires_in,
           expires_at: hashParams.expires_at
         }, "google",
-          nicknameFromAccessToken(hashParams.access_token) ||
-            profile.nickname);
+          /* 이미 정한 닉네임이 있으면 그 이름 유지, 없을 때만
+             Google 계정 이름을 처음 닉네임으로 쓴다 */
+          profile.nickname ||
+            nicknameFromAccessToken(hashParams.access_token));
         if(window.history && window.history.replaceState)
           window.history.replaceState(null, "", window.location.pathname);
         serverAuthReady = fetchAuthUserNickname();
@@ -18962,7 +19108,7 @@
       $("lobby-nick").focus();
       return;
     }
-    applyNickname(nick);
+    renameNickname(nick);
     serverGuestSignIn(nick);
   }
   function googleLogin(){
@@ -18976,7 +19122,7 @@
     /* 입력해 둔 닉네임은 돌아왔을 때의 예비 닉네임으로 저장해 둔다.
        Google 계정 이름이 있으면 그 이름으로 표시된다. */
     var typed = cleanNickname($("lobby-nick") && $("lobby-nick").value);
-    if(typed) applyNickname(typed);
+    if(typed) renameNickname(typed);
     ["btn-lobby-google", "btn-google-login"].forEach(function(id){
       var btn = $(id);
       if(btn) btn.disabled = true;
@@ -19213,7 +19359,8 @@
     if(serverProvider() !== "supabase") return;
     var q = loadRankQueue().filter(function(x){ return x.id !== id; });
     q.push({id:id, nickname:payload.nickname, score:payload.score,
-      mode:payload.mode, difficulty:payload.difficulty});
+      mode:payload.mode, difficulty:payload.difficulty,
+      user_id:payload.user_id || ""});
     saveRankQueue(q);
   }
   function dequeueRankPayload(id){
@@ -19221,13 +19368,27 @@
       return x.id !== id; }));
   }
   function postRankPayload(payload, attempt){
+    /* 로그인한 계정으로 등록하면 행에 user_id를 남겨, 나중에
+       닉네임을 바꿀 때 내 행만 찾아 이름을 바꿀 수 있다.
+       표에 user_id 열이 아직 없으면 서버가 거절하므로, 그때는
+       user_id 없이 다시 등록해 기록 자체는 잃지 않는다. */
+    var body = {nickname:payload.nickname, score:payload.score,
+      mode:payload.mode, difficulty:payload.difficulty};
+    var ownRow = !!(payload.user_id && serverAccessToken &&
+      payload.user_id === serverUserId);
+    if(ownRow) body.user_id = payload.user_id;
     return serverFetch(supabaseBase() + "/rankings", {
       method: "POST",
-      headers: supabasePublicHeaders({ "Prefer": "return=minimal" }),
-      body: JSON.stringify({nickname:payload.nickname,
-        score:payload.score, mode:payload.mode,
-        difficulty:payload.difficulty})
+      headers: ownRow
+        ? supabaseHeaders({ "Prefer": "return=minimal" })
+        : supabasePublicHeaders({ "Prefer": "return=minimal" }),
+      body: JSON.stringify(body)
     }).catch(function(err){
+      if(ownRow && err && /^server 4/.test(String(err.message || ""))){
+        var plain = {nickname:payload.nickname, score:payload.score,
+          mode:payload.mode, difficulty:payload.difficulty};
+        return postRankPayload(plain, attempt);
+      }
       /* 순간 끊김은 간격을 늘려가며 최대 5번까지 자동 재시도 */
       if(attempt >= 4) throw err;
       return new Promise(function(resolve){
@@ -19278,7 +19439,8 @@
       team: my().name,
       opp: lastRecord.opp || opp().name,
       hr: Math.max(0, Math.round(Number(lastRecord.hr) || 0)),
-      hits: Math.max(0, Math.round(Number(lastRecord.hits) || 0))
+      hits: Math.max(0, Math.round(Number(lastRecord.hits) || 0)),
+      user_id: serverUserId || ""
     };
     serverRegistering = true; syncServerPanel();
     setServerStatus("서버 랭킹에 등록 중이에요…");
@@ -19379,8 +19541,7 @@
           if(row.nickname) profile.nickname = String(row.nickname).slice(0, 12);
           ensureMissionDay(); seedLevelFromSeason();
           try{ window.localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); }catch(e){}
-          var nickEl = $("server-nick");
-          if(nickEl && profile.nickname) nickEl.value = profile.nickname;
+          if(profile.nickname) applyNickname(profile.nickname);
           renderItems(); renderSeason(); renderRewards(); renderGacha();
           if(isLoggedIn()){
             claimIdleReward(); autoClaimRewards();
@@ -19499,6 +19660,7 @@
   if(profile.nickname){
     $("server-nick").value = profile.nickname;
     $("lobby-nick").value = profile.nickname;
+    $("my-nick").value = profile.nickname;
   }
   renderLobbyLogin();
   $("btn-lobby-guest").addEventListener("click", lobbyGuestStart);
@@ -19510,9 +19672,53 @@
     if(e.persisted) renderServerAuth();
   });
   $("btn-lobby-logout").addEventListener("click", lobbyLogout);
+  /* 내 정보 닉네임 바꾸기: 바꾸면 랭킹 이름도 새 이름으로 바뀐다 */
+  function setNickMsg(text, warn){
+    var el = $("nick-msg"); if(!el) return;
+    el.textContent = text || "";
+    el.classList.toggle("warn", !!warn);
+  }
+  function submitNicknameChange(){
+    if(nicknameChanging) return;
+    var input = $("my-nick"), btn = $("btn-nick-change");
+    var nick = cleanNickname(input.value);
+    if(!nick){
+      setNickMsg("닉네임을 입력해 주세요.", true);
+      input.focus();
+      return;
+    }
+    if(nick === cleanNickname(profile.nickname)){
+      input.value = nick;
+      setNickMsg("지금 닉네임과 같아요.");
+      return;
+    }
+    nicknameChanging = true;
+    btn.disabled = true;
+    btn.textContent = "바꾸는 중…";
+    setNickMsg("");
+    renameNickname(nick).then(function(done){
+      nicknameChanging = false;
+      btn.disabled = false;
+      btn.textContent = "바꾸기";
+      var doneNick = done && done.nickname ? done.nickname : nick;
+      input.value = doneNick;
+      /* 서버 랭킹 행까지 실제로 바뀐 경우에만 그렇게 알린다.
+         아직 못 바꾼 경우에도 이 기기 랭킹 표시와 다음 기록은
+         새 이름으로 나온다. */
+      setNickMsg(done && done.rankingUpdated > 0
+        ? "닉네임 바꿨어요 · 랭킹에도 " + doneNick + " 이름으로 바꿨어요."
+        : "닉네임 바꿨어요 · 이 기기 랭킹과 다음 기록은 " + doneNick +
+          " 이름으로 나와요.");
+    });
+  }
+  $("btn-nick-change").addEventListener("click", submitNicknameChange);
+  $("my-nick").addEventListener("keydown", function(e){
+    if(e.key === "Enter"){ e.preventDefault(); submitNicknameChange(); }
+    e.stopPropagation(); /* 닉네임 입력 중 스페이스 등으로 경기가 시작되지 않게 */
+  });
   $("lobby-nick").addEventListener("change", function(){
     var nick = cleanNickname(this.value);
-    if(nick) applyNickname(nick);
+    if(nick) renameNickname(nick);
   });
   $("lobby-nick").addEventListener("keydown", function(e){
     if(e.key === "Enter"){ e.preventDefault(); lobbyGuestStart(); }
@@ -19520,7 +19726,7 @@
   });
   $("server-nick").addEventListener("change", function(){
     var nick = cleanNickname(this.value);
-    if(nick) applyNickname(nick);
+    if(nick) renameNickname(nick);
     syncServerPanel();
     if(nick && lastRecord && serverAutoPendingId === lastRecord.id)
       autoRegisterRanking();
@@ -19715,6 +19921,9 @@
       $("reward-panel").open = true;
       $("season-panel-hero").open = false;
       $("settings-panel").open = false;
+      var myNick = $("my-nick");
+      if(myNick && document.activeElement !== myNick)
+        myNick.value = profile.nickname || "";
       renderRewards(); renderSeason();
       if(typeof window.drawInviteQr === "function") window.drawInviteQr();
     }
