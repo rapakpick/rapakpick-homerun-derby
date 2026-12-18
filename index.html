@@ -4858,7 +4858,7 @@
      · 스윙 생체역학 순서: 로드·코일 → 엉덩이 먼저 → 몸통 → 손은 마지막
        40ms에 채찍처럼. 등속 회전(linear)이 어색함의 원인이라 구간마다
        가속·감속을 다르게 주고, 몸통은 배트보다 먼저 돌기 시작하게 했다.
-     · ZzFX (MIT) 절차적 효과음, canvas-confetti (MIT) 파티클 풀 방식은
+     · ZzFX (MIT) 절차적 효과음, canvas-confetti (ISC) 파티클 풀·reset 방식은
        이미 있는 합성음·컨페티와 같은 계열이라 교체 없이 유지한다. */
 
   /* 뽑기: 재화·팩·천장·메뉴가 스크롤 없이 한 화면에 들어오게 압축.
@@ -6985,6 +6985,13 @@
   .bp-head{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:900;}
   .bp-head span{margin-left:auto;color:#7dd3fc;font-size:13px;font-weight:900;
     white-space:nowrap;}
+  /* 불펜 도전 보너스 칩: 강한 투수 지정일수록 코인·경험치가 더 붙는다 */
+  #bullpen-bonus{margin-left:0;padding:2px 10px;border-radius:999px;
+    border:1.5px solid #ffd95e;background:rgba(255,199,44,.2);
+    color:#ffe9a3;font-size:12.5px;line-height:1.35;}
+  #bullpen-bonus[hidden]{display:none !important;}
+  #bullpen-ace-note{margin:7px 2px 0;color:#9db9e8;font-size:12px;
+    font-weight:800;line-height:1.35;word-break:keep-all;}
   .bp-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
     margin-top:7px;}
   .bp-slot{min-width:0;min-height:60px;padding:7px 9px;border-radius:12px;
@@ -7088,6 +7095,69 @@
     padding-top:calc(192px + env(safe-area-inset-top,0px)) !important;}
   /* 로비 하단 제작 문구는 핸들까지 그대로 보여준다 */
   #screen-lobby .creator-handle{display:inline;}
+  /* ===== 무료 배포·자료에서 배운 방식 적용 (2026-12-18) =====
+     그림·음악·로고·선수 얼굴은 가져오지 않고 방식만 우리 수치로.
+     · 인앱 배너만 떠도 로고·첫 카드·결과 제목을 가리지 않게
+       오프라인 배너와 같은 여백 규칙을 준다(배너 슬롯 하나로 관리).
+     · 결과 코인 내역은 줄마다 더해지는 표로 보여준다. */
+  #inapp-banner,#offline-banner{box-sizing:border-box;max-height:68px;}
+  #inapp-text{display:-webkit-box;-webkit-line-clamp:2;
+    -webkit-box-orient:vertical;overflow:hidden;line-height:1.3;}
+  body:has(#screen-game:not([hidden])) #inapp-banner{display:none !important;}
+  body:has(#inapp-banner:not([hidden])) #screen-lobby .lb-logo-wrap{
+    margin-top:64px;}
+  body:has(#inapp-banner:not([hidden])):has(#offline-banner:not([hidden]))
+    #screen-lobby .lb-logo-wrap{margin-top:132px;}
+  body:has(#inapp-banner:not([hidden])) #screen-hero,
+  body:has(#inapp-banner:not([hidden])) #screen-result{
+    padding-top:calc(124px + env(safe-area-inset-top,0px)) !important;}
+  body:has(#inapp-banner:not([hidden])):has(#offline-banner:not([hidden]))
+    #screen-hero,
+  body:has(#inapp-banner:not([hidden])):has(#offline-banner:not([hidden]))
+    #screen-result{
+    padding-top:calc(192px + env(safe-area-inset-top,0px)) !important;}
+  body:has(#inapp-banner:not([hidden])) #screen-hero{
+    padding-bottom:calc(var(--tabbar-h,58px) + 184px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
+  body:has(#inapp-banner:not([hidden])) #screen-result{
+    padding-bottom:calc(298px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
+  body:has(#inapp-banner:not([hidden])) #screen-lobby .lb-ui{
+    padding-bottom:calc(var(--tabbar-h,58px) + 76px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
+  body:has(#inapp-banner:not([hidden])) #screen-login .lb-ui.login{
+    padding-bottom:calc(88px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
+  body:has(#inapp-banner:not([hidden])) #screen-hero .panel{
+    scroll-margin-bottom:calc(var(--tabbar-h,58px) + 184px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  html:has(#inapp-banner:not([hidden])){
+    scroll-padding-bottom:calc(var(--tabbar-h,58px) + 184px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  /* 결과 코인 내역: 기본+콤보+불펜+기타=이번 게임 획득, 잔액 전→후 */
+  #result-combo{width:min(430px,100%);border-radius:16px;
+    padding:10px 14px;text-align:left;}
+  #result-combo .rc-row{display:flex;justify-content:space-between;
+    gap:12px;padding:2px 0;font-size:14.5px;line-height:1.45;}
+  #result-combo .rc-row b{white-space:nowrap;}
+  #result-combo .rc-total{border-top:2px solid rgba(255,255,255,.55);
+    margin-top:5px;padding-top:6px;font-size:16px;}
+  #result-combo .rc-bal{color:#ffe9a3;}
+  .rank-tie-note{margin:7px 0 2px;text-align:center;color:#bcd7ff;
+    font-size:13px;font-weight:800;line-height:1.4;word-break:keep-all;}
+  .linescore th .extra-tag{display:block;font-size:11px;line-height:1.1;
+    color:#ffe9a3;}
+  /* 타구감 수치: 콤보 칩 팝은 짧게(120~150ms대), 흔들림은 성공 크기에 비례 */
+  #sb-combo.pop{animation-duration:.16s;}
+  #stage.shake-hr{animation-duration:.45s;}
+  #stage.shake-sm{animation-duration:.28s;}
+  body.noflash-on #flash,body.lite-on #flash{display:none !important;}
+  body.lite-on #stage.shake,body.lite-on #stage.shake-sm,
+  body.lite-on #stage.shake-hr,body.lite-on #sb-combo.pop{
+    animation:none !important;}
+  @media (prefers-reduced-motion:reduce){
+    #flash{display:none !important;}}
+
 </style>
 </head>
 <body>
@@ -7252,7 +7322,7 @@
         <span id="start9-names"></span>
       </button>
       <div id="bullpen-box" aria-label="내 불펜 지정">
-        <div class="bp-head"><b>내 불펜 지정</b><span id="bullpen-count">보유 5명</span></div>
+        <div class="bp-head"><b>내 불펜 지정</b><span id="bullpen-bonus" hidden></span><span id="bullpen-count">보유 5명</span></div>
         <div class="bp-slots">
           <button class="bp-slot" id="bp-middle" type="button" data-bullpen-slot="middle"
             aria-expanded="false" aria-controls="bullpen-picker"
@@ -7268,6 +7338,7 @@
           </button>
         </div>
         <div id="bullpen-picker" hidden></div>
+        <p id="bullpen-ace-note">스테이지 5·10단계 에이스 완투 · 지정·보너스 미적용</p>
       </div>
       <details class="item-box" aria-label="아이템 인벤토리. 타격 승리 보상으로 획득하고 최대 2개까지 장착합니다. 이 기기에 저장됩니다">
         <summary><b> 아이템 장착</b><span id="item-equip-note">승리 보상 획득 · 최대 2개 · 기기 저장</span></summary>
@@ -7349,7 +7420,7 @@
       <summary>도움말</summary>
       <p class="hero-note" id="hero-note">대구 삼성라이온즈파크 · 좌우 99.5m · 중간 107m · 중앙 122.5m · 담장 높이 3.6m · 홈런이 잘 나오는 구장</p>
       <ul class="guide-list">
-        <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요. 투수는 당신의 습관(존 밖 추격·빠른 스윙·지켜보기)을 보고 다음 공 배합을 바꾸니, 한 가지 패턴만 반복하면 공략당해요. 경기 준비 내 불펜 지정에서 보유 투수를 4회 중간·5회 마무리로 지정할 수 있고, 지정하지 않으면 미지정 상태로 자동 교체돼요. 타격 뒤에는 컨택 %가 나와요(90% 이상 퍼펙트). 경기장 선수는 얼굴·헬멧·팀 유니폼·등번호를 갖춘 캐릭터로 등장하고, 공 그림자와 타격 임팩트로 거리와 손맛을 살렸어요. 누른 시각 그대로 판정해 입력 지연만큼 억울하게 늦지 않아요.</li>
+        <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요. 투수는 당신의 습관(존 밖 추격·빠른 스윙·지켜보기)을 보고 다음 공 배합을 바꾸니, 한 가지 패턴만 반복하면 공략당해요. 경기 준비 내 불펜 지정에서 보유 투수를 4회 중간·5회 마무리로 지정할 수 있고, 지정하지 않으면 미지정 상태로 자동 교체돼요. 지정 투수가 강할수록 경기 코인·경험치에 도전 보너스가 붙어요(직구 상한 147km/h 이하 +0% · 148~152 +10% · 153~155 +20% · 전설 또는 156 +30%, 둘 다 지정하면 더 강한 쪽 기준 최대 +30%). 스테이지 5·10단계 에이스 완투에서는 지정과 보너스가 적용되지 않아요. 타격 뒤에는 컨택 %가 나와요(90% 이상 퍼펙트). 경기장 선수는 얼굴·헬멧·팀 유니폼·등번호를 갖춘 캐릭터로 등장하고, 공 그림자와 타격 임팩트로 거리와 손맛을 살렸어요. 누른 시각 그대로 판정해 입력 지연만큼 억울하게 늦지 않아요.</li>
         <li><b>물리 시스템</b> 투구 궤적은 회전량·회전축으로 계산해요. 커브는 늦게 뚝 떨어지고 슬라이더는 늦게 옆으로 휘며, 투구 뒤 휘어짐(cm)이 표시돼요. 타구 방향은 타이밍으로 정해져요. 빠르면 당겨치고 늦으면 밀어쳐요. 비거리는 타구속도·발사각·방향으로 계산해요. 공기역학 모델은 MIT 라이선스 무료 배포 <a href="https://pypi.org/project/pitchphys/0.2.0/" target="_blank" rel="noopener noreferrer">pitchphys</a>와 <a href="https://github.com/Abhisheksinha1506/five-inning-slugger" target="_blank" rel="noopener noreferrer">Five Inning Slugger</a>의 시뮬레이션 구조를 참고해 적용했어요.</li>
         <li><b>상대 공격</b> 자동으로 진행되고 결과만 보여줘요. 플레이는 타격만 해요.</li>
         <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
@@ -7367,6 +7438,7 @@
         <li><b>접근성·효과·약점 복습</b> 설정에서 고대비·큰 자막(색약 배합 게이지·흰 테두리·큰 판정 자막)과 효과 줄이기(컨페티·불꽃·흐림 효과를 꺼 배터리 절약)를 켤 수 있어요. 약점 복습은 구종별 헛스윙·지켜본 스트라이크를 세어, 10구 이상에서 약한 구종이 있으면 설정에 표시하고 다음 경기부터 그 구종이 조금 더 자주 나와요. 구조는 다운로드 가능한 무료 배포 <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴, <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 그래픽·효과 설정, <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 간격 반복을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>고스트·집중·눈 휴식·야간</b> 설정에서 고스트 마커(직전 스윙한 게이지 위치를 점선으로 표시해 다음 공과 비교), 집중 모드(타자 카드를 숨겨 경기장을 크게), 눈 휴식 알림(20분 플레이하면 경기 밖에서만 알려줌), 야간 눈편안(화면을 따뜻한 색온도로, 고대비와 함께 켜면 고대비가 우선)을 켤 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(코드 zlib) 고스트, <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) Zen Mode, <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 휴식 알림, <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 색온도를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>느긋한 투구·번쩍임 끄기·데이터 절약·CSV</b> 설정에서 느긋한 투구(공과 공 사이를 조금 더 벌려 준비할 시간을 줌, 공 속도·판정은 그대로), 번쩍임·흔들림 끄기(홈런 섬광·화면 흔들림·점수 번쩍임을 끔), 데이터 절약(음성을 미리 받지 않고 필요할 때만 받아 데이터 절약)을 켤 수 있고, 시즌 기록 CSV 버튼으로 시즌·타자별·최근 경기 기록을 표 파일로 저장할 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://play0ad.com/game-info/project-overview/" target="_blank" rel="noopener noreferrer">0 A.D.</a>(GPL-2.0-or-later) 속도 조절, <a href="https://github.com/ppy/osu" target="_blank" rel="noopener noreferrer">osu!</a>(MIT) 조명 효과 끄기, <a href="https://github.com/teamnewpipe/newpipe" target="_blank" rel="noopener noreferrer">NewPipe</a>(GPL-3.0) 필요한 것만 받기, <a href="https://books.libreoffice.org/en/WG262/WG26200-Preface.html" target="_blank" rel="noopener noreferrer">LibreOffice</a>(MPL-2.0) CSV 내보내기를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
+        <li><b>무료 배포에서 배운 방식</b> 그림·음악·로고·선수 얼굴은 가져오지 않고 방식만 우리 수치로 만들었어요. 5이닝·타이밍 등급·시뮬레이션 분리는 <a href="https://github.com/Abhisheksinha1506/five-inning-slugger" target="_blank" rel="noopener noreferrer">Five Inning Slugger</a>(MIT), 10아웃 더비·시즌 패스·기기 기록은 <a href="https://github.com/mattgwagner/full-count" target="_blank" rel="noopener noreferrer">Full Count</a>(MIT), 퍼펙트 히트·최장 비거리 기록은 <a href="https://github.com/KilledByAPixel/LittleJSArcade" target="_blank" rel="noopener noreferrer">LittleJS Arcade</a>(MIT)를 참고했어요. 컨페티·불꽃은 <a href="https://github.com/catdad/canvas-confetti" target="_blank" rel="noopener noreferrer">canvas-confetti</a>(ISC)와 <a href="https://github.com/crashmax-dev/fireworks-js" target="_blank" rel="noopener noreferrer">fireworks-js</a>(MIT)처럼 한 곳에서 끄고 예약된 두 번째 파도까지 취소해요. 입자·패널 모양은 <a href="https://kenney.nl/assets/particle-pack" target="_blank" rel="noopener noreferrer">Kenney Particle Pack</a>·<a href="https://kenney.nl/assets/ui-pack" target="_blank" rel="noopener noreferrer">UI Pack</a>(CC0) 구성을 보고 자체 제작했어요. 타구감 수치는 <a href="https://wefav.com/notes/game-feel/" target="_blank" rel="noopener noreferrer">wefav Game feel</a>, 동점 순위는 <a href="https://www.playground24.com/blog/leaderboard-design-ranking-ties-fairness" target="_blank" rel="noopener noreferrer">Playground24</a>와 <a href="https://dsvti.com/blog/postgresql-window-functions-percentile-tiers-game-leaderboard/" target="_blank" rel="noopener noreferrer">dsvti</a>, 배너 배치는 <a href="https://support.google.com/admob/answer/6275345?hl=en-GB" target="_blank" rel="noopener noreferrer">AdMob 배너 정책</a>, 인앱 화면 높이는 <a href="https://bugs.webkit.org/show_bug.cgi?format=multiple&amp;id=328322" target="_blank" rel="noopener noreferrer">WebKit 인앱 뷰포트 문제</a>를 참고했어요.</li>
         <li><b>경기 방식</b> 5회까지, 5이닝 경기 하나로 승부해요. 동점이면 연장 2이닝까지 가요. 난이도는 고르지 않고 내 티어만 적용되며, 티어가 높을수록 공이 빠르고 타이밍 창이 좁아져요.</li>
       </ul>
     </details>
@@ -7913,6 +7985,13 @@
     fit = Math.round(Math.max(.84, fit) * 100) / 100;
     if(!force && h === lastAppH && fit === lastFitScale &&
        layoutH === lastLayoutH) return;
+    /* 인앱 툴바가 접히며 높이만 조금 바뀌면 경기 중에는 잠근 높이를
+       유지한다(WebKit 인앱 뷰포트 문제). 너비·회전·큰 변화는 반영. */
+    if(!force && lastAppH && document.body &&
+       document.body.classList.contains("in-game") &&
+       Math.abs(h - lastAppH) < 120 &&
+       Math.abs(w - (parseInt(document.documentElement.style
+         .getPropertyValue("--app-w")) || w)) < 2) return;
     lastAppH = h; lastFitScale = fit; lastLayoutH = layoutH;
     if(h) document.documentElement.style.setProperty("--app-h", h + "px");
     if(layoutH) document.documentElement.style.setProperty(
@@ -10219,9 +10298,17 @@
   var homeScore = 0, awayScore = 0, awayHits = 0, homeErr = 0, awayErr = 0;
   var todayAB = [], todayH = [], todayRBI = [];
   var homeRuns = [], awayRuns = [];       // 이닝별 득점
-  var statHR = 0, statHits = 0, statRBI = 0, statDist = 0;
+  var statHR = 0, statHits = 0, statRBI = 0, statDist = 0, statLongest = 0;
+  var pitchLog = []; /* 이번 경기 투구 기록(기기 밖으로 안 보냄) */
   var pitch = null, pitchStart = 0, rafId = null, timers = [];
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduceMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var reduceMotion = reduceMotionMq.matches;
+  if(reduceMotionMq.addEventListener)
+    reduceMotionMq.addEventListener("change", function(e){
+      reduceMotion = e.matches;
+      if(reduceMotion && typeof stopCelebrations === "function")
+        stopCelebrations();
+    });
 
   function rand(a,b){ return a + Math.random()*(b-a); }
   function pick(arr){ return arr[(Math.random()*arr.length)|0]; }
@@ -11329,7 +11416,7 @@
     [880,1174,1568,2093].forEach(function(f,i){ beep(f,.16,"sine",.1,i*.08); });
   }
   function comboChime(n){ // 콤보가 쌓일수록 음이 높아진다
-    var base = 660 + Math.min(n, 8) * 110;
+    var base = 660 * Math.pow(2, Math.min(Math.max(n - 2, 0), 8) / 12); /* 콤보마다 반음씩 */
     [1, 1.335, 2].forEach(function(m,i){
       beep(base * m, .18, "triangle", .1, i * .07); });
   }
@@ -11366,6 +11453,20 @@
       beep(f,.36,"triangle",.11 * scale,i*.11); });
   }
 
+  /* 순수 시뮬레이션 자체 점검(Five Inning Slugger·Beer League 방식):
+     화면 없이 타이밍 등급 경계와 비거리를 검사한다. 실패해도
+     게임은 계속되고 콘솔에만 남긴다. */
+  try{
+    var simOk = SIM.classify(10, 20, 50, 90, 180) === "perfect" &&
+      SIM.classify(35, 20, 50, 90, 180) === "good" &&
+      SIM.classify(70, 20, 50, 90, 180) === "contact" &&
+      SIM.classify(120, 20, 50, 90, 180) === "foul" &&
+      SIM.classify(300, 20, 50, 90, 180) === "whiff" &&
+      SIM.carry(160, 28, 0).dist > 100 &&
+      SIM.contactPct(0, 180, 0, 0) >= 90;
+    if(!simOk && window.console) console.warn("SIM self-test failed");
+  }catch(e){}
+
   /* ---------- 컨페티 ---------- */
   var cv = $("confetti"), ctx = cv.getContext("2d"), parts = [], confRaf = null;
   function sizeCanvas(){ cv.width = window.innerWidth; cv.height = window.innerHeight; }
@@ -11374,10 +11475,44 @@
     if(sizeCanvasQueued) return; sizeCanvasQueued = true;
     requestAnimationFrame(function(){ sizeCanvasQueued = false; sizeCanvas(); });
   }); sizeCanvas();
+  /* 축하 효과 중앙 게이트(canvas-confetti ISC의 disableForReducedMotion·
+     reset, fireworks-js MIT의 독립 인스턴스 방식): OS 모션 줄이기,
+     효과 줄이기, 번쩍임 끄기 중 하나라도 켜지면 모든 경로가 막히고
+     예약된 두 번째 파도까지 취소된다. 글자·점수는 그대로 보인다. */
+  var celebrateTimers = [], flashTimes = [];
+  function celebrationsAllowed(){
+    return !reduceMotion &&
+      !(typeof freePrefs !== "undefined" && freePrefs &&
+        (freePrefs.lite || freePrefs.noflash));
+  }
+  function stopCelebrations(){
+    celebrateTimers.forEach(function(id){
+      if(typeof clearLater === "function") clearLater(id); });
+    celebrateTimers = [];
+    parts.length = 0;
+    if(confRaf){ cancelAnimationFrame(confRaf); confRaf = null; }
+    try{ ctx.clearRect(0, 0, cv.width, cv.height); }catch(e){}
+    var fl = $("flash"); if(fl) fl.classList.remove("go");
+  }
+  function scheduleCelebration(fn, ms){
+    if(!celebrationsAllowed()) return null;
+    var id = later(function(){
+      celebrateTimers = celebrateTimers.filter(function(x){ return x !== id; });
+      if(celebrationsAllowed()) fn(); /* 터지는 순간 다시 확인 */
+    }, ms);
+    celebrateTimers.push(id);
+    return id;
+  }
+  function flashAllowed(){ /* 큰 섬광은 초당 3번까지만 */
+    if(!celebrationsAllowed()) return false;
+    var now = Date.now();
+    flashTimes = flashTimes.filter(function(t){ return now - t < 1000; });
+    if(flashTimes.length >= 3) return false;
+    flashTimes.push(now);
+    return true;
+  }
   function burst(n){
-    if(typeof liteOn === "function" && liteOn()) return;
-    if(typeof freePrefs !== "undefined" && freePrefs && freePrefs.noflash) return;
-    if(reduceMotion) n = Math.min(n, 30);
+    if(!celebrationsAllowed()) return;
     if((typeof fxLow !== "undefined" && fxLow) || perfLiteDevice)
       n = Math.ceil(n / 2);
     n = Math.min(n, Math.max(0, 420 - parts.length));
@@ -11388,14 +11523,13 @@
         w: 6+Math.random()*7, h: 9+Math.random()*9,
         vy: 2.2+Math.random()*3.2, vx: (Math.random()-.5)*2.4,
         rot: Math.random()*Math.PI, vr: (Math.random()-.5)*.28,
+        shape: Math.random() < .22 ? "star" : Math.random() < .3 ? "circle" : "rect",
         c: colors[(Math.random()*colors.length)|0] });
     }
     if(!confRaf) confLoop();
   }
   function fireworks(shots){
-    if(reduceMotion) return;
-    if(typeof liteOn === "function" && liteOn()) return;
-    if(typeof freePrefs !== "undefined" && freePrefs && freePrefs.noflash) return;
+    if(!celebrationsAllowed()) return;
     shots = shots || 3;
     if(perfLiteDevice) shots = Math.min(shots, 1);
     else if(typeof fxLow !== "undefined" && fxLow) shots = Math.min(shots, 3);
@@ -11405,15 +11539,15 @@
       for(var i=0;i<42;i++){
         var a = Math.random()*Math.PI*2, sp = 1.6+Math.random()*3.6;
         parts.push({x:cx,y:cy,w:4,h:4,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,g:0.045,
-          rot:0,vr:0,c:colors[(Math.random()*colors.length)|0]});
+          rot:0,vr:0,shape:Math.random() < .4 ? "star" : "circle",
+          c:colors[(Math.random()*colors.length)|0]});
       }
     }
     if(!confRaf) confLoop();
   }
   function confLoop(){
     if(gamePaused){ confRaf = null; waitWhilePaused(confLoop); return; }
-    if((typeof liteOn === "function" && liteOn()) ||
-       (typeof freePrefs !== "undefined" && freePrefs && freePrefs.noflash)){
+    if(!celebrationsAllowed()){
       parts.length = 0; confRaf = null;
       ctx.clearRect(0,0,cv.width,cv.height); return;
     }
@@ -11425,7 +11559,20 @@
     parts.forEach(function(p){
       p.x += p.vx + Math.sin(p.rot*2)*1.1; p.y += p.vy; p.vy += (p.g||0); p.rot += p.vr;
       ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rot);
-      ctx.fillStyle = p.c; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore();
+      ctx.fillStyle = p.c;
+      if(p.shape === "circle"){
+        ctx.beginPath(); ctx.arc(0, 0, Math.max(2, p.w/2), 0, Math.PI*2);
+        ctx.fill();
+      }else if(p.shape === "star"){
+        var r = Math.max(3, p.w * .8); ctx.beginPath();
+        for(var si2 = 0; si2 < 10; si2++){
+          var rr = si2 % 2 ? r * .45 : r, aa = si2 * Math.PI / 5 - Math.PI/2;
+          if(si2 === 0) ctx.moveTo(Math.cos(aa)*rr, Math.sin(aa)*rr);
+          else ctx.lineTo(Math.cos(aa)*rr, Math.sin(aa)*rr);
+        }
+        ctx.closePath(); ctx.fill();
+      }else ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);
+      ctx.restore();
     });
     if(parts.length){ confRaf = requestAnimationFrame(confLoop); }
     else { confRaf = null; ctx.clearRect(0,0,cv.width,cv.height); }
@@ -11749,7 +11896,8 @@
     /* 결과·이닝 점수표는 5이닝(1·2·3·4·5)을 기본으로, 연장이면 그만큼 늘린다 */
     var innings = Math.max(derbyMode ? 1 : 5, totalInnings, inning);
     var html = "<tr><th style='text-align:left;padding-left:.7rem'>팀</th>";
-    for(var i=1;i<=innings;i++) html += "<th>" + i + "</th>";
+    for(var i=1;i<=innings;i++) html += "<th>" + i +
+        (i > 5 ? "<span class='extra-tag'>연장</span>" : "") + "</th>";
     html += "<th>R</th><th>H</th><th>E</th></tr>";
     function row(name, runs, total, hits, err, isHome){
       var r = "<tr><td class='team'>" + name + "</td>";
@@ -11820,6 +11968,9 @@
       dailyRng = seededRng(derbySeedUsed); }
     pitcherIdx = 0; pitcherPitchCount = 0; derbyPitchCount = 0;
     activeDesignatedPitcher = null; activeBullpenSlot = "";
+    /* 불펜 도전 보너스 비율은 경기 시작 때 고정한다(스테이지
+       5·10단계 에이스 완투·더비는 0%) */
+    if(typeof captureBullpenBonus === "function") captureBullpenBonus();
     streakBeforeGame = season.streak || 0;
     bestStreakBeforeGame = season.bestWinStreak || 0;
     balanceLevel = computeBalanceLevel(); /* 승률 밸런스는 경기 시작 때 고정 */
@@ -11841,7 +11992,7 @@
     homeScore = 0; awayScore = 0; awayHits = 0; homeErr = 0; awayErr = 0;
     todayAB = [0,0,0,0,0,0,0,0,0,0]; todayH = [0,0,0,0,0,0,0,0,0,0]; todayRBI = [0,0,0,0,0,0,0,0,0,0];
     homeRuns = []; awayRuns = [];
-    statHR = 0; statHits = 0; statRBI = 0; statDist = 0;
+    statHR = 0; statHits = 0; statRBI = 0; statDist = 0; statLongest = 0; pitchLog = [];
     gameSteals = 0; gameWalks = 0; inningStrikeouts = 0;
     hrStreak = 0;
     hitStreak = 0;
@@ -12525,7 +12676,7 @@
   /* 타격 임팩트: 컨택 지점에서 링이 퍼지고 불꽃이 튄다.
      퍼펙트일수록 크고, 파울은 작게, 헛스윙·지켜보기는 없다 */
   function impactFx(kind, dt){
-    if(reduceMotion) return;
+    if(!celebrationsAllowed()) return;
     var contact = ["hr","triple","double","single","buntSingle","flyout",
       "sacFly","lineout","groundout","doublePlay","error","foul"];
     if(contact.indexOf(kind) < 0) return;
@@ -13035,7 +13186,7 @@
       later(function(){
         $("hr-cutscene").classList.remove("show");
         cheer(); burst(goAhead ? 260 : 190); fireworks(goAhead ? 7 : 5);
-        later(function(){ /* 두 번째 축하 파도 */
+        scheduleCelebration(function(){ /* 두 번째 축하 파도 */
           if(state !== "resolving") return;
           burst(110); fireworks(3); applause(1200, 0.9);
         }, 520);
@@ -13383,6 +13534,11 @@
             pitch.droppedThirdReach) combo += 1;
     else if(atBatEnd) combo = 0;
     if(combo > maxCombo) maxCombo = combo;
+    if(dist > statLongest &&
+       ["hr","triple","double","single","flyout","sacFly"].indexOf(kind) >= 0)
+      statLongest = dist; /* 최장 비거리(LittleJS 방식) */
+    pitchLog.push({kind:kind, dt:Math.round(dt || 0), dist:dist || 0});
+    if(pitchLog.length > 200) pitchLog.shift();
     if(isHitNow && combo >= 2){
       comboChime(combo);
       if(kind !== "hr"){
@@ -13404,18 +13560,18 @@
         : -0.10);
     }
     var perfectHit = Math.abs(dt) <= (pitch.effPerfect || perfectMs());
-    if(kind === "hr" || (perfectHit && (kind === "triple" || kind === "double"))){
+    if(kind === "hr" && flashAllowed()){
       var fl = $("flash");
       fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
     }
-    if(!reduceMotion && (kind === "hr" || kind === "triple" ||
+    if(celebrationsAllowed() && (kind === "hr" || kind === "triple" ||
         kind === "double" || (perfectHit && kind === "single"))){
       var stg = $("stage");
       var shakeCls = kind === "hr" ? "shake-hr" : "shake-sm";
       stg.classList.remove("shake", "shake-sm", "shake-hr");
       void stg.offsetWidth; stg.classList.add(shakeCls);
       later(function(){ stg.classList.remove(shakeCls); },
-        kind === "hr" ? 700 : 340);
+        kind === "hr" ? 460 : 300);
     }
     var hitKind = ["hr","triple","double","single","buntSingle"].indexOf(kind) >= 0;
     // 안타·홈런: 배너와 해설이 같은 문구로 외친다.
@@ -13516,7 +13672,7 @@
     if(outsText) voiceItems.push({tts:outs + "아웃입니다."});
     if(streakVoice){
       crowdRoar(); applause(1100, 0.95);
-      if(kind !== "hr" && !reduceMotion) burst(90);
+      if(kind !== "hr") burst(90);
     }
     if(scoreTTS) voiceItems.push({tts:scoreTTS});
     if(streakVoice) voiceItems.push({tts:streakVoice}); /* 연속 기록 음성은 판정 콜·점수 뒤에 */
@@ -13641,6 +13797,11 @@
   function flyBall(kind, dt){
     var stage = $("stage"), W = stage.clientWidth, H = stage.clientHeight;
     var start = ballPos(pitch && pitch.pressP ? pitch.pressP : 0.5), t0 = gameNow();
+    /* 히트스톱: 홈런 70ms·장타 50ms만 공 비행을 멈춰 무게를 준다.
+       일반 안타에는 걸지 않는다(렉으로 읽히지 않게). */
+    if(celebrationsAllowed() &&
+       (kind === "hr" || kind === "triple" || kind === "double"))
+      t0 += kind === "hr" ? 70 : 50;
     var endX, endY, dur = 950, arc = H*0.16;
     var dx = pitch && pitch.dirX !== undefined ? pitch.dirX : 0.5;
     if(kind === "hr"){ endX = W*dx; endY = H*0.05; }
@@ -13667,7 +13828,7 @@
     function step(now){
       if(gamePaused){ waitWhilePaused(step); return; }
       now = gameNow(now);
-      var t = Math.min((now-t0)/dur, 1);
+      var t = Math.max(0, Math.min((now-t0)/dur, 1));
       var pt = ballAt(t);
       var size = start.size + ((arc ? 13 : start.size) - start.size)*t;
       placeBall(pt.x, pt.y, size, t > .92 ? Math.max(0, 1-(t-.92)*8) : 1);
@@ -13945,13 +14106,24 @@
   }
 
   function countUp(el, value, suffix){
-    if(reduceMotion || value === 0){ el.innerHTML = value + "<small>" + suffix + "</small>"; return; }
-    var t0 = performance.now(), dur = 950;
+    if(!celebrationsAllowed() || value === 0){
+      el.innerHTML = value + "<small>" + suffix + "</small>"; return; }
+    var t0 = performance.now();
+    var dur = Math.max(300, Math.min(800, 300 + value * 2));
+    var done = false;
+    function finishCount(){
+      if(done) return; done = true;
+      el.innerHTML = value + "<small>" + suffix + "</small>";
+      el.animate([{transform:"scale(1)"},{transform:"scale(1.15)"},
+        {transform:"scale(1)"}], {duration:180, easing:"ease-out"});
+    }
+    el.onclick = finishCount; /* 눌러서 바로 최종값으로 */
     function step(now){
+      if(done) return;
       var t = Math.min((now-t0)/dur, 1);
       var eased = 1 - Math.pow(1-t, 3);
       el.innerHTML = Math.round(value * eased) + "<small>" + suffix + "</small>";
-      if(t < 1) requestAnimationFrame(step);
+      if(t < 1) requestAnimationFrame(step); else finishCount();
     }
     requestAnimationFrame(step);
   }
@@ -16159,7 +16331,7 @@
     var next = PASS_STEPS.filter(function(st){ return pts < st.at; })[0];
     var pct = next ? Math.min(100, Math.round(pts / next.at * 100)) : 100;
     return "<p class='reward-note'>이번 달 시즌 패스예요. 달이 바뀌면 새로 시작해요. " +
-      "경기 완료 20점 · 승리 10점 · 홈런 1개 5점(경기당 최대 20점). " +
+      "경기 완료 15점(더비 8점) · 승리 10점 · 홈런 1개 5점(경기당 최대 20점). " +
       "지금 " + pts + "점" + (next ? " · 다음 보상까지 " + (next.at - pts) + "점" : " · 전부 받았어요") +
       "</p><div class='pass-bar'><i style='width:" + pct + "%'></i></div>" +
       "<div class='pass-rows'>" + PASS_STEPS.map(function(st){
@@ -16192,12 +16364,37 @@
   var lastResultCombo = null;
   function renderResultCombo(){
     var el = $("result-combo"); if(!el) return;
-    if(!lastResultCombo){ el.hidden = true; el.textContent = ""; return; }
+    if(!lastResultCombo){ el.hidden = true; el.innerHTML = ""; return; }
     el.hidden = false;
-    el.textContent = "최고 콤보 " + lastResultCombo.max +
-      " · 콤보 보너스 +" + lastResultCombo.bonus.toLocaleString() + "코인" +
-      " · 전체 보상 반영 후 잔액 " + profile.coins.toLocaleString() +
-      "코인 (경기 전 " + lastResultCombo.before.toLocaleString() + "코인)";
+    /* 줄마다 더해지는 내역: 기본+콤보+불펜+기타=이번 게임 획득,
+       보유 코인 전→후 차이와 같은 숫자다. 기타는 미션·연승·
+       시즌 패스·스테이지·레벨업 등 나머지 코인을 한 줄로 모은다. */
+    var base = lastResultCombo.base || 0;
+    var comboC = lastResultCombo.bonus || 0;
+    var bullC = lastResultCombo.bullpenCoins || 0;
+    var total = profile.coins - lastResultCombo.before;
+    var other = total - base - comboC - bullC;
+    function row(label, amt, cls){
+      return "<div class='rc-row" + (cls ? " " + cls : "") + "'><span>" +
+        label + "</span><b>" + (amt > 0 ? "+" : "") +
+        amt.toLocaleString() + "코인</b></div>";
+    }
+    var html = row("기본 보상", base) +
+      row("콤보 보너스 · 최고 콤보 " + lastResultCombo.max, comboC);
+    if(lastResultCombo.bullpenPct > 0)
+      html += row("불펜 도전 보너스 +" + lastResultCombo.bullpenPct +
+        "% · 경험치 +" + (lastResultCombo.bullpenXp || 0).toLocaleString(),
+        bullC);
+    if(other !== 0) html += row("기타 보상 · 미션·연승·패스 등", other);
+    html += row("이번 게임 획득", total, "rc-total") +
+      "<div class='rc-row rc-bal'><span>보유 코인</span><b>" +
+      lastResultCombo.before.toLocaleString() + " → " +
+      profile.coins.toLocaleString() + "코인</b></div>";
+    el.innerHTML = html;
+    el.setAttribute("aria-label", "코인 내역 기본 보상 " + base +
+      ", 콤보 보너스 " + comboC + ", 이번 게임 획득 " + total +
+      ", 보유 코인 " + lastResultCombo.before + "에서 " +
+      profile.coins + "코인");
   }
   /* 경기 종료 보상: 승리 코인 + 연승 보너스(상한 있음), 미션 진행 반영 */
   function grantGameRewards(opts){
@@ -16263,11 +16460,28 @@
         label = "패배 위로 보상 · 오늘 " + exLoss.lossCount + "/3회";
       }
     }
+    var baseCoins = coins;
     var comboCoins = comboBonusCoins(opts.maxCombo || 0);
     if(comboCoins > 0) coins += comboCoins;
-    /* 콤보 지급 내역은 결과 화면 전용 줄(#result-combo)로 보여준다 */
+    /* 불펜 도전 보너스: 강한 지정 투수를 상대할수록 이번 경기
+       코인(승패·첫 승리·콤보 합계)에 비율을 더한다. 약한 지정·
+       자동 교체는 0%라 꼼수가 안 되고, 승리 보상 일일 상한 밖이라
+       상한에 닿아도 도전 보상은 그대로 지급된다. 비율은 경기
+       시작 때 고정한 값을 쓴다. */
+    var bullpenPct = typeof gameBullpenBonusPct !== "undefined"
+      ? Math.max(0, Math.min(30,
+          Math.floor(Number(gameBullpenBonusPct)) || 0)) : 0;
+    var bullpenCoins = bullpenPct > 0
+      ? Math.round(coins * bullpenPct / 100) : 0;
+    if(bullpenCoins > 0){
+      coins += bullpenCoins;
+      label += (label ? " · " : "") +
+        "불펜 도전 보너스 +" + bullpenPct + "%";
+    }
+    /* 콤보·불펜 지급 내역은 결과 화면 전용 줄(#result-combo)로 보여준다 */
     lastResultCombo = {max:Math.max(0, Math.floor(Number(opts.maxCombo)) || 0),
-      bonus:comboCoins, before:coinsBeforeRewards};
+      bonus:comboCoins, base:baseCoins, before:coinsBeforeRewards,
+      bullpenPct:bullpenPct, bullpenCoins:bullpenCoins, bullpenXp:0};
     if(coins > 0){
       var text = grantReward({coins:coins}, label);
       var el = $("result-reward");
@@ -16329,10 +16543,15 @@
         auto.join(" ");
     }
     grantPassPoints(opts);
-    var xpGain = grantXP((derbyMode ? 30 : totalInnings >= 5 ? 60 : 40) +
+    var xpBase = (derbyMode ? 30 : totalInnings >= 5 ? 60 : 40) +
       (opts.win ? 30 : opts.draw ? 15 : 0) +
       (opts.win && season.streak >= 2 ? Math.min(50, season.streak * 5) : 0) +
-      Math.min(30, (opts.hr || 0) * 10));
+      Math.min(30, (opts.hr || 0) * 10);
+    /* 경험치에도 코인과 같은 불펜 도전 비율을 적용한다 */
+    var bullpenXp = bullpenPct > 0
+      ? Math.round(xpBase * bullpenPct / 100) : 0;
+    if(lastResultCombo) lastResultCombo.bullpenXp = bullpenXp;
+    var xpGain = grantXP(xpBase + bullpenXp);
     var elXp = $("result-reward");
     if(elXp && xpGain)
       elXp.textContent = (elXp.textContent ? elXp.textContent + " " : "★ ") +
@@ -17141,8 +17360,46 @@
     pitcher.repertoire = repertoire;
     return pitcher;
   }
+  /* 불펜 도전 보너스: 지정 투수가 내가 상대하는 투수라 약한
+     투수만 고르는 게 최적이 되지 않게, 강한 투수를 지정할수록
+     경기 코인·경험치를 더 준다. 기준은 직구 상한(fbCap)과
+     전설 여부다: 147 이하 +0% · 148~152 +10% · 153~155 +20% ·
+     전설 또는 156 +30%. 둘 다 지정하면 더 강한 쪽 기준,
+     합산 없이 최대 +30%. 자동 교체·스테이지 5·10단계 에이스
+     완투·더비는 +0%다. */
+  function aceStageDuelNow(){
+    return typeof stageContext !== "undefined" &&
+      (stageContext === 5 || stageContext === 10);
+  }
+  function bullpenEntryFbCap(entry){
+    if(!entry) return 0;
+    return entry.legend
+      ? (LEGEND_PITCHER_FB_CAP[entry.name] || 154)
+      : (PITCHER_FB_CAP[entry.name] || 0);
+  }
+  function bullpenBonusPctOf(entry){
+    if(!entry) return 0;
+    var cap = bullpenEntryFbCap(entry);
+    if(entry.legend || cap >= 156) return 30;
+    if(cap >= 153) return 20;
+    if(cap >= 148) return 10;
+    return 0;
+  }
+  function bullpenBonusPct(){
+    if(aceStageDuelNow() ||
+       (typeof derbyMode !== "undefined" && derbyMode)) return 0;
+    var sel = bullpenSelection();
+    return Math.min(30, Math.max(bullpenBonusPctOf(sel.middle),
+      bullpenBonusPctOf(sel.closer)));
+  }
+  var gameBullpenBonusPct = 0; /* 경기 시작 때 고정한 도전 보너스 % */
+  function captureBullpenBonus(){
+    gameBullpenBonusPct = bullpenBonusPct();
+    return gameBullpenBonusPct;
+  }
   function designatedPitcherForInning(n){
     if(typeof derbyMode !== "undefined" && derbyMode) return null;
+    if(aceStageDuelNow()) return null; /* 에이스 완투: 지정 미적용 */
     var slot = n === 4 ? "middle" : n >= 5 ? "closer" : "";
     if(!slot) return null;
     var entry = bullpenSelection()[slot];
@@ -17155,6 +17412,14 @@
     var picked = (sel.middle ? 1 : 0) + (sel.closer ? 1 : 0);
     $("bullpen-count").textContent = picked
       ? picked + "/2 지정" : "보유 " + entries.length + "명";
+    /* 도전 보너스 칩: 지정하면 바로 보이고, 자동 교체만이면 숨긴다.
+       에이스 완투 단계에서는 비율이 0%로 고정돼 그대로 보인다. */
+    var bonusChip = $("bullpen-bonus");
+    if(bonusChip){
+      bonusChip.hidden = !picked;
+      bonusChip.textContent = picked
+        ? "도전 보너스 +" + bullpenBonusPct() + "%" : "";
+    }
     ["middle","closer"].forEach(function(slot){
       var entry = sel[slot], btn = $("bp-" + slot);
       btn.classList.toggle("sel", !!entry);
@@ -17162,7 +17427,7 @@
       $("bp-" + slot + "-name").textContent =
         entry ? entry.name : "자동";
       $("bp-" + slot + "-meta").textContent = entry
-        ? "내 지정 · " + pitcherRepertoire(null, slot).join("·")
+        ? pitcherRepertoire(null, slot).join("·")
         : "미지정 · 자동 교체";
     });
     var picker = $("bullpen-picker");
@@ -17180,14 +17445,15 @@
         "</b><small>" + esc(meta) + "</small></button>";
     };
     picker.innerHTML =
-      option("", "자동", "미지정 · 자동 교체",
+      option("", "자동", "자동 교체 · 보너스 +0%",
         !sel[slot], false) +
       entries.map(function(entry){
         var inOther = sel[otherSlot] &&
           sel[otherSlot].key === entry.key;
         return option(entry.key, entry.name,
           inOther ? BULLPEN_SLOTS[otherSlot].inning + " 지정"
-            : entry.team.name + " · " + entry.role,
+            : (entry.legend ? entry.team.name + " 전설" : entry.role) +
+              " · 도전 +" + bullpenBonusPctOf(entry) + "%",
           sel[slot] && sel[slot].key === entry.key, inOther);
       }).join("");
     picker.hidden = false;
@@ -17207,7 +17473,8 @@
       var entry = bullpenEntry(key);
       showLobbyToast("내 불펜 " + BULLPEN_SLOTS[slot].inning + " " +
         BULLPEN_SLOTS[slot].label + " " +
-        (entry ? entry.name + " 지정" : "미지정 · 자동"));
+        (entry ? entry.name + " 지정 · 도전 보너스 +" +
+            bullpenBonusPct() + "%" : "미지정 · 자동"));
     }
     return true;
   }
@@ -18941,7 +19208,15 @@
         if(seenNick[key]) return false;
         seenNick[key] = true;
         return true;
-      }).slice(0, 30);
+      });
+      /* 30위 동점은 자르지 않고 함께 표시한다(같은 순위·같은 티어).
+         폭주를 막으려 최대 40줄까지만 늘린다. */
+      if(rows.length > 30){
+        var cutScore = Number(rows[29].score) || 0;
+        rows = rows.filter(function(r, i){
+          return i < 30 || (Number(r.score) || 0) === cutScore;
+        }).slice(0, 40);
+      }
     }
     /* 내용이 그대로면 화면을 다시 그리지 않는다(깜빡임·스크롤 튐 방지) */
     var myNick = displayNickname(profile.nickname || "");
@@ -18997,6 +19272,8 @@
       if(rows.length < 30)
         html += "<p class='rank-cache-note'>경기를 끝내면 자동으로 등록돼요 · 지금 " +
           rows.length + "/30명</p>";
+      html += "<p class='rank-tie-note'>동점은 같은 순위·같은 티어예요" +
+        (rows.length > 30 ? " · 30위 동점은 함께 표시해요" : "") + "</p>";
     }
     if(note) html += "<p class='rank-cache-note'>" + note + "</p>";
     if(Array.isArray(rows))
@@ -20914,6 +21191,8 @@
     document.body.classList.toggle("zen-on", !!freePrefs.zen);
     document.body.classList.toggle("night-on", !!freePrefs.night);
     document.body.classList.toggle("noflash-on", !!freePrefs.noflash);
+    if((freePrefs.lite || freePrefs.noflash) &&
+       typeof stopCelebrations === "function") stopCelebrations();
     if(typeof renderGhostMarker === "function") renderGhostMarker();
     document.body.classList.toggle("fx-low",
       !!freePrefs.lite || perfLiteDevice ||
@@ -22096,7 +22375,8 @@
       var sub = "5이닝 · 공 속도 +" +
         ((n - 1) * 1.5) + "%" +
         (aceStage ? " · 상대 에이스 " + team.pitchers[0].name +
-          " · 이기면 클리어" : " · 이기면 클리어");
+          " 완투 · 불펜 지정 미적용 · 이기면 클리어"
+          : " · 이기면 클리어");
       html += "<button class='" + cls + "' type='button' data-stage='" + n + "'" +
         (locked ? " disabled aria-disabled='true'" : "") +
         " aria-label='스테이지 " + n + " " + esc(team.full) +
@@ -22223,6 +22503,8 @@
         pitchCount:pitchCount, pitcherIdx:pitcherIdx,
         pitcherPitchCount:pitcherPitchCount, derbyPitchCount:derbyPitchCount,
         bullpenSlot:activeBullpenSlot,
+        bullpenBonusPct:(typeof gameBullpenBonusPct !== "undefined"
+          ? gameBullpenBonusPct : 0),
         bullpenKey:activeDesignatedPitcher
           ? activeDesignatedPitcher.key : "",
         homeScore:homeScore, awayScore:awayScore, awayHits:awayHits,
@@ -22275,6 +22557,12 @@
       : tierDifficulty();
     userDifficulty = tierDifficulty();
     derbyMode = false; selectedMode = 5; totalInnings = 5;
+    /* 도전 보너스 비율은 경기 시작 때 값 그대로 이어간다.
+       옛 스냅샷은 지금 지정 기준으로 다시 계산한다. */
+    gameBullpenBonusPct = d.bullpenBonusPct !== undefined &&
+        isFinite(Number(d.bullpenBonusPct))
+      ? Math.max(0, Math.min(30, Math.floor(Number(d.bullpenBonusPct))))
+      : (typeof bullpenBonusPct === "function" ? bullpenBonusPct() : 0);
     inning = Math.min(totalInnings + 2,
       Math.max(1, Math.floor(Number(d.inning)) || 1));
     half = "bottom";
@@ -22292,8 +22580,9 @@
     pitcherPitchCount = Math.max(0, Math.floor(Number(d.pitcherPitchCount)) || 0);
     derbyPitchCount = Math.max(0, Math.floor(Number(d.derbyPitchCount)) || 0);
     activeDesignatedPitcher = null; activeBullpenSlot = "";
-    if((d.bullpenSlot === "middle" && inning === 4) ||
-       (d.bullpenSlot === "closer" && inning >= 5)){
+    if(stageContext !== 5 && stageContext !== 10 &&
+       ((d.bullpenSlot === "middle" && inning === 4) ||
+       (d.bullpenSlot === "closer" && inning >= 5))){
       var resumeEntry = typeof bullpenEntry === "function"
         ? bullpenEntry(String(d.bullpenKey || "")) : null;
       if(resumeEntry){
@@ -22488,7 +22777,11 @@
     updateRunnerChip();
   }
   function resultExtraLine(){
-    return "";
+    var bits = [];
+    if(statLongest > 0) bits.push("최장 비거리 <b>" + statLongest + "m</b>");
+    if(timingStats && timingStats.perfect > 0)
+      bits.push("퍼펙트 히트 <b>" + timingStats.perfect + "개</b>");
+    return bits.length ? "<br />" + bits.join(" · ") : "";
   }
 
   /* ---------- 경기 준비 초기화 ---------- */
