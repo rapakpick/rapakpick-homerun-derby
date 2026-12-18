@@ -10024,7 +10024,7 @@
         now = gameNow(now);
         if(t0 === null) t0 = now + m.delay;
         var t = (now - t0) / dur;
-        if(t < 0){ el.style.opacity = "0"; requestAnimationFrame(step); return; }
+        if(t < 0){ el.style.opacity = "0"; nextFrame(step); return; }
         el.style.opacity = "1";
         if(t >= 1){
           // 도착한 베이스에 잠깐 서 있다가 사라진다
@@ -10039,7 +10039,7 @@
             if(--remaining <= 0) finishRunners();
             return;
           }
-          requestAnimationFrame(step); return;
+          nextFrame(step); return;
         }
         var ft = t * segs, si = Math.min(Math.floor(ft), segs - 1), lt = ft - si;
         var x = path[si][0] + (path[si+1][0] - path[si][0]) * lt;
@@ -10051,9 +10051,9 @@
         el.style.transform = "scaleX(" +
           (path[si+1][0] >= path[si][0] ? 1 : -1) + ") scale(" +
           depthScale + ")";
-        requestAnimationFrame(step);
+        nextFrame(step);
       }
-      requestAnimationFrame(step);
+      nextFrame(step);
     });
   }
 
@@ -10066,13 +10066,38 @@
      루프는 대기열에 앉았다가 재개 순간 한 번에 다시 깨운다.
      gameNow 시계가 멈춰 있어 애니메이션은 멈춘 지점 그대로 이어진다. */
   var pauseWaiters = [];
+  /* rAF 백업: 인앱 웹뷰에서 requestAnimationFrame이 멈춰도
+     setTimeout이 대신 프레임을 진행시켜 공·주자 연출과 판정이
+     얼지 않는다. rAF가 정상일 때는 타이머를 만들지 않는다. */
+  var lastRafAt = 0;
+  (function rafHeartbeat(){
+    lastRafAt = performance.now();
+    requestAnimationFrame(rafHeartbeat);
+  })();
+  function nextFrame(cb){
+    if(performance.now() - lastRafAt < 60)
+      return requestAnimationFrame(cb);
+    var done = false, to = null;
+    var raf = requestAnimationFrame(function(t){
+      if(done) return; done = true;
+      if(to) clearTimeout(to);
+      cb(t);
+    });
+    to = setTimeout(function(){
+      if(done) return; done = true;
+      try{ cancelAnimationFrame(raf); }catch(e){}
+      cb(performance.now());
+    }, 130);
+    return raf;
+  }
   function waitWhilePaused(cb){ pauseWaiters.push(cb); }
   function flushPauseWaiters(){
     var w = pauseWaiters; pauseWaiters = [];
-    w.forEach(function(cb){ requestAnimationFrame(cb); });
+    w.forEach(function(cb){ nextFrame(cb); });
   }
   var pauseTimers = {}, pauseTimerSeq = 0;
   var pauseVoiceWasPlaying = false, pauseQuitArmed = false, pauseReadyTimer = null;
+  var pauseReadyAt = 0, resumeRequestedAt = 0;
   function gameNow(now){
     var n = now === undefined ? performance.now() : now;
     return n - pausedAccum - (gamePaused ? n - pauseStartedAt : 0);
@@ -10255,6 +10280,7 @@
   var bullpenPickerSlot = "";
   var throwTimer = null, windupTimer = null; /* 번트 버튼·진입 경로 없음 */
   var throwVoiceWaitMs = 0; /* 소개 음성 종료까지 투구를 미룬 시간 */
+  var throwModalSince = 0; /* 선수 모달 때문에 투구를 미룬 시작 시각 */
   var seasonRecorded = false, lastRecord = null, lastSwingData = null;
   /* 시즌 기록: 3이닝·9이닝·홈런 더비 결과가 끝날 때마다 누적해
      이 기기(localStorage)에 저장한다. 다음 접속에도 그대로 이어진다.
@@ -10451,6 +10477,7 @@
   var statHR = 0, statHits = 0, statRBI = 0, statDist = 0, statLongest = 0;
   var pitchLog = []; /* 이번 경기 투구 기록(기기 밖으로 안 보냄) */
   var pitch = null, pitchStart = 0, rafId = null, timers = [];
+  var pitchEndTimer = null, pitchEndGen = 0; /* 투구 종료 백업 타이머 */
   var reduceMotionMq = window.matchMedia("(prefers-reduced-motion: reduce)");
   var reduceMotion = reduceMotionMq.matches;
   if(reduceMotionMq.addEventListener)
@@ -10744,7 +10771,7 @@
         fetchOpts.signal = ctrl.signal;
         abortTimer = setTimeout(function(){
           try{ ctrl.abort(); }catch(e){}
-        }, 6000);
+        }, 3000);
       }
     }catch(e){}
     var job = fetch(VOICE_FILES[name], fetchOpts).then(function(r){
@@ -11006,15 +11033,16 @@
         speakChunk();
         /* onend가 실제 종료 기준이다. 이 타이머는 onend가 안 오는
            인앱 브라우저에서 큐가 막히지 않게 하는 안전장치일 뿐이다.
-           다만 아직 말하는 중이면 큐를 넘기지 않는다: 넘기면 다음
-           녹음 음성이 해설 위에 겹쳐 나온다. */
+           예상 길이 뒤 재시도 상한(약 12회)까지만 기다리고,
+           종료 신호가 끝내 안 오면 합성을 끊고 큐를 넘긴다.
+           흐름 자체는 판정·투구 쪽 상한이 따로 막아 준다. */
         var sayWatchTries = 0;
         var sayWatchdog = function(){
           if(done || token !== sayToken) return;
           var still = false;
           try{ still = !!(window.speechSynthesis &&
             (speechSynthesis.speaking || speechSynthesis.pending)); }catch(e){}
-          if(still && sayWatchTries < 60){
+          if(still && sayWatchTries < 12){
             sayWatchTries++;
             later(sayWatchdog, 800); return;
           }
@@ -11045,10 +11073,10 @@
     };
     var armWatchdog = function(){
       /* ended가 실제 종료 기준이다. 워치독은 종료 신호가 안 올 때만
-         쓰는 안전장치이며, 로딩·재생 중이면 남은 길이만큼 연장한다.
-         단, 로딩이 끝나지 않거나 재생 위치가 멈춘 채면 상한을 둬
-         음성 큐와 경기 진행이 영원히 막히지 않게 한다. */
-      var loadTries = 0, stallTries = 0, lastPos = -1;
+         쓰는 안전장치다. 로딩은 총 약 6초, 재생 위치 정지는
+         약 2초 안에 큐를 넘겨 음성 대기로 경기가 서지 않게 한다.
+         정상 재생 중(위치가 전진)이면 남은 길이만큼만 연장한다. */
+      var loadTries = 0, stallTries = 0, lastPos = 0;
       voiceWatchdog = later(function checkVoice(){
         if(voiceDone || currentVoice !== myVoiceEl) return;
         var a = myVoiceEl;
@@ -11057,27 +11085,34 @@
           currentVoiceWatchdog = voiceWatchdog;
           return;
         }
-        if(a && a.loading && loadTries < 7){
+        if(a && (a.loading ||
+            (a.readyState !== undefined && a.readyState < 2 &&
+             a.currentTime === 0)) && loadTries < 5){
           loadTries++;
-          voiceWatchdog = later(checkVoice, 1200);
+          voiceWatchdog = later(checkVoice, 900);
           currentVoiceWatchdog = voiceWatchdog;
           return;
         }
         if(a && !a.paused && isFinite(a.duration) &&
            a.currentTime < a.duration - 0.05){
-          if(a.currentTime > lastPos + 0.02){
+          var advanced = a.currentTime > lastPos + 0.02;
+          if(advanced){
             lastPos = a.currentTime; stallTries = 0;
-          }else if(++stallTries > 3){
+          }else if(++stallTries > 1){
             finishVoice(true); return; /* 재생 위치 정지: 큐를 넘긴다 */
           }
-          voiceWatchdog = later(checkVoice,
-            Math.max(500, Math.min(2500,
-              (a.duration - a.currentTime) * 1000 + 600)));
+          voiceWatchdog = later(checkVoice, advanced
+            ? Math.max(500, Math.min(2000,
+                (a.duration - a.currentTime) * 1000 + 600))
+            : 700);
           currentVoiceWatchdog = voiceWatchdog;
           return;
         }
-        finishVoice(true);
-      }, 4000);
+        /* 끝까지 재생됐는데 종료 신호만 유실된 경우 fallback TTS를
+           겹쳐 말하지 않는다 */
+        finishVoice(!(a && isFinite(a.duration) &&
+          a.currentTime >= a.duration - 0.15));
+      }, 1500);
       currentVoiceWatchdog = voiceWatchdog;
     };
     var playHtmlVoice = function(){
@@ -11958,6 +11993,8 @@
     timers.forEach(clearLater); timers = [];
     Object.keys(subTimers).forEach(function(k){ clearLater(subTimers[k]); });
     if(rafId) cancelAnimationFrame(rafId); rafId = null;
+    pitchEndGen++;
+    if(pitchEndTimer) clearTimeout(pitchEndTimer); pitchEndTimer = null;
   }
   var lastSayAt = Date.now();
   var HUMOR = {
@@ -12296,6 +12333,7 @@
      바로 내 타격 이닝으로 넘어간다. 실점은 난이도별로 분산한다. */
   function simulateTopHalf(){
     state = "break"; half = "top";
+    flowEnteredAt = Date.now();
     show("screen-game");
     /* 승률 밸런스: 승률이 높을수록 상대 득점 분포가 조금 위로
        이동한다(최대 0.08, 이닝당 최대 3점은 그대로). */
@@ -12398,6 +12436,7 @@
     newBatter = true;
     if(homeRuns[inning-1] === undefined) homeRuns[inning-1] = 0;
     state = "intro";
+    flowEnteredAt = Date.now();
     renderScoreboard();
     var sub = inning > totalInnings ? "연장전! 여기서 점수를 내면 끝내기 승리입니다."
       : inning === totalInnings ? cheerText()+"! "+my().stand+"에서 응원이 울려 퍼집니다. " +
@@ -12436,6 +12475,7 @@
   function endBottom(){
     if(derbyMode){ finishDerby(); return; }
     state = "break";
+    flowEnteredAt = Date.now();
     clearFielders();
     /* 상대팀 실책(E열)은 무작위로 찍지 않는다. 실제 수비 플레이에서
        생긴 실책만 기록되므로, 그런 플레이가 없으면 0으로 남는다. */
@@ -12606,11 +12646,21 @@
   }
 
   function nextPitch(){
+    try{ nextPitchInner(); }
+    catch(e){
+      if(window.console && console.warn) console.warn("nextPitch", e);
+      if(state === "ready"){ try{ scheduleThrow(600); }catch(e2){} }
+      if(typeof flowWatchdogNoteError === "function")
+        flowWatchdogNoteError();
+    }
+  }
+  function nextPitchInner(){
     if(derbyMode && derbyPitchCount >= DERBY_PITCH_CAP){
       finishDerby(); return; /* 총 투구 상한 도달 */
     }
     if(outs >= outLimit()){ endBottom(); return; }
     state = "ready";
+    flowEnteredAt = Date.now();
     saveResumeSnapshot();
     clearJudgeCaptions(); /* 이전 타자·이전 투구 자막 즉시 삭제 */
     runnerToken++;
@@ -12726,19 +12776,56 @@
     $("pitcher").classList.remove("windup");
   }
 
+  /* 투구 종료 백업 타이머: rAF가 멈춰도 공이 플레이트를 지난 뒤
+     최대 약 0.7초 안에 반드시 판정으로 넘어간다(플레이트 도착
+     +1.5초 상한 안). 일시정지 중에는 기다리고, 재개로 투구가
+     다시 시작되면 남은 시간부터 다시 센다. */
+  function armPitchEndBackup(p){
+    var gen = ++pitchEndGen;
+    if(pitchEndTimer) clearTimeout(pitchEndTimer);
+    var check = function(){
+      if(gen !== pitchEndGen) return;
+      if(state !== "pitching" || pitch !== p) return;
+      if(gamePaused){ pitchEndTimer = setTimeout(check, 300); return; }
+      var remain = p.dur * 1.2 + 300 - (gameNow() - pitchStart);
+      if(remain > 0){
+        pitchEndTimer = setTimeout(check, Math.min(remain, 1000));
+        return;
+      }
+      try{ takePitch(); }
+      catch(e){
+        if(window.console && console.warn) console.warn("pitchEnd", e);
+        emergencyAdvance();
+      }
+    };
+    pitchEndTimer = setTimeout(check, p.dur * 1.2 + 300);
+  }
+
   function throwPitch(){
     if(gamePaused){ throwTimer = later(throwPitch, 300); return; }
     if(state !== "ready") return;
-    if(!$("player-modal").hidden){ throwTimer = later(throwPitch, 500); return; }
+    if(!$("player-modal").hidden){
+      /* 모달이 안 보이는데 hidden=false로 남으면 투구가 영원히
+         대기한다. 10초를 넘기면 모달을 닫고 던진다. */
+      if(!throwModalSince) throwModalSince = Date.now();
+      if(Date.now() - throwModalSince > 10000){
+        throwModalSince = 0;
+        try{ closePlayerModal(); }
+        catch(e){ $("player-modal").hidden = true; }
+      }else{
+        throwTimer = later(throwPitch, 500); return;
+      }
+    }else throwModalSince = 0;
     /* 소개·해설 음성이 실제로 끝나기 전에는 투구하지 않는다.
-       5초 상한은 음성 종료 신호가 안 올 때의 안전장치다. */
-    if(pitchVoiceBusy() && throwVoiceWaitMs < 5000){
+       단, 음성 종료 신호가 안 와도 최대 2초만 기다리고 던진다. */
+    if(pitchVoiceBusy() && throwVoiceWaitMs < 2000){
       throwVoiceWaitMs += 300;
       throwTimer = later(throwPitch, 300);
       return;
     }
     throwVoiceWaitMs = 0;
     state = "pitching";
+    flowEnteredAt = Date.now();
     clearJudgeCaptions(); /* 이전 타자 자막이 투구 중에 남지 않게 */
     pitch = choosePitch();
     /* 클러치 마지막 공: 마지막 이닝 투아웃·더비 마지막 아웃·모멘트.
@@ -12803,7 +12890,8 @@
     hideTrail();
     measureStage();
     pitchStart = gameNow();
-    rafId = requestAnimationFrame(pitchLoop);
+    rafId = nextFrame(pitchLoop);
+    armPitchEndBackup(pitch);
   }
 
   // p: 0(투구) → 0.5(홈플레이트) → 0.6(포수 미트)
@@ -13074,7 +13162,7 @@
       cacheFxEls().ring.classList.toggle("perfect-now", ringOn);
     }
     if(p >= 0.6){ takePitch(); return; }
-    rafId = requestAnimationFrame(pitchLoop);
+    rafId = nextFrame(pitchLoop);
   }
   function markPitchDot(){
     var pos = ballPos(0.5), dot = $("pitch-dot");
@@ -13085,6 +13173,28 @@
 
   /* ---------- 스윙 / 판정 ---------- */
   function swing(atMs){
+    if(gamePaused){
+      /* 일시정지 중 스윙 버튼 탭이 닿았다는 건 오버레이가 실제로는
+         화면을 덮지 못하고 있다는 뜻이다. 무조건 재개를 시도한다. */
+      if(isPausableState()){
+        if(pauseReadyTimer){
+          clearTimeout(pauseReadyTimer); pauseReadyTimer = null;
+        }
+        resumeRequestedAt = Date.now();
+        finishResume();
+      }
+      return;
+    }
+    if(state !== "pitching"){ forceAdvanceByTap(); return; }
+    try{ swingInner(atMs); }
+    catch(e){
+      if(window.console && console.warn) console.warn("swing", e);
+      if(state === "pitching") emergencyAdvance();
+      else if(typeof flowWatchdogNoteError === "function")
+        flowWatchdogNoteError();
+    }
+  }
+  function swingInner(atMs){
     if(gamePaused || state !== "pitching") return;
     /* 입력 지연 보정: 핸들러가 늦게 불려도 실제 누른 시각으로 판정한다.
        timeStamp는 performance.now와 같은 기준이라 그대로 변환된다 */
@@ -13240,7 +13350,26 @@
       resolve("swingStrike", p, dt);
     }
   }
+  /* 판정·연출 예외 뒤에도 경기가 서지 않게 다음 투구/이닝으로 잇는다 */
+  function emergencyAdvance(){
+    try{
+      resolveNext = null; resolveAdvanceFn = null;
+      if(outs >= outLimit()) endBottom(); else nextPitch();
+    }catch(e){
+      if(window.console && console.warn) console.warn("emergency", e);
+      if(typeof flowWatchdogNoteError === "function")
+        flowWatchdogNoteError();
+    }
+  }
   function takePitch(){
+    if(state !== "pitching" || !pitch) return;
+    try{ takePitchInner(); }
+    catch(e){
+      if(window.console && console.warn) console.warn("takePitch", e);
+      emergencyAdvance();
+    }
+  }
+  function takePitchInner(){
     if(pitch.isStrike) adapt.takeStrike++;
     else adapt.chase = Math.max(0, adapt.chase - 0.5); /* 볼을 골라내면 추격 습관 감소 */
     if(typeof recordPitchReview === "function")
@@ -13362,6 +13491,10 @@
 
   function resolve(kind, p, dt){
     state = "resolving";
+    flowEnteredAt = Date.now();
+    resolveNext = null; resolveAdvanceFn = null; /* 옛 판정 콜백 재실행 방지 */
+    pitchEndGen++;
+    if(pitchEndTimer){ clearTimeout(pitchEndTimer); pitchEndTimer = null; }
     lastRunnerMoves = null; /* 이전 플레이 진루가 이번 판정에 남지 않게 */
     var prevBases = bases.slice();
     $("target-ring").classList.remove("perfect-now");
@@ -14004,13 +14137,18 @@
     }
     /* 다음 투구는 음성 실제 종료(onended/onend) 뒤에 시작한다.
        delay는 음성 종료 신호가 안 올 때의 안전 상한으로만 쓴다. */
-    delay = Math.max(delay, Math.min(8000, voiceMs + 450));
+    delay = Math.max(delay, Math.min(6000, voiceMs + 450));
     var prevRunnerNames = baseRunners.slice();
-    if(typeof updateBaseRunners === "function")
-      updateBaseRunners(lastRunnerMoves, curBatter.name, kind);
-    renderScoreboard();
-    flyBall(kind, dt);
-    animateRunners(kind, prevBases, prevRunnerNames, curBatter);
+    /* 연출 예외가 나도 아래 판정 종료 타이머 등록까지는 반드시 간다 */
+    try{
+      if(typeof updateBaseRunners === "function")
+        updateBaseRunners(lastRunnerMoves, curBatter.name, kind);
+    }catch(e){ if(window.console && console.warn) console.warn("runners", e); }
+    try{ renderScoreboard(); }catch(e){}
+    try{ flyBall(kind, dt); }
+    catch(e){ if(window.console && console.warn) console.warn("flyBall", e); }
+    try{ animateRunners(kind, prevBases, prevRunnerNames, curBatter); }
+    catch(e){ if(window.console && console.warn) console.warn("animateRunners", e); }
 
     resolveNext = function(){
       hideBanner();
@@ -14023,12 +14161,15 @@
         var noticeAdvanced = false;
         var noticeNext = function(){
           if(noticeAdvanced || state !== "resolving") return;
-          noticeAdvanced = true; resolveNext();
+          noticeAdvanced = true;
+          try{
+            if(resolveNext) resolveNext(); else emergencyAdvance();
+          }catch(e){ emergencyAdvance(); }
         };
         later(function(){
           onVoiceIdle(function(){ later(noticeNext, 300); });
         }, 150);
-        later(noticeNext, 6000); /* 안전 상한 */
+        later(noticeNext, 2000); /* 음성 콜백 유실 시 최대 2초 */
         return;
       }
       /* 무조건 타선 교체: 일반·스테이지·리그·더비 모든 모드에서
@@ -14061,8 +14202,15 @@
          state !== "resolving") return;
       resolveAdvanced = true;
       if(resolveTimer) clearLater(resolveTimer);
-      resolveNext(); /* resolveNext가 배너·자막을 내리고 다음으로 간다 */
+      try{
+        if(resolveNext) resolveNext(); /* 배너·자막을 내리고 다음으로 간다 */
+        else emergencyAdvance();
+      }catch(e){
+        if(window.console && console.warn) console.warn("resolveNext", e);
+        emergencyAdvance();
+      }
     };
+    resolveAdvanceFn = advanceResolve;
     resolveTimer = later(advanceResolve, delay); /* 안전 상한 */
     /* 음성 실제 종료 기준: 해설이 끝나면 자막을 내리고 다음 투구로.
        sayCallSeq 큐 등록(60ms) 뒤에 확인하려고 150ms 뒤에 등록한다. */
@@ -14077,6 +14225,7 @@
     }, 150);
   }
   var resolveNext = null, resolveTimer = null, resolveGen = 0;
+  var resolveAdvanceFn = null; /* 현재 판정의 종료 함수(중복 진행 방지) */
 
   var lastHr = null;
   /* 아웃 수비 연출: 플라이·라인드라이브는 상대 수비수가 글러브로
@@ -14262,7 +14411,7 @@
           for(var i=0;i<=16;i++) pts.push(ballAt(from + (t-from)*i/16));
           drawTrail(pts, trailW, 0.95);
         }
-        if(state === "resolving") requestAnimationFrame(step);
+        if(state === "resolving") nextFrame(step);
         else if(showTrail) later(hideTrail, 260);
         return;
       }
@@ -14315,13 +14464,13 @@
         f.el.style.opacity = String(fadeOut); });
       placeBall(bx, by, bSize, fadeOut);
       if(after < holdMs && state === "resolving")
-        requestAnimationFrame(step);
+        nextFrame(step);
       else {
         clearFielders();
         placeBall(bx, by, bSize, 0);
       }
     }
-    requestAnimationFrame(step);
+    nextFrame(step);
   }
 
   /* ---------- 결과 ---------- */
@@ -14353,14 +14502,14 @@
       var x = u*u*lastHr.sx + 2*u*t*cx + t*t*lastHr.ex;
       var y = u*u*lastHr.sy + 2*u*t*cy + t*t*lastHr.ey;
       placeBall(x, y, 30 - 16*t, 1);
-      if(t < 1 && state === "resolving") requestAnimationFrame(step);
+      if(t < 1 && state === "resolving") nextFrame(step);
       else later(function(){
         hideTrail();
         $("stage").classList.remove("replay-on");
         $("replay-label").classList.remove("show");
       }, 250);
     }
-    requestAnimationFrame(step);
+    nextFrame(step);
   }
 
   function pitchReplay(){
@@ -14385,14 +14534,14 @@
       var t = Math.min((now-t0)/dur, 1);
       var pos = ballPos(0.6 * t);
       placeBall(pos.x, pos.y, pos.size, 1);
-      if(t < 1 && state === "resolving") requestAnimationFrame(step);
+      if(t < 1 && state === "resolving") nextFrame(step);
       else later(function(){
         hideTrail();
         $("stage").classList.remove("replay-on");
         rl.classList.remove("show");
       }, 300);
     }
-    requestAnimationFrame(step);
+    nextFrame(step);
   }
 
   /* ---------- 시즌 기록 / 랭킹 / 총점 ---------- */
@@ -14600,13 +14749,21 @@
       var t = Math.min((now-t0)/dur, 1);
       var eased = 1 - Math.pow(1-t, 3);
       el.innerHTML = Math.round(value * eased) + "<small>" + suffix + "</small>";
-      if(t < 1) requestAnimationFrame(step); else finishCount();
+      if(t < 1) nextFrame(step); else finishCount();
     }
-    requestAnimationFrame(step);
+    nextFrame(step);
   }
   function finish(){
+    try{ finishInner(); }
+    catch(e){
+      if(window.console && console.warn) console.warn("finish", e);
+      try{ state = "result"; show("screen-result"); }catch(e2){}
+    }
+  }
+  function finishInner(){
     if(state === "result") return;
     state = "result";
+    flowEnteredAt = Date.now();
     stopBgm(); // 배경음악은 끄고 종료 음악을 튼다. 관중 소리는 계속 작게 깔린다
     clearResumeSnapshot();
     var win = homeScore > awayScore,
@@ -14725,9 +14882,17 @@
   }
 
   function finishDerby(){
+    try{ finishDerbyInner(); }
+    catch(e){
+      if(window.console && console.warn) console.warn("finishDerby", e);
+      try{ state = "result"; show("screen-result"); }catch(e2){}
+    }
+  }
+  function finishDerbyInner(){
     if(state === "result") return;
     clearResumeSnapshot();
     state = "result";
+    flowEnteredAt = Date.now();
     stopBgm();
     var grade = statHR >= 8 ? "S" : statHR >= 6 ? "A" : statHR >= 4 ? "B" : statHR >= 2 ? "C" : "D";
     if(!seasonRecorded){
@@ -15317,14 +15482,18 @@
   }
   function resumeGame(){
     if(!gamePaused || pauseReadyTimer) return;
+    resumeRequestedAt = Date.now();
+    pauseReadyAt = Date.now();
     $("pause-overlay").hidden = true;
     $("pause-ready").hidden = false; /* 갑자기 공이 날아오지 않게 준비 표시 */
     pauseReadyTimer = setTimeout(finishResume, 800);
   }
   function finishResume(){
-    pauseReadyTimer = null;
+    pauseReadyTimer = null; pauseReadyAt = 0;
     if(!gamePaused) return;
-    if(document.hidden){
+    /* 사용자가 직접 계속하기를 눌렀으면 hidden 표시가 잘못 남아 있는
+       인앱 웹뷰에서도 재개한다. 자동 재개 시도만 오버레이로 돌린다. */
+    if(document.hidden && Date.now() - resumeRequestedAt > 3000){
       /* 준비 중에 다시 백그라운드로 가면 재개하지 않고 오버레이로 돌아간다 */
       $("pause-ready").hidden = true;
       $("pause-overlay").hidden = false;
@@ -15453,34 +15622,46 @@
   }
   /* ===== 경기 흐름 워치독 =====
      투구·판정·이닝 전환·결과 전환이 타이머/애니메이션/음성 콜백
-     유실이나 예외로 멈추면, 상태별 상한을 넘긴 뒤 다음 단계로
-     강제 진행한다. 정상 연출 시간(판정 최대 약 8초, 소개 음성
-     대기 최대 약 8.6초)보다 넉넉히 잡아 정상 흐름은 건드리지
-     않는다. 일시정지 중·선수 모달 열림·백그라운드에서는 쉰다. */
-  var flowSig = "", flowSigAt = Date.now(), flowForcedAt = 0;
-  function flowSignature(){
-    return [state, inning, half, outs, balls, strikes, batterIdx,
-      pitchCount, homeScore, awayScore, resolveGen,
+     유실이나 예외로 멈추면, 상태 진입 시각부터 상한을 넘긴 뒤
+     다음 단계로 강제 진행한다. 상한은 투구 중 2.5초 · 판정 표시
+     6초 · 다음 타자 대기 6초 · 이닝 전환 3.5초다. 정상 연출
+     (판정 음성·소개 대기·이닝 오버레이)이 상한 안에 끝나게 잡혀
+     있어 정상 흐름은 건드리지 않는다.
+     우회 조건에도 자체 상한이 있다: 준비 표시에서 재개 타이머가
+     유실되면 2초 뒤 강제 재개, 선수 모달은 10초 뒤 닫고 진행,
+     document.hidden만으로는 쉬지 않는다(인앱 웹뷰에서 화면이
+     보이는데 hidden으로 남으면 그게 곧 멈춤이다. 진짜
+     백그라운드면 visibilitychange가 일시정지를 걸어 둔다).
+     강제 진행이 상태를 바꾸지 못하면 시계를 리셋하지 않아
+     다음 틱에 다시 개입한다. */
+  var flowEnteredAt = 0; /* 현재 상태 진입 시각 */
+  var flowKeySeen = "", flowForcedAt = 0, modalSince = 0;
+  function flowKey(){
+    return [state, pitchCount, resolveGen, inning, half, outs,
+      balls, strikes, batterIdx, homeScore, awayScore,
       pendingDiffNotice ? 1 : 0,
       derbyMode ? derbyPitchCount : 0].join("|");
   }
   function flowWatchdogNoteError(){
     /* 전환 콜백 예외 직후에는 상한을 짧게 잡아 빨리 이어간다 */
-    flowSigAt = Math.min(flowSigAt, Date.now() - 7000);
+    flowEnteredAt = Math.min(flowEnteredAt, Date.now() - 7000);
   }
   function flowForceAdvance(){
     var now = Date.now();
-    if(now - flowForcedAt < 2500) return; /* 강제 진행 연타 방지 */
+    if(now - flowForcedAt < 1000) return; /* 강제 진행 연타 방지 */
     flowForcedAt = now;
-    flowSigAt = now;
+    var beforeKey = flowKey();
     try{ clearVoiceQueue(); }catch(e){}
     try{
       if(state === "pitching"){
         if(pitch) takePitch(); else nextPitch();
       }else if(state === "resolving"){
-        if(resolveNext){ var fn = resolveNext; resolveNext = null; fn(); }
-        else if(outs >= outLimit()) endBottom();
-        else nextPitch();
+        if(resolveAdvanceFn) resolveAdvanceFn();
+        if(state === "resolving"){
+          if(resolveNext) resolveNext();
+          else if(outs >= outLimit()) endBottom();
+          else nextPitch();
+        }
       }else if(state === "ready"){
         cancelThrow(); throwVoiceWaitMs = 0; scheduleThrow(300);
       }else if(state === "intro"){
@@ -15500,46 +15681,125 @@
       }
     }catch(e){
       if(window.console && console.warn) console.warn("flowForce", e);
-      /* 강제 진행마저 실패하면 결과 화면이라도 보여줘 멈춘 화면을
-         남기지 않는다. 기록은 기존 partial 등록 경로를 쓴다. */
+      /* 강제 진행마저 실패하면 단순한 다음 단계부터 다시 잇고,
+         그것도 실패하면 결과 화면이라도 보여줘 멈춘 화면을
+         남기지 않는다. 기록 등록 실패가 화면 표시를 막지 않게
+         따로 감싼다. */
       try{
-        if(state !== "result" && isPausableState()){
-          registerPartialRecord();
-          state = "result"; show("screen-result");
+        resolveNext = null; resolveAdvanceFn = null;
+        if(state === "pitching" || state === "resolving"){
+          if(outs >= outLimit()) endBottom(); else nextPitch();
+        }else if(isPausableState()){
+          hideOverlay(); nextPitch();
         }
-      }catch(e2){}
+      }catch(e2){
+        try{ registerPartialRecord(); }catch(e3){}
+        try{
+          if(state !== "result"){ state = "result"; show("screen-result"); }
+        }catch(e4){}
+      }
     }
-    flowSig = flowSignature(); flowSigAt = Date.now();
+    var afterKey = flowKey();
+    flowKeySeen = afterKey;
+    /* 상태가 실제로 바뀐 경우에만 진입 시각을 새로 잡는다.
+       못 바꿨으면 시계를 그대로 둬 다음 틱에 다시 개입한다. */
+    if(afterKey !== beforeKey) flowEnteredAt = Date.now();
+  }
+  /* 스윙 버튼 강제 진행: 투구 중이 아닐 때 누르면 다음 단계로
+     바로 넘긴다. 판정·소개 직후 오탭으로 연출을 건너뛰지 않게
+     상태에 들어온 뒤 0.7초는 기다린다. */
+  var lastTapForceAt = 0;
+  function forceAdvanceByTap(){
+    if(gamePaused || !isPausableState()) return;
+    var now = Date.now();
+    if(now - lastTapForceAt < 500) return;
+    if((state === "resolving" || state === "ready") &&
+       now - flowEnteredAt < 700) return;
+    lastTapForceAt = now;
+    var beforeKey = flowKey();
+    try{
+      if(state === "resolving"){
+        if(resolveAdvanceFn) resolveAdvanceFn();
+        if(state === "resolving"){
+          if(resolveNext) resolveNext(); else emergencyAdvance();
+        }
+      }else if(state === "ready"){
+        cancelThrow();
+        try{ clearVoiceQueue(); }catch(e){}
+        throwVoiceWaitMs = 99999; /* 음성 대기를 건너뛰고 바로 던진다 */
+        throwPitch();
+      }else if(state === "intro" || state === "break"){
+        flowForcedAt = 0; /* 사용자 탭은 연타 방지와 무관하게 진행 */
+        flowForceAdvance();
+        return; /* flowForceAdvance가 진입 시각을 정리한다 */
+      }
+    }catch(e){
+      if(window.console && console.warn) console.warn("tapForce", e);
+      emergencyAdvance();
+    }
+    var afterKey = flowKey();
+    flowKeySeen = afterKey;
+    if(afterKey !== beforeKey) flowEnteredAt = Date.now();
   }
   setInterval(function(){
     try{
-      if(document.hidden) { flowSigAt = Date.now(); return; }
+      var now = Date.now();
       if(gamePaused){
-        flowSigAt = Date.now();
-        /* 일시정지 오버레이도 준비 표시도 없는데 멈춘 상태면 재개한다 */
-        if($("pause-overlay").hidden && $("pause-ready").hidden &&
-           !pauseReadyTimer && isPausableState())
+        flowEnteredAt = now; /* 일시정지 시간은 상한에 넣지 않는다 */
+        var po = $("pause-overlay"), pr = $("pause-ready");
+        var overlayShown = !!(po && !po.hidden);
+        var readyShown = !!(pr && !pr.hidden);
+        if(isPausableState() && !overlayShown &&
+           (!readyShown || (pauseReadyAt && now - pauseReadyAt > 2000))){
+          /* 오버레이 없이 멈췄거나 준비 표시에서 재개 타이머가
+             유실된 상태: 강제로 재개해 멈춘 화면을 남기지 않는다.
+             진짜 백그라운드면 finishResume이 오버레이로 돌린다. */
+          if(pauseReadyTimer){
+            clearTimeout(pauseReadyTimer); pauseReadyTimer = null;
+          }
           finishResume();
+        }
         return;
       }
       if(!isPausableState() && state !== "result"){
-        flowSig = flowSignature(); flowSigAt = Date.now(); return;
+        flowKeySeen = flowKey(); flowEnteredAt = now; modalSince = 0;
+        return;
       }
-      if(!$("player-modal").hidden){ flowSigAt = Date.now(); return; }
-      var sig = flowSignature(), now = Date.now();
-      if(sig !== flowSig){ flowSig = sig; flowSigAt = now; return; }
-      var limit = state === "pitching" ? 4000
-        : state === "resolving" ? 10000
-        : state === "ready" ? 12000
-        : state === "result" ? 3000 : 6000;
+      var key = flowKey();
+      if(key !== flowKeySeen){
+        flowKeySeen = key;
+        /* 진입 시각을 직접 기록하지 않은 전환의 백업 */
+        if(now - flowEnteredAt > 600) flowEnteredAt = now;
+      }
+      var modal = $("player-modal");
+      if(modal && !modal.hidden &&
+         state !== "pitching" && state !== "resolving"){
+        if(!modalSince) modalSince = now;
+        if(now - modalSince < 10000){
+          flowEnteredAt = now; /* 카드 보는 동안은 상한을 미룬다 */
+          return;
+        }
+        /* 모달이 10초 넘게 열려 있으면 닫고 흐름을 잇는다.
+           안 보이는 모달(hidden=false인데 화면에 없음)이면
+           이게 유일한 탈출구다. */
+        modalSince = 0;
+        try{ closePlayerModal(); }
+        catch(e){ modal.hidden = true; }
+        flowEnteredAt = now;
+        return;
+      }
+      modalSince = 0;
+      var limit = state === "pitching" ? 2500
+        : state === "resolving" ? 6000
+        : state === "ready" ? 6000
+        : state === "result" ? 3000 : 3500; /* intro·break */
       if(state === "result" && !$("screen-result").hidden){
-        flowSigAt = now; return; /* 결과 화면이 떠 있으면 정상 */
+        flowEnteredAt = now; return; /* 결과 화면이 떠 있으면 정상 */
       }
       if(isPausableState() && $("screen-game").hidden &&
-         now - flowSigAt > 1500){
-        show("screen-game"); flowSigAt = now; return;
-      }
-      if(now - flowSigAt > limit) flowForceAdvance();
+         now - flowEnteredAt > 1500)
+        show("screen-game");
+      if(now - flowEnteredAt > limit) flowForceAdvance();
     }catch(e){}
   }, 500);
   ["btn-pause-game"].forEach(function(id){
