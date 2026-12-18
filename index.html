@@ -7621,6 +7621,45 @@
   @media (prefers-reduced-motion:reduce){
     .bi-tap-hint{animation:none;}}
 
+  /* ===== 검증 수정 (2026-12-19) =====
+     1) 경기 준비: 고정 '타격하기' 버튼(68px)이 하단 상대 에이스·
+        승리 보상 카드를 가리지 않게 스크롤 영역 하단 여백을 버튼
+        높이만큼 더 늘리고, 카드 아래에도 버튼 높이+간격만큼
+        여백을 둬 처음 화면에서도 버튼 위에 카드가 온전히 보인다.
+     2) 출석 보상 토스트: 뽑기 화면에서는 팩 제목 아래로 내린다.
+     3) 이닝 카드: 오버레이가 뜬 동안 컨페티를 경기 화면 뒤
+        레이어로 보내 제목·본문·라인스코어를 가리지 않는다.
+     4) 강화 팝업 비활성 버튼·경기 준비 보조 글자 명도 한 단계 상향. */
+  body[data-tab="match"] #screen-hero{
+    padding-bottom:calc(var(--tabbar-h,58px) + 232px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
+  body[data-tab="match"] .hero-top{padding-bottom:84px;}
+  body[data-tab="match"] .prep-info{
+    scroll-margin-bottom:calc(var(--tabbar-h,58px) + 96px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  body[data-tab="gacha"] #reward-pop,
+  body[data-tab="gacha"] #lobby-toast{
+    top:calc(148px + env(safe-area-inset-top,0px));}
+  body.in-game:has(#screen-game.overlay-on) #screen-game{
+    position:relative;z-index:1;}
+  body.in-game:has(#screen-game.overlay-on) #confetti{z-index:0;}
+  .ui-popup-body .owned-list .enh-btn:disabled,
+  .ui-popup-body .enh-again-btn:disabled{
+    opacity:.8;color:#3d2a00;cursor:default;box-shadow:none;
+    background:linear-gradient(180deg,#ffe9a3,#f0be3c 60%,#d99a16);}
+  body[data-tab="match"] .prep-info .pi-label{color:#f4f8ff;}
+  body[data-tab="match"] .diff-btn small,
+  body[data-tab="match"] .team-pick-label,
+  body[data-tab="match"] #start9-names .s9-note{color:#eaf2ff;}
+  body[data-tab="match"] .bp-head span,
+  body[data-tab="match"] .bp-slot .bp-inning{color:#aee6ff;}
+  body[data-tab="match"] .bp-slot.sel .bp-inning{color:#ffe9a3;}
+  /* 강화 결과 팝업 '한 번 더 강화' 버튼 */
+  .ui-popup-body .enh-again-btn{width:100%;min-height:54px;
+    margin-top:10px;border-radius:14px;font-size:16.5px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    word-break:keep-all;}
+
 </style>
 </head>
 <body>
@@ -7835,7 +7874,7 @@
       <div id="account-confirm" hidden>
         <p id="account-confirm-text"></p>
         <div class="account-btns">
-          <button id="btn-account-confirm-upgrade" type="button" hidden>Google로 전환해 기록 지키기</button>
+          <button id="btn-account-confirm-upgrade" type="button" hidden>Google로 전환</button>
           <button id="btn-account-confirm-yes" type="button">로그아웃</button>
           <button id="btn-account-confirm-no" type="button">취소</button>
         </div>
@@ -11319,7 +11358,7 @@
        멘트는 버리지 않고 큐에 남겨 판정 뒤에 이어 말한다. */
     voiceQueue = preserveLow
       ? voiceQueue.filter(function(q){ return q.type === "tts" && q.priority === "low" &&
-          Date.now() - (q.enqueuedAt || 0) <= LOW_QUEUE_TTL_MS; })
+          (q.keep || Date.now() - (q.enqueuedAt || 0) <= LOW_QUEUE_TTL_MS); })
       : [];
     if(currentVoiceWatchdog){ clearLater(currentVoiceWatchdog); currentVoiceWatchdog = null; }
     if(currentVoice){ try{ if(currentVoice.cancel) currentVoice.cancel();
@@ -11437,7 +11476,7 @@
     if(currentVoice || speaking || muted || !voiceQueue.length) return;
     /* 4초 넘게 밀린 저우선순위 멘트는 버리고 다음으로 넘어간다 */
     while(voiceQueue.length && voiceQueue[0].type === "tts" &&
-          voiceQueue[0].priority === "low" &&
+          voiceQueue[0].priority === "low" && !voiceQueue[0].keep &&
           Date.now() - (voiceQueue[0].enqueuedAt || 0) > LOW_QUEUE_TTL_MS)
       voiceQueue.shift();
     if(!voiceQueue.length){ notifyVoiceIdle(); return; }
@@ -11615,7 +11654,8 @@
     if(!text || !voiceUnlocked || muted || !window.speechSynthesis) return;
     opts = opts || {};
     var item = {type:"tts", text:text, rate:opts.rate,
-      priority:opts.priority || "low", enqueuedAt:Date.now()};
+      priority:opts.priority || "low", enqueuedAt:Date.now(),
+      keep:!!opts.keep};
     if(opts.priority === "high"){
       /* 밀린 저우선순위 멘트를 버리지 않고, 그 앞에만 끼워 넣는다 */
       var idx = -1;
@@ -11627,7 +11667,8 @@
          넘으면 가장 오래된 저우선순위 멘트부터 교체해 최신 멘트를 남긴다. */
       var lowIdx = [];
       for(var j=0;j<voiceQueue.length;j++)
-        if(voiceQueue[j].type === "tts" && voiceQueue[j].priority === "low") lowIdx.push(j);
+        if(voiceQueue[j].type === "tts" && voiceQueue[j].priority === "low" &&
+           !voiceQueue[j].keep) lowIdx.push(j);
       if(lowIdx.length >= LOW_QUEUE_MAX) voiceQueue.splice(lowIdx[0], 1);
       voiceQueue.push(item);
     }
@@ -12463,6 +12504,9 @@
   /* say()는 소리 섹션에 있다: 녹음 음성과 같은 큐로 점수·칭찬을 말한다.
      자막 바는 없고, 해설이 비지 않게 억지로 멘트를 채우지도 않는다. */
   function showOverlay(titleHTML, sub, withLines){
+    /* 이닝 카드가 뜨면 남은 컨페티는 카드 뒤 레이어(CSS)로 보내고
+       조각 수도 줄여 제목·본문·라인스코어를 가리지 않는다 */
+    if(parts.length > 36) parts.length = 36;
     hideBanner(); hideCallStrip(); hideBatterIntro();
     $("swing-result").classList.remove("show");
     $("ov-mascots").innerHTML = matchupMascotsHTML();
@@ -14135,9 +14179,9 @@
           "<div class='dg'>" + batterSVG(others[1], "30 0 170 262") + "</div>";
         $("dugout-cut").classList.add("show");
         chant();
-      }, 1450);
-      later(function(){ $("dugout-cut").classList.remove("show"); hrReplay(); }, 1800);
-      delay = 4400; atBatEnd = true;
+      }, 1250);
+      later(function(){ $("dugout-cut").classList.remove("show"); hrReplay(); }, 1550);
+      delay = 2350; atBatEnd = true;
     } else if(kind === "triple"){
       dist = Math.max(88, Math.min(Math.round(fence) - 1,
         carryDist(exitVelo, launchAngle) + 16));
@@ -14294,7 +14338,7 @@
         } else {
           outs++;
           big = dropped ? "낫아웃, 1루 송구 아웃입니다!" : "삼진입니다!";
-          cls = "bad"; sub = pitchDesc + " · " + outs + "아웃";
+          cls = "bad"; sub = pitchDesc; /* 아웃 수는 배너 자막·음성에 한 번만 */
           msg = dropped
             ? "낫아웃! 하지만 포수가 바로 주워 1루에 던져 " + name +
               "을 잡아냅니다. 삼진 아웃입니다."
@@ -14612,12 +14656,23 @@
        배너 자막(captionVoice)도 같은 문구를 같은 순간 보여준다. */
     var tailTTS = (outsText ? outsText.trim() : "") +
       (scoreTTS ? (outsText ? " " : "") + scoreTTS : "");
-    if(tailTTS) voiceItems.push({tts:tailTTS});
+    /* 홈런 점수 안내는 판정 콜 뒤에 저우선순위로 이어 말한다.
+       다음 타자 소개 카드·투구 준비가 점수 음성과 겹쳐 진행되고
+       (소개 음성은 큐에서 점수 안내보다 먼저, 투구는 저우선순위
+       음성을 기다리지 않는다), 점수 안내 자체는 keep이라 밀려도
+       버려지지 않는다. 배너 자막 문구는 그대로 같은 문구다. */
+    var hrDeferredTTS = [];
+    if(kind === "hr"){
+      if(tailTTS) hrDeferredTTS.push(tailTTS);
+      if(streakVoice) hrDeferredTTS.push(streakVoice);
+    }else{
+      if(tailTTS) voiceItems.push({tts:tailTTS});
+      if(streakVoice) voiceItems.push({tts:streakVoice}); /* 연속 기록 음성은 판정 콜·점수 뒤에 */
+    }
     if(streakVoice){
       crowdRoar(); applause(1100, 0.95);
       if(kind !== "hr") burst(90);
     }
-    if(streakVoice) voiceItems.push({tts:streakVoice}); /* 연속 기록 음성은 판정 콜·점수 뒤에 */
     judgementFx(kind); // 판정마다 다른 효과음, 바로 뒤에 녹음 음성이 이어진다
     /* 심판 신호는 판정 순간 직접: 녹음 없는 판정(몸맞공·폭투·낫아웃)과
        음소거에서도 신호가 나온다 */
@@ -14629,8 +14684,12 @@
       umpireCall(strikes >= 3 ? "out" : "strike");
     var voiceMs = voiceItems.length ? voiceSeqMs(voiceItems)
       : 500 + voiceText.length * 178;
+    hrDeferredTTS.forEach(function(t){ voiceMs += 300 + t.length * 140; });
     if(voiceItems.length) sayCallSeq(voiceItems);
     else sayCall(voiceText);
+    hrDeferredTTS.forEach(function(t){
+      say(t, {priority:"low", rate:1.05, keep:true});
+    });
     if(bannerDelay){
       /* 판정 순간 자막·음성 동시 → 타구 비행 뒤 배너가 이어서 뜬다.
          배너 자막은 음성 전체 문구(점수·아웃 포함)와 같고, 호칭
@@ -14664,6 +14723,7 @@
        delay는 음성 종료 신호가 안 올 때의 안전 상한으로만 쓴다. */
     delay = Math.max(delay,
       Math.min(5200, voiceMs + (atBatEnd ? 300 : 150)));
+    if(kind === "hr") delay = 2350; /* 점수 음성은 다음 타자 소개와 겹쳐 이어진다 */
     var prevRunnerNames = baseRunners.slice();
     /* 연출 예외가 나도 아래 판정 종료 타이머 등록까지는 반드시 간다 */
     try{
@@ -14722,7 +14782,7 @@
     /* 연출 최소 시간: 홈런 컷신·리플레이, 안타 비행·주자 진루가
        음성보다 먼저 끝나지 않게 한다 */
     var nonEnding = !atBatEnd; /* 볼·스트라이크·파울 등 타석이 안 끝나는 판정 */
-    var minResolveMs = kind === "hr" ? 2400 /* 홈런 최소 연출 3.0→2.4초 */
+    var minResolveMs = kind === "hr" ? 2200 /* 홈런 최소 연출 2.2초, 종료 상한 2.35초 */
       : kind === "doublePlay" ? 2150
       : (kind === "swingStrike" || kind === "calledStrike") && atBatEnd
         ? 2250 /* 삼진 리플레이(1150+1050ms)가 끝나기 전에 넘기지 않는다 */
@@ -15054,7 +15114,7 @@
     for(var i=0;i<=20;i++) pts.push(ballPos(0.6 * i / 20));
     drawTrail(pts, 4.5, 0.95);
     var rl = $("replay-label");
-    rl.textContent = "삼진 리플레이";
+    rl.textContent = "삼진 리플레이 · 탭하면 건너뛰기";
     rl.classList.add("show");
     armSubtitle("replayLabel", JUDGE_SUB_MS, function(){ rl.classList.remove("show"); });
     $("btn-skip-replay").hidden = false;
@@ -15735,9 +15795,9 @@
   }
   $("pm-body").addEventListener("pointerup", endDragFace);
   $("pm-body").addEventListener("pointercancel", endDragFace);
-  $("btn-skip-replay").addEventListener("click", function(){
+  function skipReplay(){
     if(gamePaused) return;
-    this.hidden = true;
+    $("btn-skip-replay").hidden = true;
     hideTrail();
     $("stage").classList.remove("replay-on");
     $("pitch-chip").classList.remove("show");
@@ -15746,7 +15806,8 @@
     $("hr-cutscene").classList.remove("show");
     if(resolveTimer) clearLater(resolveTimer);
     if(resolveNext && state === "resolving"){ var fn = resolveNext; resolveNext = null; fn(); }
-  });
+  }
+  $("btn-skip-replay").addEventListener("click", skipReplay);
   function openPlayerCard(pl, i){
     if(gamePaused) return;
     function row(label, v, color){
@@ -15974,6 +16035,10 @@
     if(e.target.closest && e.target.closest("button")) return;
     e.preventDefault();
     voiceUnlocked = true; ensureAudio();
+    /* 삼진 리플레이는 경기장 어디를 탭해도 바로 건너뛴다 */
+    var rl = $("replay-label");
+    if(state === "resolving" && rl.classList.contains("show") &&
+       rl.textContent.indexOf("삼진 리플레이") === 0){ skipReplay(); return; }
     if(state === "pitching") swing(e.timeStamp); // 누르는 순간 바로 스윙
   });
   document.addEventListener("keydown", function(e){
@@ -19732,7 +19797,7 @@
   /* 강화: 확정 강화에 크리티컬을 더한다 (컴투스프로야구 동일 선수
      재료 크리티컬 모티브). 15% 확률로 재료는 그대로, 2단계 오른다.
      실패·하락은 넣지 않는다. */
-  var lastEnhanceResult = "";
+  var lastEnhanceResult = "", lastEnhanceKey = "";
   function enhanceCard(key){
     var owned = profile.gacha.owned[key];
     if(!owned || owned.level >= 5) return;
@@ -19761,6 +19826,7 @@
       esc(String(owned.name || "").replace(/ 선수 카드$/, "")) +
       " +" + owned.level + " · +" + cardEffectPct(owned, key) +
       "% · 재료 -" + cost + "</p>";
+    lastEnhanceKey = key;
     saveProfile(); renderRewards(); renderGacha(); renderSquad(); renderRepUI();
     /* 뽑기처럼 강화 결과도 누르는 즉시 팝업으로 띄운다 */
     showEnhanceResultPopup(crit);
@@ -19770,10 +19836,26 @@
   }
   function showEnhanceResultPopup(crit){
     if(!lastGachaResult) return;
+    /* 같은 카드를 목록으로 돌아가지 않고 바로 한 번 더 강화한다.
+       최대 단계·재료 부족이면 비활성으로 이유를 함께 보여준다.
+       강화 규칙(비용·크리티컬)은 enhanceCard 그대로다. */
+    var owned = lastEnhanceKey ? profile.gacha.owned[lastEnhanceKey] : null;
+    var againBtn = "";
+    if(owned){
+      var nextCost = owned.level + 1;
+      var canAgain = owned.level < 5 && profile.materials >= nextCost;
+      againBtn = "<button type='button' class='claim-btn enh-again-btn' " +
+        "data-enhance='" + esc(lastEnhanceKey) + "'" +
+        (canAgain ? "" : " disabled") + ">한 번 더 강화" +
+        (owned.level >= 5 ? " · 최대 +5"
+          : " · 재료 " + nextCost +
+            (canAgain ? "" : " · 재료 부족")) + "</button>";
+    }
     openUiPopup(crit ? "강화 크리티컬!" : "강화 결과",
       "<div class='gacha-result grade-" +
       String(lastGachaGrade || "c").toLowerCase() + "'>" + lastGachaResult +
-      "</div><button type='button' class='ui-popup-back' " +
+      "</div>" + againBtn +
+      "<button type='button' class='ui-popup-back' " +
       "data-popup='enhance'>강화 목록으로</button>", null);
   }
   /* ===== UI 팝업: 클릭하면 화면 위에 뜨는 공통 팝업 ===== */
@@ -19901,8 +19983,8 @@
      모달 첫 요소로 되돌린다. */
   document.addEventListener("keydown", function(e){
     if(e.key !== "Tab") return;
-    var modalIds = ["ui-popup", "onboarding", "player-modal",
-      "stage-picker", "pause-overlay"];
+    var modalIds = ["google-inapp-popup", "ui-popup", "onboarding",
+      "player-modal", "stage-picker", "pause-overlay"];
     var modal = null;
     for(var i = 0; i < modalIds.length; i++){
       var el = $(modalIds[i]);
@@ -20960,7 +21042,7 @@
     var jobs = [saveNicknameToServer(nick),
       renameServerRankings(oldNick, nick)];
     return Promise.all(jobs).then(function(results){
-      serverLoadTop(true); serverLoadMyRank();
+      serverLoadTop(true, 0, false, true); serverLoadMyRank();
       flushRankQueue();
       return {nickname:nick, rankingUpdated:results[1] || 0};
     }, function(){ return {nickname:nick, rankingUpdated:0}; });
@@ -21454,17 +21536,29 @@
     var el = $("gip-status");
     if(el) el.textContent = text || "";
   }
+  var gipReturnFocus = null;
   function showGoogleInAppPopup(){
     var pop = $("google-inapp-popup");
     if(!pop) return;
     setGipStatus("");
+    if(pop.hidden){
+      var active = document.activeElement;
+      gipReturnFocus = (active && active !== document.body &&
+        !pop.contains(active)) ? active : null;
+    }
     pop.hidden = false;
     var openBtn = $("btn-gip-open");
     if(openBtn) openBtn.focus();
   }
   function hideGoogleInAppPopup(){
     var pop = $("google-inapp-popup");
-    if(pop) pop.hidden = true;
+    if(!pop || pop.hidden) return;
+    pop.hidden = true;
+    var target = gipReturnFocus;
+    gipReturnFocus = null;
+    if(target && document.contains(target) && target.getClientRects().length){
+      try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); }
+    }
   }
   (function(){
     var pop = $("google-inapp-popup");
@@ -21582,7 +21676,7 @@
       upBtn.hidden = isGoogle;
       upBtn.textContent = inAppBrowser()
         ? googleInAppLabel()
-        : "Google로 전환해 기록 지키기";
+        : "Google로 전환";
     }
     box.hidden = false;
     box.scrollIntoView({block:"nearest", behavior:"smooth"});
@@ -21724,15 +21818,17 @@
     }
     return Promise.resolve();
   }
-  function serverLoadTop(force, attempt, quiet){
+  function serverLoadTop(force, attempt, quiet, afterWrite){
     if(!serverProvider()){ renderServerTop(null); return Promise.resolve(); }
     attempt = attempt || 0;
     if(serverProvider() === "supabase"){
       /* 이미 불러오는 중이거나 방금 성공했으면 중복 요청을 보내지 않는다 */
       if(serverTopLoading){
-        /* 등록 직후처럼 꼭 새로 불러와야 하는 요청은 버리지 않고
-           지금 요청이 끝난 뒤 한 번 더 불러온다(옛 목록이 남는 문제) */
-        if(force && !quiet) serverTopReloadPending = true;
+        /* 기록 등록·이름 변경 직후(afterWrite)처럼 진행 중 조회가
+           옛 목록을 가져올 수 있는 경우에만 끝난 뒤 한 번 더
+           불러온다. 초기화 때 pageshow·focus 갱신과 겹친 조회나
+           탭 진입 조회는 진행 중 결과로 충분해 중복 조회하지 않는다. */
+        if(afterWrite) serverTopReloadPending = true;
         return Promise.resolve();
       }
       if(!force && !attempt && serverTopLoadedAt &&
@@ -21791,7 +21887,7 @@
           if(attempt < 2){
             return new Promise(function(resolve){
               setTimeout(resolve, attempt === 0 ? 1200 : 3000);
-            }).then(function(){ return serverLoadTop(true, attempt + 1); });
+            }).then(function(){ return serverLoadTop(true, attempt + 1, false, afterWrite); });
           }
           if(serverTopCacheRows){
             renderServerTop(serverTopCacheRows,
@@ -21993,7 +22089,7 @@
     });
     return chain.then(function(){
       rankQueueFlushing = false;
-      if(sent){ serverLoadTop(true); serverLoadMyRank(); syncServerPanel(); }
+      if(sent){ serverLoadTop(true, 0, false, true); serverLoadMyRank(); syncServerPanel(); }
     });
   }
   function serverRegister(){
@@ -22042,7 +22138,7 @@
       setRankNote(" 랭킹 자동 저장 완료 · " + nick + " · " +
         payload.score.toLocaleString() + "점", true);
       syncServerPanel();
-      serverLoadTop(true); serverLoadMyRank();
+      serverLoadTop(true, 0, false, true); serverLoadMyRank();
     }).catch(function(){
       serverRegistering = false;
       /* 대기열에 남아 있어 다음 접속·연결 복구 때 자동 재전송된다 */
