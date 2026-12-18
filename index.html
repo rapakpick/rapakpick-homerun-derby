@@ -7436,6 +7436,158 @@
     color:#ffe9a3;white-space:nowrap;overflow:hidden;
     text-overflow:ellipsis;font-variant-numeric:tabular-nums;}
 
+  /* ===== 글씨체 전체 검수 수정 (2026-12-19) =====
+     1) 작은 글자 하한 12.5px: 선수단 메타·효과(숨김 유지, 보일 때만
+        크게), 리그 일정·표, 내 정보 출석, 랭킹 보조 글자, 뽑기·스킨·
+        불펜 보조 글자까지 10.5~12px였던 것을 전부 올린다. 로비 보조
+        글자는 이름·숫자만 남긴 채 13px로 읽히게 한다.
+     2) 랭킹·리그 표 숫자는 tabular-nums로 자리 폭을 고정한다.
+     3) 경기 준비 정보 값은 말줄임 없이 두 줄까지 보여준다.
+     4) 홈런·삼진 배너 큰 글자만 더 크게 터뜨리고 보조 글자는 유지.
+     5) 강화 팝업 레이아웃은 그대로 두고, 다른 팝업도 글자가 세로로
+        깨지거나 버튼이 잘리지 않게 막는다.
+     구종 구속·게이지·워치독·강화 수치 등 게임 규칙은 건드리지 않는다. */
+
+  /* --- 1) 작은 글자 하한 12.5px --- */
+  .squad-meta,.squad-fx{font-size:12.5px;line-height:1.35;}
+  body[data-tab="my"] .squad-meta,body[data-tab="my"] .squad-fx{
+    font-size:12.5px;line-height:1.35;}
+  body[data-tab="my"] .squad-grade{font-size:12.5px;}
+  .grade-badge,body[data-tab="my"] .grade-badge{
+    font-size:12.5px;padding:1px 7px;line-height:1.35;}
+  body[data-tab="my"] .squad-pick{font-size:12.5px;}
+  .p3d-grade{font-size:12.5px;}
+  .p3d.grade-s .p3d-grade{font-size:13.5px;}
+  .p3d-num{font-size:12.5px;}
+  .start9-slot .s9-team,.s9-team{font-size:12.5px;}
+  .item-btn small{font-size:12.5px;}
+
+  /* 리그: 일정 칸·표·보조 글자 */
+  .lg-schedule{gap:3px;}
+  .lg-schedule li{padding:6px 0;}
+  .lg-schedule span{font-size:12.5px;}
+  .lg-schedule b{font-size:12.5px;letter-spacing:-.02em;}
+  .lg-schedule small{font-size:12.5px;}
+  .lg-table{font-size:13px;}
+  .lg-table th{font-size:12.5px;}
+  .lg-zone-note,.lg-reward{font-size:12.5px;}
+  .lg-sec h4 span,.league-sub,.lg-team-sub{font-size:12.5px;}
+  #league-panel .lg-season{font-size:12.5px;}
+  #league-panel .lg-div-sub,.lg-div-sub{font-size:12.5px;}
+  #league-panel .lg-my-rank span,.lg-my-rank span{font-size:12.5px;}
+  #league-panel .lg-style-btn small,.lg-style-btn small{font-size:12.5px;}
+  #league-panel .lg-menu4 .gm-name{font-size:12.5px;}
+  .league-tier{font-size:12.5px;padding:6px 1px;}
+  .stage-node .sn-info small{font-size:12.5px;}
+
+  /* 내 정보: 출석·시즌·메뉴 보조 글자 */
+  .attend-day,body[data-tab="my"] .attend-day{
+    font-size:12.5px;line-height:1.35;padding:8px 1px;
+    font-variant-numeric:tabular-nums;}
+  body[data-tab="my"] .tab-page-head p,
+  body[data-tab="gacha"] .tab-page-head p{font-size:12.5px;}
+  body[data-tab="my"] .reward-sec h4 span,
+  body[data-tab="my"] .season-detail h4 span,
+  body[data-tab="my"] .season-save-note{font-size:12.5px;}
+  body[data-tab="my"] .season-table{font-size:12.5px;}
+  body[data-tab="my"] #reward-body .gacha-menu .gm-sub{font-size:12.5px;}
+  body[data-tab="my"] .wallet-chip,.wallet-chip{font-size:12.5px;}
+  .free-credits{font-size:12.5px;line-height:1.55;}
+
+  /* 랭킹: 표·목록 보조 글자 */
+  .rank-table,#rank-hero .rank-table{font-size:13px;}
+  .rank-table th{font-size:12.5px;}
+  .rank-table .rank-item{font-size:12.5px;}
+  #rank-panel-hero .server-top-list .s-mode{font-size:12.5px;}
+  .s-tier{font-size:12.5px;}
+  #rank-panel-hero .rank-local-title span{font-size:12.5px;}
+  .rank-cache-note{font-size:12.5px;}
+
+  /* 뽑기·스킨·불펜 보조 글자 */
+  #gacha-body .wallet-chip{font-size:12.5px;}
+  #gacha-body .pack-sub{font-size:12.5px;}
+  #gacha-body .pack-rates-line .gm-grade{font-size:12.5px;}
+  #gacha-body .pack-card button small{font-size:12.5px;}
+  #gacha-body .gacha-menu .gm-sub,.gacha-menu .gm-sub,
+  .lg-menu4 .gm-sub{font-size:12.5px;}
+  .skin-set-row button small{font-size:12.5px;}
+  .skin-card .sk-state{font-size:12.5px;}
+  .skin-card .gm-grade{font-size:12.5px;}
+  #gacha-body .skin-pack .skin-pack-sub{font-size:12.5px;}
+  .bp-option small{font-size:12.5px;}
+  #bullpen-ace-note{font-size:12.5px;}
+  .enh-combine-row .enhance-banner .eb-text small{font-size:12.5px;}
+  .linescore th .extra-tag{font-size:12.5px;}
+
+  /* 로비 보조 글자: 이름·숫자만, 13px로 읽히게 */
+  #btn-lobby-stage small,#btn-lobby-resume small{
+    font-size:13px;line-height:1.3;word-break:keep-all;
+    font-variant-numeric:tabular-nums;}
+  #screen-lobby .creator-slim,#screen-lobby .creator-slim a{
+    font-size:13px;}
+  #screen-lobby .lb-cur{font-size:13.5px;
+    font-variant-numeric:tabular-nums;}
+  .lb-ava i{font-size:12.5px;font-variant-numeric:tabular-nums;}
+
+  /* --- 2) 랭킹·리그 표 숫자 고정폭 --- */
+  .rank-table,.rank-table th,.rank-table td,
+  .lg-table,.lg-table th,.lg-table td,
+  .server-top-list,.server-top-list .s-rank,
+  .server-top-list .s-score,.server-top-list .s-mode,
+  .lg-schedule,.lg-my-rank,.season-table,.voice-table{
+    font-variant-numeric:tabular-nums;}
+
+  /* --- 3) 경기 준비 정보 값: 말줄임 없이 두 줄까지 --- */
+  .prep-info{height:auto;min-height:64px;}
+  .prep-info .pi{overflow:visible;padding:8px 6px;}
+  .prep-info .pi-label{font-size:12.5px;}
+  .prep-info .pi-value{
+    display:-webkit-box;-webkit-box-orient:vertical;
+    -webkit-line-clamp:2;white-space:normal;overflow:hidden;
+    text-overflow:clip;max-width:100%;line-height:1.3;
+    word-break:keep-all;overflow-wrap:anywhere;
+    font-variant-numeric:tabular-nums;}
+
+  /* --- 4) 홈런·삼진 배너 큰 글자만 더 크게 --- */
+  #banner .big.hr,#banner .big.hr.long,
+  #banner .big.bad:not(.small):not(.long){
+    font-size:clamp(40px,12vw,56px);line-height:1.12;
+    letter-spacing:-.02em;}
+  #banner .big.hr{
+    text-shadow:0 5px 0 #9a6b00,0 12px 42px rgba(0,0,0,.75);}
+  #banner .big.bad:not(.small):not(.long){
+    text-shadow:0 5px 0 #8f1622,0 12px 42px rgba(0,0,0,.75);}
+  #banner.show .big.hr,
+  #banner.show .big.bad:not(.small):not(.long){
+    animation:bannerPop .42s cubic-bezier(.2,1.6,.4,1) forwards;}
+  @keyframes bannerPop{
+    0%{opacity:0;transform:scale(.55);}
+    60%{opacity:1;transform:scale(1.14);}
+    100%{opacity:1;transform:scale(1);}}
+  @media (prefers-reduced-motion:reduce){
+    #banner.show .big.hr,
+    #banner.show .big.bad:not(.small):not(.long){animation:none;}}
+
+  /* --- 5) 다른 팝업: 세로 깨짐·버튼 잘림 방지 (강화 팝업 유지) --- */
+  #ui-popup .ui-popup-sheet,.stage-sheet,.gip-sheet,.pm-card{
+    max-width:100%;overflow-x:hidden;}
+  .ui-popup-head h2{min-width:0;overflow-wrap:anywhere;}
+  .ui-popup-body button,.stage-sheet button,
+  .gip-sheet button,.pm-card button{
+    max-width:100%;min-width:0;word-break:keep-all;}
+  .ui-popup-body .claim-btn{flex:0 1 auto;white-space:normal;
+    line-height:1.3;}
+  .ui-popup-body table{width:100%;max-width:100%;}
+  .ui-popup-body .voice-scroll{overflow-x:hidden;}
+  .ui-popup-body .voice-table{table-layout:fixed;}
+  .ui-popup-body .voice-table th,
+  .ui-popup-body .voice-table td{
+    word-break:keep-all;overflow-wrap:anywhere;}
+  .stage-node .sn-info{min-width:0;}
+  .stage-node .sn-info b,.stage-node .sn-info small{
+    white-space:normal;word-break:keep-all;overflow-wrap:anywhere;}
+  .gip-btns button{white-space:normal;line-height:1.3;}
+
 </style>
 </head>
 <body>
