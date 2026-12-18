@@ -7022,6 +7022,53 @@
   @media (forced-colors:active){
     #bullpen-box,.bp-slot,.bp-option{border:2px solid ButtonText;
       forced-color-adjust:none;}}
+
+  /* ===== 종합 평가 고칠 점 (2026-12-18) =====
+     결과 콤보 지급 내역 · 티어 구간 숫자 · 오프라인 배너 여백 ·
+     콤보 칩이 길어져도 스코어보드 높이가 갑자기 커지지 않게
+     두 번째 줄 높이를 미리 예약한다. */
+  #result-combo{margin:8px auto 0;width:fit-content;max-width:100%;
+    padding:7px 14px;border-radius:999px;border:2px solid #fff;
+    background:#5c3d00;color:#fff3c4;font-size:15px;font-weight:900;
+    line-height:1.45;text-align:center;word-break:keep-all;}
+  #result-combo[hidden]{display:none !important;}
+  .tier-bands{display:flex;flex-wrap:wrap;justify-content:center;
+    gap:5px;margin:8px 0 2px;}
+  .tier-bands span{padding:3px 9px;border-radius:999px;
+    border:1px solid rgba(255,255,255,.45);background:rgba(2,11,36,.85);
+    color:#fff;font-size:13px;font-weight:900;line-height:1.35;
+    white-space:nowrap;}
+  /* 오프라인 배너가 떠 있는 동안 스크롤 화면 하단에 배너 높이만큼
+     여백을 더해 마지막 행이 배너·탭 바에 가려지지 않게 한다 */
+  body:has(#offline-banner:not([hidden])) #screen-hero{
+    padding-top:calc(124px + env(safe-area-inset-top,0px)) !important;
+    padding-bottom:calc(var(--tabbar-h,58px) + 184px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
+  body:has(#offline-banner:not([hidden])) #screen-result{
+    padding-top:calc(124px + env(safe-area-inset-top,0px)) !important;
+    padding-bottom:calc(298px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
+  body:has(#offline-banner:not([hidden])) #screen-lobby .lb-ui{
+    padding-bottom:calc(var(--tabbar-h,58px) + 76px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
+  body:has(#offline-banner:not([hidden])) #screen-login .lb-ui.login{
+    padding-bottom:calc(88px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
+  body:has(#offline-banner:not([hidden])) #screen-hero .panel{
+    scroll-margin-bottom:calc(var(--tabbar-h,58px) + 184px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  html:has(#offline-banner:not([hidden])){
+    scroll-padding-bottom:calc(var(--tabbar-h,58px) + 184px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  /* 콤보 칩 전용 pill: 흰 테두리·불투명 배경·한 줄 고정.
+     스코어보드 하단은 두 줄 높이를 미리 예약해 칩이 나타나거나
+     길어져도 갑자기 커지지 않는다(오른쪽은 일시정지 자리 비움). */
+  #screen-game .sb-bottom{min-height:72px;align-content:center;
+    row-gap:5px;padding:6px 58px 6px 8px !important;}
+  #screen-game #sb-combo{flex:none;white-space:nowrap;
+    border:2px solid #fff;background:#5c3d00;color:#fff3c4;}
+  #screen-game #sb-combo.hot{border-color:#fff;background:#6e2c00;}
+  #screen-game #sb-combo.inferno{border-color:#fff;background:#6e0d0d;color:#fff;}
 </style>
 </head>
 <body>
@@ -7066,11 +7113,6 @@
         </div>
         </div>
         </div>
-        <div class="creator-slim" aria-label="제작자 링크">
-        <span>제작 <b>라팍픽</b> <span class="creator-handle">@rapakpick</span></span>
-        <a class="creator-ig" href="https://www.instagram.com/rapakpick/" target="_blank" rel="noopener noreferrer" aria-label="제작 라팍픽 인스타그램 @rapakpick 열기 (새 창)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ff7aa8" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="#ff7aa8" stroke="none"/></svg>인스타그램</a>
-        <a class="creator-yt" href="https://www.youtube.com/@rapakpick" target="_blank" rel="noopener noreferrer" aria-label="라팍픽 유튜브 채널 @rapakpick 열기 (새 창)"><svg viewBox="0 0 32 23" aria-hidden="true"><rect x="0.5" y="0.5" width="31" height="22" rx="6" fill="#ff0033"/><path d="M13 6.2 L22.4 11.5 L13 16.8 Z" fill="#fff"/></svg>유튜브</a>
-      </div>
       </div>
     </div>
   </section>
@@ -7166,7 +7208,6 @@
         <div class="season-map" id="season-map" aria-label="이닝 지도"></div>
       </div>
       <p class="hero-one" id="hero-desc">5회 경기 · 내 티어 난이도</p>
-      <p class="credit-text"><a class="credit-link" href="https://www.instagram.com/rapakpick/" target="_blank" rel="noopener noreferrer" aria-label="제작 라팍픽 인스타그램 @rapakpick 열기 (새 창)">제작 <b>라팍픽</b> <span class="credit-handle">@rapakpick</span></a><a class="credit-yt" href="https://www.youtube.com/@rapakpick" target="_blank" rel="noopener noreferrer" aria-label="라팍픽 유튜브 채널 열기 (새 창)"><svg viewBox="0 0 32 23" aria-hidden="true"><rect x="0.5" y="0.5" width="31" height="22" rx="6" fill="#ff0033"/><path d="M13 6.2 L22.4 11.5 L13 16.8 Z" fill="#fff"/></svg></a></p>
       <details class="team-fold" id="team-fold">
         <summary id="team-fold-summary">팀 바꾸기</summary>
         <div class="team-pick-label" id="my-label">내 팀 <b>고르기</b></div>
@@ -7191,20 +7232,20 @@
         <span class="s9-head"><b>시작 9명</b><span id="start9-count">내 팀 기본 9명</span><span class="s9-go">카드로 고르기</span></span>
         <span id="start9-names"></span>
       </button>
-      <div id="bullpen-box" aria-label="경기 전 불펜 지정">
-        <div class="bp-head"><b>불펜</b><span id="bullpen-count">보유 5명</span></div>
+      <div id="bullpen-box" aria-label="내 불펜 지정">
+        <div class="bp-head"><b>내 불펜 지정</b><span id="bullpen-count">보유 5명</span></div>
         <div class="bp-slots">
           <button class="bp-slot" id="bp-middle" type="button" data-bullpen-slot="middle"
             aria-expanded="false" aria-controls="bullpen-picker"
-            aria-label="4회 중간 투수 지정. 보유 투수 중에서 고릅니다">
-            <span class="bp-inning">4회 · 중간</span><b id="bp-middle-name">자동</b>
-            <small id="bp-middle-meta">상대 중간</small>
+            aria-label="내 불펜 4회 중간 투수 지정. 보유 투수 중에서 고릅니다">
+            <span class="bp-inning">4회 · 내 중간 지정</span><b id="bp-middle-name">자동</b>
+            <small id="bp-middle-meta">미지정 · 자동 교체</small>
           </button>
           <button class="bp-slot" id="bp-closer" type="button" data-bullpen-slot="closer"
             aria-expanded="false" aria-controls="bullpen-picker"
-            aria-label="5회 마무리 투수 지정. 보유 투수 중에서 고릅니다">
-            <span class="bp-inning">5회 · 마무리</span><b id="bp-closer-name">자동</b>
-            <small id="bp-closer-meta">상대 마무리</small>
+            aria-label="내 불펜 5회 마무리 투수 지정. 보유 투수 중에서 고릅니다">
+            <span class="bp-inning">5회 · 내 마무리 지정</span><b id="bp-closer-name">자동</b>
+            <small id="bp-closer-meta">미지정 · 자동 교체</small>
           </button>
         </div>
         <div id="bullpen-picker" hidden></div>
@@ -7289,7 +7330,7 @@
       <summary>도움말</summary>
       <p class="hero-note" id="hero-note">대구 삼성라이온즈파크 · 좌우 99.5m · 중간 107m · 중앙 122.5m · 담장 높이 3.6m · 홈런이 잘 나오는 구장</p>
       <ul class="guide-list">
-        <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요. 투수는 당신의 습관(존 밖 추격·빠른 스윙·지켜보기)을 보고 다음 공 배합을 바꾸니, 한 가지 패턴만 반복하면 공략당해요. 경기 준비 불펜에서 보유 투수를 4회 중간·5회 마무리로 지정할 수 있고, 지정하지 않으면 상대 중간·마무리로 자동 교체돼요. 타격 뒤에는 컨택 %가 나와요(90% 이상 퍼펙트). 경기장 선수는 얼굴·헬멧·팀 유니폼·등번호를 갖춘 캐릭터로 등장하고, 공 그림자와 타격 임팩트로 거리와 손맛을 살렸어요. 누른 시각 그대로 판정해 입력 지연만큼 억울하게 늦지 않아요.</li>
+        <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요. 투수는 당신의 습관(존 밖 추격·빠른 스윙·지켜보기)을 보고 다음 공 배합을 바꾸니, 한 가지 패턴만 반복하면 공략당해요. 경기 준비 내 불펜 지정에서 보유 투수를 4회 중간·5회 마무리로 지정할 수 있고, 지정하지 않으면 미지정 상태로 자동 교체돼요. 타격 뒤에는 컨택 %가 나와요(90% 이상 퍼펙트). 경기장 선수는 얼굴·헬멧·팀 유니폼·등번호를 갖춘 캐릭터로 등장하고, 공 그림자와 타격 임팩트로 거리와 손맛을 살렸어요. 누른 시각 그대로 판정해 입력 지연만큼 억울하게 늦지 않아요.</li>
         <li><b>물리 시스템</b> 투구 궤적은 회전량·회전축으로 계산해요. 커브는 늦게 뚝 떨어지고 슬라이더는 늦게 옆으로 휘며, 투구 뒤 휘어짐(cm)이 표시돼요. 타구 방향은 타이밍으로 정해져요. 빠르면 당겨치고 늦으면 밀어쳐요. 비거리는 타구속도·발사각·방향으로 계산해요. 공기역학 모델은 MIT 라이선스 무료 배포 <a href="https://pypi.org/project/pitchphys/0.2.0/" target="_blank" rel="noopener noreferrer">pitchphys</a>와 <a href="https://github.com/Abhisheksinha1506/five-inning-slugger" target="_blank" rel="noopener noreferrer">Five Inning Slugger</a>의 시뮬레이션 구조를 참고해 적용했어요.</li>
         <li><b>상대 공격</b> 자동으로 진행되고 결과만 보여줘요. 플레이는 타격만 해요.</li>
         <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
@@ -7301,7 +7342,7 @@
         <li><b>콤보 보너스</b> 연속으로 출루하면 콤보가 쌓여요(홈런은 2개로 셈, 아웃이면 끊김). 스코어보드에 콤보 숫자와 보너스가 보이고, 경기가 끝나면 최고 콤보만큼 코인을 받아요(2콤보 30 · 3콤보 60 · 4콤보 100 · 5콤보 이상 150코인).</li>
         <li><b>타이밍 보정</b> 스윙이 계속 빠르거나 늦으면 타이밍 보정이 최대 35ms까지 자동으로 맞춰지고, 설정에서 초기화할 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://en.wikipedia.org/wiki/StepMania" target="_blank" rel="noopener noreferrer">StepMania</a>(MIT)의 타이밍 offset을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>도루·폭투·낫아웃·몸에 맞는 공·구종 셔플백</b> 새 타석 첫 공 전에 주자가 가끔 도루를 시도해요(성공하면 진루, 잡히면 아웃). 낮은 볼이 뒤로 빠지면 폭투로 주자가 한 베이스씩 가고, 삼진 공을 포수가 놓치면 낫아웃으로 1루 승부가 나며, 몸쪽 깊숙한 공은 몸에 맞는 공으로 출루해요. 같은 구종이 세 번 연속 오지는 않아요. 주자는 스코어보드 회 표시 옆에 작게 표시해 투수를 가리지 않아요. 구조는 무료로 공개된 <a href="https://naftali.dev/projects/blipit-legends/" target="_blank" rel="noopener noreferrer">BlipIt Baseball Legends</a>의 감독 작전(도루 등)과 <a href="https://phaser.io/tutorials/game-mechanics" target="_blank" rel="noopener noreferrer">Phaser 게임 메커닉</a>의 셔플백(같은 결과 연속 방지)을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
-        <li><b>승률·밸런스</b> 난이도는 내 티어 5개(브론즈→실버→골드→플래티넘→다이아)만 적용돼요. 전체 랭킹 TOP 30은 순위에 따라 다이아부터 브론즈까지 티어가 나뉘고, 상위 티어 자리를 넉넉하게 줘요. 티어가 오를수록 공이 빨라지고 타이밍 창이 좁아져요. 실버부터는 강화·뽑기 카드가 없으면 승률 14~18% 정도라 운이 좋아야 이기고, 카드·강화·세트·전설을 갖추면 30~40%까지 올라가요. 다이아는 전력을 갖춰도 10~20%예요. 연승이 쌓일수록·레벨이 오를수록·티어가 높을수록 다음 경기 공이 빨라지고 타이밍 창이 좁아져 티어 유지가 어려워지고, 계속 지면 반대로 조금 풀리는 밸런스가 걸려요(상한이 있어요). 연승 보너스와 3·5·7·10연승 마일스톤 보상이 함께 커져요. 경기 중에는 타석 결과로 폼이 조금씩 오르내려요. 출루가 이어지면 공이 조금 빨라지고 타이밍 창이 좁아지며, 아웃이 이어지면 반대로 조금 풀리고, 이닝이 바뀌면 폼은 0쪽으로 가라앉아요. 구조는 무료 배포 게임의 동적 난이도 조절·러버밴딩(<a href="https://github.com/zynocode/openboard-arcade/blob/HEAD/README.md" target="_blank" rel="noopener noreferrer">OpenBoard Arcade</a>, MIT)과 타 게임의 동적 난이도(<a href="https://www.gamepur.com/guides/what-is-dynamic-difficulty-in-mlb-the-show-22-and-should-you-turn-it-on" target="_blank" rel="noopener noreferrer">MLB The Show</a>의 출루하면 어려워지고 막히면 풀리는 방식, <a href="https://sortie-launcher.github.io/sortie-zines/field-notes-010/resident-evil-4-thermostat/" target="_blank" rel="noopener noreferrer">바이오하자드 4</a>의 숨은 랭크가 높을수록 빨리 떨어지는 방식)를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
+        <li><b>승률·밸런스</b> 난이도는 내 티어 5개(브론즈→실버→골드→플래티넘→다이아)만 적용돼요. 전체 랭킹 TOP 30 티어 구간은 다이아 1~5위 · 플래티넘 6~15위 · 골드 16~24위 · 실버 25~28위 · 브론즈 29~30위예요. 티어가 오를수록 공이 빨라지고 타이밍 창이 좁아져요. 실버부터는 강화·뽑기 카드가 없으면 승률 14~18% 정도라 운이 좋아야 이기고, 카드·강화·세트·전설을 갖추면 30~40%까지 올라가요. 다이아는 전력을 갖춰도 10~20%예요. 연승이 쌓일수록·레벨이 오를수록·티어가 높을수록 다음 경기 공이 빨라지고 타이밍 창이 좁아져 티어 유지가 어려워지고, 계속 지면 반대로 조금 풀리는 밸런스가 걸려요(상한이 있어요). 연승 보너스와 3·5·7·10연승 마일스톤 보상이 함께 커져요. 경기 중에는 타석 결과로 폼이 조금씩 오르내려요. 출루가 이어지면 공이 조금 빨라지고 타이밍 창이 좁아지며, 아웃이 이어지면 반대로 조금 풀리고, 이닝이 바뀌면 폼은 0쪽으로 가라앉아요. 구조는 무료 배포 게임의 동적 난이도 조절·러버밴딩(<a href="https://github.com/zynocode/openboard-arcade/blob/HEAD/README.md" target="_blank" rel="noopener noreferrer">OpenBoard Arcade</a>, MIT)과 타 게임의 동적 난이도(<a href="https://www.gamepur.com/guides/what-is-dynamic-difficulty-in-mlb-the-show-22-and-should-you-turn-it-on" target="_blank" rel="noopener noreferrer">MLB The Show</a>의 출루하면 어려워지고 막히면 풀리는 방식, <a href="https://sortie-launcher.github.io/sortie-zines/field-notes-010/resident-evil-4-thermostat/" target="_blank" rel="noopener noreferrer">바이오하자드 4</a>의 숨은 랭크가 높을수록 빨리 떨어지는 방식)를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
         <li><b>등급 기준</b> 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설 카드만이에요. 현역 선수는 A가 최고 등급이에요.</li>
         <li><b>편의 기능</b> 경기 중 화면이 꺼지지 않게 막고, 진동은 설정에서 끄고 켤 수 있어요. 내 정보 설정에서 기록 백업 코드를 복사해 다른 기기로 옮길 수 있고(로그인 정보는 빠집니다), 결과 화면에서는 QR이 찍힌 인스타그램용 결과 카드 이미지를 저장할 수 있고, 기록 공유 링크를 받은 친구는 내 점수 깨기 도전으로 바로 들어와요. 설정에서 QR 포스터도 저장할 수 있고, 채널별 홍보 링크와 홍보 문구도 복사할 수 있어요. 결과 카드는 저장 없이 바로 공유할 수도 있어요. 설정에서는 인스타 스토리·유튜브 쇼츠용 세로 포스터와 매일 바뀌는 오늘의 매치업 도전 문구도 만들 수 있고, 홈 화면에 추가한 아이콘에는 받을 보상이 있을 때 숫자 배지가 떠요. 카카오톡 안에서 열면 외부 브라우저로 여는 안내가 떠요. 게임패드를 연결하면 A 버튼으로 스윙, Start로 일시정지해요.</li>
         <li><b>접근성·효과·약점 복습</b> 설정에서 고대비·큰 자막(색약 배합 게이지·흰 테두리·큰 판정 자막)과 효과 줄이기(컨페티·불꽃·흐림 효과를 꺼 배터리 절약)를 켤 수 있어요. 약점 복습은 구종별 헛스윙·지켜본 스트라이크를 세어, 10구 이상에서 약한 구종이 있으면 설정에 표시하고 다음 경기부터 그 구종이 조금 더 자주 나와요. 구조는 다운로드 가능한 무료 배포 <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴, <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 그래픽·효과 설정, <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 간격 반복을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
@@ -7424,6 +7465,7 @@
       <summary>랭킹</summary>
       <p class="server-today" id="server-today-hero">오늘 플레이 중</p>
       <div class="server-top-title">전체 랭킹 TOP 30 <span class="server-live"><span class="server-live-dot" aria-hidden="true"></span><span class="server-live-text">실시간 자동 갱신</span></span></div>
+      <p class="tier-bands" aria-label="티어 구간"><span>다이아 1~5위</span><span>플래티넘 6~15위</span><span>골드 16~24위</span><span>실버 25~28위</span><span>브론즈 29~30위</span></p>
       <div id="server-top-hero"><p class="server-empty">불러오는 중…</p></div>
       <p class="server-my-rank" id="server-my-rank-hero"></p>
       <div class="rank-local-title">이번 접속 내 기록</div>
@@ -7634,11 +7676,11 @@
     <p class="result-msg" id="result-msg"></p>
     <p id="result-rank-note" aria-live="polite"></p>
     <p id="result-reward" aria-live="polite"></p>
-    <p class="credit-text"><a class="credit-link" href="https://www.instagram.com/rapakpick/" target="_blank" rel="noopener noreferrer" aria-label="제작 라팍픽 인스타그램 @rapakpick 열기 (새 창)">제작 <b>라팍픽</b> <span class="credit-handle">@rapakpick</span></a><a class="credit-yt" href="https://www.youtube.com/@rapakpick" target="_blank" rel="noopener noreferrer" aria-label="라팍픽 유튜브 채널 열기 (새 창)"><svg viewBox="0 0 32 23" aria-hidden="true"><rect x="0.5" y="0.5" width="31" height="22" rx="6" fill="#ff0033"/><path d="M13 6.2 L22.4 11.5 L13 16.8 Z" fill="#fff"/></svg></a></p>
+    <p id="result-combo" aria-live="polite" hidden></p>
     <table class="linescore" id="linescore" aria-label="이닝별 스코어">
-      <tr><th style="text-align:left;padding-left:.85rem">팀</th><th>1</th><th>2</th><th>3</th><th>R</th><th>H</th><th>E</th></tr>
-      <tr><td class="team">내 팀</td><td>0</td><td>0</td><td>0</td><td class="total">0</td><td>0</td><td>0</td></tr>
-      <tr><td class="team">상대팀</td><td>0</td><td>0</td><td>0</td><td class="total">0</td><td>0</td><td>0</td></tr>
+      <tr><th style="text-align:left;padding-left:.85rem">팀</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>R</th><th>H</th><th>E</th></tr>
+      <tr><td class="team">내 팀</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="total">0</td><td>0</td><td>0</td></tr>
+      <tr><td class="team">상대팀</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td class="total">0</td><td>0</td><td>0</td></tr>
     </table>
     <div class="result-grid">
       <div class="cell"><div class="label" id="res-hr-label">홈런</div><div class="value display" id="res-hr">0<small>개</small></div></div>
@@ -11516,7 +11558,7 @@
     $("ov-sub").textContent = sub || "";
     var ov = $("ov-lines");
     if(withLines){ ov.innerHTML = linescoreHTML(); ov.hidden = false;
-      ov.classList.toggle("many", Math.max(totalInnings, inning) > 6); }
+      ov.classList.toggle("many", Math.max(5, totalInnings, inning) > 6); }
     else ov.hidden = true;
     $("overlay").classList.add("show");
     $("screen-game").classList.add("overlay-on");
@@ -11677,7 +11719,8 @@
       function(){ $("swing-result").classList.remove("show"); });
   }
   function linescoreHTML(){
-    var innings = Math.max(totalInnings, inning);
+    /* 결과·이닝 점수표는 5이닝(1·2·3·4·5)을 기본으로, 연장이면 그만큼 늘린다 */
+    var innings = Math.max(derbyMode ? 1 : 5, totalInnings, inning);
     var html = "<tr><th style='text-align:left;padding-left:.7rem'>팀</th>";
     for(var i=1;i<=innings;i++) html += "<th>" + i + "</th>";
     html += "<th>R</th><th>H</th><th>E</th></tr>";
@@ -11776,6 +11819,8 @@
     hrStreak = 0;
     hitStreak = 0;
     combo = 0; maxCombo = 0;
+    if(typeof lastResultCombo !== "undefined") lastResultCombo = null;
+    if(typeof renderResultCombo === "function") renderResultCombo();
     timingStats = {perfect:0, good:0, contact:0, foul:0, miss:0, swings:0, dtSum:0, absSum:0};
     clearResumeSnapshot();
     todayHR = [0,0,0,0,0,0,0,0,0,0];
@@ -13942,7 +13987,7 @@
       : draw ? "연장까지 갔지만 승부를 가리지 못했어요. 다음 경기에서 다시 만나요."
       : "아쉬운 패배입니다. 볼을 더 골라내고 퍼펙트 타이밍을 노려 다시 도전해보세요.";
     $("linescore").innerHTML = linescoreHTML();
-    $("linescore").classList.toggle("many", Math.max(totalInnings, inning) > 6);
+    $("linescore").classList.toggle("many", Math.max(5, totalInnings, inning) > 6);
     if(lastRecord){
       $("record-card").innerHTML =
         "<div class='rc-head'><span class='rc-title'>이번 경기 기록</span>" +
@@ -16115,8 +16160,21 @@
     if(claimed.length) playVoice("pass", "시즌 패스 보상입니다!");
     return gain;
   }
+  /* 결과 화면 콤보 지급 내역: 최고 콤보·콤보 보너스와 지급 전후
+     코인 잔액을 한 줄로 보여준다(지급액은 comboBonusCoins 그대로). */
+  var lastResultCombo = null;
+  function renderResultCombo(){
+    var el = $("result-combo"); if(!el) return;
+    if(!lastResultCombo){ el.hidden = true; el.textContent = ""; return; }
+    el.hidden = false;
+    el.textContent = "최고 콤보 " + lastResultCombo.max +
+      " · 콤보 보너스 +" + lastResultCombo.bonus.toLocaleString() + "코인" +
+      " · 코인 잔액 " + lastResultCombo.before.toLocaleString() +
+      " → " + profile.coins.toLocaleString() + "코인";
+  }
   /* 경기 종료 보상: 승리 코인 + 연승 보너스(상한 있음), 미션 진행 반영 */
   function grantGameRewards(opts){
+    var coinsBeforeRewards = profile.coins;
     ensureMissionDay();
     var leagueSummary = applyLeagueResult(!!opts.win, !!opts.draw,
       opts.home, opts.away);
@@ -16179,11 +16237,10 @@
       }
     }
     var comboCoins = comboBonusCoins(opts.maxCombo || 0);
-    if(comboCoins > 0){
-      coins += comboCoins;
-      label = (label ? label + " · " : "") +
-        "콤보 " + (opts.maxCombo || 0) + " 보너스 +" + comboCoins + "코인";
-    }
+    if(comboCoins > 0) coins += comboCoins;
+    /* 콤보 지급 내역은 결과 화면 전용 줄(#result-combo)로 보여준다 */
+    lastResultCombo = {max:Math.max(0, Math.floor(Number(opts.maxCombo)) || 0),
+      bonus:comboCoins, before:coinsBeforeRewards};
     if(coins > 0){
       var text = grantReward({coins:coins}, label);
       var el = $("result-reward");
@@ -16253,6 +16310,7 @@
     if(elXp && xpGain)
       elXp.textContent = (elXp.textContent ? elXp.textContent + " " : "★ ") +
         "경험치 +" + xpGain + " (Lv." + levelInfo().lv + " " + levelInfo().title + ")";
+    renderResultCombo();
   }
   function walletHTML(){
     return "<div class='wallet-row'>" +
@@ -17077,8 +17135,8 @@
       $("bp-" + slot + "-name").textContent =
         entry ? entry.name : "자동";
       $("bp-" + slot + "-meta").textContent = entry
-        ? pitcherRepertoire(null, slot).join("·")
-        : "상대 " + BULLPEN_SLOTS[slot].label;
+        ? "내 지정 · " + pitcherRepertoire(null, slot).join("·")
+        : "미지정 · 자동 교체";
     });
     var picker = $("bullpen-picker");
     if(!bullpenPickerSlot){
@@ -17095,7 +17153,7 @@
         "</b><small>" + esc(meta) + "</small></button>";
     };
     picker.innerHTML =
-      option("", "자동", "상대 " + BULLPEN_SLOTS[slot].label,
+      option("", "자동", "미지정 · 자동 교체",
         !sel[slot], false) +
       entries.map(function(entry){
         var inOther = sel[otherSlot] &&
@@ -17120,9 +17178,9 @@
     ensureAudio(); beep(key ? 920 : 620, .12, "triangle", .08);
     if(typeof showLobbyToast === "function"){
       var entry = bullpenEntry(key);
-      showLobbyToast(BULLPEN_SLOTS[slot].inning + " " +
+      showLobbyToast("내 불펜 " + BULLPEN_SLOTS[slot].inning + " " +
         BULLPEN_SLOTS[slot].label + " " +
-        (entry ? entry.name + " 지정" : "자동"));
+        (entry ? entry.name + " 지정" : "미지정 · 자동"));
     }
     return true;
   }
@@ -22108,6 +22166,7 @@
     var el = $("result-reward");
     if(el) el.textContent = (el.textContent ? el.textContent + " " : "★ ") + text;
     renderStageEntry();
+    if(typeof renderResultCombo === "function") renderResultCombo();
   }
   function timingReportLine(){
     if(!timingStats.swings) return "";
