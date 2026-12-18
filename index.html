@@ -7261,26 +7261,184 @@
     #screen-lobby .creator-slim{gap:8px;font-size:12.5px;}
     #screen-lobby .creator-slim a{padding:8px 7px;font-size:12.5px;}}
 
-  /* 로비: 오늘 플레이 인원 알약 제거 (랭킹 화면에만 표시).
-     빠진 높이를 대표 선수·게임 시작·스테이지 도전·링크 간격과
-     버튼 높이에 고르게 나눠 허전하지 않게 한다. */
-  #screen-lobby .lb-rep{margin-top:14px;padding:12px 14px;}
-  #screen-lobby .lb-play-row{margin-top:16px;}
-  #screen-lobby .lb-stage-row{margin-top:14px;}
-  #screen-lobby .lb-stage-row button{min-height:58px;}
-  #screen-lobby .creator-slim{margin-top:10px;}
+  /* 로비: 오늘 플레이 인원 알약(랭킹 화면에만 표시)과 대표 선수
+     카드를 뺐다. 대표 선수는 게임 시작 뒤 경기 준비에서 시작 9명을
+     고를 때 다시 선택하므로 로비에서는 중복이다. 빠진 높이는 빈
+     공간으로 두지 않고 로고 크기와 게임 시작·스테이지 도전·링크
+     간격, 버튼 높이에 고르게 나눠 허전하지 않게 한다. */
+  #screen-lobby .lb-logo-wrap{margin-top:12px;}
+  #screen-lobby .lb-logo{width:min(96vw,402px,calc(var(--app-h,100dvh)*.52));}
+  #screen-lobby .lb-play-row{margin-top:24px;}
+  #screen-lobby #btn-lobby-play{min-height:86px;}
+  #screen-lobby .lb-stage-row{margin-top:18px;}
+  #screen-lobby .lb-stage-row button{min-height:68px;}
+  #screen-lobby .creator-slim{margin-top:14px;}
   @media (max-height:760px){
-    #screen-lobby .lb-rep{margin-top:10px;padding:10px 14px;}
-    #screen-lobby .lb-play-row{margin-top:12px;}
-    #screen-lobby .lb-stage-row{margin-top:11px;}
-    #screen-lobby .lb-stage-row button{min-height:54px;}
-    #screen-lobby .creator-slim{margin-top:8px;}}
+    #screen-lobby .lb-logo-wrap{margin-top:8px;}
+    #screen-lobby .lb-logo{width:min(86vw,338px,calc(var(--app-h,100dvh)*.46));}
+    #screen-lobby .lb-play-row{margin-top:18px;}
+    #screen-lobby #btn-lobby-play{min-height:74px;}
+    #screen-lobby .lb-stage-row{margin-top:14px;}
+    #screen-lobby .lb-stage-row button{min-height:62px;}
+    #screen-lobby .creator-slim{margin-top:10px;}}
   @media (max-height:640px){
-    #screen-lobby .lb-rep{margin-top:8px;padding:7px 12px;}
-    #screen-lobby .lb-play-row{margin-top:10px;}
-    #screen-lobby .lb-stage-row{margin-top:9px;}
-    #screen-lobby .lb-stage-row button{min-height:50px;}
-    #screen-lobby .creator-slim{margin-top:6px;}}
+    #screen-lobby .lb-logo-wrap{margin-top:4px;}
+    #screen-lobby .lb-logo{width:min(74vw,282px,calc(var(--app-h,100dvh)*.40));}
+    #screen-lobby .lb-play-row{margin-top:14px;}
+    #screen-lobby #btn-lobby-play{min-height:64px;}
+    #screen-lobby .lb-stage-row{margin-top:11px;}
+    #screen-lobby .lb-stage-row button{min-height:56px;}
+    #screen-lobby .creator-slim{margin-top:8px;}}
+
+  /* ===== 95점 검수 수정 (2026-12-18) =====
+     1) 로비: 인스타·유튜브 링크를 하단 탭바 바로 위에 붙이고,
+        남는 높이는 로고·대표 선수·게임 시작·스테이지 크기와
+        사이 간격에 고르게 나눈다(space-between). 오프라인·인앱
+        배너가 떠도 하단 여백을 늘리지 않아 링크 아래 빈 배경이
+        남지 않는다. 짧은 화면에서는 크기가 단계적으로 줄어든다.
+     5) 배너·토스트·보상 팝업이 로고 상단을 가리지 않게, 떠 있는
+        동안 로고를 그 아래로 내린다. 컨페티는 경기 중이 아닐 때
+        화면 글자 뒤로 보내 조각이 글자를 가리지 않는다. */
+  /* flex:1(basis 0)이 height를 눌러 visualViewport 높이로 줄어들면
+     링크와 탭바 사이에 빈 배경이 남는다. 레이아웃 높이까지 채운다 */
+  #screen-lobby{flex:0 0 auto;}
+  #screen-lobby .lb-ui{justify-content:space-between;
+    padding-bottom:calc(var(--tabbar-h) + 6px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
+  body:has(#offline-banner:not([hidden])) #screen-lobby .lb-ui,
+  body:has(#inapp-banner:not([hidden])) #screen-lobby .lb-ui{
+    padding-bottom:calc(var(--tabbar-h) + 6px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
+  #screen-lobby .lb-bottom{display:contents;}
+  #screen-lobby .lb-spacer{display:none;}
+  #screen-lobby .lb-logo-wrap{margin-top:6px;}
+  #screen-lobby .lb-logo{width:min(96vw,408px,calc(var(--app-h,100dvh)*.50));
+    transition:width .25s ease;}
+  #screen-lobby .lb-rep{margin-top:0;width:100%;
+    min-height:clamp(64px,calc(var(--app-h,100dvh)*.075),80px);}
+  #screen-lobby .lb-rep .lb-rep-portrait{width:56px;height:56px;}
+  #screen-lobby .lb-rep .lb-rep-portrait svg{height:56px;}
+  #screen-lobby .lb-rep-info b{font-size:22px;}
+  #screen-lobby .lb-play-row{margin-top:0;}
+  #screen-lobby #btn-lobby-play{
+    min-height:clamp(76px,calc(var(--app-h,100dvh)*.09),96px);}
+  #screen-lobby .lb-stage-row{margin-top:0;}
+  #screen-lobby .lb-stage-row button{
+    min-height:clamp(60px,calc(var(--app-h,100dvh)*.07),78px);}
+  #screen-lobby .creator-slim{margin-top:0;}
+  @media (max-height:860px){
+    #screen-lobby .lb-logo{width:min(88vw,352px,calc(var(--app-h,100dvh)*.44));}
+    #screen-lobby .lb-rep{min-height:64px;}
+    #screen-lobby #btn-lobby-play{min-height:72px;}
+    #screen-lobby .lb-stage-row button{min-height:58px;}}
+  @media (max-height:700px){
+    #screen-lobby .lb-logo{width:min(78vw,300px,calc(var(--app-h,100dvh)*.38));}
+    #screen-lobby .lb-rep{min-height:58px;padding:6px 10px;}
+    #screen-lobby .lb-rep .lb-rep-portrait{width:46px;height:46px;}
+    #screen-lobby .lb-rep .lb-rep-portrait svg{height:46px;}
+    #screen-lobby .lb-rep-info b{font-size:19px;}
+    #screen-lobby #btn-lobby-play{min-height:62px;}
+    #screen-lobby .lb-stage-row button{min-height:52px;}
+    #screen-lobby .creator-slim a{min-height:40px;}}
+  @media (max-height:580px){
+    #screen-lobby .lb-logo{width:min(66vw,248px,calc(var(--app-h,100dvh)*.32));}
+    #screen-lobby .lb-rep{min-height:52px;}
+    #screen-lobby #btn-lobby-play{min-height:54px;font-size:25px;}
+    #screen-lobby .lb-stage-row button{min-height:47px;}
+    #screen-lobby .creator-slim a{min-height:36px;padding:5px 8px;}}
+  /* 배너·토스트·보상 팝업 슬롯: HUD(46px)+패딩 아래에서 시작하는
+     로고를 각 슬롯 아래 끝보다 아래로 내린다 */
+  body:has(#offline-banner:not([hidden])) #screen-lobby .lb-logo-wrap{
+    margin-top:72px;}
+  body:has(#inapp-banner:not([hidden])) #screen-lobby .lb-logo-wrap{
+    margin-top:84px;}
+  body:has(#inapp-banner:not([hidden])):has(#offline-banner:not([hidden]))
+    #screen-lobby .lb-logo-wrap{margin-top:140px;}
+  body:has(#lobby-toast.show) #screen-lobby .lb-logo-wrap{margin-top:72px;}
+  body:has(#reward-pop.show) #screen-lobby .lb-logo-wrap{margin-top:96px;}
+  body:has(#offline-banner:not([hidden])):has(#lobby-toast.show)
+    #screen-lobby .lb-logo-wrap{margin-top:120px;}
+  body:has(#inapp-banner:not([hidden])):has(#lobby-toast.show)
+    #screen-lobby .lb-logo-wrap{margin-top:136px;}
+  body:has(#inapp-banner:not([hidden])):has(#offline-banner:not([hidden]))
+    :has(#lobby-toast.show) #screen-lobby .lb-logo-wrap{margin-top:188px;}
+  body:has(#offline-banner:not([hidden])):has(#reward-pop.show)
+    #screen-lobby .lb-logo-wrap{margin-top:146px;}
+  body:has(#inapp-banner:not([hidden])):has(#reward-pop.show)
+    #screen-lobby .lb-logo-wrap{margin-top:160px;}
+  body:has(#inapp-banner:not([hidden])):has(#offline-banner:not([hidden]))
+    :has(#reward-pop.show) #screen-lobby .lb-logo-wrap{margin-top:212px;}
+  /* 짧은 화면에서 배너·토스트까지 뜨면 로고·버튼을 더 줄여
+     링크가 탭바 아래로 밀리지 않게 한다 */
+  @media (max-height:760px){
+    body:has(#offline-banner:not([hidden])) #screen-lobby .lb-logo,
+    body:has(#inapp-banner:not([hidden])) #screen-lobby .lb-logo,
+    body:has(#lobby-toast.show) #screen-lobby .lb-logo,
+    body:has(#reward-pop.show) #screen-lobby .lb-logo{
+      width:min(76vw,300px,calc(var(--app-h,100dvh)*.36));}
+    body:has(#offline-banner:not([hidden])) #screen-lobby .lb-rep,
+    body:has(#inapp-banner:not([hidden])) #screen-lobby .lb-rep,
+    body:has(#lobby-toast.show) #screen-lobby .lb-rep,
+    body:has(#reward-pop.show) #screen-lobby .lb-rep{min-height:56px;}}
+  @media (max-height:620px){
+    body:has(#offline-banner:not([hidden])) #screen-lobby .lb-logo,
+    body:has(#inapp-banner:not([hidden])) #screen-lobby .lb-logo,
+    body:has(#lobby-toast.show) #screen-lobby .lb-logo,
+    body:has(#reward-pop.show) #screen-lobby .lb-logo{
+      width:min(62vw,236px,calc(var(--app-h,100dvh)*.27));}
+    body:has(#offline-banner:not([hidden])) #screen-lobby .lb-rep,
+    body:has(#inapp-banner:not([hidden])) #screen-lobby .lb-rep,
+    body:has(#lobby-toast.show) #screen-lobby .lb-rep,
+    body:has(#reward-pop.show) #screen-lobby .lb-rep{min-height:48px;}
+    body:has(#offline-banner:not([hidden])) #screen-lobby #btn-lobby-play,
+    body:has(#inapp-banner:not([hidden])) #screen-lobby #btn-lobby-play,
+    body:has(#lobby-toast.show) #screen-lobby #btn-lobby-play,
+    body:has(#reward-pop.show) #screen-lobby #btn-lobby-play{min-height:50px;}
+    body:has(#offline-banner:not([hidden])) #screen-lobby .lb-stage-row button,
+    body:has(#inapp-banner:not([hidden])) #screen-lobby .lb-stage-row button,
+    body:has(#lobby-toast.show) #screen-lobby .lb-stage-row button,
+    body:has(#reward-pop.show) #screen-lobby .lb-stage-row button{
+      min-height:44px;}}
+  /* 컨페티: 경기 중만 경기장 위, 그 외 화면에서는 글자 뒤 */
+  #confetti{z-index:5;}
+  body.in-game #confetti{z-index:50;}
+  #screen-login,#screen-lobby{z-index:10;}
+  #screen-hero,#screen-result{position:relative;z-index:10;}
+  /* 뽑기 결과 팝업: 설명은 이름·등급·숫자 한 줄 */
+  .ui-popup-body .gacha-result small{white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;font-size:13.5px;line-height:1.45;}
+  .ui-popup-body .legend-effect{white-space:nowrap;overflow:hidden;
+    text-overflow:ellipsis;}
+  /* 도움말: 항목당 1~2줄 */
+  .guide-list{gap:7px;}
+  .guide-list li{font-size:13.5px;line-height:1.5;}
+
+  /* 로비 대표 선수 카드 제거 (2026-12-18): 게임 시작 뒤 시작 9명을
+     다시 고르므로 로비에서 대표 선수를 또 보여주지 않는다. 대표
+     선택 자체는 선수단·경기 준비에서 그대로 한다. 빠진 높이는
+     빈 공간으로 두지 않고 로고·게임 시작·스테이지 도전 크기를
+     키우고, 남는 높이는 space-between으로 각 사이 간격에 고르게
+     나눈다. 링크는 탭바 바로 위에 그대로 붙는다. */
+  #screen-lobby .lb-logo{width:min(98vw,428px,calc(var(--app-h,100dvh)*.54));}
+  #screen-lobby #btn-lobby-play{
+    min-height:clamp(88px,calc(var(--app-h,100dvh)*.105),112px);}
+  #screen-lobby .lb-stage-row button{
+    min-height:clamp(68px,calc(var(--app-h,100dvh)*.082),88px);}
+  #screen-lobby .creator-slim a{min-height:48px;}
+  @media (max-height:860px){
+    #screen-lobby .lb-logo{width:min(92vw,384px,calc(var(--app-h,100dvh)*.50));}
+    #screen-lobby #btn-lobby-play{min-height:84px;}
+    #screen-lobby .lb-stage-row button{min-height:66px;}}
+  @media (max-height:700px){
+    #screen-lobby .lb-logo{width:min(84vw,332px,calc(var(--app-h,100dvh)*.44));}
+    #screen-lobby #btn-lobby-play{min-height:72px;}
+    #screen-lobby .lb-stage-row button{min-height:58px;}
+    #screen-lobby .creator-slim a{min-height:44px;}}
+  @media (max-height:580px){
+    #screen-lobby .lb-logo{width:min(72vw,276px,calc(var(--app-h,100dvh)*.38));}
+    #screen-lobby #btn-lobby-play{min-height:60px;}
+    #screen-lobby .lb-stage-row button{min-height:52px;}
+    #screen-lobby .creator-slim a{min-height:40px;}}
 
 </style>
 </head>
@@ -7355,11 +7513,6 @@
       </div>
       <div class="lb-spacer"></div>
       <div class="lb-bottom">
-        <button id="btn-lobby-rep" class="lb-rep" type="button" aria-haspopup="dialog" aria-label="대표 선수 바꾸기. 눌러서 선수를 바로 고릅니다">
-          <span class="lb-rep-portrait" id="lobby-rep-portrait" aria-hidden="true"></span>
-          <span class="lb-rep-info"><b id="lobby-rep-name">-</b></span>
-          <span class="lb-rep-go">선수 바꾸기</span>
-        </button>
         <div class="lb-match" aria-label="오늘의 경기">
           <span class="display" id="lobby-match-vs">삼성<span class="vs">VS</span>LG</span>
           <span class="streak-pill" id="lobby-streak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff3c4" d="M13.5 1.5c.6 3.2-.7 5-2.2 6.7C9.8 9.9 8.5 11.4 8.5 13.6a3.7 3.7 0 0 0 7.4 0c0-1.2-.5-2.2-1.2-3.2 2 1.3 3.3 3.4 3.3 5.9A6 6 0 0 1 6 16.3C6 10.8 11.8 7.6 13.5 1.5z"/></svg><b id="lobby-streak-num">2연승</b></span>
@@ -7549,28 +7702,25 @@
     </details>
     <details class="panel hero-guide" aria-label="도움말">
       <summary>도움말</summary>
-      <p class="hero-note" id="hero-note">대구 삼성라이온즈파크 · 좌우 99.5m · 중간 107m · 중앙 122.5m · 담장 높이 3.6m · 홈런이 잘 나오는 구장</p>
+      <p class="hero-note" id="hero-note">대구 · 좌우 99.5m · 중앙 122.5m · 담장 3.6m</p>
       <ul class="guide-list">
-        <li><b>타격</b> 공이 커져 목표 링 크기에 맞을 때 스윙하면 가장 좋아요. 구종 구속은 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h예요. 커브와 체인지업은 구속이 겹치지만 궤적 차이로 구분돼요. 투수는 당신의 습관(존 밖 추격·빠른 스윙·지켜보기)을 보고 다음 공 배합을 바꾸니, 한 가지 패턴만 반복하면 공략당해요. 경기 준비 내 불펜 지정에서 보유 투수를 4회 중간·5회 마무리로 지정할 수 있고, 지정하지 않으면 미지정 상태로 자동 교체돼요. 지정 투수가 강할수록 경기 코인·경험치에 도전 보너스가 붙어요(직구 상한 147km/h 이하 +0% · 148~152 +10% · 153~155 +20% · 전설 또는 156 +30%, 둘 다 지정하면 더 강한 쪽 기준 최대 +30%). 스테이지 5·10단계 에이스 완투에서는 지정과 보너스가 적용되지 않아요. 타격 뒤에는 컨택 %가 나와요(90% 이상 퍼펙트). 경기장 선수는 얼굴·헬멧·팀 유니폼·등번호를 갖춘 캐릭터로 등장하고, 공 그림자와 타격 임팩트로 거리와 손맛을 살렸어요. 누른 시각 그대로 판정해 입력 지연만큼 억울하게 늦지 않아요.</li>
-        <li><b>물리 시스템</b> 투구 궤적은 회전량·회전축으로 계산해요. 커브는 늦게 뚝 떨어지고 슬라이더는 늦게 옆으로 휘며, 투구 뒤 휘어짐(cm)이 표시돼요. 타구 방향은 타이밍으로 정해져요. 빠르면 당겨치고 늦으면 밀어쳐요. 비거리는 타구속도·발사각·방향으로 계산해요. 공기역학 모델은 MIT 라이선스 무료 배포 <a href="https://pypi.org/project/pitchphys/0.2.0/" target="_blank" rel="noopener noreferrer">pitchphys</a>와 <a href="https://github.com/Abhisheksinha1506/five-inning-slugger" target="_blank" rel="noopener noreferrer">Five Inning Slugger</a>의 시뮬레이션 구조를 참고해 적용했어요.</li>
-        <li><b>상대 공격</b> 자동으로 진행되고 결과만 보여줘요. 플레이는 타격만 해요.</li>
-        <li><b>아이템</b> 타격 경기에서 승리하면 승리 보상으로 아이템 1개를 확정으로 받아요. 경기 준비에서 최대 2개까지 장착해요.</li>
-        <li><b>선수단·시작 9명</b> 어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼 보유로 시작해요. 선수단에서 카드를 눌러 시작 9명에 넣고 빼며, 넣은 순서가 타순이에요. 보유한 선수만 고를 수 있고 안 뽑은 타팀 선수·전설은 잠금으로 보여요. 뽑은 타팀·전설 카드를 섞어 9명을 채우면 타선 전체로 그 구성 그대로 경기해요. 대표 선수를 고르면 그 선수가 첫 타자로 서고, 다음 타석부터는 시작 9명 타순대로 다음 선수가 쳐요. 주자는 베이스에 그대로 남아요.</li>
-        <li><b>레벨</b> 경기 완료 60·승리 30(무승부 15)·홈런 개당 10(경기당 최대 30)·출석 20·일일 미션 15 경험치를 받아요. 경험치 곡선은 무료로 공개된 고전 RPG 산식(레벨이 오를수록 다음 레벨까지 더 많은 경험치가 필요한 방식)을 참고했어요. 레벨이 오르면 레벨업 보상(코인, 5레벨마다 뽑기 티켓·강화 재료)과 칭호(루키→유망주→주전 선수→올스타→에이스→MVP→레전드→명예의 전당→라팍픽 레전드)를 받고, 승리 코인 보너스가 5레벨마다 +1%(최대 +10%) 붙어요. 자세한 진행도는 내 정보에서 볼 수 있어요.</li>
-        <li><b>추가 보상</b> 내 정보의 추가 보상 팝업에서 확인해요. 연속 출석(3·7·14·30일, 하루 빠져도 보호권 1개로 자동 유지·연속 7일마다 충전)·월간 누적 출석(7·14·21·28일)·복귀 보상(3일 이상 쉬고 오면), 오늘의 특별 미션(매일 교체), 오늘 첫 승리 보너스, 패배 위로 보상(하루 3회까지)이 자동 지급돼요. 뽑기는 오늘의 픽업 구단(그 구단 카드 등장 가중치 3배, 매일 교체)·소프트 천장(천장 20회를 쌓으면 다음 고급팩부터 S 확률 상승)·스탬프(고급팩 10회마다 티켓 1장 환급)·연속 C등급 위로 재료가 붙어요.</li>
-        <li><b>주간 미션·업적·교환·방치</b> 내 정보에서 확인해요. 주간 미션은 월요일마다 초기화되고 완료하면 자동 지급돼요. 업적은 초기화 없이 누적 기록으로 달성해 눌러서 받아요. 교환 상점에서는 코인과 강화 재료를 서로 바꿀 수 있고, 자리를 비우면 시간당 코인 15개가 최대 12시간까지 쌓여 다시 들어올 때 자동 지급돼요.</li>
-        <li><b>스테이지·이어하기</b> 로비 스테이지 도전 1~10단계, 갈수록 공이 빨라지고 어려워져요. 5·10단계는 강한 상대 에이스와 일반 타격 대결로 승부하고, 점수로 이기면 클리어예요. 첫 클리어와 별이 늘 때만 스테이지 코인이 붙어요. 경기 도중 나가도 로비 이어하기로 그 이닝·점수부터 다시 시작할 수 있고, 결과에는 타이밍 판정 리포트도 나와요. 구조는 무료 배포 <a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/44546b1d/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/actors/mobs/Goo.java" target="_blank" rel="noopener noreferrer">Shattered Pixel Dungeon</a>(GPLv3)의 단계 진행과 <a href="https://en.wikipedia.org/wiki/SuperTuxKart" target="_blank" rel="noopener noreferrer">SuperTuxKart</a>(GPLv3)의 니트로 가속 구조를 참고했어요. 그림·로고·문구는 복사하지 않았어요.</li>
-        <li><b>콤보 보너스</b> 연속으로 출루하면 콤보가 쌓여요(홈런은 2개로 셈, 아웃이면 끊김). 스코어보드에 콤보 숫자와 보너스가 보이고, 경기가 끝나면 최고 콤보만큼 코인을 받아요(2콤보 30 · 3콤보 60 · 4콤보 100 · 5콤보 이상 150코인).</li>
-        <li><b>타이밍 보정</b> 스윙이 계속 빠르거나 늦으면 타이밍 보정이 최대 35ms까지 자동으로 맞춰지고, 설정에서 초기화할 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://en.wikipedia.org/wiki/StepMania" target="_blank" rel="noopener noreferrer">StepMania</a>(MIT)의 타이밍 offset을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
-        <li><b>도루·폭투·낫아웃·몸에 맞는 공·구종 셔플백</b> 새 타석 첫 공 전에 주자가 가끔 도루를 시도해요(성공하면 진루, 잡히면 아웃). 낮은 볼이 뒤로 빠지면 폭투로 주자가 한 베이스씩 가고, 삼진 공을 포수가 놓치면 낫아웃으로 1루 승부가 나며, 몸쪽 깊숙한 공은 몸에 맞는 공으로 출루해요. 같은 구종이 세 번 연속 오지는 않아요. 주자는 스코어보드 회 표시 옆에 작게 표시해 투수를 가리지 않아요. 구조는 무료로 공개된 <a href="https://naftali.dev/projects/blipit-legends/" target="_blank" rel="noopener noreferrer">BlipIt Baseball Legends</a>의 감독 작전(도루 등)과 <a href="https://phaser.io/tutorials/game-mechanics" target="_blank" rel="noopener noreferrer">Phaser 게임 메커닉</a>의 셔플백(같은 결과 연속 방지)을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
-        <li><b>승률·밸런스</b> 난이도는 내 티어 5개(브론즈→실버→골드→플래티넘→다이아)만 적용돼요. 전체 랭킹 TOP 30 티어 구간은 다이아 1~5위 · 플래티넘 6~15위 · 골드 16~24위 · 실버 25~28위 · 브론즈 29~30위예요. 티어가 오를수록 공이 빨라지고 타이밍 창이 좁아져요. 실버부터는 강화·뽑기 카드가 없으면 승률 14~18% 정도라 운이 좋아야 이기고, 카드·강화·세트·전설을 갖추면 30~40%까지 올라가요. 다이아는 전력을 갖춰도 10~20%예요. 연승이 쌓일수록·레벨이 오를수록·티어가 높을수록 다음 경기 공이 빨라지고 타이밍 창이 좁아져 티어 유지가 어려워지고, 계속 지면 반대로 조금 풀리는 밸런스가 걸려요(상한이 있어요). 연승 보너스와 3·5·7·10연승 마일스톤 보상이 함께 커져요. 경기 중에는 타석 결과로 폼이 조금씩 오르내려요. 출루가 이어지면 공이 조금 빨라지고 타이밍 창이 좁아지며, 아웃이 이어지면 반대로 조금 풀리고, 이닝이 바뀌면 폼은 0쪽으로 가라앉아요. 구조는 무료 배포 게임의 동적 난이도 조절·러버밴딩(<a href="https://github.com/zynocode/openboard-arcade/blob/HEAD/README.md" target="_blank" rel="noopener noreferrer">OpenBoard Arcade</a>, MIT)과 타 게임의 동적 난이도(<a href="https://www.gamepur.com/guides/what-is-dynamic-difficulty-in-mlb-the-show-22-and-should-you-turn-it-on" target="_blank" rel="noopener noreferrer">MLB The Show</a>의 출루하면 어려워지고 막히면 풀리는 방식, <a href="https://sortie-launcher.github.io/sortie-zines/field-notes-010/resident-evil-4-thermostat/" target="_blank" rel="noopener noreferrer">바이오하자드 4</a>의 숨은 랭크가 높을수록 빨리 떨어지는 방식)를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
-        <li><b>등급 기준</b> 실력 점수 A 80점 이상 · B 70~79점 · C 70점 미만, S는 옛날 은퇴 선수 전설 카드만이에요. 현역 선수는 A가 최고 등급이에요.</li>
-        <li><b>편의 기능</b> 경기 중 화면이 꺼지지 않게 막고, 진동은 설정에서 끄고 켤 수 있어요. 내 정보 설정에서 기록 백업 코드를 복사해 다른 기기로 옮길 수 있고(로그인 정보는 빠집니다), 결과 화면에서는 QR이 찍힌 인스타그램용 결과 카드 이미지를 저장할 수 있고, 기록 공유 링크를 받은 친구는 내 점수 깨기 도전으로 바로 들어와요. 설정에서 QR 포스터도 저장할 수 있고, 채널별 홍보 링크와 홍보 문구도 복사할 수 있어요. 결과 카드는 저장 없이 바로 공유할 수도 있어요. 설정에서는 인스타 스토리·유튜브 쇼츠용 세로 포스터와 매일 바뀌는 오늘의 매치업 도전 문구도 만들 수 있고, 홈 화면에 추가한 아이콘에는 받을 보상이 있을 때 숫자 배지가 떠요. 카카오톡 안에서 열면 외부 브라우저로 여는 안내가 떠요. 게임패드를 연결하면 A 버튼으로 스윙, Start로 일시정지해요.</li>
-        <li><b>접근성·효과·약점 복습</b> 설정에서 고대비·큰 자막(색약 배합 게이지·흰 테두리·큰 판정 자막)과 효과 줄이기(컨페티·불꽃·흐림 효과를 꺼 배터리 절약)를 켤 수 있어요. 약점 복습은 구종별 헛스윙·지켜본 스트라이크를 세어, 10구 이상에서 약한 구종이 있으면 설정에 표시하고 다음 경기부터 그 구종이 조금 더 자주 나와요. 구조는 다운로드 가능한 무료 배포 <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴, <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 그래픽·효과 설정, <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 간격 반복을 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
-        <li><b>고스트·집중·눈 휴식·야간</b> 설정에서 고스트 마커(직전 스윙한 게이지 위치를 점선으로 표시해 다음 공과 비교), 집중 모드(타자 카드를 숨겨 경기장을 크게), 눈 휴식 알림(20분 플레이하면 경기 밖에서만 알려줌), 야간 눈편안(화면을 따뜻한 색온도로, 고대비와 함께 켜면 고대비가 우선)을 켤 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(코드 zlib) 고스트, <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) Zen Mode, <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 휴식 알림, <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 색온도를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
-        <li><b>느긋한 투구·번쩍임 끄기·데이터 절약·CSV</b> 설정에서 느긋한 투구(공과 공 사이를 조금 더 벌려 준비할 시간을 줌, 공 속도·판정은 그대로), 번쩍임·흔들림 끄기(홈런 섬광·화면 흔들림·점수 번쩍임을 끔), 데이터 절약(음성을 미리 받지 않고 필요할 때만 받아 데이터 절약)을 켤 수 있고, 시즌 기록 CSV 버튼으로 시즌·타자별·최근 경기 기록을 표 파일로 저장할 수 있어요. 구조는 다운로드 가능한 무료 배포 <a href="https://play0ad.com/game-info/project-overview/" target="_blank" rel="noopener noreferrer">0 A.D.</a>(GPL-2.0-or-later) 속도 조절, <a href="https://github.com/ppy/osu" target="_blank" rel="noopener noreferrer">osu!</a>(MIT) 조명 효과 끄기, <a href="https://github.com/teamnewpipe/newpipe" target="_blank" rel="noopener noreferrer">NewPipe</a>(GPL-3.0) 필요한 것만 받기, <a href="https://books.libreoffice.org/en/WG262/WG26200-Preface.html" target="_blank" rel="noopener noreferrer">LibreOffice</a>(MPL-2.0) CSV 내보내기를 참고했어요. 그림·로고·문구·코드는 복사하지 않았어요.</li>
-        <li><b>무료 배포에서 배운 방식</b> 그림·음악·로고·선수 얼굴은 가져오지 않고 방식만 우리 수치로 만들었어요. 5이닝·타이밍 등급·시뮬레이션 분리는 <a href="https://github.com/Abhisheksinha1506/five-inning-slugger" target="_blank" rel="noopener noreferrer">Five Inning Slugger</a>(MIT), 10아웃 더비·시즌 패스·기기 기록은 <a href="https://github.com/mattgwagner/full-count" target="_blank" rel="noopener noreferrer">Full Count</a>(MIT), 퍼펙트 히트·최장 비거리 기록은 <a href="https://github.com/KilledByAPixel/LittleJSArcade" target="_blank" rel="noopener noreferrer">LittleJS Arcade</a>(MIT)를 참고했어요. 컨페티·불꽃은 <a href="https://github.com/catdad/canvas-confetti" target="_blank" rel="noopener noreferrer">canvas-confetti</a>(ISC)와 <a href="https://github.com/crashmax-dev/fireworks-js" target="_blank" rel="noopener noreferrer">fireworks-js</a>(MIT)처럼 한 곳에서 끄고 예약된 두 번째 파도까지 취소해요. 입자·패널 모양은 <a href="https://kenney.nl/assets/particle-pack" target="_blank" rel="noopener noreferrer">Kenney Particle Pack</a>·<a href="https://kenney.nl/assets/ui-pack" target="_blank" rel="noopener noreferrer">UI Pack</a>(CC0) 구성을 보고 자체 제작했어요. 타구감 수치는 <a href="https://wefav.com/notes/game-feel/" target="_blank" rel="noopener noreferrer">wefav Game feel</a>, 동점 순위는 <a href="https://www.playground24.com/blog/leaderboard-design-ranking-ties-fairness" target="_blank" rel="noopener noreferrer">Playground24</a>와 <a href="https://dsvti.com/blog/postgresql-window-functions-percentile-tiers-game-leaderboard/" target="_blank" rel="noopener noreferrer">dsvti</a>, 배너 배치는 <a href="https://support.google.com/admob/answer/6275345?hl=en-GB" target="_blank" rel="noopener noreferrer">AdMob 배너 정책</a>, 인앱 화면 높이는 <a href="https://bugs.webkit.org/show_bug.cgi?format=multiple&amp;id=328322" target="_blank" rel="noopener noreferrer">WebKit 인앱 뷰포트 문제</a>를 참고했어요.</li>
-        <li><b>경기 방식</b> 5회까지, 5이닝 경기 하나로 승부해요. 동점이면 연장 2이닝까지 가요. 난이도는 고르지 않고 내 티어만 적용되며, 티어가 높을수록 공이 빠르고 타이밍 창이 좁아져요.</li>
+        <li><b>타격</b> 공이 목표 링 크기에 맞을 때 스윙 · 직구 140-156 · 슬라이더 124-136 · 커브 108-124 · 체인지업 104-120km/h</li>
+        <li><b>불펜</b> 4회 중간 · 5회 마무리 지정 · 직구 상한 147↓ +0% · 148~152 +10% · 153~155 +20% · 전설·156 +30% 코인·경험치</li>
+        <li><b>상대 공격</b> 자동 진행 · 플레이는 타격만</li>
+        <li><b>아이템</b> 승리 시 1개 확정 · 최대 2개 장착</li>
+        <li><b>시작 9명</b> 기본 9명 보유 · 카드 순서가 타순 · 타팀·전설은 뽑은 카드만</li>
+        <li><b>레벨</b> 완료 60 · 승리 30 · 홈런 10(최대 30) · 출석 20 · 미션 15 XP · 5레벨마다 승리 코인 +1%(최대 +10%)</li>
+        <li><b>추가 보상</b> 연속·월간 출석 · 복귀 · 특별 미션 · 첫 승리 · 패배 위로 하루 3회 · 자동 지급</li>
+        <li><b>주간·업적·교환·방치</b> 주간 월요일 초기화 · 방치 코인 시간당 15 · 최대 12시간</li>
+        <li><b>스테이지</b> 1~10단계 · 5·10단계 에이스 대결 · 이어하기로 중단 경기 재개</li>
+        <li><b>콤보</b> 연속 출루(홈런 2개) · 최고 콤보 코인 2콤보 30 · 3콤보 60 · 4콤보 100 · 5콤보 이상 150</li>
+        <li><b>타이밍 보정</b> 최대 35ms 자동 · 설정에서 초기화</li>
+        <li><b>특수 플레이</b> 도루 · 폭투 · 낫아웃 · 몸에 맞는 공 · 같은 구종 3연속 없음</li>
+        <li><b>티어</b> 브론즈→다이아 · 오를수록 빠르고 창 좁아짐 · 랭킹 다이아 1~5 · 플래티넘 6~15 · 골드 16~24 · 실버 25~28 · 브론즈 29~30</li>
+        <li><b>등급</b> A 80↑ · B 70~79 · C 70↓ · S는 은퇴 전설만</li>
+        <li><b>설정</b> 고대비 · 효과 줄이기 · 고스트 · 집중 · 눈 휴식 · 야간 · 느긋한 투구 · 번쩍임 끄기 · 데이터 절약 · CSV</li>
+        <li><b>백업·공유</b> 내 정보 백업 코드 · 결과 카드 · QR 포스터 저장</li>
+        <li><b>경기 방식</b> 5이닝 · 동점 연장 2이닝 · 난이도는 내 티어만</li>
       </ul>
     </details>
     <details class="panel" id="lineup-panel" aria-label="선발 라인업">
@@ -7629,8 +7779,8 @@
       </div>
       <div class="backup-box" id="install-box" hidden>
         <h4>홈 화면에 추가</h4>
-        <p>앱처럼 홈 화면 아이콘으로 바로 열 수 있어요.</p>
-        <p id="install-ios" hidden>아이폰·아이패드는 사파리 아래 <b>공유 버튼 → 홈 화면에 추가</b>를 누르면 돼요.</p>
+        <p>홈 화면 아이콘으로 바로 열기</p>
+        <p id="install-ios" hidden>사파리 <b>공유 → 홈 화면에 추가</b></p>
         <div class="backup-btns">
           <button class="free-btn" id="btn-install" type="button">홈 화면에 추가하기</button>
         </div>
@@ -7638,7 +7788,7 @@
       </div>
       <div class="backup-box" id="invite-box">
         <h4>QR 포스터</h4>
-        <p>QR을 찍으면 바로 게임으로 들어와요. 포스터 이미지를 저장해 인스타그램·유튜브 커뮤니티에 올려보세요. 결과 카드에도 QR이 함께 찍혀요.</p>
+        <p>QR 스캔 · 바로 게임 입장</p>
         <div class="invite-qr-wrap">
           <canvas id="invite-qr" width="360" height="360" role="img" aria-label="라팍픽 홈런 더비 초대 QR 코드"></canvas>
           <p id="invite-url">rapakpick.github.io/rapakpick-homerun-derby</p>
@@ -7652,8 +7802,8 @@
       </div>
       <div class="backup-box" id="promo-box">
         <h4>홍보 링크</h4>
-        <p>채널마다 다른 링크를 쓰면 어디서 들어왔는지 구분돼요. 인스타 프로필·유튜브 설명란에 그대로 붙여넣으세요.</p>
-        <p id="daily-matchup">오늘의 매치업은 매일 바뀌어요. 도전 문구를 복사해 오늘 경기로 초대해보세요.</p>
+        <p>채널별 링크 · 유입 구분</p>
+        <p id="daily-matchup">오늘의 매치업 · 매일 교체</p>
         <div class="promo-btns">
           <button class="free-btn" type="button" data-promo-ref="instagram">인스타그램 링크 복사</button>
           <button class="free-btn" type="button" data-promo-ref="youtube">유튜브 링크 복사</button>
@@ -7669,16 +7819,16 @@
       </div>
       <div class="backup-box">
         <h4>기록 백업</h4>
-        <p>시즌·뽑기·아이템·레벨 기록을 코드 하나로 복사해요. 로그인 정보는 들어가지 않아요. 새 기기에서 코드를 붙여넣고 복원하면 지금 기록을 덮어써요.</p>
+        <p>기록 코드 복사 · 복원 시 덮어씀 · 로그인 정보 제외</p>
         <textarea id="backup-code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"
-          placeholder="백업 코드를 만들거나, 옮겨온 코드를 여기에 붙여넣으세요" aria-label="기록 백업 코드"></textarea>
+          placeholder="백업 코드 붙여넣기" aria-label="기록 백업 코드"></textarea>
         <div class="backup-btns">
           <button class="free-btn" id="btn-backup-copy" type="button">백업 코드 복사</button>
           <button class="free-btn" id="btn-backup-restore" type="button">붙여넣은 코드로 복원</button>
         </div>
         <p id="backup-status" role="status" aria-live="polite"></p>
       </div>
-      <p class="free-credits">무료 배포 도구: <a href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" target="_blank" rel="noopener noreferrer">Pretendard</a>(OFL) · <a href="https://richtr.github.io/NoSleep.js/" target="_blank" rel="noopener noreferrer">NoSleep.js</a>(MIT) · <a href="https://pieroxy.net/blog/pages/lz-string/index.html" target="_blank" rel="noopener noreferrer">lz-string</a>(MIT) · html-to-image(MIT) 방식 결과 카드 · qrcode-generator(MIT) QR 초대 · <a href="https://www.renpy.org/latest.html" target="_blank" rel="noopener noreferrer">Ren'Py</a>(MIT) 접근성 메뉴 · <a href="https://github.com/Anuken/Mindustry" target="_blank" rel="noopener noreferrer">Mindustry</a>(GPL-3.0) 효과 설정 · <a href="https://apps.ankiweb.net/" target="_blank" rel="noopener noreferrer">Anki</a>(AGPL-3.0-or-later) 약점 복습 · <a href="https://ddnet.org/downloads/" target="_blank" rel="noopener noreferrer">DDNet</a>(zlib) 고스트 마커 · <a href="https://github.com/microsoft/vscode" target="_blank" rel="noopener noreferrer">VS Code</a>(MIT) 집중 모드 · <a href="https://github.com/hovancik/stretchly" target="_blank" rel="noopener noreferrer">Stretchly</a>(BSD-2-Clause) 눈 휴식 · <a href="https://en.wikipedia.org/wiki/Redshift_(software)" target="_blank" rel="noopener noreferrer">Redshift</a>(GPL-3.0) 야간 눈편안 · <a href="https://play0ad.com/game-info/project-overview/" target="_blank" rel="noopener noreferrer">0 A.D.</a>(GPL-2.0-or-later) 느긋한 투구 · <a href="https://github.com/ppy/osu" target="_blank" rel="noopener noreferrer">osu!</a>(MIT) 번쩍임 끄기 · <a href="https://github.com/teamnewpipe/newpipe" target="_blank" rel="noopener noreferrer">NewPipe</a>(GPL-3.0) 데이터 절약 · <a href="https://books.libreoffice.org/en/WG262/WG26200-Preface.html" target="_blank" rel="noopener noreferrer">LibreOffice</a>(MPL-2.0) CSV 저장 · <a href="https://docs.godotengine.org/en/stable/classes/class_audiostreamplayer2d.html" target="_blank" rel="noopener noreferrer">Godot</a>(MIT) 위치 오디오(타구 방향 따라 타격음·환호 좌우 이동) · 블록형 선수 캐릭터 자체 제작(로블록스 스타일 참고: <a href="https://kenney.nl/assets/blocky-characters" target="_blank" rel="noopener noreferrer">Kenney Blocky Characters</a> CC0 1.0, 자산·로고 미사용)</p>
+      <p class="free-credits">Pretendard(OFL) · NoSleep·lz-string(MIT) · Kenney(CC0) · 참고 Ren'Py·Mindustry·Anki·DDNet·VS Code·Stretchly·Redshift·0 A.D.·osu!·NewPipe·LibreOffice·Godot</p>
       <div class="panel-btns">
         <button class="btn-small danger" id="btn-my-logout" type="button">로그아웃</button>
       </div>
@@ -13394,7 +13544,7 @@
               : outsBefore >= 1 && prevBases[2]
                 ? " 이닝이 끝나 3루 주자의 득점은 인정되지 않습니다." : "") +
         humor("doublePlay");
-      crack(); delay = 1950; // 병살 효과음은 judgementFx에서
+      crack(); delay = 2300; // 병살 송구 종료(약 2080ms) 뒤까지 유지, 효과음은 judgementFx에서
     } else if(kind === "error"){
       runs = advanceRunners("single");
       awayErr++; atBatEnd = true;
@@ -13904,7 +14054,8 @@
     var resolveStartedAt = Date.now();
     /* 연출 최소 시간: 홈런 컷신·리플레이, 안타 비행·주자 진루가
        음성보다 먼저 끝나지 않게 한다 */
-    var minResolveMs = kind === "hr" ? 4200 : Math.min(delay, 1900);
+    var minResolveMs = kind === "hr" ? 4200
+      : kind === "doublePlay" ? 2300 : Math.min(delay, 1900);
     var advanceResolve = function(){
       if(resolveAdvanced || myResolveGen !== resolveGen ||
          state !== "resolving") return;
@@ -14022,9 +14173,14 @@
       /* 잡는 수비수는 공이 오는 동안 낙구 지점으로 이동해 온다 */
       mainOffX = catchKind === "fly" ? (0.5 - dx) * W * 0.22
         : catchKind === "line" ? (0.5 - dx) * W * 0.08 : -W * 0.05;
-      if(catchKind === "ground" || catchKind === "dp"){
-        var first = makeFielder(oppFielderByPos(["1루수", "내야수"]),
-          W * 0.84, H * 0.64, "mid", H);
+      var isLineDP = kind === "doublePlay" && pitch &&
+        pitch.doublePlayFrom === "lineout";
+      if(catchKind === "ground" || catchKind === "dp" || isLineDP){
+        /* 라인드라이브를 1루수가 잡으면 투수가 1루를 커버해 받는다 */
+        var firstPl = isLineDP && mainPl && mainPl.pos === "1루수"
+          ? oppFielderByPos(["투수", "2루수"])
+          : oppFielderByPos(["1루수", "내야수"]);
+        var first = makeFielder(firstPl, W * 0.84, H * 0.64, "mid", H);
         fielders.push(first);
         if(catchKind === "dp"){
           var pivot = makeFielder(oppFielderByPos(["2루수", "유격수"]),
@@ -14032,6 +14188,10 @@
           fielders.push(pivot);
           throws.push({from:main, to:pivot, at:180, dur:320, popped:false});
           throws.push({from:pivot, to:first, at:640, dur:400, popped:false});
+        } else if(isLineDP){
+          /* 포구(520ms) 뒤 1루 송구까지: 송구 종료+유지가
+             땅볼 병살과 같은 약 2080ms에 맞는다 */
+          throws.push({from:main, to:first, at:560, dur:520, popped:false});
         } else {
           throws.push({from:main, to:first, at:200, dur:430, popped:false});
         }
@@ -15749,15 +15909,18 @@
   }
   function levelHTML(){
     var info = levelInfo();
-    var nextReward = info.lv >= LEVEL_MAX ? "최고 레벨이에요"
-      : "다음 Lv." + (info.lv + 1) + " 보상 " + rewardText(levelReward(info.lv + 1));
+    var nr = levelReward(info.lv + 1), nrParts = ["코인 " + nr.coins];
+    if(nr.tickets) nrParts.push("티켓 " + nr.tickets + "장");
+    if(nr.materials) nrParts.push("재료 " + nr.materials + "개");
+    var nextReward = info.lv >= LEVEL_MAX ? "MAX"
+      : "Lv." + (info.lv + 1) + " · " + nrParts.join(" · ");
     return "<div class='level-card'><div class='level-head'>" +
       "<b>Lv." + info.lv + "</b><span>" + esc(info.title) + "</span>" +
       "<small>" + (info.lv >= LEVEL_MAX ? "MAX"
         : info.into + " / " + info.need + " XP") + "</small></div>" +
       "<div class='pass-bar'><i style='width:" + info.pct + "%'></i></div>" +
       "<p class='level-note'>" + nextReward +
-      " · <b>승리 코인 +" + info.coinBonus + "%</b></p></div>";
+      " · 승리 코인 <b>+" + info.coinBonus + "%</b></p></div>";
   }
   seedLevelFromSeason();
   /* 리그 모드: 해외 모바일 야구 게임 리그(시즌 일정·순위·승급/강등·보상 상자)와
@@ -17294,10 +17457,8 @@
       "<div class='legend-portrait'>" + legendPortrait(lg) + "</div>" +
       "<div class='legend-name display'>" + esc(lg.name) + "</div>" +
       "<div class='legend-meta'>" + esc(lg.teamName) + " · " + esc(lg.pos) + "</div>" +
-      "<div class='legend-trait'>" + esc(lg.trait) + "</div>" +
-      "<div class='legend-effect'>전설 효과 · 접촉 창 +" +
-      legendEffectPct(level) + "% (강화 최대 +5%)<br />" +
-      "선수단에서 대표로 선택하면 이 선수로 경기해요</div></div>";
+      "<div class='legend-effect'>접촉 +" +
+      legendEffectPct(level) + "% · 최대 +5%</div></div>";
   }
   function pickLegend(){
     /* 구단 균등: 삼성 전설이 6명이라 인원수대로 뽑으면 삼성에
@@ -17906,15 +18067,16 @@
     saveProfile(); refreshRepSurfaces();
   }
   function renderRepUI(){
-    /* 로비·경기 준비 이름은 항상 실제 첫 타자와 같다 */
+    /* 경기 준비 이름은 항상 실제 첫 타자와 같다.
+       로비에는 대표 선수 카드를 두지 않는다(시작 9명에서 다시 고름). */
     var entries9 = starting9Entries();
     var entry = (entries9.length === 9 && entries9[firstBatterIndex()])
       || currentRepEntry();
     if(!entry) return;
     var pl = buildRepPlayer(entry);
-    /* 대표 선수는 이름만 보여준다. 등급·효과·등번호는 선수단에서 본다. */
-    [["lobby-rep-portrait","lobby-rep-name"],
-     ["prep-rep-portrait","prep-rep-name"]].forEach(function(ids){
+    /* 대표 선수는 경기 준비에서 이름만 보여준다.
+       등급·효과·등번호는 선수단에서 본다. */
+    [["prep-rep-portrait","prep-rep-name"]].forEach(function(ids){
       var port = $(ids[0]), name = $(ids[1]);
       if(port) port.innerHTML = playerPortraitHTML(pl);
       if(name) name.textContent = entry.name;
@@ -18303,7 +18465,7 @@
       var mats = GACHA_DUP_MATERIALS[grade];
       dupMats = mats;
       profile.materials += mats;
-      dupText = "이미 가진 카드라 강화 재료 " + mats + "개로 전환됐어요.";
+      dupText = "중복 · 강화 재료 +" + mats;
     }else{
       profile.gacha.owned[pickCard.key] = {kind:pickCard.kind,
         name:pickCard.name, grade:grade, level:0, count:1,
@@ -18312,22 +18474,17 @@
         pos:legend ? legend.pos : (pickCard.pos || ""),
         legendName:legend ? legend.name : ""};
       if(pickCard.kind === "legend") {
-        dupText = legend.teamName + " · " + legend.pos + " 은퇴 전설 카드예요. " +
-          "선수단에서 대표로 선택하면 " + legend.name +
-          " 선수로 경기하고 전설 효과 접촉 창 +3%가 바로 적용돼요 (강화 최대 +5%).";
+        dupText = ""; /* 전설 카드는 이름·등급·숫자만 보여준다 */
       }else if(pickCard.kind === "item"){
         inventory[pickCard.itemId]++;
         saveItems(); renderItems();
-        dupText = "아이템 인벤토리에 들어갔어요. 장착하면 등급 기본 효과 +" +
-          GRADE_BASE_PCT[grade] + "%가 붙고, 강화마다 +" +
-          enhanceStepPct(grade) + "%씩 늘어요 (최대 +5%).";
+        dupText = "효과 +" + GRADE_BASE_PCT[grade] +
+          "% · 강화 +" + enhanceStepPct(grade) + "%씩 · 최대 +5%";
       }else{
-        dupText = "실력 " + pickCard.score + "점, " + grade +
-          "등급 선수예요. 그 선수 접촉 창 +" + GRADE_BASE_PCT[grade] +
-          "%와 능력치 +" + (GRADE_STAT_BONUS[grade] || 0) +
-          "이 붙고, 강화마다 접촉 창이 +" + enhanceStepPct(grade) +
-          "%씩 넓어져요 (+5강 최대 +5%). " +
-          "선수단에서 대표로 선택할 수 있어요.";
+        /* 긴 설명은 뽑기 안내 팝업에서만 보고, 결과는 숫자 한 줄 */
+        dupText = "실력 " + pickCard.score + "점 · 접촉 +" +
+          GRADE_BASE_PCT[grade] + "% · 능력치 +" +
+          (GRADE_STAT_BONUS[grade] || 0);
       }
     }
     /* 결과 카드가 실제 보유 강화 단계를 보여주게 level을 함께 넘긴다.
@@ -18380,9 +18537,8 @@
             r.grade + "</b>" + esc(r.name) +
             (r.dup ? " · 중복 재료 +" + r.mats : "") + "</li>";
         }).join("") + "</ul>" +
-        "<small>A등급 이상 1장 확정" +
-        (dupMatsTotal ? " · 중복 카드는 강화 재료 " + dupMatsTotal +
-          "개로 전환됐어요" : " · 중복 카드 없음") +
+        "<small>A 이상 1장" +
+        (dupMatsTotal ? " · 중복 재료 +" + dupMatsTotal : "") +
         " · 천장 " + profile.gacha.pity + "/30</small>";
       saveProfile(); renderRewards(); renderGacha(); renderSquad(); renderRepUI();
       flushGachaBonuses();
@@ -18402,7 +18558,7 @@
       ? "<span class='grade'>S등급 은퇴 전설!" +
         (one.dup ? " (중복)" : "") + "</span>" +
         legendCardHTML(one.legend, one.level) +
-        "<small>" + one.dupText + "</small>"
+        (one.dupText ? "<small>" + one.dupText + "</small>" : "")
       : "<span class='grade'>" + one.grade + "등급</span>" +
         esc(one.name) + "<small>" + one.dupText + "</small>";
     saveProfile(); renderRewards(); renderGacha(); renderSquad(); renderRepUI();
@@ -18449,11 +18605,10 @@
     lastGachaResult = "<span class='grade'>" + grade + "등급 스킨" +
       (dup ? " (중복)" : "") + "</span>" +
       "<span class='skin-result-icon'>" + skinIconHTML(skin) + "</span>" +
-      esc(skin.name) + "<small>" + skinSlotName(skin.slot) + " 스킨 · " +
-      (dup ? "이미 가진 스킨이라 강화 재료 " + mats + "개로 전환됐어요."
-           : "바로 착용했어요. 스킨 목록에서 바꿀 수 있어요.") +
+      esc(skin.name) + "<small>" + skinSlotName(skin.slot) +
+      (dup ? " · 중복 · 재료 +" + mats : " · 착용") +
       " · 수집 " + skinCount() + "/" + SKINS.length +
-      " · S등급 천장 " + sk.pity + "/" + SKIN_PITY_MAX + "</small>";
+      " · 천장 " + sk.pity + "/" + SKIN_PITY_MAX + "</small>";
     saveProfile(); renderRewards(); renderGacha();
     applyBallSkin(); renderBatter();
     showGachaResultPopup("스킨 뽑기 결과");
@@ -18596,18 +18751,17 @@
       owned.count++;
       var mats = GACHA_DUP_MATERIALS[pick.grade];
       profile.materials += mats;
-      dupText = "이미 가진 카드라 강화 재료 " + mats + "개로 전환됐어요.";
+      dupText = "중복 · 강화 재료 +" + mats;
     }else{
       profile.gacha.owned[pick.key] = {kind:"player", name:pick.name,
         grade:pick.grade, level:0, count:1, teamId:pick.teamId || "",
         teamName:pick.teamName || "", pos:pick.pos || "", legendName:""};
-      dupText = pick.teamName + " · " + pick.pos + " · 실력 " + pick.score +
-        "점, " + pick.grade + "등급 선수예요. 선수단에서 대표로 선택할 수 있어요.";
+      dupText = "실력 " + pick.score + "점";
     }
     lastGachaGrade = pick.grade;
     lastGachaResult = "<span class='grade'>카드 합성 · " + pick.grade +
-      "등급</span>" + esc(pick.name) + "<small>강화 재료 " + cost +
-      "개 사용 · " + dupText + "</small>";
+      "등급</span>" + esc(pick.name) + "<small>" + dupText +
+      " · 재료 -" + cost + "</small>";
     saveProfile(); renderRewards(); renderSquad(); renderRepUI();
     renderGacha(); showGachaResultPopup("합성 결과");
     beep(pick.grade === "A" ? 1180 : 1040, .14, "triangle", .08);
@@ -18627,16 +18781,16 @@
     owned.level = Math.min(5, owned.level + (crit ? 2 : 1));
     var lgEnh = owned.kind === "legend" ? legendByKey(key) : null;
     lastGachaGrade = owned.grade;
-    var critText = crit ? "강화 크리티컬! 2단계 상승 · " : "";
+    var critText = crit ? "크리티컬 +2단계 · " : "";
     lastGachaResult = lgEnh
       ? "<span class='grade'>+" + owned.level + " 강화</span>" +
         legendCardHTML(lgEnh, owned.level) +
-        "<small>" + critText + "전설 효과 +" + legendEffectPct(owned.level) +
-        "% (최대 +5%) · 재료 " + cost + "개 사용</small>"
+        "<small>" + critText + "접촉 +" + legendEffectPct(owned.level) +
+        "% · 재료 -" + cost + "</small>"
       : "<span class='grade'>+" + owned.level + "</span>" +
-        esc(owned.name) + " 강화 완료<small>" + critText +
-        "등급 기본 + 강화 효과 +" +
-        cardEffectPct(owned, key) + "% (최대 +5%) · 재료 " + cost + "개 사용</small>";
+        esc(owned.name) + "<small>" + critText +
+        "접촉 +" + cardEffectPct(owned, key) +
+        "% · 재료 -" + cost + "</small>";
     /* 결과는 팝업 안에서도 보이게 따로 남긴다 (팝업 뒤 화면과
        컨페티는 팝업에 가려 크리티컬이 났는지 알 수 없었다) */
     lastEnhanceResult = "<p class='reward-note'><b>" +
@@ -19256,8 +19410,7 @@
       stateEl.textContent = "로그인 안 됨";
       if(upgradeBtn) upgradeBtn.hidden = true;
       if(switchBtn) switchBtn.hidden = true;
-      if(note) note.textContent =
-        "로그인 화면에서 게스트나 Google로 시작할 수 있어요.";
+      if(note) note.textContent = "게스트 · Google";
       return;
     }
     var isGoogle = serverLoginProvider === "google";
@@ -19267,8 +19420,8 @@
     if(upgradeBtn) upgradeBtn.hidden = isGoogle;
     if(switchBtn) switchBtn.hidden = false;
     if(note) note.textContent = isGoogle
-      ? "기록은 Google 계정에 저장돼요. 다른 계정으로 바꿔도 각 계정 기록은 따로 유지돼요."
-      : "Google로 전환하면 지금 기록이 Google 계정으로 이어집니다. 코인·레벨·선수·랭킹 그대로예요.";
+      ? "Google 계정 · 기록 저장"
+      : "기록 이어받기 · 코인·레벨·선수·랭킹";
   }
   function renderServerAuth(){
     renderLobbyLogin();
@@ -20284,8 +20437,8 @@
     if(!box || !text) return;
     var isGoogle = serverLoginProvider === "google";
     text.textContent = isGoogle
-      ? "Google 계정에서 로그아웃해요. 기록은 Google 계정에 저장돼 있어 다시 로그인하면 그대로 이어져요. 로그인 화면에서 다른 Google 계정이나 게스트로 시작할 수 있어요."
-      : "게스트 계정에서 로그아웃하면 이 게스트로는 다시 들어올 수 없어요. 기록을 지키려면 Google로 전환해 주세요. 지금 기록이 Google 계정으로 이어집니다. 그래도 로그아웃할까요?";
+      ? "로그아웃 · 기록은 Google 계정에 저장"
+      : "게스트 로그아웃 · 다시 못 들어와요 · 기록은 Google 전환으로 지키기";
     if(upBtn) upBtn.hidden = isGoogle;
     box.hidden = false;
     box.scrollIntoView({block:"nearest", behavior:"smooth"});
@@ -21617,10 +21770,6 @@
   });
   $("btn-lobby-gacha").addEventListener("click", function(){
     ensureAudio(); beep(880, .1, "triangle", .08); goTab("gacha"); });
-  $("btn-lobby-rep").addEventListener("click", function(){
-    voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
-    openRepPicker();
-  });
   $("btn-prep-rep").addEventListener("click", function(e){
     e.stopPropagation();
     ensureAudio(); beep(880, .1, "triangle", .08); openRepPicker();
