@@ -7274,9 +7274,8 @@
     border:2.5px solid #fff;border-radius:999px;
     box-shadow:0 0 0 2px rgba(2,11,36,.9),0 4px 14px rgba(0,0,0,.55),
       inset 0 2px 5px rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.45);
+    /* 트랙 안 눈금선·구분선 없이 구간 색만 또렷하게 */
     background:
-      repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 2px),
-        rgba(2,11,36,.45) calc(10% - 2px),rgba(2,11,36,.45) 10%),
       linear-gradient(90deg,
         #64748b 0%, #64748b var(--bz1,18%), #ff3b30 var(--bz1,18%),
         #ff3b30 var(--nz1,30%), #ff8a00 var(--nz1,30%),
@@ -7287,8 +7286,6 @@
         #ff8a00 var(--nz2,64%), #ff3b30 var(--nz2,64%),
         #ff3b30 var(--bz2,78%), #64748b var(--bz2,78%), #64748b 100%);}
   body.a11y-on #screen-game #gauge{background:
-      repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 2px),
-        rgba(0,0,0,.5) calc(10% - 2px),rgba(0,0,0,.5) 10%),
       linear-gradient(90deg,
         #374151 0%,#374151 var(--bz1,18%),#f97316 var(--bz1,18%),
         #f97316 var(--nz1,30%),#2563eb var(--nz1,30%),
@@ -10106,6 +10103,119 @@
     return state === "intro" || state === "ready" ||
       state === "pitching" || state === "resolving" || state === "break";
   }
+  /* 실제 표시 여부: hidden=false인데도 CSS·조상·크기·위치 때문에
+     화면에 없거나 탭이 닿지 않는 요소가 인앱 웹뷰에서 남을 수 있다.
+     hidden 속성만 믿지 않고 계산된 스타일(display·visibility·opacity),
+     크기·뷰포트 교차, offsetParent를 함께 본다. 단 position:fixed
+     요소와 그 자손은 offsetParent가 원래 null일 수 있어 그 경우만
+     offsetParent 검사를 면제한다(크기·계산 스타일은 그대로 본다). */
+  function elementActuallyVisible(el){
+    if(!el || el.hidden) return false;
+    try{
+      var cs = window.getComputedStyle ? getComputedStyle(el) : null;
+      if(cs){
+        if(cs.display === "none" || cs.visibility === "hidden" ||
+           cs.visibility === "collapse" ||
+           cs.contentVisibility === "hidden") return false;
+        var ownOpacity = parseFloat(cs.opacity);
+        if(isFinite(ownOpacity) && ownOpacity <= 0.01) return false;
+      }
+      var rect = el.getBoundingClientRect
+        ? el.getBoundingClientRect() : null;
+      if(rect){
+        if(!(rect.width > 0 && rect.height > 0)) return false;
+        var vw = window.innerWidth ||
+          (document.documentElement &&
+            document.documentElement.clientWidth) || 0;
+        var vh = window.innerHeight ||
+          (document.documentElement &&
+            document.documentElement.clientHeight) || 0;
+        if(vw > 0 && vh > 0 &&
+           (rect.right <= 0 || rect.bottom <= 0 ||
+            rect.left >= vw || rect.top >= vh)) return false;
+      }else if(!(el.offsetWidth > 0 && el.offsetHeight > 0)){
+        return false;
+      }
+      if(el.getClientRects && !el.getClientRects().length) return false;
+      /* 조상의 display:none·opacity:0은 자손 계산 스타일에 그대로
+         나타나지 않으므로 조상까지 본다. visibility는 자손이
+         visible로 되살릴 수 있어 요소 본인 계산값만 본다. */
+      var node = el, hasFixed = false;
+      while(node && node !== document.documentElement){
+        var ncs = window.getComputedStyle
+          ? getComputedStyle(node) : null;
+        if(ncs){
+          if(ncs.display === "none") return false;
+          var nodeOpacity = parseFloat(ncs.opacity);
+          if(isFinite(nodeOpacity) && nodeOpacity <= 0.01) return false;
+          if(ncs.position === "fixed") hasFixed = true;
+        }
+        node = node.parentElement;
+      }
+      if(el.offsetParent === null && !hasFixed &&
+         el !== document.body && el !== document.documentElement)
+        return false;
+      return true;
+    }catch(e){
+      /* 판정 자체가 실패하면 hidden 기준으로만 판단해, 멀쩡한
+         일시정지를 잘못 풀지 않는다. */
+      return !el.hidden;
+    }
+  }
+  function elementPointerReachable(el){
+    if(!elementActuallyVisible(el)) return false;
+    try{
+      var cs = window.getComputedStyle ? getComputedStyle(el) : null;
+      if(cs && cs.pointerEvents === "none") return false;
+    }catch(e){}
+    return true;
+  }
+  /* 일시정지 오버레이 상태: "reachable"(계속하기 버튼이 실제로 보이고
+     탭이 닿음) · "blocked"(다른 보이는 모달이 위에 있어 그걸 먼저
+     닫으면 됨) · "unreachable"(안 보이거나 탭이 안 닿아 워치독이
+     강제 재개해야 함). */
+  function pauseOverlayStatus(){
+    var overlay = $("pause-overlay"), resumeBtn = $("btn-pause-resume");
+    if(!elementActuallyVisible(overlay) ||
+       !elementPointerReachable(resumeBtn) ||
+       (resumeBtn && resumeBtn.disabled))
+      return "unreachable";
+    try{
+      var rect = resumeBtn.getBoundingClientRect();
+      var vw = window.innerWidth ||
+        document.documentElement.clientWidth || 0;
+      var vh = window.innerHeight ||
+        document.documentElement.clientHeight || 0;
+      var left = Math.max(rect.left, 0), right = Math.min(rect.right, vw);
+      var top = Math.max(rect.top, 0), bottom = Math.min(rect.bottom, vh);
+      /* 버튼이 화면에 손가락 닿을 만큼(24px 이상) 걸쳐 있지 않으면
+         사실상 누를 수 없다. */
+      if(right - left < 24 || bottom - top < 24) return "unreachable";
+      if(!document.elementFromPoint) return "reachable";
+      var points = [
+        [(left + right) / 2, (top + bottom) / 2],
+        [left + (right - left) * 0.25, (top + bottom) / 2],
+        [left + (right - left) * 0.75, (top + bottom) / 2],
+        [(left + right) / 2, top + (bottom - top) * 0.25],
+        [(left + right) / 2, top + (bottom - top) * 0.75]
+      ];
+      var blockedByModal = false;
+      for(var i = 0; i < points.length; i++){
+        var hit = document.elementFromPoint(points[i][0], points[i][1]);
+        if(!hit) continue;
+        if(hit === resumeBtn || resumeBtn.contains(hit))
+          return "reachable";
+        var modal = hit.closest
+          ? hit.closest("#ui-popup,#onboarding,#stage-picker," +
+                        "#player-modal,#reward-pop")
+          : null;
+        if(modal && elementActuallyVisible(modal)) blockedByModal = true;
+      }
+      return blockedByModal ? "blocked" : "unreachable";
+    }catch(e){
+      return "reachable"; /* 판정 실패로 멀쩡한 일시정지를 풀지 않는다 */
+    }
+  }
   var selectedMode = 5, totalInnings = 5;
   var derbyMode = false; // 홈런 더비: 아웃 10개까지 홈런 개수 승부
   var pendingDerbySeed = 0, derbySeedUsed = 0; /* 같은 공 순서 도전 링크 */
@@ -10873,6 +10983,10 @@
      새 멘트를 조용히 버리지 않고 가장 오래된 저우선순위 멘트부터
      교체한다(최신 멘트가 남는다). */
   var LOW_QUEUE_MAX = 6;
+  /* TTS 한 건이 음성 큐를 점유하는 시간 상한: 글자수와 무관한 고정
+     상한이다. 정상 종료는 onend가 먼저 알리고, 이 상한은 종료 신호가
+     유실된 인앱 브라우저에서 큐가 길게 막히는 것만 막는다. */
+  var TTS_QUEUE_CAP_MS = 10000;
   function clearVoiceQueue(preserveLow){
     /* 판정 콜이 앞 해설을 끊을 때(preserveLow) 대기 중이던 저우선순위
        멘트는 버리지 않고 큐에 남겨 판정 뒤에 이어 말한다. */
@@ -11033,27 +11147,37 @@
         speakChunk();
         /* onend가 실제 종료 기준이다. 이 타이머는 onend가 안 오는
            인앱 브라우저에서 큐가 막히지 않게 하는 안전장치일 뿐이다.
-           예상 길이 뒤 재시도 상한(약 12회)까지만 기다리고,
-           종료 신호가 끝내 안 오면 합성을 끊고 큐를 넘긴다.
-           흐름 자체는 판정·투구 쪽 상한이 따로 막아 준다. */
-        var sayWatchTries = 0;
+           글자수로 예상 길이를 늘리지 않고, 고정 상한
+           TTS_QUEUE_CAP_MS 안에서만 주기적으로 확인한다. 말하는 중이
+           아니면 두 번 연속 확인한 뒤에야 넘긴다(문장 사이 짧은
+           틈이나 시작 지연을 종료로 오인하지 않게). 상한에 닿으면
+           합성을 끊고 큐를 넘긴다. later() 타이머라 일시정지 시간은
+           상한에 들어가지 않는다. */
+        var sayElapsedMs = 2500, sayIdleChecks = 0;
         var sayWatchdog = function(){
           if(done || token !== sayToken) return;
           var still = false;
           try{ still = !!(window.speechSynthesis &&
             (speechSynthesis.speaking || speechSynthesis.pending)); }catch(e){}
-          if(still && sayWatchTries < 12){
-            sayWatchTries++;
-            later(sayWatchdog, 800); return;
-          }
-          if(still){
-            /* 종료 신호가 끝내 안 오면 합성을 끊고 큐를 넘긴다 */
+          if(still) sayIdleChecks = 0;
+          else if(++sayIdleChecks >= 2){
+            /* 종료 신호만 유실됐거나 발화가 버려진 경우: 늦게 시작해
+               다음 음성과 겹치지 않게 끊고 큐를 넘긴다. */
             try{ if(window.speechSynthesis) speechSynthesis.cancel(); }
             catch(e){}
+            finishSay(); return;
           }
-          finishSay();
+          if(sayElapsedMs >= TTS_QUEUE_CAP_MS){
+            /* 고정 상한 도달: 종료 신호가 끝내 안 오면 합성을 끊는다 */
+            try{ if(window.speechSynthesis) speechSynthesis.cancel(); }
+            catch(e){}
+            finishSay(); return;
+          }
+          var stepMs = Math.min(800, TTS_QUEUE_CAP_MS - sayElapsedMs);
+          sayElapsedMs += stepMs;
+          later(sayWatchdog, stepMs);
         };
-        later(sayWatchdog, 2500 + item.text.length * 230);
+        later(sayWatchdog, sayElapsedMs);
       }catch(e){ speaking = false; pumpVoice(); }
       return;
     }
@@ -12805,13 +12929,26 @@
     if(gamePaused){ throwTimer = later(throwPitch, 300); return; }
     if(state !== "ready") return;
     if(!$("player-modal").hidden){
-      /* 모달이 안 보이는데 hidden=false로 남으면 투구가 영원히
-         대기한다. 10초를 넘기면 모달을 닫고 던진다. */
+      /* 모달이 안 보이거나 탭이 안 닿는데 hidden=false로 남으면
+         투구가 영원히 대기한다. 실제로 보이지 않으면 10초를
+         기다리지 않고 바로 닫고, 보이는 모달도 10초를 넘기면
+         닫고 던진다. closePlayerModal이 예외를 던져도 직접 숨기고
+         이 투구를 그대로 이어간다. */
+      var modalEl = $("player-modal");
+      var modalUsable = elementPointerReachable(modalEl) ||
+        elementPointerReachable($("pm-close"));
       if(!throwModalSince) throwModalSince = Date.now();
-      if(Date.now() - throwModalSince > 10000){
+      if(!modalUsable || Date.now() - throwModalSince > 10000){
         throwModalSince = 0;
         try{ closePlayerModal(); }
-        catch(e){ $("player-modal").hidden = true; }
+        catch(e){ try{ modalEl.hidden = true; }catch(e2){} }
+        if(!modalEl.hidden){
+          try{ modalEl.hidden = true; }catch(e3){}
+        }
+        /* closePlayerModal이 예약한 투구와 이 투구가 겹치지 않게
+           예약만 취소하고, 아래에서 바로 던진다. */
+        try{ cancelThrow(); }catch(e4){}
+        if(state !== "ready") return;
       }else{
         throwTimer = later(throwPitch, 500); return;
       }
@@ -13175,14 +13312,13 @@
   function swing(atMs){
     if(gamePaused){
       /* 일시정지 중 스윙 버튼 탭이 닿았다는 건 오버레이가 실제로는
-         화면을 덮지 못하고 있다는 뜻이다. 무조건 재개를 시도한다. */
-      if(isPausableState()){
-        if(pauseReadyTimer){
-          clearTimeout(pauseReadyTimer); pauseReadyTimer = null;
-        }
-        resumeRequestedAt = Date.now();
-        finishResume();
+         화면을 덮지 못하고 있다는 뜻이다. 상태가 pausable이 아니어도
+         (result 등) 무조건 일시정지를 해제한다. */
+      if(pauseReadyTimer){
+        clearTimeout(pauseReadyTimer); pauseReadyTimer = null;
       }
+      resumeRequestedAt = Date.now();
+      finishResume();
       return;
     }
     if(state !== "pitching"){ forceAdvanceByTap(); return; }
@@ -15276,8 +15412,21 @@
     if(LINEUP[i]) openPlayerCard(LINEUP[i], i);
   });
   function closePlayerModal(){
-    $("player-modal").hidden = true;
-    if(state === "ready" && half === "bottom") scheduleThrow();
+    /* 닫기·투구 예약 중 어느 쪽에서 예외가 나도 모달이 열린 채로
+       남거나 투구가 끊기지 않게 각각 따로 감싼다. 예약이 실패하면
+       한 번 더 시도하고, 그래도 안 되면 워치독이 바로 개입하게
+       진입 시각을 앞당긴다. */
+    try{ $("player-modal").hidden = true; }catch(e){}
+    if(state === "ready" && half === "bottom"){
+      try{ scheduleThrow(); }
+      catch(e){
+        try{ scheduleThrow(300); }
+        catch(e2){
+          if(typeof flowWatchdogNoteError === "function")
+            flowWatchdogNoteError();
+        }
+      }
+    }
   }
   $("pm-close").addEventListener("click", closePlayerModal);
   $("player-modal").addEventListener("click", function(e){ if(e.target === this) closePlayerModal(); });
@@ -15404,7 +15553,18 @@
   $("btn-swing").addEventListener("pointerdown", pointerSwing);
   $("btn-swing").addEventListener("click", clickSwing);
   $("stage").addEventListener("pointerdown", function(e){
-    if(gamePaused) return;
+    if(gamePaused){
+      /* 경기장 탭이 닿았다는 건 오버레이가 실제로는 화면을 덮지
+         못하고 있다는 뜻이다. 스윙 버튼과 같은 기준으로 재개한다. */
+      if(e.target.closest && e.target.closest("button")) return;
+      e.preventDefault();
+      if(pauseReadyTimer){
+        clearTimeout(pauseReadyTimer); pauseReadyTimer = null;
+      }
+      resumeRequestedAt = Date.now();
+      finishResume();
+      return;
+    }
     if(e.target.closest && e.target.closest("button")) return;
     e.preventDefault();
     voiceUnlocked = true; ensureAudio();
@@ -15480,8 +15640,16 @@
       try{ resumeBtn.focus({preventScroll:true}); }catch(e){ resumeBtn.focus(); }
     }
   }
+  function hidePauseUI(){
+    /* 준비 표시·오버레이를 숨기는 경로는 전부 여기로 모아, 어느
+       반환 경로에서도 준비 표시가 화면에 남지 않게 한다. */
+    try{ $("pause-ready").hidden = true; }catch(e){}
+    try{ $("pause-overlay").hidden = true; }catch(e){}
+    pauseReadyAt = 0;
+  }
   function resumeGame(){
-    if(!gamePaused || pauseReadyTimer) return;
+    if(!gamePaused){ hidePauseUI(); return; }
+    if(pauseReadyTimer) return;
     resumeRequestedAt = Date.now();
     pauseReadyAt = Date.now();
     $("pause-overlay").hidden = true;
@@ -15490,18 +15658,24 @@
   }
   function finishResume(){
     pauseReadyTimer = null; pauseReadyAt = 0;
-    if(!gamePaused) return;
+    if(!gamePaused){ hidePauseUI(); return; }
     /* 사용자가 직접 계속하기를 눌렀으면 hidden 표시가 잘못 남아 있는
-       인앱 웹뷰에서도 재개한다. 자동 재개 시도만 오버레이로 돌린다. */
-    if(document.hidden && Date.now() - resumeRequestedAt > 3000){
-      /* 준비 중에 다시 백그라운드로 가면 재개하지 않고 오버레이로 돌아간다 */
-      $("pause-ready").hidden = true;
-      $("pause-overlay").hidden = false;
-      return;
+       인앱 웹뷰에서도 재개한다. 자동 재개 시도만 오버레이로 돌린다.
+       상태가 pausable이 아니면(result 등) 오버레이로 돌리지 않고
+       무조건 해제한다. */
+    if(isPausableState() && document.hidden &&
+       Date.now() - resumeRequestedAt > 3000){
+      /* 준비 중에 다시 백그라운드로 가면 재개하지 않고 오버레이로
+         돌아간다. 단 오버레이가 실제로 안 보이거나 탭이 안 닿으면
+         돌아가 봐야 같은 자리에서 반복되므로 그대로 재개한다. */
+      try{ $("pause-ready").hidden = true; }catch(e){}
+      pauseReadyAt = 0;
+      try{ $("pause-overlay").hidden = false; }catch(e){}
+      if(pauseOverlayStatus() !== "unreachable") return;
     }
-    $("pause-ready").hidden = true;
+    hidePauseUI();
     bgAudioSuspended = false;
-    var pausedMs = performance.now() - pauseStartedAt;
+    var pausedMs = Math.max(0, performance.now() - pauseStartedAt);
     pausedAccum += pausedMs; /* RAF 애니메이션 시계를 멈춘 만큼 뒤로 민다 */
     gamePaused = false;
     pauseQuitArmed = false;
@@ -15509,19 +15683,25 @@
     /* 벽시계(Date.now) 기준값도 멈춘 만큼 뒤로 민다:
        저우선순위 멘트 만료에 일시정지 시간이 포함되지 않게 한다.
        카운트·주자·점수는 건드리지 않는다. */
-    voiceQueue.forEach(function(q){ if(q.enqueuedAt) q.enqueuedAt += pausedMs; });
-    lastSayAt += pausedMs;
+    try{
+      voiceQueue.forEach(function(q){
+        if(q.enqueuedAt) q.enqueuedAt += pausedMs; });
+      lastSayAt += pausedMs;
+    }catch(e){}
     if(state === "pitching" && pitch){
-      /* 투구 중이었다면 같은 공을 처음부터 다시 던져 공정하게 재개한다 */
-      pitchStart = gameNow();
-      $("needle").style.transform = "translateX(4px)";
-      hideTrail();
-      $("target-ring").classList.remove("perfect-now");
-      var pos0 = ballPos(0);
-      placeBall(pos0.x, pos0.y, pos0.size, 1);
+      /* 투구 중이었다면 같은 공을 처음부터 다시 던져 공정하게 재개한다.
+         연출 복원이 실패해도 일시정지 해제 자체는 막지 않는다. */
+      try{
+        pitchStart = gameNow();
+        $("needle").style.transform = "translateX(4px)";
+        hideTrail();
+        $("target-ring").classList.remove("perfect-now");
+        var pos0 = ballPos(0);
+        placeBall(pos0.x, pos0.y, pos0.size, 1);
+      }catch(e){}
     }
-    thawPauseTimers();
-    flushPauseWaiters(); /* 멈춰 있던 투구·주자·컨페티 루프 재개 */
+    try{ thawPauseTimers(); }catch(e){}
+    try{ flushPauseWaiters(); }catch(e){} /* 멈춰 있던 루프 재개 */
     if(audioCtx && audioCtx.state === "suspended"){
       try{
         var rp = audioCtx.resume();
@@ -15536,10 +15716,13 @@
     }
     pauseVoiceWasPlaying = false;
     try{ if(window.speechSynthesis) speechSynthesis.resume(); }catch(e){}
-    pumpVoice();
+    try{ pumpVoice(); }catch(e){}
   }
   function forceClearPause(){
     if(pauseReadyTimer){ clearTimeout(pauseReadyTimer); pauseReadyTimer = null; }
+    pauseReadyAt = 0; resumeRequestedAt = 0;
+    if(gamePaused)
+      pausedAccum += Math.max(0, performance.now() - pauseStartedAt);
     pauseWaiters = []; /* 경기 종료·이탈: 멈춘 루프는 깨우지 않고 버린다 */
     gamePaused = false;
     /* 컨페티만은 얼어붙은 그림이 남지 않게 끝까지 떨어뜨린다 */
@@ -15548,8 +15731,7 @@
     pauseQuitArmed = false;
     pauseVoiceWasPlaying = false;
     document.body.classList.remove("game-paused");
-    $("pause-overlay").hidden = true;
-    $("pause-ready").hidden = true;
+    hidePauseUI();
     try{ if(window.speechSynthesis) speechSynthesis.resume(); }catch(e){}
     if(audioCtx && audioCtx.state === "suspended"){
       try{
@@ -15627,15 +15809,22 @@
      6초 · 다음 타자 대기 6초 · 이닝 전환 3.5초다. 정상 연출
      (판정 음성·소개 대기·이닝 오버레이)이 상한 안에 끝나게 잡혀
      있어 정상 흐름은 건드리지 않는다.
-     우회 조건에도 자체 상한이 있다: 준비 표시에서 재개 타이머가
-     유실되면 2초 뒤 강제 재개, 선수 모달은 10초 뒤 닫고 진행,
+     우회 조건에도 자체 상한이 있다: 오버레이가 hidden=false인데
+     실제로 안 보이거나 탭이 안 닿으면 강제 재개, 준비 표시에서
+     재개 타이머가 유실되거나 pauseReadyAt이 0이면 진입 시각을
+     기록해 2초 뒤 강제 재개, 상태가 pausable이 아닌데
+     gamePaused면 강제 해제, 선수 모달은 안 보이면 바로, 보여도
+     10초 뒤 닫고 곧바로 다음 투구를 예약한다.
      document.hidden만으로는 쉬지 않는다(인앱 웹뷰에서 화면이
      보이는데 hidden으로 남으면 그게 곧 멈춤이다. 진짜
      백그라운드면 visibilitychange가 일시정지를 걸어 둔다).
+     진입 시각은 상태 자체가 바뀔 때만 새로 잡는다. 상태가 그대로인
+     채 점수·카운트 같은 값만 바뀌는 flowKey 변경으로는 시계를
+     리셋하지 않아, 값 변경이 반복돼도 상한이 밀리지 않는다.
      강제 진행이 상태를 바꾸지 못하면 시계를 리셋하지 않아
      다음 틱에 다시 개입한다. */
   var flowEnteredAt = 0; /* 현재 상태 진입 시각 */
-  var flowKeySeen = "", flowForcedAt = 0, modalSince = 0;
+  var flowKeySeen = "", flowStateSeen = "", flowForcedAt = 0, modalSince = 0;
   function flowKey(){
     return [state, pitchCount, resolveGen, inning, half, outs,
       balls, strikes, batterIdx, homeScore, awayScore,
@@ -15650,7 +15839,7 @@
     var now = Date.now();
     if(now - flowForcedAt < 1000) return; /* 강제 진행 연타 방지 */
     flowForcedAt = now;
-    var beforeKey = flowKey();
+    var beforeState = state;
     try{ clearVoiceQueue(); }catch(e){}
     try{
       if(state === "pitching"){
@@ -15699,11 +15888,16 @@
         }catch(e4){}
       }
     }
-    var afterKey = flowKey();
-    flowKeySeen = afterKey;
-    /* 상태가 실제로 바뀐 경우에만 진입 시각을 새로 잡는다.
-       못 바꿨으면 시계를 그대로 둬 다음 틱에 다시 개입한다. */
-    if(afterKey !== beforeKey) flowEnteredAt = Date.now();
+    flowKeySeen = flowKey();
+    flowStateSeen = state;
+    /* 상태 자체가 실제로 바뀐 경우에만 진입 시각을 새로 잡는다.
+       점수·카운트 같은 값만 바뀐 경우나 못 바꾼 경우에는 시계를
+       그대로 둬 다음 틱에 다시 개입한다. ready에서 투구를 예약한
+       경우만, 예약한 투구가 음성 대기 상한까지 마칠 시간(2.5초)을
+       주고 그 뒤에도 ready면 다시 개입한다. */
+    if(state !== beforeState) flowEnteredAt = Date.now();
+    else if(state === "ready")
+      flowEnteredAt = Math.max(flowEnteredAt, now - 3500);
   }
   /* 스윙 버튼 강제 진행: 투구 중이 아닐 때 누르면 다음 단계로
      바로 넘긴다. 판정·소개 직후 오탭으로 연출을 건너뛰지 않게
@@ -15716,7 +15910,7 @@
     if((state === "resolving" || state === "ready") &&
        now - flowEnteredAt < 700) return;
     lastTapForceAt = now;
-    var beforeKey = flowKey();
+    var beforeState = state;
     try{
       if(state === "resolving"){
         if(resolveAdvanceFn) resolveAdvanceFn();
@@ -15737,55 +15931,111 @@
       if(window.console && console.warn) console.warn("tapForce", e);
       emergencyAdvance();
     }
-    var afterKey = flowKey();
-    flowKeySeen = afterKey;
-    if(afterKey !== beforeKey) flowEnteredAt = Date.now();
+    flowKeySeen = flowKey();
+    flowStateSeen = state;
+    /* 상태가 그대로면 값 변경만으로 진입 시각을 리셋하지 않는다 */
+    if(state !== beforeState) flowEnteredAt = Date.now();
   }
   setInterval(function(){
     try{
       var now = Date.now();
-      if(gamePaused){
+      var po = $("pause-overlay"), pr = $("pause-ready");
+      if(gamePaused && !isPausableState()){
+        /* result 등 pausable이 아닌 상태의 일시정지는 매 틱 시계만
+           리셋하지 않고 그 자리에서 강제 해제한다. 해제한 뒤에는
+           아래 정상 검사(result 화면 표시 등)로 이어간다. */
+        if(pauseReadyTimer){
+          clearTimeout(pauseReadyTimer); pauseReadyTimer = null;
+        }
+        resumeRequestedAt = now;
+        finishResume();
+        if(gamePaused) forceClearPause();
+      }else if(gamePaused){
         flowEnteredAt = now; /* 일시정지 시간은 상한에 넣지 않는다 */
-        var po = $("pause-overlay"), pr = $("pause-ready");
-        var overlayShown = !!(po && !po.hidden);
-        var readyShown = !!(pr && !pr.hidden);
-        if(isPausableState() && !overlayShown &&
-           (!readyShown || (pauseReadyAt && now - pauseReadyAt > 2000))){
-          /* 오버레이 없이 멈췄거나 준비 표시에서 재개 타이머가
-             유실된 상태: 강제로 재개해 멈춘 화면을 남기지 않는다.
-             진짜 백그라운드면 finishResume이 오버레이로 돌린다. */
+        var overlayStatus = pauseOverlayStatus();
+        var readyShown = elementActuallyVisible(pr);
+        var readyFlagged = !!(pr && !pr.hidden);
+        /* 준비 표시가 떠 있는데 진입 시각이 없으면 지금을 진입
+           시각으로 기록해, 2초 뒤에는 강제 재개할 수 있게 한다. */
+        if((readyShown || readyFlagged) && !pauseReadyAt)
+          pauseReadyAt = now;
+        if(overlayStatus === "unreachable" &&
+           (!readyShown || now - pauseReadyAt > 2000)){
+          /* 오버레이가 실제로 안 보이거나 탭이 안 닿거나, 준비
+             표시에서 재개 타이머가 유실된 상태: 강제로 재개해
+             멈춘 화면을 남기지 않는다. 다른 보이는 모달이 위에
+             있는 경우(blocked)는 그 모달을 먼저 닫으면 되므로
+             기다린다. 진짜 백그라운드면 finishResume이 닿을 수
+             있는 오버레이로 돌려보낸다. */
           if(pauseReadyTimer){
             clearTimeout(pauseReadyTimer); pauseReadyTimer = null;
           }
           finishResume();
+          if(gamePaused &&
+             pauseOverlayStatus() === "unreachable"){
+            forceClearPause();
+            flowEnteredAt = now - 7000; /* 다음 틱에 강제 진행 */
+          }
         }
         return;
       }
+      if(!gamePaused){
+        /* 일시정지가 아닌데 오버레이·준비 표시가 남아 있으면 탭을
+           막는 잔상이므로 치운다. */
+        if(po && !po.hidden) po.hidden = true;
+        if(pr && !pr.hidden){ pr.hidden = true; pauseReadyAt = 0; }
+      }
       if(!isPausableState() && state !== "result"){
-        flowKeySeen = flowKey(); flowEnteredAt = now; modalSince = 0;
+        flowKeySeen = flowKey(); flowStateSeen = state;
+        flowEnteredAt = now; modalSince = 0;
         return;
       }
       var key = flowKey();
-      if(key !== flowKeySeen){
-        flowKeySeen = key;
-        /* 진입 시각을 직접 기록하지 않은 전환의 백업 */
+      if(key !== flowKeySeen) flowKeySeen = key;
+      if(state !== flowStateSeen){
+        flowStateSeen = state;
+        /* 진입 시각을 직접 기록하지 않은 상태 전환의 백업.
+           상태가 그대로인 채 값만 바뀐 flowKey 변경으로는
+           진입 시각을 리셋하지 않는다. */
         if(now - flowEnteredAt > 600) flowEnteredAt = now;
       }
       var modal = $("player-modal");
       if(modal && !modal.hidden &&
          state !== "pitching" && state !== "resolving"){
+        var modalUsable = elementPointerReachable(modal) ||
+          elementPointerReachable($("pm-close"));
         if(!modalSince) modalSince = now;
-        if(now - modalSince < 10000){
+        if(modalUsable && now - modalSince < 10000){
           flowEnteredAt = now; /* 카드 보는 동안은 상한을 미룬다 */
           return;
         }
-        /* 모달이 10초 넘게 열려 있으면 닫고 흐름을 잇는다.
-           안 보이는 모달(hidden=false인데 화면에 없음)이면
-           이게 유일한 탈출구다. */
+        /* 안 보이는·탭이 안 닿는 모달은 바로, 보이는 모달도
+           10초를 넘기면 닫고 흐름을 잇는다. closePlayerModal이
+           예외를 던져도 직접 숨기고 그대로 진행한다. */
         modalSince = 0;
         try{ closePlayerModal(); }
-        catch(e){ modal.hidden = true; }
-        flowEnteredAt = now;
+        catch(e){ try{ modal.hidden = true; }catch(e2){} }
+        if(!modal.hidden){
+          try{ modal.hidden = true; }catch(e3){}
+        }
+        if(state === "ready"){
+          /* 닫은 뒤 ready 상한을 다시 기다리지 않고 바로 투구를
+             예약한다. closePlayerModal이 이미 예약했으면 겹치지
+             않게 취소하고 짧게 다시 예약한다. */
+          try{ cancelThrow(); }catch(e4){}
+          throwVoiceWaitMs = 0;
+          try{
+            scheduleThrow(300);
+            flowEnteredAt = now; /* 예약 유실 대비 백업 상한 */
+          }catch(e5){
+            flowEnteredAt = now - 7000; /* 다음 틱에 강제 진행 */
+          }
+        }else if(isPausableState()){
+          flowForcedAt = 0;
+          flowForceAdvance();
+        }else{
+          flowEnteredAt = now;
+        }
         return;
       }
       modalSince = 0;
@@ -15823,8 +16073,11 @@
   document.addEventListener("visibilitychange", function(){
     if(!document.hidden) return;
     if(gamePaused){
-      if(pauseReadyTimer){
-        clearTimeout(pauseReadyTimer); pauseReadyTimer = null;
+      if(pauseReadyTimer || !$("pause-ready").hidden){
+        if(pauseReadyTimer){
+          clearTimeout(pauseReadyTimer); pauseReadyTimer = null;
+        }
+        pauseReadyAt = 0;
         $("pause-ready").hidden = true;
         $("pause-overlay").hidden = false;
       }
