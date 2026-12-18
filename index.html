@@ -5213,6 +5213,35 @@
     color:#231a00;font-size:13.5px;font-weight:900;}
   #btn-inapp-close{flex:none;width:44px;min-height:44px;border:1px solid rgba(255,255,255,.35);
     border-radius:12px;background:transparent;color:#eaf2ff;font-size:18px;}
+  /* Google 연결 팝업(인앱 전용): 제목·한 줄·버튼 4개만.
+     837x2047 인스타 인앱에서도 글자가 잘리거나 겹치지 않게
+     버튼은 한 줄에 하나씩, 너비를 꽉 채우고 줄바꿈을 허용한다. */
+  #google-inapp-popup{position:fixed;inset:0;z-index:500;display:flex;
+    align-items:center;justify-content:center;box-sizing:border-box;
+    padding:18px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    background:rgba(2,8,24,.72);-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+  #google-inapp-popup[hidden]{display:none !important;}
+  .gip-sheet{box-sizing:border-box;width:min(100%,360px);max-height:100%;
+    overflow-y:auto;padding:22px 18px 18px;border-radius:20px;
+    border:1.5px solid rgba(255,199,44,.65);background:#041a44;color:#eaf2ff;
+    box-shadow:0 18px 44px rgba(0,0,0,.6);}
+  .gip-sheet h2{margin:0;font-size:22px;line-height:1.25;color:#fff;
+    text-align:center;word-break:keep-all;}
+  .gip-desc{margin:8px 0 0;font-size:15px;font-weight:700;line-height:1.45;
+    color:#c9dcff;text-align:center;word-break:keep-all;}
+  .gip-btns{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
+  .gip-btns button{box-sizing:border-box;width:100%;min-height:54px;
+    padding:12px 16px;border-radius:14px;font-size:17px;font-weight:900;
+    line-height:1.3;text-align:center;white-space:normal;word-break:keep-all;
+    overflow-wrap:break-word;cursor:pointer;}
+  .gip-btns button:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+  #btn-gip-open{border:0;color:#231a00;
+    background:linear-gradient(180deg,#ffd95e,var(--gold));}
+  #btn-gip-copy,#btn-gip-guest{border:1.5px solid rgba(255,255,255,.45);
+    background:rgba(255,255,255,.08);color:#fff;}
+  #btn-gip-close{border:0;background:transparent;color:#bcd7ff;}
+  .gip-status{min-height:22px;margin:12px 0 0;font-size:14px;font-weight:800;
+    line-height:1.4;color:#7df0b2;text-align:center;word-break:keep-all;}
   #screen-result{padding-bottom:calc(226px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
   /* ===== 전 화면 중복 제거 + 강화 배너 + 최적화 (2026-12-17) =====
      하단 탭이 이미 경기·리그·뽑기·랭킹·내 정보를 가리키므로
@@ -8047,6 +8076,19 @@
       <div class="ui-popup-foot" id="ui-popup-foot">
         <button id="btn-ui-popup-ok" class="ui-popup-ok" type="button">확인</button>
       </div>
+    </div>
+  </div>
+  <div id="google-inapp-popup" hidden role="dialog" aria-modal="true" aria-labelledby="gip-title">
+    <div class="gip-sheet">
+      <h2 id="gip-title">Google 연결</h2>
+      <p class="gip-desc">앱 안에서는 Google 연결이 막혀요. 새 창에서 열어 주세요.</p>
+      <div class="gip-btns">
+        <button id="btn-gip-open" type="button">새 창으로 열기</button>
+        <button id="btn-gip-copy" type="button">주소 복사하기</button>
+        <button id="btn-gip-guest" type="button">게스트로 시작</button>
+        <button id="btn-gip-close" type="button">닫기</button>
+      </div>
+      <p class="gip-status" id="gip-status" aria-live="polite"></p>
     </div>
   </div>
   <div id="pause-ready" hidden aria-hidden="true"><span class="display">준비</span></div>
@@ -21022,13 +21064,70 @@
     return /iPhone|iPad|iPod/.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   }
-  /* iOS 인앱에서는 버튼으로 외부 브라우저를 열 수 없어 메뉴 안내만
-     뜬다. 라벨도 실제 동작(메뉴 안내)에 맞춘다. */
-  function googleInAppLabel(){
-    return isIosDevice()
-      ? "⋯ 메뉴에서 외부 브라우저로 열기"
-      : "브라우저에서 열어 Google 연결";
+  /* 인앱에서는 Google OAuth를 시작하지 않는다. 버튼은 단순한
+     'Google 연결' 팝업만 열고, 라벨도 짧게 유지해 잘리지 않게 한다. */
+  function googleInAppLabel(){ return "Google 연결"; }
+  function publicGameUrl(){
+    return SERVER_CONFIG.googleRedirectTo ||
+      "https://rapakpick.github.io/rapakpick-homerun-derby/";
   }
+  function setGipStatus(text){
+    var el = $("gip-status");
+    if(el) el.textContent = text || "";
+  }
+  function showGoogleInAppPopup(){
+    var pop = $("google-inapp-popup");
+    if(!pop) return;
+    setGipStatus("");
+    pop.hidden = false;
+    var openBtn = $("btn-gip-open");
+    if(openBtn) openBtn.focus();
+  }
+  function hideGoogleInAppPopup(){
+    var pop = $("google-inapp-popup");
+    if(pop) pop.hidden = true;
+  }
+  (function(){
+    var pop = $("google-inapp-popup");
+    if(!pop) return;
+    /* 새 창은 탭 동작 안에서 바로 연다. intent 주소로 현재 화면을
+       넘기지 않으므로 빈 흰 화면이 뜨지 않고, 막혀도 이 화면에 남는다.
+       noopener를 붙이면 성공해도 null이 돌아올 수 있어 붙이지 않고
+       연 뒤에 opener만 끊는다. */
+    $("btn-gip-open").addEventListener("click", function(){
+      var win = null;
+      try{ win = window.open(publicGameUrl(), "_blank"); }catch(e){}
+      if(win){
+        try{ win.opener = null; }catch(e){}
+        setGipStatus("새 창을 열었어요.");
+      }else{
+        setGipStatus("새 창이 막혔어요. 주소를 복사해 외부 브라우저에 붙여넣어 주세요.");
+      }
+    });
+    $("btn-gip-copy").addEventListener("click", function(){
+      var url = publicGameUrl();
+      function ok(){ setGipStatus("주소를 복사했어요."); }
+      function fail(){ setGipStatus("복사하지 못했어요. 다시 눌러 주세요."); }
+      if(navigator.clipboard && navigator.clipboard.writeText)
+        navigator.clipboard.writeText(url).then(ok, function(){
+          if(fallbackCopy(url)) ok(); else fail();
+        });
+      else if(fallbackCopy(url)) ok();
+      else fail();
+    });
+    /* 게스트로 시작: 이미 게스트면 기록 그대로 두고 팝업만 닫는다. */
+    $("btn-gip-guest").addEventListener("click", function(){
+      hideGoogleInAppPopup();
+      if(!isLoggedIn()) lobbyGuestStart();
+    });
+    $("btn-gip-close").addEventListener("click", hideGoogleInAppPopup);
+    pop.addEventListener("click", function(e){
+      if(e.target === pop) hideGoogleInAppPopup();
+    });
+    document.addEventListener("keydown", function(e){
+      if(e.key === "Escape" && !pop.hidden) hideGoogleInAppPopup();
+    });
+  })();
   /* 게스트 → Google 전환: 익명 계정에 Google 신원을 연결(linkIdentity)
      하면 계정 번호가 그대로라 코인·레벨·선수·랭킹이 전부 이어진다.
      연결이 안 되면 일반 Google 로그인으로 넘어가되, 돌아온 뒤
@@ -21036,27 +21135,15 @@
      (serverLoadProfile의 pendingUpgrade 판정). */
   function upgradeGuestToGoogle(){
     if(serverLoginProvider === "google") return;
+    /* 인앱에서는 OAuth를 시작하지 않고 단순 팝업만 연다.
+       게스트 기록은 그대로 유지된다. */
+    if(inAppBrowser()){
+      showGoogleInAppPopup();
+      return;
+    }
     if(!SERVER_CONFIG.googleOAuthEnabled ||
        serverProvider() !== "supabase"){
       setAccountMsg("지금은 Google 전환을 할 수 없어요. 게스트 기록은 그대로예요.");
-      return;
-    }
-    if(inAppBrowser()){
-      /* 인앱에서 외부 브라우저로 그냥 열면 게스트 세션이 따라가지
-         않는다. 백업 코드로 기록을 옮긴 뒤 전환하게 안내한다. */
-      var msg = "인스타그램 안에서는 Google 로그인이 막혀요. 지금 기록은 이 화면에서 게스트로 계속 플레이할 수 있어요. 설정의 기록 백업 코드를 복사해 외부 브라우저에서 복원한 뒤, 거기서 Google로 전환하면 지금 기록이 이어져요.";
-      setAccountMsg(msg);
-      setLobbyMsg(msg, true);
-      var banner = $("inapp-banner");
-      if(banner) banner.hidden = false;
-      /* 백업 코드를 바로 찾을 수 있게 설정 기록·공유 그룹을 연다 */
-      var setPanel = $("settings-panel"),
-          recGroup = $("settings-record-group"),
-          backupBox = $("backup-box");
-      if(setPanel) setPanel.open = true;
-      if(recGroup) recGroup.open = true;
-      if(backupBox)
-        backupBox.scrollIntoView({block:"nearest", behavior:"smooth"});
       return;
     }
     var btn = $("btn-account-upgrade");
@@ -21154,21 +21241,16 @@
       upgradeGuestToGoogle();
       return;
     }
+    /* 인스타그램·카카오 등 인앱에서는 Google OAuth를 시작하지
+       않고 단순 팝업만 연다. */
+    if(inAppBrowser()){
+      showGoogleInAppPopup();
+      return;
+    }
     if(!SERVER_CONFIG.googleOAuthEnabled ||
        serverProvider() !== "supabase"){
       setLobbyMsg("Google 로그인에 실패했어요. 게스트로 시작해 주세요.", true);
       setServerStatus("Google 로그인에 실패했어요. 게스트로 시작할 수 있어요.");
-      return;
-    }
-    /* 인스타그램·카카오톡 인앱 브라우저에서는 Google이 로그인을
-       막아 오류 화면에서 길을 잃는다. 보내지 않고 게스트/외부
-       브라우저로 안내한다. */
-    if(inAppBrowser()){
-      var inappMsg = "앱 안에서는 Google 로그인이 막혀요. 게스트로 계속 플레이할 수 있어요. Google 연결은 오른쪽 위 메뉴에서 외부 브라우저로 열어 주세요.";
-      setLobbyMsg(inappMsg, true);
-      setServerStatus(inappMsg);
-      var inappBanner = $("inapp-banner");
-      if(inappBanner) inappBanner.hidden = false;
       return;
     }
     /* 입력해 둔 닉네임은 돌아왔을 때의 예비 닉네임으로 저장해 둔다.
@@ -23206,32 +23288,21 @@
     var banner = $("inapp-banner"), text = $("inapp-text"),
         openBtn = $("btn-inapp-open"), closeBtn = $("btn-inapp-close");
     if(!banner || !text) return;
-    if(/KAKAOTALK/i.test(ua)){
-      text.textContent = "카카오톡 안에서는 로그인과 홈 화면 추가가 막힐 수 있어요. 외부 브라우저로 열면 더 편해요.";
-      banner.hidden = false;
-      openBtn.addEventListener("click", function(){
-        window.location.assign("kakaotalk://web/openExternal?url=" +
-          encodeURIComponent(GAME_URL + deepQuery));
-      });
-    }else if(/Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER|Twitter|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|LinkedInApp|MicroMessenger|DaumApps|BAND\/|; wv\)/i.test(ua)){
-      /* 인앱에서는 Google OAuth 자체가 정책상 막힌다. 연결을
-         약속하지 않고 게스트 플레이 유지 + 외부 브라우저 안내만 한다. */
-      text.textContent = /Instagram/i.test(ua)
-        ? "인스타그램 안에서는 Google 로그인이 막혀요. 게스트로 계속 플레이할 수 있고, Google 연결은 오른쪽 위 ⋯ 메뉴에서 외부 브라우저로 열어 주세요."
-        : "앱 안에서는 Google 로그인이 막힐 수 있어요. 게스트로 계속 플레이할 수 있고, Google 연결은 메뉴에서 외부 브라우저로 열어 주세요.";
-      if(openBtn && /Android/i.test(ua)){
-        /* 안드로이드는 탭 한 번으로 기본 브라우저(Chrome) 핸드오프.
-           실패하면 원래 주소로 돌아오는 fallback을 함께 둔다. */
+    if(/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER|Twitter|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|LinkedInApp|MicroMessenger|DaumApps|BAND\/|; wv\)/i.test(ua)){
+      /* 인앱에서는 Google OAuth를 시작하지 않는다. 연결을 약속하지
+         않고 게스트 플레이 유지 + 새 창/복사 팝업만 안내한다.
+         intent 주소로 현재 화면을 넘기면 빈 흰 화면이 떠서 쓰지 않는다. */
+      text.textContent = "앱 안에서는 Google 연결이 막혀요. 게스트로 플레이할 수 있어요.";
+      if(openBtn){
         openBtn.hidden = false;
         openBtn.addEventListener("click", function(){
-          var target = GAME_URL + deepQuery;
-          window.location.assign("intent://" +
-            target.replace(/^https:\/\//, "") +
-            "#Intent;scheme=https;package=com.android.chrome;" +
-            "S.browser_fallback_url=" + encodeURIComponent(target) +
-            ";end");
+          var win = null;
+          try{ win = window.open(GAME_URL + deepQuery, "_blank"); }
+          catch(e){}
+          if(win){ try{ win.opener = null; }catch(e){} }
+          else showGoogleInAppPopup();
         });
-      }else if(openBtn) openBtn.hidden = true;
+      }
       banner.hidden = false;
     }
     if(closeBtn) closeBtn.addEventListener("click", function(){
