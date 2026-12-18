@@ -7256,6 +7256,65 @@
   body[data-tab="rank"] #rank-panel-hero:has(#server-top-hero .server-empty){
     flex:none;}
 
+  /* ===== 타이밍 게이지 가시성 수정 (2026-12-18 실기) =====
+     837x2047 인스타 인앱 긴 화면에서 '작음 좋음·퍼펙트 큼' 글자만
+     보이고 트랙·구간·바늘이 스윙 버튼에 가려졌다. 게이지 영역
+     높이를 고정 확보하고(줄어들지 않음), 경기장이 남은 높이만
+     차지하게 해 긴 화면에서도 잘리지 않는다. 구간 위치는 매 투구
+     JS가 정하는 --bz/--nz/--gz/--pz 변수를 그대로 쓰고, 바늘
+     이동·공 크기 판정·구속 범위는 바꾸지 않는다. */
+  #screen-game #stage{flex:1 1 auto !important;min-height:0 !important;}
+  #screen-game .gauge-wrap{flex:0 0 auto !important;height:auto !important;
+    min-height:88px;padding:8px 12px 10px;overflow:visible;
+    border:2px solid rgba(55,224,139,.8);background:rgba(2,11,36,.92);
+    position:relative;z-index:2;}
+  #screen-game .gauge-labels{margin-bottom:7px;line-height:1.15;}
+  #screen-game #gauge{display:block;width:100%;height:42px !important;
+    min-height:42px;flex:none;overflow:visible;
+    border:2.5px solid #fff;border-radius:999px;
+    box-shadow:0 0 0 2px rgba(2,11,36,.9),0 4px 14px rgba(0,0,0,.55),
+      inset 0 2px 5px rgba(255,255,255,.35),inset 0 -3px 6px rgba(0,0,0,.45);
+    background:
+      repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 2px),
+        rgba(2,11,36,.45) calc(10% - 2px),rgba(2,11,36,.45) 10%),
+      linear-gradient(90deg,
+        #64748b 0%, #64748b var(--bz1,18%), #ff3b30 var(--bz1,18%),
+        #ff3b30 var(--nz1,30%), #ff8a00 var(--nz1,30%),
+        #ff8a00 var(--gz1,38%), #ffd400 var(--gz1,38%),
+        #ffd400 var(--pz1,43%), #2eff8f var(--pz1,43%),
+        #2eff8f var(--pz2,46%), #ffd400 var(--pz2,46%),
+        #ffd400 var(--gz2,52%), #ff8a00 var(--gz2,52%),
+        #ff8a00 var(--nz2,64%), #ff3b30 var(--nz2,64%),
+        #ff3b30 var(--bz2,78%), #64748b var(--bz2,78%), #64748b 100%);}
+  body.a11y-on #screen-game #gauge{background:
+      repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 2px),
+        rgba(0,0,0,.5) calc(10% - 2px),rgba(0,0,0,.5) 10%),
+      linear-gradient(90deg,
+        #374151 0%,#374151 var(--bz1,18%),#f97316 var(--bz1,18%),
+        #f97316 var(--nz1,30%),#2563eb var(--nz1,30%),
+        #2563eb var(--gz1,38%),#facc15 var(--gz1,38%),
+        #facc15 var(--pz1,43%),#ffffff var(--pz1,43%),
+        #ffffff var(--pz2,46%),#facc15 var(--pz2,46%),
+        #facc15 var(--gz2,52%),#2563eb var(--gz2,52%),
+        #2563eb var(--nz2,64%),#f97316 var(--nz2,64%),
+        #f97316 var(--bz2,78%),#374151 var(--bz2,78%),#374151 100%);}
+  #screen-game #needle{width:14px;margin-left:-7px;top:-6px;bottom:-6px;
+    border-radius:7px;background:#fff;border:2.5px solid #020b24;
+    box-shadow:0 0 0 2.5px #fff,0 0 16px rgba(255,255,255,1);
+    opacity:1;visibility:visible;z-index:4;}
+  body.a11y-on #screen-game #needle{background:#000;border-color:#fff;
+    box-shadow:0 0 0 2.5px #000,0 0 16px rgba(255,255,255,1);}
+  #screen-game #swing-ghost{top:-6px;bottom:-6px;z-index:3;}
+  #screen-game #action-row{flex:0 0 auto !important;margin:0 !important;
+    position:relative;z-index:1;}
+  #screen-game #btn-swing{margin:0;}
+  @media (max-height:700px){
+    #screen-game .gauge-wrap{min-height:78px;padding:6px 12px 8px;}
+    #screen-game #gauge{height:36px !important;min-height:36px;}}
+  @media (max-height:580px){
+    #screen-game .gauge-wrap{min-height:70px;padding:5px 12px 7px;}
+    #screen-game #gauge{height:32px !important;min-height:32px;}}
+
 </style>
 </head>
 <body>
