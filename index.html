@@ -4974,7 +4974,7 @@
     #gacha-body .pack-card .pack-rate-btn{min-height:32px;}
   }
 
-  /* ===== 랭킹 복구: 서버 TOP 10 + 이번 접속 기록 + 다시 불러오기 ===== */
+  /* ===== 랭킹 복구: 서버 TOP 30 + 이번 접속 기록 TOP 10 + 다시 불러오기 ===== */
   #rank-panel-hero .server-empty{padding:18px 6px;}
   .rank-retry-btn{min-height:46px;margin-top:12px;padding:8px 20px;
     border:0;border-radius:12px;font-size:14px;font-weight:900;color:#231a00;
@@ -5577,8 +5577,8 @@
      - 경험치 바·칭호: 내 정보 레벨 카드와 중복 (Lv 배지만 남긴다)
      - 뽑기권: 뽑기 화면 지갑과 중복 (코인만 남긴다)
      - 강화 배너 아래 재료·카드 수: 뽑기 화면과 중복 (배너 이름만)
-     - 제작 라팍픽 @rapakpick 글자: 로고의 라팍픽과 중복
-       (인스타그램·유튜브 링크 버튼만 남긴다, 로그인 화면도 같음)
+     - 제작 링크는 로비 하단 한 곳에만: '제작 라팍픽 @rapakpick'
+       문구와 인스타그램·유튜브 링크를 함께 보여준다
      - 경기 준비의 보상·뽑기 버튼: 하단 탭과 중복
      홈에는 프로필·코인, 로고, 대표 선수, 오늘 인원, 강화 배너,
      제작자 링크만 남고 빈자리만큼 대표 비주얼이 더 보인다. */
@@ -5588,7 +5588,6 @@
   #screen-lobby .lb-title,
   #screen-lobby .lb-wallet .lb-cur:nth-child(2),
   #screen-lobby .enhance-banner .eb-text small,
-  .creator-slim>span,
   #btn-reward,#btn-gacha{display:none !important;}
   /* 대표 선수 카드는 이름만, 바꾸기는 화살표로 */
   #screen-lobby .lb-rep{margin-top:10px;}
@@ -7066,9 +7065,29 @@
   #screen-game .sb-bottom{min-height:72px;align-content:center;
     row-gap:5px;padding:6px 58px 6px 8px !important;}
   #screen-game #sb-combo{flex:none;white-space:nowrap;
+    display:inline-flex;align-items:center;gap:6px;
+    padding:2px 12px;border-radius:999px;
     border:2px solid #fff;background:#5c3d00;color:#fff3c4;}
+  #screen-game #sb-combo i{font-style:normal;}
   #screen-game #sb-combo.hot{border-color:#fff;background:#6e2c00;}
   #screen-game #sb-combo.inferno{border-color:#fff;background:#6e0d0d;color:#fff;}
+  /* 오프라인 배너(상단 64px, 높이 약 51px)가 로비 로고 상단을
+     가리지 않게 로고 위에 배너 높이만큼 여백을 더한다.
+     인앱 배너까지 같이 뜨면 오프라인 배너가 132px로 내려가므로
+     그만큼 더 내린다. HUD는 배너 위에 그대로 둔다. */
+  body:has(#offline-banner:not([hidden])) #screen-lobby .lb-logo-wrap{
+    margin-top:64px;}
+  body:has(#inapp-banner:not([hidden])):has(#offline-banner:not([hidden]))
+    #screen-lobby .lb-logo-wrap{margin-top:132px;}
+  /* 인앱+오프라인 배너 동시 표시: 두 배너 아래 끝(약 183px)보다
+     경기 준비·결과 콘텐츠가 아래에서 시작하게 상단 여백을 늘린다 */
+  body:has(#inapp-banner:not([hidden])):has(#offline-banner:not([hidden]))
+    #screen-hero,
+  body:has(#inapp-banner:not([hidden])):has(#offline-banner:not([hidden]))
+    #screen-result{
+    padding-top:calc(192px + env(safe-area-inset-top,0px)) !important;}
+  /* 로비 하단 제작 문구는 핸들까지 그대로 보여준다 */
+  #screen-lobby .creator-handle{display:inline;}
 </style>
 </head>
 <body>
@@ -7468,7 +7487,7 @@
       <p class="tier-bands" aria-label="티어 구간"><span>다이아 1~5위</span><span>플래티넘 6~15위</span><span>골드 16~24위</span><span>실버 25~28위</span><span>브론즈 29~30위</span></p>
       <div id="server-top-hero"><p class="server-empty">불러오는 중…</p></div>
       <p class="server-my-rank" id="server-my-rank-hero"></p>
-      <div class="rank-local-title">이번 접속 내 기록</div>
+      <div class="rank-local-title">이번 접속 내 기록 <span>TOP 10</span></div>
       <div id="rank-hero"><p class="rank-empty">아직 기록이 없어요. 첫 경기를 마치고 1위에 올라보세요!</p></div>
     </details>
     <details class="panel stadium-guide" id="stadium-panel" aria-label="10개 구단 구장 안내">
@@ -11393,6 +11412,11 @@
   }
   function confLoop(){
     if(gamePaused){ confRaf = null; waitWhilePaused(confLoop); return; }
+    if((typeof liteOn === "function" && liteOn()) ||
+       (typeof freePrefs !== "undefined" && freePrefs && freePrefs.noflash)){
+      parts.length = 0; confRaf = null;
+      ctx.clearRect(0,0,cv.width,cv.height); return;
+    }
     ctx.clearRect(0,0,cv.width,cv.height);
     var write = 0;
     for(var pi = 0; pi < parts.length; pi++)
@@ -11640,8 +11664,11 @@
     hideCallStrip();
     cancelSubtitle("swingResult");
     cancelSubtitle("pitchChip");
+    cancelSubtitle("replayLabel");
     $("swing-result").classList.remove("show");
     $("pitch-chip").classList.remove("show");
+    $("replay-label").classList.remove("show");
+    $("btn-skip-replay").hidden = true;
     $("call-strip").textContent = "";
     $("banner-big").textContent = "";
   }
@@ -16160,8 +16187,8 @@
     if(claimed.length) playVoice("pass", "시즌 패스 보상입니다!");
     return gain;
   }
-  /* 결과 화면 콤보 지급 내역: 최고 콤보·콤보 보너스와 지급 전후
-     코인 잔액을 한 줄로 보여준다(지급액은 comboBonusCoins 그대로). */
+  /* 결과 화면 콤보 지급 내역: 최고 콤보·콤보 보너스와 경기 전체
+     보상 반영 후 코인 잔액을 한 줄로 보여준다(지급액은 그대로). */
   var lastResultCombo = null;
   function renderResultCombo(){
     var el = $("result-combo"); if(!el) return;
@@ -16169,8 +16196,8 @@
     el.hidden = false;
     el.textContent = "최고 콤보 " + lastResultCombo.max +
       " · 콤보 보너스 +" + lastResultCombo.bonus.toLocaleString() + "코인" +
-      " · 코인 잔액 " + lastResultCombo.before.toLocaleString() +
-      " → " + profile.coins.toLocaleString() + "코인";
+      " · 전체 보상 반영 후 잔액 " + profile.coins.toLocaleString() +
+      "코인 (경기 전 " + lastResultCombo.before.toLocaleString() + "코인)";
   }
   /* 경기 종료 보상: 승리 코인 + 연승 보너스(상한 있음), 미션 진행 반영 */
   function grantGameRewards(opts){
@@ -18937,7 +18964,7 @@
       var rowKeys = rows.map(function(r){
         return [r.nickname || "", r.score || 0, r.mode || ""].join("|");
       });
-      var rankNo = 0, prevScore = null;
+      var rankNo = 0, prevScore = null, prevBandTier = null;
       html = "<ol class='server-top-list'>" + rows.map(function(r, i){
         var score = Math.max(0, Math.round(Number(r.score) || 0));
         /* 동점은 같은 순위(1·2·2·4). 내 순위 계산(score 초과 개수)과 맞춘다. */
@@ -18952,11 +18979,14 @@
         var medal = rankNo === 1 ? "<span class='s-medal gold'>★ 전설</span>" :
           rankNo === 2 ? "<span class='s-medal silver'>★ 에이스</span>" :
           rankNo === 3 ? "<span class='s-medal bronze'>★ 스타</span>" : "";
-        /* 티어는 자리 순서로 가른다(넉넉한 상위 티어, 배분은 안 보여준다) */
-        var band = rankTierOf(i + 1);
+        /* 티어는 표시 순위(동점 보정 rankNo) 기준으로 가른다.
+           동점이 경계를 가로질러도 같은 순위는 같은 티어를 받는다. */
+        var band = rankTierOf(rankNo);
         var tierBadge = band
           ? "<span class='s-tier t" + band.tier + "'>" + band.name + " 티어</span>" : "";
-        var isCut = i > 0 && [5,15,24,28].indexOf(i) >= 0;
+        var isCut = i > 0 && band && prevBandTier !== null &&
+          band.tier !== prevBandTier;
+        if(band) prevBandTier = band.tier;
         return "<li class='top" + rankNo + (isNew ? " is-new" : "") +
           (isMe ? " is-me" : "") + (isCut ? " tier-cut" : "") +
           "'><span class='s-rank'>" + rankNo + "위</span>" +
