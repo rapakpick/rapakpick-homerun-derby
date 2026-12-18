@@ -5788,6 +5788,19 @@
   #runners{z-index:12;}
   .runner{width:64px;height:82px;margin:-74px 0 0 -32px;
     transform-origin:50% 100%;}
+  /* 아웃 수비 연출: 상대 수비수가 공을 잡고, 땅볼은 1루에 던진다.
+     공(z7)보다 아래라 공이 글러브 안에 들어간 게 보인다. */
+  #fielder-layer{position:absolute;inset:0;z-index:6;pointer-events:none;}
+  .fielder{position:absolute;width:64px;height:82px;margin:-74px 0 0 -32px;
+    transform-origin:50% 100%;opacity:0;transition:opacity .16s ease;}
+  .fielder .p3d-aura{display:none;}
+  .fielder .blk-glove-arm{transform-box:fill-box;transform-origin:78% 15%;
+    transition:transform .28s ease-out;}
+  .fielder.catch-up .blk-glove-arm{transform:rotate(112deg);}
+  .fielder.catch-mid .blk-glove-arm{transform:rotate(46deg);}
+  .fielder.catch-scoop .blk-glove-arm{transform:rotate(-18deg);}
+  @media (prefers-reduced-motion: reduce){
+    .fielder,.fielder .blk-glove-arm{transition:none;}}
   #stage.runners-on #base-diamond{display:block !important;opacity:.95;}
   #stage.runners-on #base-diamond polygon{stroke:#ffd95e;stroke-width:1;
     fill:rgba(255,217,94,.10);}
@@ -6608,6 +6621,40 @@
      평소에는 잠겨 있고 연필 버튼을 눌러야 입력칸이 활성화된다. */
   #nickname-panel{display:none;}
   body[data-tab="my"] #screen-hero>#nickname-panel{display:block !important;order:0;}
+  /* 계정 패널: 지금 계정 표시, 게스트→Google 전환, 계정 전환 확인 */
+  #account-panel{display:none;}
+  body[data-tab="my"] #screen-hero>#account-panel{display:block !important;order:0;}
+  .account-state{margin:0 0 10px;font-size:15px;font-weight:800;color:#dbe9ff;}
+  .account-state b{color:#ffe9a3;}
+  .account-btns{display:flex;flex-wrap:wrap;gap:8px;}
+  .account-btns button{flex:1 1 auto;min-height:52px;border-radius:13px;
+    padding:10px 14px;font-size:.98rem;font-weight:900;cursor:pointer;}
+  #btn-account-upgrade{border:0;color:#231a00;
+    background:linear-gradient(180deg,#ffd95e,var(--gold) 55%,var(--gold-deep));
+    box-shadow:0 4px 0 rgba(0,0,0,.45);}
+  #btn-account-upgrade:active{transform:translateY(2px);
+    box-shadow:0 2px 0 rgba(0,0,0,.45);}
+  #btn-account-upgrade:disabled{opacity:.55;cursor:default;}
+  #btn-account-switch{border:1.5px solid rgba(255,255,255,.35);
+    background:transparent;color:#dbe9ff;}
+  .account-note{margin:10px 0 0;font-size:13.5px;font-weight:700;
+    line-height:1.5;color:#9db9e8;}
+  #account-confirm{margin-top:12px;padding:12px;border-radius:13px;
+    border:1.5px solid rgba(255,217,94,.55);background:rgba(2,11,36,.6);}
+  #account-confirm p{margin:0 0 10px;font-size:14.5px;font-weight:800;
+    line-height:1.55;color:#fff3c4;}
+  #account-confirm .account-btns button{min-height:48px;}
+  #btn-account-confirm-yes{border:0;color:#fff;
+    background:linear-gradient(180deg,#e05252,#b91c1c);
+    box-shadow:0 4px 0 rgba(0,0,0,.45);}
+  #btn-account-confirm-upgrade{border:0;color:#231a00;
+    background:linear-gradient(180deg,#ffd95e,var(--gold) 55%,var(--gold-deep));
+    box-shadow:0 4px 0 rgba(0,0,0,.45);}
+  #btn-account-confirm-no{border:1.5px solid rgba(255,255,255,.35);
+    background:transparent;color:#dbe9ff;}
+  #account-msg{margin:10px 0 0;font-size:13.5px;font-weight:800;
+    line-height:1.5;color:#ffb4b4;}
+  #account-msg:empty{display:none;}
   .nick-row{display:flex;align-items:center;gap:8px;}
   .nick-row label{flex:none;font-size:15px;font-weight:900;color:#ffe9a3;}
   #my-nick{flex:1 1 auto;min-width:0;min-height:52px;border-radius:13px;
@@ -7047,11 +7094,11 @@
   /* 오프라인 배너가 떠 있는 동안 스크롤 화면 하단에 배너 높이만큼
      여백을 더해 마지막 행이 배너·탭 바에 가려지지 않게 한다 */
   body:has(#offline-banner:not([hidden])) #screen-hero{
-    padding-top:calc(124px + env(safe-area-inset-top,0px)) !important;
+    padding-top:calc(132px + env(safe-area-inset-top,0px)) !important;
     padding-bottom:calc(var(--tabbar-h,58px) + 184px +
       max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
   body:has(#offline-banner:not([hidden])) #screen-result{
-    padding-top:calc(124px + env(safe-area-inset-top,0px)) !important;
+    padding-top:calc(132px + env(safe-area-inset-top,0px)) !important;
     padding-bottom:calc(298px +
       max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;}
   body:has(#offline-banner:not([hidden])) #screen-lobby .lb-ui{
@@ -7069,7 +7116,7 @@
   /* 콤보 칩 전용 pill: 흰 테두리·불투명 배경·한 줄 고정.
      스코어보드 하단은 두 줄 높이를 미리 예약해 칩이 나타나거나
      길어져도 갑자기 커지지 않는다(오른쪽은 일시정지 자리 비움). */
-  #screen-game .sb-bottom{min-height:72px;align-content:center;
+  #screen-game .sb-bottom{min-height:59px;align-content:center;
     row-gap:5px;padding:6px 58px 6px 8px !important;}
   #screen-game #sb-combo{flex:none;white-space:nowrap;
     display:inline-flex;align-items:center;gap:6px;
@@ -7110,7 +7157,7 @@
     #screen-lobby .lb-logo-wrap{margin-top:132px;}
   body:has(#inapp-banner:not([hidden])) #screen-hero,
   body:has(#inapp-banner:not([hidden])) #screen-result{
-    padding-top:calc(124px + env(safe-area-inset-top,0px)) !important;}
+    padding-top:calc(132px + env(safe-area-inset-top,0px)) !important;}
   body:has(#inapp-banner:not([hidden])):has(#offline-banner:not([hidden]))
     #screen-hero,
   body:has(#inapp-banner:not([hidden])):has(#offline-banner:not([hidden]))
@@ -7157,6 +7204,83 @@
     animation:none !important;}
   @media (prefers-reduced-motion:reduce){
     #flash{display:none !important;}}
+
+  /* ===== 전 화면 단순화 + 뽑기 결과 팝업 (2026-12-18) =====
+     원칙: 화면에는 이름과 숫자만, 긴 설명은 팝업 안에서만.
+     경기 화면(#screen-game)은 건드리지 않는다. */
+  /* 뽑기 결과 팝업: 카드 크게, 확인 버튼 하나 */
+  .ui-popup-body .gacha-result{margin:0;padding:18px 14px;text-align:center;
+    font-size:19px;font-weight:900;line-height:1.4;word-break:keep-all;}
+  .ui-popup-body .gacha-result .grade{font-size:30px;}
+  .ui-popup-body .gacha-result small{font-size:14px;line-height:1.55;}
+  .ui-popup-body .gacha-multi{text-align:left;}
+  .ui-popup-body .gacha-ok{min-height:56px;font-size:19px;font-weight:900;
+    border:2px solid #ffe9a3;color:#231a00;
+    background:linear-gradient(180deg,#ffd95e,#ffc72c 55%,#e8a400);}
+  /* 뽑기 화면: 스킨 부제 한 줄, 메뉴·팩은 이름·숫자만 */
+  #gacha-body .skin-pack-sub{white-space:nowrap;}
+  #gacha-body .pack-card button small{display:none !important;}
+  /* 로비·로그인: 상태 설명 제거, 이름·숫자·버튼만 */
+  #screen-lobby .lb-status .dot{display:none !important;}
+  #screen-login .lobby-login-state{display:none !important;}
+  /* 경기 준비: 중복 숫자·설명 제거 (상대 에이스·보상만) */
+  .prep-info .pi:nth-child(2){display:none !important;}
+  #bullpen-ace-note[hidden],.bp-slot small{display:none !important;}
+  .bp-slot{min-height:52px;}
+  .item-box>summary span{display:none !important;}
+  /* 리그: 지난 결과 문장·진행 설명 제거, 이름·숫자만 */
+  .lg-last,.lg-progress-label,.lg-fixture-meta{display:none !important;}
+  /* 랭킹: 티어 구간 띠·동점 설명·실시간 문구 제거 (배지가 이미 보여준다) */
+  .tier-bands,.rank-tie-note,.server-live,.rank-cache-note{display:none !important;}
+  .server-my-rank:empty{display:none !important;}
+  /* 내 정보: 설명 문단 제거, 이름·숫자·버튼만 (팝업 안 설명은 유지) */
+  #screen-hero .reward-note{display:none !important;}
+  .backup-box>p{display:none !important;}
+  .backup-box>p[role="status"]{display:block !important;}
+  #daily-matchup{display:none !important;}
+  .review-line{display:none !important;}
+  /* 결과: 감상 문장·시즌 중복 패널·구장 안내 제거, 점수·숫자·보상표만 */
+  .result-msg,.result-extra.season-panel,.result-guide,
+  .rs-sub{display:none !important;}
+  .server-auth-status,.server-status{display:none !important;}
+  /* 837x2047 인스타 인앱: 뽑기 한 화면 유지 */
+  @media (max-height:760px){
+    .ui-popup-body .gacha-result{padding:14px 12px;font-size:17px;}
+    .ui-popup-body .gacha-result .grade{font-size:26px;}}
+
+  /* 단순화 2차: 선수단·시즌 보조 글자 제거 */
+  .squad-meta,.squad-fx,.s9-team{display:none !important;}
+  .free-credits{font-size:10.5px;line-height:1.5;}
+
+  /* 로비 맨 밑: 인스타그램·유튜브 링크 두 개만 한 줄로 */
+  #screen-lobby .creator-slim{flex-wrap:nowrap;white-space:nowrap;
+    justify-content:center;gap:14px;margin-top:6px;font-size:13px;}
+  #screen-lobby .creator-slim a{flex:none;white-space:nowrap;
+    min-height:44px;padding:8px 10px;font-size:13px;}
+  @media (max-width:360px){
+    #screen-lobby .creator-slim{gap:8px;font-size:12.5px;}
+    #screen-lobby .creator-slim a{padding:8px 7px;font-size:12.5px;}}
+
+  /* 로비: 오늘 플레이 인원 알약 제거 (랭킹 화면에만 표시).
+     빠진 높이를 대표 선수·게임 시작·스테이지 도전·링크 간격과
+     버튼 높이에 고르게 나눠 허전하지 않게 한다. */
+  #screen-lobby .lb-rep{margin-top:14px;padding:12px 14px;}
+  #screen-lobby .lb-play-row{margin-top:16px;}
+  #screen-lobby .lb-stage-row{margin-top:14px;}
+  #screen-lobby .lb-stage-row button{min-height:58px;}
+  #screen-lobby .creator-slim{margin-top:10px;}
+  @media (max-height:760px){
+    #screen-lobby .lb-rep{margin-top:10px;padding:10px 14px;}
+    #screen-lobby .lb-play-row{margin-top:12px;}
+    #screen-lobby .lb-stage-row{margin-top:11px;}
+    #screen-lobby .lb-stage-row button{min-height:54px;}
+    #screen-lobby .creator-slim{margin-top:8px;}}
+  @media (max-height:640px){
+    #screen-lobby .lb-rep{margin-top:8px;padding:7px 12px;}
+    #screen-lobby .lb-play-row{margin-top:10px;}
+    #screen-lobby .lb-stage-row{margin-top:9px;}
+    #screen-lobby .lb-stage-row button{min-height:50px;}
+    #screen-lobby .creator-slim{margin-top:6px;}}
 
 </style>
 </head>
@@ -7217,7 +7341,6 @@
           <span class="lb-who">
             <span id="lobby-name">게스트</span>
             <span class="lb-exp" aria-hidden="true"><i id="lobby-exp-fill"></i></span>
-            <span id="lobby-state">게스트 로그인됨</span>
           </span>
         </button>
         <div class="lb-wallet" aria-label="재화">
@@ -7241,25 +7364,23 @@
           <span class="display" id="lobby-match-vs">삼성<span class="vs">VS</span>LG</span>
           <span class="streak-pill" id="lobby-streak" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff3c4" d="M13.5 1.5c.6 3.2-.7 5-2.2 6.7C9.8 9.9 8.5 11.4 8.5 13.6a3.7 3.7 0 0 0 7.4 0c0-1.2-.5-2.2-1.2-3.2 2 1.3 3.3 3.4 3.3 5.9A6 6 0 0 1 6 16.3C6 10.8 11.8 7.6 13.5 1.5z"/></svg><b id="lobby-streak-num">2연승</b></span>
         </div>
-        <p class="lb-status" id="lobby-status" hidden><span class="dot" aria-hidden="true"></span><span id="lobby-today">오늘 플레이 중</span><span class="sep" aria-hidden="true">·</span><span id="lobby-my-rank">내 순위 · 등록 전</span><span class="sep" aria-hidden="true">·</span><span id="lobby-season">시즌 0승 0패</span></p>
         <p class="challenge-banner" id="challenge-lobby" hidden></p>
         <div class="lb-play-row">
           <button id="btn-lobby-play" class="display" type="button">게임 시작</button>
         </div>
         <div class="lb-stage-row">
           <button id="btn-lobby-resume" type="button" hidden>이어하기<small id="lobby-resume-sub"></small></button>
-          <button id="btn-lobby-stage" type="button">스테이지 도전<small id="lobby-stage-sub">1단계부터 · 갈수록 어려워요</small></button>
+          <button id="btn-lobby-stage" type="button">스테이지 도전<small id="lobby-stage-sub">1단계 · 별 0/30</small></button>
         </div>
         <nav class="lb-menu" aria-label="로비 메뉴">
-          <button id="btn-lobby-gacha" type="button" aria-label="뽑기 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="m12 7 1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.5-2.5 1.5.6-2.8L8 10.2l2.8-.3z"/></svg><span class="q-name">뽑기</span><small id="lobby-gacha-sub">무료 1일 1회</small><span class="badge-dot" id="lobby-gacha-badge" aria-hidden="true" hidden>1</span></button>
-          <button id="btn-lobby-rank" type="button" aria-label="랭킹 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3.2 5M17 5h3a3 3 0 0 1-3.2 5M12 14v3M8.5 20h7M10 17h4l.7 3H9.3z"/></svg><span class="q-name">랭킹</span><small>전체 TOP 30</small></button>
-          <button id="lobby-reward-attend" type="button" aria-label="출석 보상 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 15.5l2.4 2.4 4.6-4.9"/></svg><span class="q-name">출석</span><small id="lobby-attend-sub">자동 지급</small><span class="badge-dot" id="lobby-attend-badge" aria-hidden="true" hidden>1</span></button>
-          <button id="lobby-reward-mission" type="button" aria-label="일일 미션 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg><span class="q-name">미션</span><small id="lobby-mission-sub">0/3 완료</small><span class="badge-dot" id="lobby-mission-badge" aria-hidden="true" hidden>0</span></button>
+          <button id="btn-lobby-gacha" type="button" aria-label="뽑기 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="m12 7 1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.5-2.5 1.5.6-2.8L8 10.2l2.8-.3z"/></svg><span class="q-name">뽑기</span><span class="badge-dot" id="lobby-gacha-badge" aria-hidden="true" hidden>1</span></button>
+          <button id="btn-lobby-rank" type="button" aria-label="랭킹 열기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3.2 5M17 5h3a3 3 0 0 1-3.2 5M12 14v3M8.5 20h7M10 17h4l.7 3H9.3z"/></svg><span class="q-name">랭킹</span><small>TOP 30</small></button>
+          <button id="lobby-reward-attend" type="button" aria-label="출석 보상 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 15.5l2.4 2.4 4.6-4.9"/></svg><span class="q-name">출석</span><small id="lobby-attend-sub">0/7</small><span class="badge-dot" id="lobby-attend-badge" aria-hidden="true" hidden>1</span></button>
+          <button id="lobby-reward-mission" type="button" aria-label="일일 미션 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg><span class="q-name">미션</span><small id="lobby-mission-sub">0/3</small><span class="badge-dot" id="lobby-mission-badge" aria-hidden="true" hidden>0</span></button>
         </nav>
-        <div class="creator-slim" aria-label="제작자 링크">
-        <span>제작 <b>라팍픽</b> <span class="creator-handle">@rapakpick</span></span>
-        <a class="creator-ig" href="https://www.instagram.com/rapakpick/" target="_blank" rel="noopener noreferrer" aria-label="제작 라팍픽 인스타그램 @rapakpick 열기 (새 창)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ff7aa8" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="#ff7aa8" stroke="none"/></svg>인스타그램</a>
-        <a class="creator-yt" href="https://www.youtube.com/@rapakpick" target="_blank" rel="noopener noreferrer" aria-label="라팍픽 유튜브 채널 @rapakpick 열기 (새 창)"><svg viewBox="0 0 32 23" aria-hidden="true"><rect x="0.5" y="0.5" width="31" height="22" rx="6" fill="#ff0033"/><path d="M13 6.2 L22.4 11.5 L13 16.8 Z" fill="#fff"/></svg>유튜브</a>
+        <div class="creator-slim" aria-label="인스타그램·유튜브 링크">
+        <a class="creator-ig" href="https://www.instagram.com/rapakpick/" target="_blank" rel="noopener noreferrer" aria-label="인스타그램 열기 (새 창)"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#ff7aa8" stroke-width="2"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.15" fill="#ff7aa8" stroke="none"/></svg>인스타그램</a>
+        <a class="creator-yt" href="https://www.youtube.com/@rapakpick" target="_blank" rel="noopener noreferrer" aria-label="유튜브 열기 (새 창)"><svg viewBox="0 0 32 23" aria-hidden="true"><rect x="0.5" y="0.5" width="31" height="22" rx="6" fill="#ff0033"/><path d="M13 6.2 L22.4 11.5 L13 16.8 Z" fill="#fff"/></svg>유튜브</a>
       </div>
       </div>
     </div>
@@ -7303,7 +7424,6 @@
         <div class="opp-select" id="my-select" role="group" aria-label="내 팀 선택"></div>
         <div class="team-pick-label" id="opp-label">상대팀 <b>고르기</b></div>
         <div class="opp-select" id="opp-select" role="group" aria-label="상대팀 선택"></div>
-        <p class="reward-note" id="team-basic-note">꼭 삼성이 아니에요. 어느 팀을 골라도 그 팀 기본 선수 9명은 바로 지급돼요. 타팀 선수·등급 효과·은퇴 전설은 뽑기로 얻어요.</p>
       </details>
       <div class="diff-select tier-only" aria-label="내 티어 난이도">
         <div id="my-tier" class="tier-chip" data-tier="0">
@@ -7318,7 +7438,7 @@
         <button id="btn-prep-rep" class="lb-rep-go" type="button" aria-haspopup="dialog" aria-label="대표 선수 바꾸기. 눌러서 선수를 바로 고릅니다">선수 바꾸기</button>
       </div>
       <button id="btn-start9" type="button" aria-label="시작 9명 구성 보기. 눌러서 선수단 카드로 고릅니다">
-        <span class="s9-head"><b>시작 9명</b><span id="start9-count">내 팀 기본 9명</span><span class="s9-go">카드로 고르기</span></span>
+        <span class="s9-head"><b>시작 9명</b><span id="start9-count">9/9</span></span>
         <span id="start9-names"></span>
       </button>
       <div id="bullpen-box" aria-label="내 불펜 지정">
@@ -7338,7 +7458,7 @@
           </button>
         </div>
         <div id="bullpen-picker" hidden></div>
-        <p id="bullpen-ace-note">스테이지 5·10단계 에이스 완투 · 지정·보너스 미적용</p>
+        <p id="bullpen-ace-note" hidden>스테이지 5·10단계 에이스 완투 · 지정·보너스 미적용</p>
       </div>
       <details class="item-box" aria-label="아이템 인벤토리. 타격 승리 보상으로 획득하고 최대 2개까지 장착합니다. 이 기기에 저장됩니다">
         <summary><b> 아이템 장착</b><span id="item-equip-note">승리 보상 획득 · 최대 2개 · 기기 저장</span></summary>
@@ -7358,12 +7478,6 @@
         <div class="pi"><span class="pi-label">승리 보상</span>
           <span class="pi-value" id="prep-reward"><span class="gold">코인 120개</span></span></div>
       </div>
-      <div class="howto">
-        <span id="howto-1">상대 공격은 <b>자동 진행</b></span>
-        <span id="howto-2">공이 <b>링 크기</b>가 될 때 스윙</span>
-        <span>공을 쳐서 안타·홈런으로 승부해요</span>
-      </div>
-      <p class="sound-note" id="sound-note"> 해설 · 응원가 · 타자 소개 음성이 나옵니다</p>
       <div class="play-start" role="group" aria-label="타격 경기 시작">
         <button id="btn-start-bat" class="play-start-btn bat" type="button"
           aria-label="타격하기. 5회 경기입니다. 공을 쳐서 안타와 홈런을 노립니다.">
@@ -7399,6 +7513,23 @@
         <button id="btn-nick-cancel" type="button">취소</button>
       </div>
       <p id="nick-msg" aria-live="polite"></p>
+    </div>
+    <div class="panel" id="account-panel" aria-label="계정">
+      <p class="account-state" id="account-state">계정 확인 중…</p>
+      <div class="account-btns">
+        <button id="btn-account-upgrade" type="button" hidden>게스트를 Google 계정으로 전환</button>
+        <button id="btn-account-switch" type="button">계정 전환 · 로그아웃</button>
+      </div>
+      <p class="account-note" id="account-note"></p>
+      <div id="account-confirm" hidden>
+        <p id="account-confirm-text"></p>
+        <div class="account-btns">
+          <button id="btn-account-confirm-upgrade" type="button" hidden>Google로 전환해 기록 지키기</button>
+          <button id="btn-account-confirm-yes" type="button">로그아웃</button>
+          <button id="btn-account-confirm-no" type="button">취소</button>
+        </div>
+      </div>
+      <p id="account-msg" aria-live="polite"></p>
     </div>
     <details class="panel" id="league-panel" aria-label="리그">
       <summary>리그</summary>
@@ -7506,7 +7637,7 @@
         <p id="install-status" role="status" aria-live="polite"></p>
       </div>
       <div class="backup-box" id="invite-box">
-        <h4>친구 초대 · QR 포스터</h4>
+        <h4>QR 포스터</h4>
         <p>QR을 찍으면 바로 게임으로 들어와요. 포스터 이미지를 저장해 인스타그램·유튜브 커뮤니티에 올려보세요. 결과 카드에도 QR이 함께 찍혀요.</p>
         <div class="invite-qr-wrap">
           <canvas id="invite-qr" width="360" height="360" role="img" aria-label="라팍픽 홈런 더비 초대 QR 코드"></canvas>
@@ -7520,7 +7651,7 @@
         <p id="invite-status" role="status" aria-live="polite"></p>
       </div>
       <div class="backup-box" id="promo-box">
-        <h4>채널별 홍보 링크 · 문구</h4>
+        <h4>홍보 링크</h4>
         <p>채널마다 다른 링크를 쓰면 어디서 들어왔는지 구분돼요. 인스타 프로필·유튜브 설명란에 그대로 붙여넣으세요.</p>
         <p id="daily-matchup">오늘의 매치업은 매일 바뀌어요. 도전 문구를 복사해 오늘 경기로 초대해보세요.</p>
         <div class="promo-btns">
@@ -7537,7 +7668,7 @@
         <p id="promo-status" role="status" aria-live="polite"></p>
       </div>
       <div class="backup-box">
-        <h4>기록 백업 · 다른 기기로 옮기기</h4>
+        <h4>기록 백업</h4>
         <p>시즌·뽑기·아이템·레벨 기록을 코드 하나로 복사해요. 로그인 정보는 들어가지 않아요. 새 기기에서 코드를 붙여넣고 복원하면 지금 기록을 덮어써요.</p>
         <textarea id="backup-code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"
           placeholder="백업 코드를 만들거나, 옮겨온 코드를 여기에 붙여넣으세요" aria-label="기록 백업 코드"></textarea>
@@ -7696,6 +7827,7 @@
         <div class="sr-data" id="sr-data"></div>
       </div>
       <div id="runners" aria-hidden="true"></div>
+      <div id="fielder-layer" aria-hidden="true"></div>
       <div id="hr-cutscene" aria-hidden="true">
         <div id="hr-face"></div>
         <div id="hr-cut-text" class="display"></div>
@@ -12169,6 +12301,7 @@
   function endBottom(){
     if(derbyMode){ finishDerby(); return; }
     state = "break";
+    clearFielders();
     /* 상대팀 실책(E열)은 무작위로 찍지 않는다. 실제 수비 플레이에서
        생긴 실책만 기록되므로, 그런 플레이가 없으면 0으로 남는다. */
     bases = [false,false,false]; baseRunners = [null,null,null];
@@ -12344,6 +12477,7 @@
     saveResumeSnapshot();
     clearJudgeCaptions(); /* 이전 타자·이전 투구 자막 즉시 삭제 */
     runnerToken++;
+    clearFielders(); /* 이전 아웃 수비 연출 잔상 제거 */
     if(typeof renderBaseRunners === "function") renderBaseRunners();
     else $("runners").innerHTML = "";
     $("needle").style.transform = "translateX(4px)";
@@ -13794,6 +13928,41 @@
   var resolveNext = null, resolveTimer = null, resolveGen = 0;
 
   var lastHr = null;
+  /* 아웃 수비 연출: 플라이·라인드라이브는 상대 수비수가 글러브로
+     잡는 장면을, 땅볼·희생번트는 잡아 1루에 던지는 장면을,
+     병살은 2루를 거쳐 1루까지 던지는 장면을 보여준다.
+     파울은 그대로 밖으로 나가고, 삼진은 포수 미트가 받는다. */
+  var fielderToken = 0;
+  function clearFielders(){
+    fielderToken++;
+    var layer = $("fielder-layer");
+    if(layer) layer.innerHTML = "";
+  }
+  function oppFielderByPos(posList){
+    var lineup = (opp() && opp().lineup) || [];
+    for(var i=0;i<posList.length;i++){
+      var f = lineup.filter(function(pl){ return pl.pos === posList[i]; })[0];
+      if(f) return f;
+    }
+    return lineup[0] || null;
+  }
+  /* 글러브 중심 오프셋(요소 64x82, 원점 50% 100% 기준):
+     [x계수, y계수] × 깊이 배율. up=플라이, mid=라인드라이브·송구
+     받기, scoop=땅볼 건지기 */
+  var GLOVE_OFF = {up:[-23.3,-53.9], mid:[-25.8,-40.9], scoop:[-15.4,-33.3]};
+  function makeFielder(pl, gx, gy, pose, H){
+    var s = 0.7 + (gy / H) * 0.5, off = GLOVE_OFF[pose];
+    var el = document.createElement("div");
+    el.className = "fielder";
+    el.innerHTML = player3dHTML(pl, "front",
+      {teamId:opp().id, badge:false, role:"field"});
+    var x = gx - off[0] * s, y = gy - 8 - off[1] * s;
+    el.style.left = x + "px"; el.style.top = y + "px";
+    el.style.transform = "scale(" + s + ")";
+    el.style.zIndex = String(1 + Math.round((gy / H) * 6));
+    $("fielder-layer").appendChild(el);
+    return {el:el, gx:gx, gy:gy, x:x, pose:pose};
+  }
   function flyBall(kind, dt){
     var stage = $("stage"), W = stage.clientWidth, H = stage.clientHeight;
     var start = ballPos(pitch && pitch.pressP ? pitch.pressP : 0.5), t0 = gameNow();
@@ -13811,8 +13980,14 @@
     else if(kind === "buntSingle" || kind === "sacBunt"){ endX = W*rand(0.42,0.52); endY = H*0.62; dur = 620; arc = H*0.03; }
     else if(kind === "lineout"){ endX = W*(0.5 + (dx-0.5)*0.7); endY = H*0.48; dur = 520; arc = H*0.04; }
     else if(kind === "doublePlay" && pitch && pitch.doublePlayFrom === "lineout"){ endX = W*(0.5 + (dx-0.5)*0.7); endY = H*0.48; dur = 520; arc = H*0.04; }
-    else if(kind === "doublePlay" || kind === "groundout"){ endX = W*0.46; endY = H*0.55; dur = 560; arc = H*0.02; }
-    else if(kind === "flyout" || kind === "sacFly"){ endX = W*rand(0.3,0.7); endY = H*0.3; dur = 1050; }
+    else if(kind === "doublePlay" || kind === "groundout"){ endX = W*0.40; endY = H*0.58; dur = 560; arc = H*0.02; }
+    else if(kind === "flyout" || kind === "sacFly"){
+      /* 타구 방향대로 외야수가 잡는다: 얕은 플라이는 앞쪽,
+         희생플라이는 깊숙한 곳 */
+      endX = W*(0.24 + dx*0.52);
+      endY = H*(kind === "sacFly" ? 0.28 : pitch && pitch.shallowFly ? 0.40 : 0.30);
+      dur = 1050;
+    }
     else if(kind === "foul"){ endX = (dt < 0 ? -W*0.06 : W*1.06); endY = H*0.42; dur = 520; arc = H*0.08; }
     else { endX = W*0.625; endY = H*0.86; dur = 340; arc = 0; }
     /* 비행 시간은 공기역학 체공시간에 비례한다: 높이 뜬 타구일수록
@@ -13821,27 +13996,131 @@
       dur = Math.round(dur * Math.max(0.85, Math.min(1.2, pitch.hangTime / 5)));
     if(kind === "hr") lastHr = {sx:start.x, sy:start.y, ex:endX, ey:endY, arc:arc};
     var showTrail = ["hr","triple","double","single","buntSingle","flyout","sacFly"].indexOf(kind) >= 0;
+    /* 수비 연출 준비: 잡는 수비수와 송구 받을 수비수 */
+    var catchKind = kind === "flyout" || kind === "sacFly" ? "fly"
+      : kind === "lineout" ||
+        (kind === "doublePlay" && pitch && pitch.doublePlayFrom === "lineout")
+        ? "line"
+      : kind === "groundout" || kind === "sacBunt" ? "ground"
+      : kind === "doublePlay" ? "dp" : null;
+    clearFielders();
+    var token = fielderToken, fielders = [], throws = [], main = null;
+    var mainOffX = 0;
+    if(catchKind){
+      var mainPos = catchKind === "fly"
+          ? [dx < 0.38 ? "좌익수" : dx < 0.62 ? "중견수" : "우익수", "중견수"]
+        : catchKind === "line"
+          ? [dx < 0.35 ? "3루수" : dx < 0.5 ? "유격수" :
+             dx < 0.65 ? "2루수" : "1루수", "유격수"]
+        : kind === "sacBunt" ? ["3루수", "유격수"] : ["유격수", "2루수"];
+      /* 라인드라이브는 해설이 부르는 그 수비수가 잡는다 */
+      var mainPl = catchKind === "line" && pitch && pitch.catchFielder
+        ? pitch.catchFielder : oppFielderByPos(mainPos);
+      main = makeFielder(mainPl, endX, endY,
+        catchKind === "fly" ? "up" : catchKind === "line" ? "mid" : "scoop", H);
+      fielders.push(main);
+      /* 잡는 수비수는 공이 오는 동안 낙구 지점으로 이동해 온다 */
+      mainOffX = catchKind === "fly" ? (0.5 - dx) * W * 0.22
+        : catchKind === "line" ? (0.5 - dx) * W * 0.08 : -W * 0.05;
+      if(catchKind === "ground" || catchKind === "dp"){
+        var first = makeFielder(oppFielderByPos(["1루수", "내야수"]),
+          W * 0.84, H * 0.64, "mid", H);
+        fielders.push(first);
+        if(catchKind === "dp"){
+          var pivot = makeFielder(oppFielderByPos(["2루수", "유격수"]),
+            W * 0.55, H * 0.50, "mid", H);
+          fielders.push(pivot);
+          throws.push({from:main, to:pivot, at:180, dur:320, popped:false});
+          throws.push({from:pivot, to:first, at:640, dur:400, popped:false});
+        } else {
+          throws.push({from:main, to:first, at:200, dur:430, popped:false});
+        }
+      }
+    }
+    /* 잡은 뒤 머무는 시간: 송구가 있으면 송구 끝 + 잠깐 */
+    var holdMs = !catchKind ? 0 : throws.length
+      ? throws[throws.length - 1].at + throws[throws.length - 1].dur + 480
+      : 560;
     function ballAt(t){
       return { x: start.x + (endX-start.x)*t,
                y: start.y + (endY-start.y)*t - Math.sin(t*Math.PI)*arc };
     }
+    var caught = false, posed = false;
     function step(now){
+      if(token !== fielderToken) return;
       if(gamePaused){ waitWhilePaused(step); return; }
       now = gameNow(now);
-      var t = Math.max(0, Math.min((now-t0)/dur, 1));
-      var pt = ballAt(t);
-      var size = start.size + ((arc ? 13 : start.size) - start.size)*t;
-      placeBall(pt.x, pt.y, size, t > .92 ? Math.max(0, 1-(t-.92)*8) : 1);
-      if(showTrail && state === "resolving"){
-        var trailW = kind === "hr" ? 6.2 : kind === "triple" ? 5.2
-          : kind === "double" ? 4.8 : kind === "single" ? 4.2 : 3.6;
-        var span = kind === "hr" ? 0.72 : 0.5;
-        var pts = [], from = Math.max(0, t - span);
-        for(var i=0;i<=16;i++) pts.push(ballAt(from + (t-from)*i/16));
-        drawTrail(pts, trailW, 0.95);
+      var elapsed = now - t0;
+      var t = Math.max(0, Math.min(elapsed/dur, 1));
+      if(fielders.length){
+        var fadeIn = reduceMotion ? 1 : Math.min(1, elapsed / 170);
+        var ft = reduceMotion ? 1 : Math.min(1, elapsed / (dur * 0.82));
+        var fe = 1 - Math.pow(1 - ft, 2);
+        fielders.forEach(function(f, i){
+          f.el.style.opacity = String(fadeIn);
+          if(i === 0 && !reduceMotion)
+            f.el.style.left = (f.x + mainOffX * (1 - fe)) + "px";
+        });
+        if(!posed && elapsed > 30){
+          posed = true;
+          fielders.forEach(function(f){
+            f.el.classList.add("catch-" + f.pose); });
+        }
       }
-      if(t < 1 && state === "resolving") requestAnimationFrame(step);
-      else if(showTrail) later(hideTrail, 260);
+      if(t < 1){
+        var pt = ballAt(t);
+        var size = start.size + ((arc ? 13 : start.size) - start.size)*t;
+        /* 아웃 타구는 사라지지 않고 글러브까지 날아간다 */
+        placeBall(pt.x, pt.y, size,
+          catchKind ? 1 : t > .92 ? Math.max(0, 1-(t-.92)*8) : 1);
+        if(showTrail && state === "resolving"){
+          var trailW = kind === "hr" ? 6.2 : kind === "triple" ? 5.2
+            : kind === "double" ? 4.8 : kind === "single" ? 4.2 : 3.6;
+          var span = kind === "hr" ? 0.72 : 0.5;
+          var pts = [], from = Math.max(0, t - span);
+          for(var i=0;i<=16;i++) pts.push(ballAt(from + (t-from)*i/16));
+          drawTrail(pts, trailW, 0.95);
+        }
+        if(state === "resolving") requestAnimationFrame(step);
+        else if(showTrail) later(hideTrail, 260);
+        return;
+      }
+      if(!catchKind){
+        if(showTrail) later(hideTrail, 260);
+        return;
+      }
+      /* 공이 글러브에 꽂힌 순간 */
+      if(!caught){
+        caught = true;
+        glovePop(0.22);
+        if(showTrail) later(hideTrail, 200);
+      }
+      var after = elapsed - dur;
+      var bx = endX, by = endY, bSize = 14;
+      throws.forEach(function(th){
+        if(after < th.at) return;
+        if(after < th.at + th.dur && !reduceMotion){
+          var u = (after - th.at) / th.dur;
+          bx = th.from.gx + (th.to.gx - th.from.gx) * u;
+          by = th.from.gy + (th.to.gy - th.from.gy) * u -
+            Math.sin(u * Math.PI) * H * 0.035;
+          bSize = 15;
+        } else {
+          bx = th.to.gx; by = th.to.gy; bSize = 14;
+          if(!th.popped){ th.popped = true; glovePop(0.18); }
+        }
+      });
+      /* 마지막 200ms에 수비수와 공이 함께 사라진다 */
+      var fadeOut = Math.max(0, Math.min(1, (holdMs - after) / 200));
+      fielders.forEach(function(f){
+        f.el.style.opacity = String(fadeOut); });
+      placeBall(bx, by, bSize, fadeOut);
+      if(after < holdMs && state === "resolving")
+        requestAnimationFrame(step);
+      else {
+        clearFielders();
+        placeBall(bx, by, bSize, 0);
+      }
     }
     requestAnimationFrame(step);
   }
@@ -14341,8 +14620,6 @@
   function setMode(){
     derbyMode = false; selectedMode = 5; totalInnings = 5;
     updateStartButtons();
-    $("howto-1").innerHTML = "상대 공격은 <b>자동 진행</b>";
-    $("howto-2").innerHTML = "공이 <b>링 크기</b>가 될 때 스윙";
     $("hero-desc").textContent = "5회 경기 · 내 티어 난이도";
     var mapHtml = "";
     for(var mi=1; mi<=5; mi++){
@@ -14401,9 +14678,6 @@
     $("vt-away-mascot-label").textContent = MASCOT_LABEL[o.id];
     /* 비삼성 팀 음성 안내: intro/nick 녹음은 삼성 전용이라
        다른 팀은 같은 문구를 실시간 해설(TTS)로 말한다. 첫 화면에 명시한다. */
-    $("sound-note").textContent = m.id === "samsung"
-      ? " 해설 · 응원가 · 타자 소개 음성이 나옵니다"
-      : " " + m.name + " 소개·해설은 실시간 해설로";
     $("hero-note").textContent = parkDimsText(m) + " · " + teamTraitText(m) +
       " · 상대 " + o.full + " · " + o.trait;
     var rsn = $("result-stadium-note");
@@ -15483,8 +15757,7 @@
         : info.into + " / " + info.need + " XP") + "</small></div>" +
       "<div class='pass-bar'><i style='width:" + info.pct + "%'></i></div>" +
       "<p class='level-note'>" + nextReward +
-      " · <b>승리 코인 +" + info.coinBonus + "%</b>" +
-      " · 레벨이 오를수록 다음 경기 난이도 UP</p></div>";
+      " · <b>승리 코인 +" + info.coinBonus + "%</b></p></div>";
   }
   seedLevelFromSeason();
   /* 리그 모드: 해외 모바일 야구 게임 리그(시즌 일정·순위·승급/강등·보상 상자)와
@@ -15821,7 +16094,7 @@
       (lg.round <= 9 && mine.row.played > 0
         ? (div < 4 && (mine.rank <= 3 || mine.row.pts >= 13)
             ? " · 승급권" : div > 0 && mine.rank >= 8 && mine.row.pts <= 6
-            ? " · 강등 위험" : " · 티어 유지 중") : "") +
+            ? " · 강등권" : "") : "") +
       "</div></div>" +
       "<div class='lg-my-rank'><b>" + leagueRankLabel(mine) + "</b><span>순위</span></div></div>" +
       "<div class='lg-progress' aria-hidden='true'>" + progress + "</div>" +
@@ -16561,8 +16834,8 @@
   function walletHTML(){
     return "<div class='wallet-row'>" +
       "<span class='wallet-chip'>코인<b>" + profile.coins.toLocaleString() + "</b></span>" +
-      "<span class='wallet-chip'>뽑기 티켓<b>" + profile.tickets.toLocaleString() + "장</b></span>" +
-      "<span class='wallet-chip'>강화 재료<b>" + profile.materials.toLocaleString() + "개</b></span>" +
+      "<span class='wallet-chip'>티켓<b>" + profile.tickets.toLocaleString() + "장</b></span>" +
+      "<span class='wallet-chip'>재료<b>" + profile.materials.toLocaleString() + "개</b></span>" +
       "</div>";
   }
   function storageNoteText(){
@@ -16732,7 +17005,7 @@
         Math.round(cur / m.need * 100) + "%'></i></span></span></li>";
     }).join("");
     var allClaimed = !!profile.weekly.claimed.all;
-    return "<div class='reward-sec'><h4>주간 미션 <span>월요일 초기화 · 전부 완료하면 뽑기 티켓 2장</span></h4>" +
+    return "<div class='reward-sec'><h4>주간 미션 <span>전부 완료 · 티켓 2장</span></h4>" +
       "<ul class='mission-list'>" + rows + "</ul>" +
       (allClaimed ? "<p class='reward-note'>이번 주 미션을 전부 완료했어요.</p>" : "") +
       "</div>";
@@ -16762,7 +17035,7 @@
         (x.claimed ? "받음" : "받기") + "</button></li>";
     }).join("");
     return "<div class='reward-sec'><h4>업적 <span>" + doneCount + "/" +
-      ACHIEVEMENTS.length + " 달성 · 초기화 없음</span></h4>" +
+      ACHIEVEMENTS.length + "</span></h4>" +
       "<ul class='mission-list'>" + rows + "</ul>" +
       "<button class='sys-more' type='button' data-ach-more='1'>" +
       (achExpanded ? "업적 접기" : "업적 전부 보기 (" + ACHIEVEMENTS.length + "개)") +
@@ -16778,15 +17051,11 @@
         item.label + "</b>" + costText + "로 교환</button>";
     }).join("");
     var idleCoins = idlePendingCoins();
-    return "<div class='reward-sec'><h4>교환 상점 <span>코인 " +
-      profile.coins.toLocaleString() + "개 · 티켓 " + profile.tickets +
-      "장 · 재료 " + profile.materials + "개</span></h4>" +
+    return "<div class='reward-sec'><h4>교환 상점</h4>" +
       "<div class='sys-shop'>" + btns + "</div>" +
-      "<p class='reward-note'>방치 보상: 자리를 비우면 시간당 코인 " +
-      IDLE_PER_HOUR + "개가 최대 " + IDLE_MAX_HOURS + "시간까지 쌓이고, " +
-      "다시 들어오면 자동으로 받아요." +
-      (idleCoins > 0 ? " 지금 코인 " + idleCoins + "개가 쌓여 있어요." : "") +
-      "</p></div>";
+      (idleCoins > 0
+        ? "<p class='reward-note'>방치 보상 · 코인 " + idleCoins + "개</p>" : "") +
+      "</div>";
   }
   function renderRewards(){
     var body = $("reward-body"); if(!body) return;
@@ -17267,13 +17536,12 @@
         return chip(e.name, i);
       }).join("");
     }else if(entries.length){
-      count.textContent = entries.length + "/9 · 9명 채우면 적용";
+      count.textContent = entries.length + "/9";
       names.innerHTML = entries.map(function(e, i){
         return chip(e.name, i);
-      }).join("") + "<span class='s9-note'>지금은 " + esc(my().name) +
-        " 기본 9명으로 경기해요</span>";
+      }).join("");
     }else{
-      count.textContent = "0/9 · " + my().name + " 기본 9명";
+      count.textContent = "0/9";
       names.innerHTML = my().lineup.map(function(pl, i){
         return chip(pl.name, i);
       }).join("");
@@ -17414,6 +17682,10 @@
       ? picked + "/2 지정" : "보유 " + entries.length + "명";
     /* 도전 보너스 칩: 지정하면 바로 보이고, 자동 교체만이면 숨긴다.
        에이스 완투 단계에서는 비율이 0%로 고정돼 그대로 보인다. */
+    /* 스테이지 미적용 안내는 5·10단계 맥락에서만 보인다.
+       일반 경기 준비에서는 지정이 그대로 적용되므로 숨긴다. */
+    var aceNote = $("bullpen-ace-note");
+    if(aceNote) aceNote.hidden = !aceStageDuelNow();
     var bonusChip = $("bullpen-bonus");
     if(bonusChip){
       bonusChip.hidden = !picked;
@@ -17806,22 +18078,22 @@
       playerPortraitHTML(pl) + "</span><span class='lb-rep-info'>" +
       "<b>" + esc(entry.name) + "</b></span></div>" +
       "<div class='reward-sec'><h4>시작 9명 <span>" +
-      startEntries.length + "/9 · 카드 눌러 넣고 빼기</span></h4>" +
+      startEntries.length + "/9</span></h4>" +
       "<div class='start9-slots'>" + slots + "</div>" +
       "<div class='start9-actions'>" +
       "<button type='button' data-start9-reset='1'>" + esc(my().name) +
       " 기본 9명</button>" +
       "<button type='button' data-start9-clear='1'>비우기</button></div>" +
-      "<p class='reward-note'>넣은 순서가 타순이에요. 9명을 채우면 이 구성 그대로 타순대로 경기해요. 들어간 선수를 한 번 더 누르면 첫 타자로 지정돼요. 다음 타석부터는 타순대로 다음 선수가 쳐요. 보유한 선수만 고를 수 있고, 타팀·전설은 뽑은 카드만 열려요.</p></div>" +
+      "</div>" +
       "<div class='reward-sec'><h4>" + esc(my().name) +
-      " 선수단 <span>기본 보유</span></h4>" +
+      " 선수단</h4>" +
       "<div class='squad-grid'>" + baseCards + "</div></div>" +
       "<div class='reward-sec'><h4>뽑은 카드 <span>전설 " +
       legendOwned + "/" + LEGENDS.length + "</span></h4>" +
       drawnHTML + "</div>" +
       "<details class='locked-details' id='locked-details'" +
       (lockedOpen ? " open" : "") + "><summary>🔒 잠긴 선수 " +
-      lockedCount() + "명 · 뽑으면 선택 가능</summary>" +
+      lockedCount() + "명</summary>" +
       lockedGroupsHTML() + "</details>";
     uiPopups.squadGuide = {title:"선수단 안내", html:
       "<ul class='guide-short'>" +
@@ -18114,6 +18386,7 @@
         " · 천장 " + profile.gacha.pity + "/30</small>";
       saveProfile(); renderRewards(); renderGacha(); renderSquad(); renderRepUI();
       flushGachaBonuses();
+      showGachaResultPopup("10연차 결과");
       beep(best.grade === "S" ? 1320 : 880, .16, "triangle", .09);
       if(best.grade === "S"){ burst(190); chant(); buzz([40,60,40,60,90]); }
       else if(best.grade === "A") burst(110);
@@ -18134,6 +18407,7 @@
         esc(one.name) + "<small>" + one.dupText + "</small>";
     saveProfile(); renderRewards(); renderGacha(); renderSquad(); renderRepUI();
     flushGachaBonuses();
+    showGachaResultPopup("뽑기 결과");
     beep(one.grade === "S" ? 1320 : 880, .16, "triangle", .09);
     if(one.grade === "S"){ burst(190); chant(); buzz([40,60,40,60,90]); }
     else if(one.grade === "A") burst(110);
@@ -18182,6 +18456,7 @@
       " · S등급 천장 " + sk.pity + "/" + SKIN_PITY_MAX + "</small>";
     saveProfile(); renderRewards(); renderGacha();
     applyBallSkin(); renderBatter();
+    showGachaResultPopup("스킨 뽑기 결과");
     beep(grade === "S" ? 1320 : 880, .16, "triangle", .09);
     if(grade === "S"){ burst(190); chant(); buzz([40,60,40,60,90]); }
     else if(grade === "A") burst(110);
@@ -18334,7 +18609,7 @@
       "등급</span>" + esc(pick.name) + "<small>강화 재료 " + cost +
       "개 사용 · " + dupText + "</small>";
     saveProfile(); renderRewards(); renderSquad(); renderRepUI();
-    closeUiPopup(); renderGacha();
+    renderGacha(); showGachaResultPopup("합성 결과");
     beep(pick.grade === "A" ? 1180 : 1040, .14, "triangle", .08);
     if(pick.grade === "A") burst(90);
   }
@@ -18388,6 +18663,16 @@
     $("ui-popup-body").innerHTML = html;
     $("ui-popup").hidden = false;
     $("btn-ui-popup-x").focus();
+  }
+  /* 뽑기 결과는 화면 아래에 쌓지 않고 누르는 즉시 팝업으로 띄운다.
+     긴 설명은 팝업 안에서만 보이고, 닫으면 뽑기 화면은 이름·숫자만 남는다. */
+  function showGachaResultPopup(title){
+    if(!lastGachaResult) return;
+    openUiPopup(title || "뽑기 결과",
+      "<div class='gacha-result grade-" +
+      String(lastGachaGrade || "c").toLowerCase() + "'>" + lastGachaResult +
+      "</div><button type='button' class='ui-popup-back gacha-ok' " +
+      "id='btn-gacha-result-ok'>확인</button>", null);
   }
   function closeUiPopup(){
     $("ui-popup").hidden = true;
@@ -18482,6 +18767,7 @@
   document.addEventListener("click", function(e){
     var t = e.target;
     if(!t.closest || !t.closest("#ui-popup,#gacha-body,#league-body,#reward-body,#squad-body")) return;
+    if(t.closest("#btn-gacha-result-ok")){ closeUiPopup(); return; }
     var legendBtn = t.closest("[data-legend-key]");
     if(legendBtn){ openLegendPopup(legendBtn.getAttribute("data-legend-key")); return; }
     var enhanceBtn = t.closest("[data-enhance]");
@@ -18722,8 +19008,8 @@
       "</div>" +
       "<div class='skin-pack'>" +
       "<div><div class='pack-name display'>스킨팩</div>" +
-      "<div class='skin-pack-sub'>공·배트·신발·옷 " + skinCount() + "/" +
-      SKINS.length + " · S 천장 " + ensureSkins().pity + "/" +
+      "<div class='skin-pack-sub'>" + skinCount() + "/" +
+      SKINS.length + " · 천장 " + ensureSkins().pity + "/" +
       SKIN_PITY_MAX + "</div></div>" +
       "<button class='skin-draw-btn' id='btn-skin-draw' type='button'" +
       (profile.coins >= SKIN_COST ? "" : " disabled") +
@@ -18736,8 +19022,6 @@
       profile.gacha.pity + " / 30</b></span>" +
       "<span class='pity-bar' aria-hidden='true'><i style='display:block;width:" +
       Math.round(profile.gacha.pity / 30 * 100) + "%'></i></span></button>" +
-      (lastGachaResult ? "<div class='gacha-result grade-" +
-        String(lastGachaGrade || "c").toLowerCase() + "'>" + lastGachaResult + "</div>" : "") +
       "<div class='enh-combine-row'>" +
       "<button type='button' class='enhance-banner' data-popup='enhance' " +
       "aria-label='강화 열기'><span class='eb-icon'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 14V4'/><path d='m6.5 9.5 5.5-5.5 5.5 5.5'/><path d='M5 20h14'/></svg></span>" +
@@ -18961,8 +19245,34 @@
       if(input) input.disabled = signing;
     }
   }
+  /* 내 정보 계정 패널: 지금 계정(게스트/Google)을 보여주고,
+     게스트면 기록을 유지한 채 Google로 전환하는 길을 연다. */
+  function renderAccountPanel(){
+    var stateEl = $("account-state");
+    if(!stateEl) return;
+    var upgradeBtn = $("btn-account-upgrade"),
+        note = $("account-note"), switchBtn = $("btn-account-switch");
+    if(!isLoggedIn()){
+      stateEl.textContent = "로그인 안 됨";
+      if(upgradeBtn) upgradeBtn.hidden = true;
+      if(switchBtn) switchBtn.hidden = true;
+      if(note) note.textContent =
+        "로그인 화면에서 게스트나 Google로 시작할 수 있어요.";
+      return;
+    }
+    var isGoogle = serverLoginProvider === "google";
+    stateEl.innerHTML = "지금 계정 · <b>" +
+      esc(profile.nickname || (isGoogle ? "Google 사용자" : "게스트")) +
+      "</b> · " + (isGoogle ? "Google 로그인됨" : "게스트 로그인됨");
+    if(upgradeBtn) upgradeBtn.hidden = isGoogle;
+    if(switchBtn) switchBtn.hidden = false;
+    if(note) note.textContent = isGoogle
+      ? "기록은 Google 계정에 저장돼요. 다른 계정으로 바꿔도 각 계정 기록은 따로 유지돼요."
+      : "Google로 전환하면 지금 기록이 Google 계정으로 이어집니다. 코인·레벨·선수·랭킹 그대로예요.";
+  }
   function renderServerAuth(){
     renderLobbyLogin();
+    renderAccountPanel();
     var el = $("server-auth-status"); if(!el) return;
     if(!serverProvider())
       el.textContent = "Google 또는 게스트로 로그인해 주세요 · 서버 연결 준비 중";
@@ -19030,11 +19340,6 @@
     if(heroRank) heroRank.innerHTML = serverMyRank
       ? "내 순위 · 전체 <b>" + serverMyRank + "위</b>" + tierText + gapText +
         (best ? " · 최고 " + best.toLocaleString() + "점" : "") : "";
-    var lobbyRank = $("lobby-my-rank");
-    if(lobbyRank) lobbyRank.innerHTML = serverMyRank
-      ? "내 순위 전체 <b>" + serverMyRank + "위</b>"
-      : localRank ? "내 순위 이번 접속 " + localLabel + "<b>" + localRank + "위</b>"
-      : "내 순위 · 등록 전";
   }
   function currentNickname(){
     var el = $("server-nick"), lobby = $("lobby-nick");
@@ -19082,12 +19387,6 @@
     ["server-today", "server-today-hero"].forEach(function(id){
       var el = $(id); if(el) el.textContent = text;
     });
-    var lobbyToday = $("lobby-today");
-    var showToday = isFinite(n) && n >= 5;
-    if(lobbyToday) lobbyToday.textContent = showToday
-      ? "오늘 " + n.toLocaleString() + "명 플레이 중" : "";
-    var lobbyStatus = $("lobby-status");
-    if(lobbyStatus) lobbyStatus.hidden = !showToday;
   }
   /* 마지막으로 불러온 랭킹을 기기에 남겨 둔다. 다음 접속이나
      일시적인 연결 실패에도 랭킹이 빈 화면으로 사라지지 않는다. */
@@ -19634,6 +19933,16 @@
         (claims.email ? String(claims.email).split("@")[0] : ""));
     }catch(e){ return ""; }
   }
+  function userIdFromAccessToken(token){
+    try{
+      var part = String(token || "").split(".")[1];
+      if(!part) return "";
+      var b64 = part.replace(/-/g, "+").replace(/_/g, "/");
+      while(b64.length % 4) b64 += "=";
+      var claims = JSON.parse(window.atob(b64));
+      return claims.sub ? String(claims.sub) : "";
+    }catch(e){ return ""; }
+  }
   function restoreAuthSession(){
     /* Google OAuth 콜백(#access_token=...)이 있으면 그 세션을 먼저
        받아 로비에 닉네임과 'Google 로그인됨'을 표시한다. */
@@ -19643,22 +19952,57 @@
       var authError = hashParams.error_description || hashParams.error ||
         queryParams.error_description || queryParams.error;
       if(hashParams.access_token){
+        var callbackUserId =
+          userIdFromAccessToken(hashParams.access_token);
+        var pending = pendingUpgrade();
         setAuthSession({
           access_token: hashParams.access_token,
           refresh_token: hashParams.refresh_token || "",
           expires_in: hashParams.expires_in,
-          expires_at: hashParams.expires_at
+          expires_at: hashParams.expires_at,
+          user: callbackUserId ? {id:callbackUserId} : null
         }, "google",
           /* 이미 정한 닉네임이 있으면 그 이름 유지, 없을 때만
              Google 계정 이름을 처음 닉네임으로 쓴다 */
           profile.nickname ||
             nicknameFromAccessToken(hashParams.access_token));
         cleanAuthUrl();
+        /* 계정 전환으로 돌아온 경우: 이 계정으로 보관해 둔 기기
+           기록이 있으면 되돌리고 새로고침해 메모리까지 맞춘다.
+           게스트→Google 전환(pending)이면 지금 게스트 기록이
+           그대로 이어져야 하므로 보관분으로 덮지 않는다. */
+        if(!pending && callbackUserId &&
+           restoreAccountStash(callbackUserId)){
+          window.location.reload();
+          return;
+        }
+        if(pending && pending.mode === "link" &&
+           callbackUserId && pending.fromUserId === callbackUserId){
+          /* 같은 계정에 Google이 연결됐다: 기록은 그대로 이어진다 */
+          clearPendingUpgrade();
+          serverProfileDirty = true;
+          queueServerProfileSave();
+          setTimeout(function(){
+            if(typeof showLobbyToast === "function")
+              showLobbyToast("Google 계정으로 전환됐어요. 게스트 기록이 그대로 이어집니다.");
+          }, 900);
+        }
         serverAuthReady = fetchAuthUserNickname();
         return;
       }
       if(authError){
+        var pendingErr = pendingUpgrade();
         cleanAuthUrl();
+        /* 게스트에 연결하려던 Google 계정이 이미 따로 있으면,
+           일반 Google 로그인으로 이어가 기록을 합치는 길로 간다. */
+        if(pendingErr && pendingErr.mode === "link" &&
+           /identity_already_exists|already.*linked|already.*exists/i
+             .test(String(hashParams.error_code || authError))){
+          setPendingUpgrade("merge");
+          window.location.assign(googleAuthorizeUrl());
+          return;
+        }
+        if(pendingErr) clearPendingUpgrade();
         setLobbyMsg("Google 로그인에 실패했어요. 다시 눌러 주세요. " +
           "게스트로도 바로 시작할 수 있어요.", true);
         setServerStatus("Google 로그인에 실패했어요. 로그인 화면에서 다시 " +
@@ -19728,7 +20072,13 @@
     if(isLoggedIn() && serverAccessToken) return Promise.resolve(true);
     if(serverProvider() !== "supabase"){
       localGuest = true; serverGuestState = "guest";
+      serverLoginProvider = "guest";
       saveAuthSession(); renderServerAuth();
+      /* 같은 닉네임 기기 게스트 기록이 보관돼 있으면 되돌린다 */
+      if(restoreAccountStash("local:" + (nickname || "게스트"))){
+        window.location.reload();
+        return Promise.resolve(true);
+      }
       if(state === "login" && typeof enterLobby === "function") enterLobby();
       return Promise.resolve(true);
     }
@@ -19754,7 +20104,12 @@
            저장된 기기 게스트로 로비에 들어가고, 랭킹 자동 등록은
            경기 종료 때 서버 연결을 다시 시도한다. */
         localGuest = true; serverGuestState = "guest";
-      saveAuthSession(); renderServerAuth();
+        serverLoginProvider = "guest";
+        saveAuthSession(); renderServerAuth();
+        if(restoreAccountStash("local:" + (nickname || "게스트"))){
+          window.location.reload();
+          return true;
+        }
         if(state === "login" && typeof enterLobby === "function") enterLobby();
         if(typeof showLobbyToast === "function")
           showLobbyToast("서버 연결이 불안정해 게스트로 시작해요");
@@ -19772,8 +20127,202 @@
     renameNickname(nick);
     serverGuestSignIn(nick);
   }
+  /* 계정 전환: 기록이 계정끼리 섞이지 않게, 로그아웃할 때 지금
+     계정의 기기 기록을 계정별로 따로 보관하고 화면 기록을 비운다.
+     같은 계정으로 다시 로그인하면 보관분을 되돌리고, 서버 기록과
+     동기화 상태도 그 계정 것만 쓴다. */
+  var ACCOUNT_STASH_KEY = "rapakpick-account-stash-v1";
+  var UPGRADE_KEY = "rapakpick-guest-upgrade-v1";
+  var RECORD_KEYS = ["rapakpick-lions-profile-v1",
+    "rapakpick-lions-season-v1", "rapakpick-lions-items-v1",
+    "rapakpick-my-best-v1", "rapakpick-stage-v1", "rapakpick-sync-v1",
+    "rapakpick-rank-queue-v1", "rapakpick-resume-v1"];
+  function accountStashAll(){
+    try{
+      return JSON.parse(window.localStorage.getItem(ACCOUNT_STASH_KEY) ||
+        "{}") || {};
+    }catch(e){ return {}; }
+  }
+  function currentAccountKey(){
+    if(serverUserId) return serverUserId;
+    if(localGuest) return "local:" + (profile.nickname || "게스트");
+    return null;
+  }
+  function stashCurrentAccount(){
+    var key = currentAccountKey();
+    if(!key) return;
+    var all = accountStashAll(), bag = {};
+    RECORD_KEYS.forEach(function(k){
+      var v = null;
+      try{ v = window.localStorage.getItem(k); }catch(e){}
+      if(v !== null) bag[k] = v;
+    });
+    all[key] = bag;
+    try{
+      window.localStorage.setItem(ACCOUNT_STASH_KEY, JSON.stringify(all));
+    }catch(e){}
+    RECORD_KEYS.forEach(function(k){
+      try{ window.localStorage.removeItem(k); }catch(e){}
+    });
+  }
+  /* 보관분이 있으면 기기 기록으로 되돌린다. 되돌렸으면 true.
+     메모리 상태까지 맞추려면 호출 쪽에서 새로고침해야 한다. */
+  function restoreAccountStash(key){
+    if(!key) return false;
+    var all = accountStashAll(), bag = all[key];
+    if(!bag) return false;
+    RECORD_KEYS.forEach(function(k){
+      try{
+        if(bag[k] !== undefined)
+          window.localStorage.setItem(k, bag[k]);
+        else window.localStorage.removeItem(k);
+      }catch(e){}
+    });
+    delete all[key];
+    try{
+      window.localStorage.setItem(ACCOUNT_STASH_KEY, JSON.stringify(all));
+    }catch(e){}
+    return true;
+  }
+  function setPendingUpgrade(mode){
+    try{
+      window.localStorage.setItem(UPGRADE_KEY, JSON.stringify({
+        mode:mode, at:Date.now(), nickname:profile.nickname || "",
+        fromUserId:serverUserId || ""}));
+    }catch(e){}
+  }
+  function pendingUpgrade(){
+    try{
+      var p = JSON.parse(window.localStorage.getItem(UPGRADE_KEY) ||
+        "null");
+      if(p && Date.now() - (p.at || 0) < 30 * 60 * 1000) return p;
+    }catch(e){}
+    return null;
+  }
+  function clearPendingUpgrade(){
+    try{ window.localStorage.removeItem(UPGRADE_KEY); }catch(e){}
+  }
+  function googleAuthorizeUrl(){
+    var url = SERVER_CONFIG.supabaseUrl.replace(/\/+$/, "") +
+      "/auth/v1/authorize?provider=google&prompt=select_account";
+    if(SERVER_CONFIG.googleRedirectTo)
+      url += "&redirect_to=" +
+        encodeURIComponent(SERVER_CONFIG.googleRedirectTo);
+    return url;
+  }
+  function inAppBrowser(){
+    return /Instagram|KAKAOTALK/i.test(navigator.userAgent || "");
+  }
+  /* 게스트 → Google 전환: 익명 계정에 Google 신원을 연결(linkIdentity)
+     하면 계정 번호가 그대로라 코인·레벨·선수·랭킹이 전부 이어진다.
+     연결이 안 되면 일반 Google 로그인으로 넘어가되, 돌아온 뒤
+     게스트 기록이 더 쌓였으면 그 기록을 Google 계정에 올린다
+     (serverLoadProfile의 pendingUpgrade 판정). */
+  function upgradeGuestToGoogle(){
+    if(serverLoginProvider === "google") return;
+    if(!SERVER_CONFIG.googleOAuthEnabled ||
+       serverProvider() !== "supabase"){
+      setAccountMsg("지금은 Google 전환을 할 수 없어요. 게스트 기록은 그대로예요.");
+      return;
+    }
+    if(inAppBrowser()){
+      /* 인앱에서 외부 브라우저로 그냥 열면 게스트 세션이 따라가지
+         않는다. 백업 코드로 기록을 옮긴 뒤 전환하게 안내한다. */
+      var msg = "인스타그램 안에서는 Google 로그인이 막혀요. 설정의 기록 백업 코드를 복사해 외부 브라우저에서 복원한 뒤, 거기서 Google로 전환하면 지금 기록이 이어져요.";
+      setAccountMsg(msg);
+      setLobbyMsg(msg, true);
+      var banner = $("inapp-banner");
+      if(banner) banner.hidden = false;
+      return;
+    }
+    var btn = $("btn-account-upgrade");
+    if(btn){ btn.disabled = true; btn.textContent = "Google로 이동 중…"; }
+    setAccountMsg("");
+    /* 떠나기 전에 게스트 기록을 서버에 올려 둔다 */
+    serverProfileDirty = true;
+    flushServerProfileSave(true);
+    setPendingUpgrade(serverAccessToken ? "link" : "merge");
+    if(!serverAccessToken){
+      window.location.assign(googleAuthorizeUrl());
+      return;
+    }
+    var linkUrl = SERVER_CONFIG.supabaseUrl.replace(/\/+$/, "") +
+      "/auth/v1/user/identities/authorize?provider=google" +
+      "&prompt=select_account";
+    if(SERVER_CONFIG.googleRedirectTo)
+      linkUrl += "&redirect_to=" +
+        encodeURIComponent(SERVER_CONFIG.googleRedirectTo);
+    serverFetch(linkUrl, {
+      headers: { "apikey": SERVER_CONFIG.supabaseAnonKey,
+        "Authorization": "Bearer " + serverAccessToken }
+    }).then(function(res){ return res.json(); }).then(function(data){
+      if(data && data.url){
+        window.location.assign(data.url);
+        return;
+      }
+      throw new Error("link failed");
+    }).catch(function(){
+      /* 연결 주소 발급이 안 되면 일반 로그인으로 이어간다.
+         게스트 기록은 pendingUpgrade 판정으로 따라간다. */
+      setPendingUpgrade("merge");
+      window.location.assign(googleAuthorizeUrl());
+    });
+    setTimeout(function(){
+      if(btn){ btn.disabled = false;
+        btn.textContent = "게스트를 Google 계정으로 전환"; }
+    }, 6000);
+  }
+  function setAccountMsg(text){
+    var el = $("account-msg");
+    if(el) el.textContent = text || "";
+  }
+  /* 계정 전환 확인: 게스트 로그아웃은 그 게스트로 다시 들어올 수
+     없다는 걸 먼저 알리고, Google 전환 길을 함께 보여준다. */
+  function showAccountConfirm(){
+    var box = $("account-confirm"), text = $("account-confirm-text"),
+        upBtn = $("btn-account-confirm-upgrade");
+    if(!box || !text) return;
+    var isGoogle = serverLoginProvider === "google";
+    text.textContent = isGoogle
+      ? "Google 계정에서 로그아웃해요. 기록은 Google 계정에 저장돼 있어 다시 로그인하면 그대로 이어져요. 로그인 화면에서 다른 Google 계정이나 게스트로 시작할 수 있어요."
+      : "게스트 계정에서 로그아웃하면 이 게스트로는 다시 들어올 수 없어요. 기록을 지키려면 Google로 전환해 주세요. 지금 기록이 Google 계정으로 이어집니다. 그래도 로그아웃할까요?";
+    if(upBtn) upBtn.hidden = isGoogle;
+    box.hidden = false;
+    box.scrollIntoView({block:"nearest", behavior:"smooth"});
+  }
+  function hideAccountConfirm(){
+    var box = $("account-confirm");
+    if(box) box.hidden = true;
+  }
+  /* 로비·설정의 로그아웃 버튼은 두 번 눌러야 실행된다(실수 방지).
+     게스트면 기록을 잃을 수 있다는 경고를 버튼 글자로 보여준다. */
+  function armLogout(btn){
+    if(!btn) return;
+    if(btn.dataset.armed === "1"){
+      btn.dataset.armed = "";
+      lobbyLogout();
+      return;
+    }
+    btn.dataset.armed = "1";
+    var old = btn.textContent;
+    btn.textContent = serverLoginProvider === "google"
+      ? "정말 로그아웃?" : "게스트 기록을 잃어요 · 정말?";
+    setTimeout(function(){
+      if(btn.dataset.armed === "1"){
+        btn.dataset.armed = "";
+        btn.textContent = old;
+      }
+    }, 3500);
+  }
   function googleLogin(){
-    if(isLoggedIn() && serverAccessToken) return;
+    if(isLoggedIn() && serverLoginProvider === "google" &&
+       serverAccessToken) return;
+    /* 게스트로 플레이 중이면 새 계정으로 갈아타지 않고,
+       기록을 유지한 채 Google 계정으로 전환한다. */
+    if(isLoggedIn() && serverLoginProvider !== "google"){
+      upgradeGuestToGoogle();
+      return;
+    }
     if(!SERVER_CONFIG.googleOAuthEnabled ||
        serverProvider() !== "supabase"){
       setLobbyMsg("Google 로그인에 실패했어요. 게스트로 시작해 주세요.", true);
@@ -19783,8 +20332,8 @@
     /* 인스타그램·카카오톡 인앱 브라우저에서는 Google이 로그인을
        막아 오류 화면에서 길을 잃는다. 보내지 않고 게스트/외부
        브라우저로 안내한다. */
-    if(/Instagram|KAKAOTALK/i.test(navigator.userAgent || "")){
-      var inappMsg = "앱 안에서는 Google 로그인이 막혀요. 게스트로 시작하거나 외부 브라우저로 열어 주세요.";
+    if(inAppBrowser()){
+      var inappMsg = "앱 안에서는 Google 로그인이 막혀요. 게스트로 시작하거나, 오른쪽 위 메뉴에서 외부 브라우저로 열어 Google로 로그인해 주세요.";
       setLobbyMsg(inappMsg, true);
       setServerStatus(inappMsg);
       var inappBanner = $("inapp-banner");
@@ -19802,27 +20351,35 @@
     setLobbyMsg("Google 로그인 화면으로 이동해요…");
     /* Supabase Auth Google OAuth 주소로 이동하면 Google 로그인 뒤
        redirect 주소로 돌아오고, restoreAuthSession이 세션을 받는다.
-       https://vwfdxpblbmscmzxqvvvw.supabase.co/auth/v1/authorize?provider=google&redirect_to=https://rapakpick.github.io/rapakpick-homerun-derby/ */
-    var url = SERVER_CONFIG.supabaseUrl.replace(/\/+$/, "") +
-      "/auth/v1/authorize?provider=google";
-    if(SERVER_CONFIG.googleRedirectTo)
-      url += "&redirect_to=" +
-        encodeURIComponent(SERVER_CONFIG.googleRedirectTo);
-    window.location.assign(url);
+       prompt=select_account라 다른 Google 계정도 고를 수 있다. */
+    window.location.assign(googleAuthorizeUrl());
     /* 이동이 막히거나 취소돼 이 화면에 남으면 잠근 버튼을 다시 푼다 */
     setTimeout(function(){ renderServerAuth(); }, 4000);
   }
   function lobbyLogout(){
     var token = serverAccessToken;
-    var btns = [$("btn-lobby-logout"), $("btn-my-logout")];
+    var btns = [$("btn-lobby-logout"), $("btn-my-logout"),
+      $("btn-account-switch"), $("btn-account-confirm-yes")];
     btns.forEach(function(b){ if(b) b.disabled = true; });
+    /* 떠나기 전에 지금 계정 기록을 서버에 올리고, 기기 기록은
+       계정별로 보관한 뒤 비운다. 다음 계정 기록과 섞이지 않고,
+       같은 계정으로 돌아오면 보관분이 되돌아온다. */
+    serverProfileDirty = true;
+    flushServerProfileSave(true);
     var done = function(){
-      btns.forEach(function(b){ if(b) b.disabled = false; });
+      stashCurrentAccount();
+      clearPendingUpgrade();
       clearAuthSession();
-      setLobbyMsg("로그아웃했어요. 다시 로그인해 주세요.");
-      syncServerPanel();
+      window.location.reload();
     };
     if(!token || serverProvider() !== "supabase"){ done(); return; }
+    var settled = false;
+    var finish = function(){
+      if(settled) return;
+      settled = true;
+      done();
+    };
+    setTimeout(finish, 1500); /* 오프라인이어도 로그아웃은 진행 */
     serverFetch(
       SERVER_CONFIG.supabaseUrl.replace(/\/+$/, "") + "/auth/v1/logout", {
         method: "POST",
@@ -19830,7 +20387,7 @@
           "Authorization": "Bearer " + token,
           "Content-Type": "application/json" },
         body: JSON.stringify({})
-      }).then(done, done);
+      }).then(finish, finish);
   }
   function serverCountVisit(){
     if(serverVisitCounted || !serverProvider()) return Promise.resolve();
@@ -20294,7 +20851,16 @@
       .then(function(res){ return res.json(); })
       .then(function(rows){
         var row = Array.isArray(rows) ? rows[0] : null;
-        if(!row){ queueServerProfileSave(); return; }
+        var pending = serverLoginProvider === "google"
+          ? pendingUpgrade() : null;
+        if(pending) clearPendingUpgrade();
+        if(!row){
+          /* Google 계정에 기록이 없으면 게스트 기록을 그대로 올린다 */
+          queueServerProfileSave();
+          if(pending && typeof showLobbyToast === "function")
+            showLobbyToast("Google 계정으로 전환됐어요. 게스트 기록이 그대로 이어집니다.");
+          return;
+        }
         var serverSeason = row.season || {};
         var serverGames = Math.floor(Number(serverSeason.games)) || 0;
         /* 예전에는 경기 수만 비교해, 경기 없이 뽑기·보상만 받은
@@ -20327,7 +20893,16 @@
             (trusted || (serverGames === (season.games || 0) &&
               progressOf(profile) >= progressOf(row.profile)))) ||
           (trusted && !sync.dirtyAt && serverUpdated > 0 &&
-            sync.syncedAt > serverUpdated);
+            sync.syncedAt > serverUpdated) ||
+          /* 게스트→Google 전환: 게스트 기록이 더 쌓였으면 그 기록을
+             Google 계정으로 이어 올린다. Google 쪽 기록이 더 크면
+             그쪽을 지켜 어느 쪽도 함부로 지우지 않는다. */
+          (pending && (progressOf(profile) >= progressOf(row.profile) ||
+            (season.games || 0) >= serverGames));
+        if(pending && typeof showLobbyToast === "function")
+          showLobbyToast(localWins
+            ? "Google 계정으로 전환됐어요. 게스트 기록이 그대로 이어집니다."
+            : "Google 계정에 있던 기록으로 이어갑니다.");
         if(!localWins){
           try{
             window.localStorage.setItem(SEASON_KEY, JSON.stringify(serverSeason));
@@ -20540,7 +21115,19 @@
   window.addEventListener("pageshow", function(){
     renderServerAuth();
   });
-  $("btn-lobby-logout").addEventListener("click", lobbyLogout);
+  $("btn-lobby-logout").addEventListener("click", function(){
+    armLogout($("btn-lobby-logout"));
+  });
+  $("btn-account-upgrade").addEventListener("click",
+    upgradeGuestToGoogle);
+  $("btn-account-switch").addEventListener("click", showAccountConfirm);
+  $("btn-account-confirm-no").addEventListener("click",
+    hideAccountConfirm);
+  $("btn-account-confirm-yes").addEventListener("click", lobbyLogout);
+  $("btn-account-confirm-upgrade").addEventListener("click", function(){
+    hideAccountConfirm();
+    upgradeGuestToGoogle();
+  });
   /* 다른 탭에서 로그인·로그아웃하면 이 탭도 맞춘다. 로그아웃한
      탭의 토큰으로 이 탭이 계속 로그인된 척하지 않게 한다. */
   window.addEventListener("storage", function(e){
@@ -20834,12 +21421,6 @@
     var lgNow = LEAGUES[leagueDivision()];
     syncDiffButtons();
     var lgMine = leagueMyRow();
-    $("lobby-state").textContent = lgNow.name + " 리그 " +
-      leagueRankLabel(lgMine) + " · 승점 " + lgMine.row.pts + "점" +
-      (season.streak >= 2 ? " · " + season.streak + "연승" : "") +
-      (profile.league.pendingDivision >= 0
-        ? " · 다음 " + LEAGUES[profile.league.pendingDivision].name + " 리그"
-        : "");
     var lgSub = $("lobby-league-sub");
     if(lgSub) lgSub.textContent = lgNow.name + " 리그 " + leagueRankLabel(lgMine) + " · " +
       (profile.league.round > 9 ? "시즌 종료"
@@ -20868,26 +21449,22 @@
       prepCoins += Math.round(Math.min(300, 40 * season.streak) * rewardMult);
     $("prep-reward").innerHTML = "<span class='gold'>코인 " +
       prepCoins + "개</span>";
-    $("lobby-season").textContent = "시즌 " + season.w + "승 " + season.l + "패" +
-      (season.streak >= 2 ? " · " + season.streak + "연승" : "");
     ensureMissionDay();
     var missionDone = MISSIONS.filter(function(m){
       return profile.missions.claimed[m.id]; }).length;
     var attendBtn = $("lobby-reward-attend");
     var attendDone = profile.attendance.last === profileToday();
     attendBtn.classList.toggle("done", attendDone);
-    $("lobby-attend-sub").textContent = attendDone ? "지급 완료" : "받기";
+    $("lobby-attend-sub").textContent = profile.attendance.day + "/7";
     setBadge("lobby-attend-badge", attendDone ? 0 : 1);
     var missionBtn = $("lobby-reward-mission");
     missionBtn.classList.toggle("done", missionDone >= 3);
-    $("lobby-mission-sub").textContent = missionDone + "/3 완료";
+    $("lobby-mission-sub").textContent = missionDone + "/3";
     var missionClaim = MISSIONS.filter(function(m){
       return profile.missions[m.id] >= 1 &&
         !profile.missions.claimed[m.id]; }).length;
     setBadge("lobby-mission-badge", missionClaim);
     var free = freeGachaLeft();
-    $("lobby-gacha-sub").textContent =
-      free ? "무료 뽑기 가능" : "무료 · 내일 다시";
     setBadge("lobby-gacha-badge", free ? 1 : 0);
     var enhSub = $("lobby-enhance-sub");
     if(enhSub) enhSub.textContent = "재료 " + profile.materials +
@@ -21084,7 +21661,9 @@
   $("volume-range").addEventListener("change", function(){
     voiceUnlocked = true; ensureAudio(); beep(880, .12, "triangle", .09);
   });
-  $("btn-my-logout").addEventListener("click", lobbyLogout);
+  $("btn-my-logout").addEventListener("click", function(){
+    armLogout($("btn-my-logout"));
+  });
   $("btn-onboard-play").addEventListener("click", function(){
     voiceUnlocked = true; ensureAudio(); closeOnboarding(true);
   });
@@ -21585,8 +22164,6 @@
     }
     c.strokeStyle = "#ffc72c"; c.lineWidth = 10; c.strokeRect(24, 24, W - 48, H - 48);
     c.textAlign = "center"; c.fillStyle = "#ffd95e";
-    c.font = "900 44px 'Pretendard Variable',sans-serif";
-    c.fillText("제작 라팍픽 · @rapakpick", W / 2, 92);
     /* QR을 찍으면 이 기록 깨기 도전으로 바로 들어온다.
        QR 도구를 못 불러오면 주소 글자라도 카드에 남긴다. */
     if(drawQrTo(c, inviteUrl("result", (lastRecord && lastRecord.score) || 0),
@@ -21914,8 +22491,6 @@
       c.strokeRect(24, 24, W - 48, H - 48);
       c.textAlign = "center";
       c.fillStyle = "#ffd95e";
-      c.font = "900 42px 'Pretendard Variable',sans-serif";
-      c.fillText("제작 라팍픽 · @rapakpick", W / 2, 110);
       c.fillStyle = "#ffffff";
       c.font = "118px 'Black Han Sans','Pretendard Variable',sans-serif";
       c.fillText("라팍픽 홈런 더비", W / 2, 250);
@@ -22200,8 +22775,6 @@
           c.strokeStyle = "#ffc72c"; c.lineWidth = 10; c.stroke();
         }
         c.fillStyle = "#ffd95e";
-        c.font = "900 46px 'Pretendard Variable',sans-serif";
-        c.fillText("제작 라팍픽 · @rapakpick", W / 2, 730);
         c.fillStyle = "#ffffff";
         c.font = "132px 'Black Han Sans','Pretendard Variable',sans-serif";
         c.fillText("라팍픽 홈런 더비", W / 2, 875);
@@ -22659,8 +23232,8 @@
     for(var k in prog.stars) totalStars += prog.stars[k];
     var sub = $("lobby-stage-sub");
     if(sub) sub.textContent = (prog.stars[10] > 0
-      ? "전 단계 클리어 · 다시 도전"
-      : prog.unlocked + "단계 도전") + " · 별 " + totalStars + "/30";
+      ? "10단계"
+      : prog.unlocked + "단계") + " · 별 " + totalStars + "/30";
     var d = loadResumeSnapshot();
     if(d){
       resumeBtn.hidden = false;
