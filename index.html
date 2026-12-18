@@ -7660,6 +7660,30 @@
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
     word-break:keep-all;}
 
+  /* ===== 긴급 수정: 인스타 인앱 스윙 버튼 잘림 (2026-12-19 실기) =====
+     인앱에서 경기 화면 높이가 실제 보이는 높이보다 크게 잡혀
+     게이지 아래 스윙 버튼만 화면 밖으로 밀렸다. 원인은 겹쳐 있었다.
+     1) body·#app의 min-height:100dvh가 경기 중에도 남아 있어
+        실측 높이(--app-h)가 더 작아도 컨테이너가 dvh만큼 컸다.
+     2) body 하단 여백(safe-area)이 경기 중에도 남아 #app을 그만큼
+        아래로 밀어냈다.
+     경기 중에는 실측 높이가 유일한 기준이다. min-height와 하단
+     여백을 걷어내고, 높이는 실측값과 작은 뷰포트(svh, 툴바가
+     보이는 상태의 높이) 중 더 작은 쪽으로 잠근다. 게이지·스윙
+     버튼은 flex:none으로 하단에 고정되고, 경기장만 남은 높이를
+     받아 줄어든다. 게이지 시안 1번(트랙 42px·흰 바늘·눈금선
+     없음)은 위 규칙 그대로 유지한다. */
+  body.in-game{height:min(var(--app-h,100svh),100svh);min-height:0;
+    padding-bottom:0;overflow:hidden;}
+  body.in-game #app{height:min(var(--app-h,100svh),100svh);min-height:0;
+    overflow:hidden;}
+  #screen-game{height:min(var(--app-h,100svh),100svh);
+    max-height:min(var(--app-h,100svh),100svh);min-height:0;
+    flex:1 1 auto;overflow:hidden;}
+  #screen-game #sb-row,#screen-game .gauge-wrap,
+  #screen-game #action-row{flex:none;}
+  #screen-game #stage{flex:1 1 auto;min-height:0;}
+
 </style>
 </head>
 <body>
@@ -8483,7 +8507,13 @@
   var lastAppH = 0, lastFitScale = 0, lastLayoutH = 0;
   function fitViewport(force){
     var vv = window.visualViewport;
-    var h = Math.round((vv && vv.height) || window.innerHeight || 0);
+    /* 인앱에서는 지표마다 높이가 다르게 잡힌다. 보이는 높이보다
+       크게 잡힌 지표 하나만 믿으면 스윙 버튼이 화면 밖으로 밀리므로,
+       실측 지표 중 가장 작은 값을 실제 보이는 높이로 쓴다. */
+    var metrics = [vv && vv.height, window.innerHeight,
+      document.documentElement && document.documentElement.clientHeight]
+      .filter(function(v){ return v && v > 0; });
+    var h = metrics.length ? Math.round(Math.min.apply(null, metrics)) : 0;
     var layoutH = Math.round(window.innerHeight || h);
     var w = Math.round((vv && vv.width) || window.innerWidth || 0);
     /* 무료 배포본 두 곳의 화면 맞춤 방식을 우리 게임에 맞게 이식:
@@ -8498,11 +8528,14 @@
     fit = Math.round(Math.max(.84, fit) * 100) / 100;
     if(!force && h === lastAppH && fit === lastFitScale &&
        layoutH === lastLayoutH) return;
-    /* 인앱 툴바가 접히며 높이만 조금 바뀌면 경기 중에는 잠근 높이를
-       유지한다(WebKit 인앱 뷰포트 문제). 너비·회전·큰 변화는 반영. */
-    if(!force && lastAppH && document.body &&
+    /* 인앱 툴바가 접히며 높이가 조금 커지면 경기 중에는 잠근 높이를
+       유지한다(WebKit 인앱 뷰포트 문제). 반대로 높이가 줄어드는
+       경우(인앱 하단 바가 나타나 보이는 영역이 좁아짐)는 잠그면
+       스윙 버튼이 화면 밖으로 밀리므로 항상 즉시 반영한다.
+       너비·회전·큰 변화도 반영한다. */
+    if(!force && lastAppH && h > lastAppH && document.body &&
        document.body.classList.contains("in-game") &&
-       Math.abs(h - lastAppH) < 120 &&
+       h - lastAppH < 120 &&
        Math.abs(w - (parseInt(document.documentElement.style
          .getPropertyValue("--app-w")) || w)) < 2) return;
     lastAppH = h; lastFitScale = fit; lastLayoutH = layoutH;
@@ -8516,6 +8549,8 @@
   window.addEventListener("orientationchange", function(){ setTimeout(fitViewport, 60); });
   if(window.visualViewport){
     window.visualViewport.addEventListener("resize", fitViewport);
+    /* 인앱 바가 나타나며 보이는 영역 위치만 바뀌어도 다시 잰다 */
+    window.visualViewport.addEventListener("scroll", fitViewport);
   }
   fitViewport();
 
@@ -12359,6 +12394,14 @@
     var tabs = $("bottom-tabs");
     if(tabs) tabs.hidden = !(id === "screen-lobby" || id === "screen-hero");
     document.body.classList.toggle("in-game", id === "screen-game");
+    /* 경기 진입 순간 인앱 바 상태가 로비 때와 다를 수 있어 실제
+       보이는 높이를 강제로 다시 재고, 바가 자리 잡은 뒤 한 번 더
+       잰다. 높이가 줄어든 쪽은 fitViewport가 항상 반영한다. */
+    if(id === "screen-game" && typeof fitViewport === "function"){
+      fitViewport(true);
+      requestAnimationFrame(function(){ fitViewport(true); });
+      setTimeout(function(){ fitViewport(true); }, 350);
+    }
     /* 화면을 바꾸면 이전 화면 자막이 남지 않게 전부 내린다 */
     ["banner","call-strip","overlay","batter-intro","swing-result","pitch-chip",
      "hr-cutscene","dugout-cut","replay-label"].forEach(function(elId){
