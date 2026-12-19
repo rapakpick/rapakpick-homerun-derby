@@ -8202,6 +8202,117 @@
     .profile-badge .profile-lock{top:42px;right:calc(50% - 28px);}
   }
 
+  /* ===== 선수 카드 등급 색 (전 화면 공통) =====
+     S 골드 테두리+빛남 · A 보라 · B 파랑 · C 회색.
+     선수단·시작 9명·뽑기 결과·강화·합성·전설·불펜·등장 카드가
+     같은 규칙을 쓴다. 선택 표시는 등급 테두리를 덮지 않고
+     바깥 흰 링과 버튼으로 구분한다. */
+  .squad-card.grade-s,.start9-slot.grade-s{border:2px solid #ffd95e;
+    box-shadow:0 0 0 1px rgba(138,100,0,.8),0 0 22px rgba(255,199,44,.45),
+      0 14px 30px rgba(0,0,0,.55);}
+  .squad-card.grade-a,.start9-slot.grade-a{border:2px solid #c792ff;
+    background:radial-gradient(120% 70% at 50% 0%,rgba(199,146,255,.26),transparent 55%),
+      linear-gradient(180deg,rgba(38,16,78,.92),rgba(10,6,34,.96));
+    box-shadow:0 0 18px rgba(160,90,255,.35),0 14px 30px rgba(0,0,0,.55);}
+  .squad-card.grade-b,.start9-slot.grade-b{border:2px solid #6db6ff;
+    background:radial-gradient(120% 70% at 50% 0%,rgba(109,182,255,.22),transparent 55%),
+      linear-gradient(180deg,rgba(10,42,96,.9),rgba(3,12,34,.96));
+    box-shadow:0 0 14px rgba(47,127,224,.3),0 14px 30px rgba(0,0,0,.55);}
+  .squad-card.grade-c,.start9-slot.grade-c{border:2px solid #93a5bd;
+    background:linear-gradient(180deg,rgba(40,52,72,.92),rgba(10,16,30,.96));
+    box-shadow:0 12px 26px rgba(0,0,0,.5);}
+  .squad-card.sel{box-shadow:0 0 0 2px rgba(255,255,255,.92),
+    0 14px 30px rgba(0,0,0,.55);}
+  .squad-card.grade-s.sel{box-shadow:0 0 0 2px rgba(255,255,255,.92),
+    0 0 26px rgba(255,199,44,.55),0 14px 30px rgba(0,0,0,.55);}
+  .squad-card.grade-a.sel{box-shadow:0 0 0 2px rgba(255,255,255,.92),
+    0 0 20px rgba(160,90,255,.45),0 14px 30px rgba(0,0,0,.55);}
+  .squad-card.grade-s .squad-grade,.start9-slot.grade-s .s9-team{color:#ffd95e;}
+  .squad-card.grade-a .squad-grade,.start9-slot.grade-a .s9-team{color:#d9b8ff;}
+  .squad-card.grade-b .squad-grade,.start9-slot.grade-b .s9-team{color:#a9d6ff;}
+  .squad-card.grade-c .squad-grade,.start9-slot.grade-c .s9-team{color:#c7d5ea;}
+  .squad-head.grade-s{border-color:#ffd95e;
+    box-shadow:0 0 20px rgba(255,199,44,.35),0 14px 30px rgba(0,0,0,.5);}
+  .squad-head.grade-a{border-color:#c792ff;
+    background:linear-gradient(90deg,rgba(58,22,110,.88),rgba(4,18,46,.94));}
+  .squad-head.grade-b{border-color:#6db6ff;
+    background:linear-gradient(90deg,rgba(10,52,110,.88),rgba(4,18,46,.94));}
+  .squad-head.grade-c{border-color:#93a5bd;
+    background:linear-gradient(90deg,rgba(44,56,76,.88),rgba(4,18,46,.94));}
+  #start9-names .s9-chip{border:1.5px solid rgba(157,185,232,.35);}
+  #start9-names .s9-chip.grade-s{border-color:#ffd95e;
+    box-shadow:0 0 10px rgba(255,199,44,.4);}
+  #start9-names .s9-chip.grade-a{border-color:#c792ff;}
+  #start9-names .s9-chip.grade-b{border-color:#6db6ff;}
+  #start9-names .s9-chip.grade-c{border-color:#93a5bd;}
+  .owned-list li.grade-s{border:2px solid #ffd95e !important;
+    box-shadow:0 0 16px rgba(255,199,44,.35);}
+  .owned-list li.grade-a{border:2px solid #c792ff !important;
+    box-shadow:0 0 13px rgba(160,90,255,.3);}
+  .owned-list li.grade-b{border:2px solid #6db6ff !important;}
+  .owned-list li.grade-c{border:2px solid #93a5bd !important;}
+  .owned-list li.grade-s .o-grade{color:#ffd95e;border-color:#ffd95e;
+    background:rgba(255,199,44,.18);}
+  .owned-list li.grade-a .o-grade{color:#d9b8ff;border-color:#c792ff;
+    background:rgba(168,85,247,.18);}
+  .owned-list li.grade-b .o-grade{color:#a9d6ff;border-color:#6db6ff;
+    background:rgba(47,127,224,.18);}
+  .owned-list li.grade-c .o-grade{color:#c7d5ea;border-color:#93a5bd;
+    background:rgba(147,165,189,.16);}
+  .gacha-multi li{padding:6px 8px;border-radius:10px;min-width:0;
+    border:1.5px solid rgba(157,185,232,.35);
+    background:rgba(255,255,255,.05);}
+  .gacha-multi li.grade-s{border-color:#ffd95e;
+    background:rgba(255,199,44,.12);box-shadow:0 0 12px rgba(255,199,44,.35);}
+  .gacha-multi li.grade-a{border-color:#c792ff;background:rgba(168,85,247,.12);}
+  .gacha-multi li.grade-b{border-color:#6db6ff;background:rgba(47,127,224,.12);}
+  .gacha-multi li.grade-c{border-color:#93a5bd;background:rgba(147,165,189,.1);}
+  .combine-pick.grade-s{border-color:#ffd95e;
+    box-shadow:0 0 16px rgba(255,199,44,.4);}
+  .combine-pick.grade-a{border-color:#c792ff;
+    box-shadow:0 0 13px rgba(160,90,255,.3);}
+  .combine-pick.grade-b{border-color:#6db6ff;}
+  .combine-pick.grade-c{border-color:#93a5bd;}
+  .legend-chip.grade-s{border:2px solid #ffd95e;
+    box-shadow:0 0 14px rgba(255,199,44,.3);}
+  .legend-detail.grade-s,.legend-detail.grade-a,.legend-detail.grade-b,
+  .legend-detail.grade-c{border-radius:18px;padding:16px 12px 14px;}
+  .legend-detail.grade-s{border:2px solid #ffd95e;
+    box-shadow:0 0 26px rgba(255,199,44,.4);
+    background:radial-gradient(120% 80% at 50% 0%,rgba(255,217,94,.22),transparent 60%),
+      rgba(20,14,2,.55);}
+  .legend-detail.grade-a{border:2px solid #c792ff;
+    box-shadow:0 0 20px rgba(160,90,255,.35);
+    background:radial-gradient(120% 80% at 50% 0%,rgba(199,146,255,.2),transparent 60%),
+      rgba(24,10,52,.55);}
+  .legend-detail.grade-b{border:2px solid #6db6ff;
+    background:radial-gradient(120% 80% at 50% 0%,rgba(109,182,255,.18),transparent 60%),
+      rgba(4,22,58,.55);}
+  .legend-detail.grade-c{border:2px solid #93a5bd;
+    background:rgba(16,24,40,.55);}
+  .bp-option.grade-s,.bp-slot.grade-s{border-color:#ffd95e;
+    box-shadow:0 0 14px rgba(255,199,44,.4);}
+  .bp-option.grade-a,.bp-slot.grade-a{border-color:#c792ff;}
+  .bp-option.grade-b,.bp-slot.grade-b{border-color:#6db6ff;}
+  .bp-option.grade-c,.bp-slot.grade-c{border-color:#93a5bd;}
+  .bp-option.sel,.bp-slot.sel{box-shadow:0 0 0 2px rgba(255,255,255,.9);}
+  .bp-option.grade-s.sel,.bp-slot.grade-s.sel{border-color:#ffd95e;
+    box-shadow:0 0 0 2px rgba(255,255,255,.9),0 0 16px rgba(255,199,44,.5);}
+  .bp-option.grade-a.sel,.bp-slot.grade-a.sel{border-color:#c792ff;}
+  .bp-option.grade-b.sel,.bp-slot.grade-b.sel{border-color:#6db6ff;}
+  .bp-option.grade-c.sel,.bp-slot.grade-c.sel{border-color:#93a5bd;}
+  #batter-intro.grade-s{border:2px solid #ffd95e;
+    box-shadow:0 0 24px rgba(255,199,44,.5);}
+  #batter-intro.grade-a{border:2px solid #c792ff;
+    box-shadow:0 0 20px rgba(160,90,255,.45);}
+  #batter-intro.grade-b{border:2px solid #6db6ff;}
+  #batter-intro.grade-c{border:2px solid #93a5bd;}
+  .grade-badge.g-c{color:#c7d5ea;border-color:rgba(147,165,189,.85);}
+  .collection-chip.grade-s{border-color:#ffd95e;}
+  .collection-chip.grade-a{border-color:#c792ff;}
+  .collection-chip.grade-b{border-color:#6db6ff;}
+  .collection-chip.grade-c{border-color:#93a5bd;}
+
 </style>
 </head>
 <body>
@@ -11154,7 +11265,9 @@
   function renderCollection(){
     var row = $("collection-row"); if(!row) return;
     row.innerHTML = LINEUP.map(function(pl){
-      return "<span class='collection-chip" + (collected[pl.name] ? " got" : "") + "'>" +
+      return "<span class='collection-chip grade-" +
+        playerGradeOf(pl).toLowerCase() +
+        (collected[pl.name] ? " got" : "") + "'>" +
         (collected[pl.name] ? " " : "？ ") + pl.name + "</span>";
     }).join("");
   }
@@ -13195,6 +13308,9 @@
       : my().full + " · " + teamTraitText(my());
     $("bi-stat").innerHTML = "오늘 <b>" + todayAB[i] + "타수 " + todayH[i] + "안타</b> · 타점 <b>" + todayRBI[i] + "</b>";
     var el = $("batter-intro");
+    ["grade-s","grade-a","grade-b","grade-c"].forEach(function(g){
+      el.classList.remove(g); });
+    el.classList.add("grade-" + playerGradeOf(pl).toLowerCase());
     el.style.background = pl.isLegend
       ? "linear-gradient(90deg,#3a2a05,#14100a 55%,#2a1e04)"
       : "linear-gradient(90deg," + my().uniform + "," + my().color + ")";
@@ -19467,25 +19583,26 @@
     var count = $("start9-count"), names = $("start9-names");
     if(!count || !names) return;
     var entries = starting9Entries();
-    var chip = function(name, i){
-      return "<span class='s9-chip'><b>" + (i + 1) + "</b><span>" +
-        esc(name) + "</span></span>";
+    var chip = function(name, i, grade){
+      return "<span class='s9-chip grade-" +
+        String(grade || "c").toLowerCase() + "'><b>" + (i + 1) +
+        "</b><span>" + esc(name) + "</span></span>";
     };
     if(entries.length === 9){
       var firstE = entries[firstBatterIndex()];
       count.textContent = "9/9";
       names.innerHTML = entries.map(function(e, i){
-        return chip(e.name, i);
+        return chip(e.name, i, e.grade);
       }).join("");
     }else if(entries.length){
       count.textContent = entries.length + "/9";
       names.innerHTML = entries.map(function(e, i){
-        return chip(e.name, i);
+        return chip(e.name, i, e.grade);
       }).join("");
     }else{
       count.textContent = "0/9";
       names.innerHTML = my().lineup.map(function(pl, i){
-        return chip(pl.name, i);
+        return chip(pl.name, i, skillGrade(pl));
       }).join("");
     }
   }
@@ -19640,6 +19757,10 @@
     ["middle","closer"].forEach(function(slot){
       var entry = sel[slot], btn = $("bp-" + slot);
       btn.classList.toggle("sel", !!entry);
+      ["grade-s","grade-a","grade-b","grade-c"].forEach(function(g){
+        btn.classList.remove(g); });
+      if(entry) btn.classList.add("grade-" +
+        (entry.legend ? "s" : playerGradeOf(entry.base).toLowerCase()));
       btn.setAttribute("aria-expanded", bullpenPickerSlot === slot);
       $("bp-" + slot + "-name").textContent =
         entry ? entry.name : "자동";
@@ -19654,8 +19775,10 @@
     }
     var slot = bullpenPickerSlot;
     var otherSlot = slot === "middle" ? "closer" : "middle";
-    var option = function(key, name, meta, selected, disabled){
-      return "<button class='bp-option" + (selected ? " sel" : "") +
+    var option = function(key, name, meta, selected, disabled, grade){
+      return "<button class='bp-option" +
+        (grade ? " grade-" + grade.toLowerCase() : "") +
+        (selected ? " sel" : "") +
         "' type='button' data-bullpen-pick='" + esc(key) + "'" +
         (disabled ? " disabled" : "") +
         " aria-pressed='" + !!selected + "'><b>" + esc(name) +
@@ -19663,7 +19786,7 @@
     };
     picker.innerHTML =
       option("", "자동", "자동 교체 · 보너스 +0%",
-        !sel[slot], false) +
+        !sel[slot], false, null) +
       entries.map(function(entry){
         var inOther = sel[otherSlot] &&
           sel[otherSlot].key === entry.key;
@@ -19671,7 +19794,8 @@
           inOther ? BULLPEN_SLOTS[otherSlot].inning + " 지정"
             : (entry.legend ? entry.team.name + " 전설" : entry.role) +
               " · 도전 +" + bullpenBonusPctOf(entry) + "%",
-          sel[slot] && sel[slot].key === entry.key, inOther);
+          sel[slot] && sel[slot].key === entry.key, inOther,
+          entry.legend ? "S" : playerGradeOf(entry.base));
       }).join("");
     picker.hidden = false;
   }
@@ -19799,7 +19923,8 @@
          !(profile.repExplicit && profile.repKey === entry.key))
         ? "✓ " + (order + 1) + "번 · 첫 타자로"
         : "✓ " + (order + 1) + "번 · 빼기";
-    return "<div class='squad-card" + (sel ? " sel" : "") +
+    return "<div class='squad-card grade-" + entry.grade.toLowerCase() +
+      (sel ? " sel" : "") +
       (entry.kind === "legend" ? " legend" : "") +
       "' data-start9='" + esc(entry.key) + "'>" +
       "<span class='squad-portrait'>" + playerPortraitHTML(pl) + "</span>" +
@@ -19813,7 +19938,8 @@
       "</button></div>";
   }
   function lockedCardHTML(name, teamName, grade, portraitHTML){
-    return "<div class='squad-card locked' aria-disabled='true' aria-label='" +
+    return "<div class='squad-card locked grade-" + grade.toLowerCase() +
+      "' aria-disabled='true' aria-label='" +
       esc(name) + " 미보유 잠금. 뽑으면 선택할 수 있어요'>" +
       "<span class='squad-portrait'>" + portraitHTML + "</span>" +
       "<span class='squad-name'>🔒 " + esc(name) + "</span>" +
@@ -19894,7 +20020,8 @@
         var slotAct = (startEntries.length === 9 &&
             !(profile.repExplicit && profile.repKey === e.key))
           ? "첫 타자로 지정" : "시작 9명에서 빼기";
-        slots += "<button class='start9-slot' type='button' data-start9-pick='" +
+        slots += "<button class='start9-slot grade-" + e.grade.toLowerCase() +
+          "' type='button' data-start9-pick='" +
           esc(e.key) + "' aria-label='" + (i + 1) + "번 " + esc(e.name) +
           " " + slotAct + "'><span class='s9-order'>" + (i + 1) +
           "번 타자</span><span class='squad-portrait'>" +
@@ -19928,7 +20055,8 @@
         "뽑기 열기</button>";
     var legendOwned = legendBookCount();
     body.innerHTML =
-      "<div class='squad-head'><span class='squad-portrait'>" +
+      "<div class='squad-head grade-" + entry.grade.toLowerCase() +
+      "'><span class='squad-portrait'>" +
       playerPortraitHTML(pl) + "</span><span class='lb-rep-info'>" +
       "<b>" + esc(entry.name) + "</b></span></div>" +
       "<div class='reward-sec'><h4>시작 9명 <span>" +
@@ -20491,7 +20619,8 @@
       lastGachaResult = "<span class='grade'>고급팩 10연차</span>" +
         (legendHit ? legendCardHTML(legendHit.legend, legendHit.level) : "") +
         "<ul class='gacha-multi'>" + results.map(function(r){
-          return "<li><b class='gm-grade gm-" + r.grade.toLowerCase() + "'>" +
+          return "<li class='grade-" + r.grade.toLowerCase() +
+            "'><b class='gm-grade gm-" + r.grade.toLowerCase() + "'>" +
             r.grade + "</b>" + esc(r.name) +
             (r.dup ? " · 중복 재료 +" + r.mats : "") + "</li>";
         }).join("") + "</ul>" +
@@ -20869,7 +20998,7 @@
     if(!lg) return;
     var owned = profile.gacha.owned[key];
     openUiPopup("S등급 은퇴 전설",
-      "<div class='legend-detail'>" +
+      "<div class='legend-detail grade-s'>" +
       "<div class='ld-portrait'>" + legendPortrait(lg) + "</div>" +
       "<div class='ld-name display'>" + esc(lg.name) + (owned ? " ✓" : "") + "</div>" +
       "<div class='ld-meta'>" + esc(lg.teamName || lg.teamShort) + " · " + esc(lg.pos) + "</div>" +
@@ -20885,7 +21014,8 @@
     if(!o) return;
     var lg = o.kind === "legend" ? legendByKey(key) : null;
     openUiPopup("내 카드",
-      "<div class='legend-detail'>" +
+      "<div class='legend-detail grade-" +
+      ownedGrade(key, o).toLowerCase() + "'>" +
       (lg ? "<div class='ld-portrait'>" + legendPortrait(lg) + "</div>" : "") +
       "<div class='ld-name display'>" + esc(o.name) + " +" + o.level + "</div>" +
       "<div class='ld-meta'>" + ownedGrade(key, o) + "등급" +
@@ -21047,7 +21177,9 @@
          버튼 두 개를 반반 나눈다. '선수 카드' 같은 설명 글자는 빼고
          이름과 숫자만 남긴다(저장된 이름 자체는 그대로 둔다). */
       var dispName = String(o.name || "").replace(/ 선수 카드$/, "");
-      return "<li data-owned-key='" + esc(key) + "'><span class='o-main'>" +
+      return "<li class='grade-" +
+        ownedGrade(key, o).toLowerCase() + "' data-owned-key='" +
+        esc(key) + "'><span class='o-main'>" +
         "<span class='o-grade'>" + ownedGrade(key, o) + "</span>" +
         (lg ? "<span class='o-portrait'>" + legendPortrait(lg) + "</span>" : "") +
         "<span class='o-text'><span class='o-name'>" + esc(dispName) +
@@ -21178,7 +21310,8 @@
         "명 · 카드를 누르면 크게 봐요.</p><div class='legend-preview'>" +
         LEGENDS.map(function(lg){
           var has = !!profile.gacha.owned[lg.key];
-          return "<button type='button' class='legend-chip" + (has ? " owned" : "") +
+          return "<button type='button' class='legend-chip grade-s" +
+            (has ? " owned" : "") +
             "' data-legend-key='" + esc(lg.key) + "' aria-label='" + esc(lg.name) +
             " 전설 카드 크게 보기'>" +
             "<span class='lc-portrait'>" + legendPortrait(lg) + "</span>" +
@@ -21195,7 +21328,8 @@
           ? "<p class='reward-note'><b>합성 후보 3장 중 1장을 고르세요.</b> " +
             "재료 " + profile.pendingCombine.cost + "개 사용했어요.</p>" +
             profile.pendingCombine.candidates.map(function(c, i){
-              return "<button class='combine-pick' type='button' " +
+              return "<button class='combine-pick grade-" +
+                c.grade.toLowerCase() + "' type='button' " +
                 "data-combine-pick='" + i + "'>" + c.grade + "등급 · " +
                 esc(c.label) + "<small>" + esc(c.teamName) + " · " +
                 esc(c.pos) + " · 실력 " + c.score + "점" +
