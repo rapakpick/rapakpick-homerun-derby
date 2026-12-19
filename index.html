@@ -5207,7 +5207,6 @@
     font-weight:800;line-height:1.45;word-break:keep-all;
     box-shadow:0 12px 34px rgba(0,0,0,.55);}
   #inapp-banner[hidden]{display:none !important;}
-  #inapp-text{flex:1;min-width:0;}
   #btn-inapp-open{flex:none;min-height:44px;padding:8px 12px;border:0;
     border-radius:12px;background:linear-gradient(180deg,#ffd95e,var(--gold));
     color:#231a00;font-size:13.5px;font-weight:900;}
@@ -5237,7 +5236,7 @@
   .gip-btns button:focus-visible{outline:3px solid #fff;outline-offset:2px;}
   #btn-gip-open{border:0;color:#231a00;
     background:linear-gradient(180deg,#ffd95e,var(--gold));}
-  #btn-gip-copy,#btn-gip-guest{border:1.5px solid rgba(255,255,255,.45);
+  #btn-gip-copy{border:1.5px solid rgba(255,255,255,.45);
     background:rgba(255,255,255,.08);color:#fff;}
   #btn-gip-close{border:0;background:transparent;color:#bcd7ff;}
   .gip-status{min-height:22px;margin:12px 0 0;font-size:14px;font-weight:800;
@@ -5447,7 +5446,6 @@
   #btn-lobby-stage small{display:block;font-size:11.5px;color:#bcd7ff;font-weight:800;}
   #btn-lobby-resume{border:2px solid rgba(94,234,170,.85);
     background:rgba(4,42,34,.78);color:#c9ffe4;}
-  #btn-lobby-resume small{display:block;font-size:11.5px;color:#a7e8c8;font-weight:800;}
   #btn-lobby-resume[hidden]{display:none !important;}
   #stage-picker{position:fixed;inset:0;z-index:98;display:flex;align-items:flex-end;
     justify-content:center;background:rgba(2,8,24,.72);}
@@ -6835,8 +6833,6 @@
        오프라인 배너와 같은 여백 규칙을 준다(배너 슬롯 하나로 관리).
      · 결과 코인 내역은 줄마다 더해지는 표로 보여준다. */
   #inapp-banner,#offline-banner{box-sizing:border-box;max-height:68px;}
-  #inapp-text{display:-webkit-box;-webkit-line-clamp:2;
-    -webkit-box-orient:vertical;overflow:hidden;line-height:1.3;}
   body:has(#screen-game:not([hidden])) #inapp-banner{display:none !important;}
   body:has(#inapp-banner:not([hidden])) #screen-lobby .lb-logo-wrap{
     margin-top:64px;}
@@ -7520,7 +7516,7 @@
   .linescore th .extra-tag{font-size:12.5px;}
 
   /* 로비 보조 글자: 이름·숫자만, 13px로 읽히게 */
-  #btn-lobby-stage small,#btn-lobby-resume small{
+  #btn-lobby-stage small{
     font-size:13px;line-height:1.3;word-break:keep-all;
     font-variant-numeric:tabular-nums;}
   #screen-lobby .creator-slim,#screen-lobby .creator-slim a{
@@ -7684,13 +7680,106 @@
   #screen-game #action-row{flex:none;}
   #screen-game #stage{flex:1 1 auto;min-height:0;}
 
+  /* ===== 경기 준비 실기 수정: 불펜 칸 글자 · 아이템 카드 가림 =====
+     인스타 인앱(837x2047)에서 불펜 두 칸 첫 줄 '4회 중간 · 도전
+     지정'이 칸 밖으로 넘치고 오른쪽 칸은 화면 밖으로 잘렸다.
+     머리글에 이미 '불펜 도전 지정'이 있어 칸 안에서는 '4회 중간'·
+     '5회 마무리'만 남기고, 칸·글자 모두 넘침을 막는다. 보조 줄
+     (구종 목록)은 말줄임으로 자르지 않고 두 줄까지 접어 보여준다.
+     아이템 장착 카드는 펼치는 순간 고정 '타격하기' 버튼(탭바 위
+     10px + 버튼 68px) 아래에 반만 걸리던 것을, 펼칠 때 버튼 위로
+     스크롤해 올리고(아래 JS) 스크롤 여백도 버튼 높이만큼 둔다. */
+  #bullpen-box{min-width:0;max-width:100%;overflow:hidden;}
+  .bp-head{flex-wrap:wrap;row-gap:4px;min-width:0;}
+  .bp-head>b{min-width:0;word-break:keep-all;}
+  .bp-head span{flex:none;}
+  .bp-slots{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .bp-slot{overflow:hidden;}
+  .bp-slot .bp-inning{max-width:100%;overflow:hidden;
+    text-overflow:ellipsis;}
+  .bp-slot b,.bp-slot small{max-width:100%;}
+  .bp-slot small,.bp-option small{white-space:normal;overflow:visible;
+    text-overflow:clip;word-break:keep-all;overflow-wrap:anywhere;}
+  body[data-tab="match"] .item-box{
+    scroll-margin-bottom:calc(var(--tabbar-h,58px) + 96px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+
+  /* ===== 실기 수정: 인앱 배너 글자 제거 + 랭킹 카드 한 줄 =====
+     1) 인앱 배너는 잘리는 설명 글자를 빼고 '외부 브라우저로 열기'
+        버튼과 닫기 X만 남긴다. 배너 너비는 버튼 크기에 맞춰
+        글자가 잘려 보일 자리가 없다. 게스트 플레이와 Google
+        연결 팝업(눌렀을 때만)은 그대로다.
+     2) 랭킹 카드는 순위·닉네임·배지(전설/에이스/스타)·티어·점수를
+        세로로 쌓지 않고 가로 한 줄로 둔다. 닉네임만 한 줄
+        말줄임으로 줄고, 배지·티어·점수는 고정 폭이라 겹치지
+        않는다. 카드 높이를 확보하고 스크롤 하단 여백을 늘려
+        마지막 카드가 탭바에 가리지 않는다. */
+  #inapp-banner{width:fit-content;max-width:calc(100vw - 24px);
+    justify-content:center;gap:6px;padding:6px;border-radius:999px;}
+  #btn-inapp-open{white-space:nowrap;padding:8px 16px;
+    border-radius:999px;font-size:14.5px;line-height:1.2;}
+  #btn-inapp-close{border-radius:999px;line-height:1;}
+
+  .server-top-list li{display:grid;align-items:center;
+    grid-template-columns:44px minmax(0,1fr) auto auto;
+    grid-template-areas:"rank name mode score";
+    column-gap:7px;row-gap:0;min-height:56px;padding:8px 10px;
+    scroll-margin-bottom:calc(var(--tabbar-h,58px) + 72px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  .server-top-list .s-rank{grid-area:rank;justify-self:center;
+    white-space:nowrap;text-align:center;}
+  .server-top-list .s-name{grid-area:name;display:flex;align-items:center;
+    gap:6px;min-width:0;overflow:hidden;white-space:nowrap;
+    overflow-wrap:normal;word-break:normal;line-height:1.25;}
+  .server-top-list .s-nick{flex:1 1 auto;min-width:0;overflow:hidden;
+    white-space:nowrap;text-overflow:ellipsis;}
+  .server-top-list .s-medal{flex:none;margin-left:0;padding:2px 8px;
+    font-size:12px;line-height:1.3;vertical-align:baseline;}
+  .server-top-list .s-mode{grid-area:mode;display:flex;align-items:center;
+    min-width:0;white-space:nowrap;line-height:1.25;}
+  .server-top-list .s-tier{padding:2px 8px;font-size:12px;line-height:1.3;}
+  .server-top-list .s-score{grid-area:score;justify-self:end;
+    white-space:nowrap;text-align:right;}
+  #rank-panel-hero .server-top-list li{min-height:60px;padding:9px 11px;}
+  #rank-panel-hero .server-top-list li.top1{min-height:64px;}
+  #rank-panel-hero .server-top-list .s-name{font-size:16.5px;}
+  #rank-panel-hero .server-top-list li.top1 .s-name{font-size:18px;}
+  #rank-panel-hero .server-top-list li.top2 .s-name,
+  #rank-panel-hero .server-top-list li.top3 .s-name{font-size:17px;}
+  #rank-panel-hero .server-top-list .s-score{font-size:16.5px;}
+  #rank-panel-hero .server-top-list li.top1 .s-score{font-size:18px;}
+  #rank-panel-hero .server-top-list li.top2 .s-score,
+  #rank-panel-hero .server-top-list li.top3 .s-score{font-size:17px;}
+  #rank-panel-hero{padding-bottom:28px !important;}
+  body[data-tab="rank"] #screen-hero{
+    padding-bottom:calc(var(--tabbar-h,58px) + 72px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))) !important;
+    scroll-padding-bottom:calc(var(--tabbar-h,58px) + 72px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  @media (max-width:420px){
+    .server-top-list li{grid-template-columns:40px minmax(0,1fr) auto auto;
+      column-gap:5px;padding:8px;}
+    .server-top-list li.top1 .s-rank,.server-top-list li.top2 .s-rank,
+    .server-top-list li.top3 .s-rank{min-width:38px;padding:4px 2px;
+      font-size:14px;}
+    .server-top-list .s-name{gap:4px;}
+    .server-top-list .s-medal{padding:2px 6px;font-size:11px;}
+    .server-top-list .s-tier{padding:2px 6px;font-size:11px;}
+    #rank-panel-hero .server-top-list .s-name{font-size:15px;}
+    #rank-panel-hero .server-top-list li.top1 .s-name{font-size:16px;}
+    #rank-panel-hero .server-top-list li.top2 .s-name,
+    #rank-panel-hero .server-top-list li.top3 .s-name{font-size:15.5px;}
+    #rank-panel-hero .server-top-list .s-score{font-size:15px;}
+    #rank-panel-hero .server-top-list li.top1 .s-score{font-size:16px;}
+    #rank-panel-hero .server-top-list li.top2 .s-score,
+    #rank-panel-hero .server-top-list li.top3 .s-score{font-size:15.5px;}}
+
 </style>
 </head>
 <body>
 <div id="app">
   <noscript><p style="padding:24px;text-align:center;font-weight:800;line-height:1.6">라팍픽 홈런 더비는 자바스크립트가 필요해요.<br />브라우저 설정에서 자바스크립트를 켜고 다시 열어주세요.</p></noscript>
-  <div id="inapp-banner" hidden role="alert">
-    <span id="inapp-text"></span>
+  <div id="inapp-banner" hidden role="alert" aria-label="외부 브라우저 안내">
     <button id="btn-inapp-open" type="button">외부 브라우저로 열기</button>
     <button id="btn-inapp-close" type="button" aria-label="안내 닫기">×</button>
   </div>
@@ -7759,7 +7848,7 @@
           <button id="btn-lobby-play" class="display" type="button">게임 시작</button>
         </div>
         <div class="lb-stage-row">
-          <button id="btn-lobby-resume" type="button" hidden>이어하기<small id="lobby-resume-sub"></small></button>
+          <button id="btn-lobby-resume" type="button" hidden>이어하기</button>
           <button id="btn-lobby-stage" type="button">스테이지 도전<small id="lobby-stage-sub">1단계 · 별 0/30</small></button>
         </div>
         <div class="creator-slim" aria-label="인스타그램·유튜브 링크">
@@ -7819,20 +7908,20 @@
           <button class="bp-slot" id="bp-middle" type="button" data-bullpen-slot="middle"
             aria-expanded="false" aria-controls="bullpen-picker"
             aria-label="불펜 도전 지정 4회 중간 투수. 보유 투수 중에서 고릅니다">
-            <span class="bp-inning">4회 중간 · 도전 지정</span><b id="bp-middle-name">자동</b>
-            <small id="bp-middle-meta">미지정 · 자동 교체</small>
+            <span class="bp-inning">4회 중간</span><b id="bp-middle-name">자동</b>
+            <small id="bp-middle-meta">자동 교체</small>
           </button>
           <button class="bp-slot" id="bp-closer" type="button" data-bullpen-slot="closer"
             aria-expanded="false" aria-controls="bullpen-picker"
             aria-label="불펜 도전 지정 5회 마무리 투수. 보유 투수 중에서 고릅니다">
-            <span class="bp-inning">5회 마무리 · 도전 지정</span><b id="bp-closer-name">자동</b>
-            <small id="bp-closer-meta">미지정 · 자동 교체</small>
+            <span class="bp-inning">5회 마무리</span><b id="bp-closer-name">자동</b>
+            <small id="bp-closer-meta">자동 교체</small>
           </button>
         </div>
         <div id="bullpen-picker" hidden></div>
         <p id="bullpen-ace-note" hidden>스테이지 5·10단계 에이스 완투 · 도전 지정·보너스 미적용</p>
       </div>
-      <details class="item-box" aria-label="아이템 인벤토리. 타격 승리 보상으로 획득하고 최대 2개까지 장착합니다. 이 기기에 저장됩니다">
+      <details class="item-box" id="item-box" aria-label="아이템 인벤토리. 타격 승리 보상으로 획득하고 최대 2개까지 장착합니다. 이 기기에 저장됩니다">
         <summary><b> 아이템 장착</b><span id="item-equip-note">승리 보상 획득 · 최대 2개 · 기기 저장</span></summary>
         <div class="item-row" id="item-row"></div>
       </details>
@@ -8425,11 +8514,9 @@
   <div id="google-inapp-popup" hidden role="dialog" aria-modal="true" aria-labelledby="gip-title">
     <div class="gip-sheet">
       <h2 id="gip-title">Google 연결</h2>
-      <p class="gip-desc">앱 안에서는 막혀요. 새 창을 연 뒤 Google 버튼을 한 번 더 눌러 주세요.</p>
       <div class="gip-btns">
-        <button id="btn-gip-open" type="button">새 창으로 열기</button>
+        <button id="btn-gip-open" type="button">외부 브라우저로 열기</button>
         <button id="btn-gip-copy" type="button">주소 복사하기</button>
-        <button id="btn-gip-guest" type="button">게스트로 시작</button>
         <button id="btn-gip-close" type="button">닫기</button>
       </div>
       <p class="gip-status" id="gip-status" aria-live="polite"></p>
@@ -15951,7 +16038,29 @@
   $("btn-result-league").addEventListener("click", function(){
     voiceUnlocked = true; ensureAudio(); goTab("league");
   });
-  /* 아이템 장착 상자는 첫 화면에 그대로 둔다 (화면 안에 들어오게 압축됨) */
+  /* 아이템 장착 상자는 첫 화면에 그대로 둔다 (화면 안에 들어오게 압축됨).
+     펼치는 순간 카드가 고정 '타격하기' 버튼 아래에 반만 걸리면,
+     카드 전체가 버튼 위에 보이도록 스크롤해 올린다. 이미 다
+     보이면 화면을 움직이지 않는다. */
+  (function(){
+    var itemBox = $("item-box");
+    if(!itemBox) return;
+    itemBox.addEventListener("toggle", function(){
+      if(!itemBox.open) return;
+      requestAnimationFrame(function(){
+        var startBtn = document.querySelector(".play-start");
+        var boxRect = itemBox.getBoundingClientRect();
+        var limit = startBtn
+          ? startBtn.getBoundingClientRect().top - 12
+          : window.innerHeight - 12;
+        if(boxRect.bottom <= limit && boxRect.top >= 0) return;
+        var reduce = window.matchMedia &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        itemBox.scrollIntoView({block:"end",
+          behavior:reduce ? "auto" : "smooth"});
+      });
+    });
+  })();
   $("btn-start9").addEventListener("click", function(){
     voiceUnlocked = true; ensureAudio(); beep(760,.1,"triangle",.08);
     goTab("squad");
@@ -19023,7 +19132,7 @@
         entry ? entry.name : "자동";
       $("bp-" + slot + "-meta").textContent = entry
         ? pitcherRepertoire({role:entry.role}).join("·")
-        : "미지정 · 자동 교체";
+        : "자동 교체";
     });
     var picker = $("bullpen-picker");
     if(!bullpenPickerSlot){
@@ -20591,7 +20700,9 @@
       "</b> · " + (isGoogle ? "Google 로그인됨" : "게스트 로그인됨");
     if(upgradeBtn){
       upgradeBtn.hidden = isGoogle;
-      upgradeBtn.textContent = upgradeBtnLabel();
+      upgradeBtn.disabled = !!googleNavInFlight;
+      if(!googleNavInFlight)
+        upgradeBtn.textContent = upgradeBtnLabel();
     }
     if(switchBtn) switchBtn.hidden = false;
     if(note) note.textContent = accountRecordNote(isGoogle);
@@ -20917,7 +21028,9 @@
         return "<li class='top" + rankNo + (isNew ? " is-new" : "") +
           (isMe ? " is-me" : "") + (isCut ? " tier-cut" : "") +
           "'><span class='s-rank'>" + rankNo + "위</span>" +
-          "<span class='s-name'>" + esc(r.nickname || "익명") + medal + "</span>" +
+          "<span class='s-name'><span class='s-nick' title='" +
+          esc(r.nickname || "익명") + "'>" +
+          esc(r.nickname || "익명") + "</span>" + medal + "</span>" +
           "<span class='s-mode'>" + tierBadge + "</span>" +
           "<span class='s-score'>" + score.toLocaleString() + "점</span></li>";
       }).join("") + "</ol>";
@@ -21351,7 +21464,7 @@
            /identity_already_exists|already.*linked|already.*exists/i
              .test(String(hashParams.error_code || authError))){
           setPendingUpgrade("merge");
-          window.location.assign(googleAuthorizeUrl());
+          navigateToOAuth(googleAuthorizeUrl());
           return;
         }
         if(pendingErr) clearPendingUpgrade();
@@ -21560,7 +21673,7 @@
     return url;
   }
   function inAppBrowser(){
-    return /Instagram|KAKAOTALK|FBAN|FBAV|FB_IAB|Line\/|NAVER|Twitter|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|LinkedInApp|MicroMessenger|DaumApps|BAND\/|; wv\)/i
+    return /Instagram|Barcelona|KAKAOTALK|KakaoStory|FBAN|FBAV|FB_IAB|Line\/|NAVER|Twitter|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|LinkedInApp|MicroMessenger|DaumApps|BAND\/|; wv\)/i
       .test(navigator.userAgent || "");
   }
   function isIosDevice(){
@@ -21568,9 +21681,31 @@
     return /iPhone|iPad|iPod/.test(ua) ||
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
   }
-  /* 인앱에서는 Google OAuth를 시작하지 않는다. 버튼은 단순한
-     'Google 연결' 팝업만 열고, 라벨도 짧게 유지해 잘리지 않게 한다. */
-  function googleInAppLabel(){ return "Google 연결"; }
+  /* 인앱에서는 Google OAuth를 시작하지 않는다(Google이 앱 내
+     웹뷰 로그인을 막는다). Google 버튼 자리에 '외부 브라우저로
+     열기'만 보여주고, 누르면 바로 외부 브라우저로 넘긴다.
+     외부 브라우저(크롬·사파리·삼성 인터넷 등)에서는 이 판정이
+     거짓이라 버튼이 곧바로 Google OAuth로 이동한다. */
+  function googleInAppLabel(){ return "외부 브라우저로 열기"; }
+  var googleNavInFlight = false;
+  /* OAuth 이동은 최상위 화면으로 한다. 앱 안에 iframe으로 떠 있는
+     경우에도 Google 로그인 화면이 iframe 안에 갇히지 않게
+     target=_top 링크 클릭으로 넘긴다(사용자 탭 동작 안에서
+     동기 실행이라 팝업·상위 이동 차단에 걸리지 않는다). */
+  function navigateToOAuth(url){
+    googleNavInFlight = true;
+    try{
+      var a = document.createElement("a");
+      a.href = url;
+      a.target = "_top";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      return;
+    }catch(e){}
+    window.location.assign(url);
+  }
   function publicGameUrl(){
     return SERVER_CONFIG.googleRedirectTo ||
       "https://rapakpick.github.io/rapakpick-homerun-derby/";
@@ -21603,22 +21738,28 @@
       try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); }
     }
   }
+  /* 인앱에서 외부 브라우저로 넘기기: 탭 동작 안에서 바로 새 창을
+     연다. intent 주소로 현재 화면을 넘기지 않으므로 빈 흰 화면이
+     뜨지 않고, 막혀도 이 화면에 남는다. noopener를 붙이면
+     성공해도 null이 돌아올 수 있어 붙이지 않고 연 뒤에 opener만
+     끊는다. 새 창이 막히면 주소 복사 팝업으로 대신 안내한다. */
+  function openExternalBrowser(url){
+    var win = null;
+    try{ win = window.open(url || publicGameUrl(), "_blank"); }catch(e){}
+    if(win){
+      try{ win.opener = null; }catch(e){}
+      return true;
+    }
+    showGoogleInAppPopup();
+    setGipStatus("새 창이 막혔어요. 주소를 복사해 외부 브라우저에 붙여넣어 주세요.");
+    return false;
+  }
   (function(){
     var pop = $("google-inapp-popup");
     if(!pop) return;
-    /* 새 창은 탭 동작 안에서 바로 연다. intent 주소로 현재 화면을
-       넘기지 않으므로 빈 흰 화면이 뜨지 않고, 막혀도 이 화면에 남는다.
-       noopener를 붙이면 성공해도 null이 돌아올 수 있어 붙이지 않고
-       연 뒤에 opener만 끊는다. */
     $("btn-gip-open").addEventListener("click", function(){
-      var win = null;
-      try{ win = window.open(publicGameUrl(), "_blank"); }catch(e){}
-      if(win){
-        try{ win.opener = null; }catch(e){}
-        setGipStatus("새 창을 열었어요. 거기서 Google 버튼을 한 번 더 눌러 주세요.");
-      }else{
-        setGipStatus("새 창이 막혔어요. 주소를 복사해 외부 브라우저에 붙여넣어 주세요.");
-      }
+      if(openExternalBrowser())
+        setGipStatus("외부 브라우저를 열었어요. 거기서 Google 버튼을 눌러 주세요.");
     });
     $("btn-gip-copy").addEventListener("click", function(){
       var url = publicGameUrl();
@@ -21630,11 +21771,6 @@
         });
       else if(fallbackCopy(url)) ok();
       else fail();
-    });
-    /* 게스트로 시작: 이미 게스트면 기록 그대로 두고 팝업만 닫는다. */
-    $("btn-gip-guest").addEventListener("click", function(){
-      hideGoogleInAppPopup();
-      if(!isLoggedIn()) lobbyGuestStart();
     });
     $("btn-gip-close").addEventListener("click", hideGoogleInAppPopup);
     pop.addEventListener("click", function(e){
@@ -21650,11 +21786,11 @@
      게스트 기록이 더 쌓였으면 그 기록을 Google 계정에 올린다
      (serverLoadProfile의 pendingUpgrade 판정). */
   function upgradeGuestToGoogle(){
-    if(serverLoginProvider === "google") return;
-    /* 인앱에서는 OAuth를 시작하지 않고 단순 팝업만 연다.
+    if(serverLoginProvider === "google" || googleNavInFlight) return;
+    /* 인앱에서는 OAuth를 시작하지 않고 외부 브라우저로만 넘긴다.
        게스트 기록은 그대로 유지된다. */
     if(inAppBrowser()){
-      showGoogleInAppPopup();
+      openExternalBrowser();
       return;
     }
     if(!SERVER_CONFIG.googleOAuthEnabled ||
@@ -21670,7 +21806,7 @@
     flushServerProfileSave(true);
     setPendingUpgrade(serverAccessToken ? "link" : "merge");
     if(!serverAccessToken){
-      window.location.assign(googleAuthorizeUrl());
+      navigateToOAuth(googleAuthorizeUrl());
       return;
     }
     var linkUrl = SERVER_CONFIG.supabaseUrl.replace(/\/+$/, "") +
@@ -21679,24 +21815,41 @@
     if(SERVER_CONFIG.googleRedirectTo)
       linkUrl += "&redirect_to=" +
         encodeURIComponent(SERVER_CONFIG.googleRedirectTo);
-    serverFetch(linkUrl, {
+    /* 연결 주소 발급을 오래 기다리면 버튼만 잠긴 채 멈춘 것처럼
+       보인다. 3초 안에 안 오면 일반 Google 로그인으로 바로
+       넘어간다(게스트 기록은 pendingUpgrade 판정으로 따라간다).
+       재시도도 하지 않는다. */
+    var ctrl = window.AbortController ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function(){ ctrl.abort(); }, 3000) : null;
+    var settled = false;
+    function goMerge(){
+      if(settled) return;
+      settled = true;
+      if(timer) clearTimeout(timer);
+      setPendingUpgrade("merge");
+      navigateToOAuth(googleAuthorizeUrl());
+    }
+    fetch(linkUrl, {
       headers: { "apikey": SERVER_CONFIG.supabaseAnonKey,
-        "Authorization": "Bearer " + serverAccessToken }
-    }).then(function(res){ return res.json(); }).then(function(data){
+        "Authorization": "Bearer " + serverAccessToken },
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function(res){
+      if(!res.ok) throw new Error("link failed");
+      return res.json();
+    }).then(function(data){
+      if(settled) return;
       if(data && data.url){
-        window.location.assign(data.url);
+        settled = true;
+        if(timer) clearTimeout(timer);
+        navigateToOAuth(data.url);
         return;
       }
-      throw new Error("link failed");
-    }).catch(function(){
-      /* 연결 주소 발급이 안 되면 일반 로그인으로 이어간다.
-         게스트 기록은 pendingUpgrade 판정으로 따라간다. */
-      setPendingUpgrade("merge");
-      window.location.assign(googleAuthorizeUrl());
-    });
+      goMerge();
+    }).catch(goMerge);
+    /* 이동이 막혀 이 화면에 남으면 잠근 버튼을 다시 푼다 */
     setTimeout(function(){
-      if(btn){ btn.disabled = false;
-        btn.textContent = upgradeBtnLabel(); }
+      googleNavInFlight = false;
+      renderAccountPanel();
     }, 6000);
   }
   function setAccountMsg(text){
@@ -21758,11 +21911,12 @@
       return;
     }
     /* 인스타그램·카카오 등 인앱에서는 Google OAuth를 시작하지
-       않고 단순 팝업만 연다. */
+       않고 외부 브라우저로만 넘긴다. */
     if(inAppBrowser()){
-      showGoogleInAppPopup();
+      openExternalBrowser();
       return;
     }
+    if(googleNavInFlight) return;
     if(!SERVER_CONFIG.googleOAuthEnabled ||
        serverProvider() !== "supabase"){
       setLobbyMsg("Google 로그인에 실패했어요. 게스트로 시작해 주세요.", true);
@@ -21780,10 +21934,14 @@
     setLobbyMsg("Google 로그인 화면으로 이동해요…");
     /* Supabase Auth Google OAuth 주소로 이동하면 Google 로그인 뒤
        redirect 주소로 돌아오고, restoreAuthSession이 세션을 받는다.
-       prompt=select_account라 다른 Google 계정도 고를 수 있다. */
-    window.location.assign(googleAuthorizeUrl());
+       prompt=select_account라 다른 Google 계정도 고를 수 있다.
+       탭 동작 안에서 동기 이동해 차단에 걸리지 않게 한다. */
+    navigateToOAuth(googleAuthorizeUrl());
     /* 이동이 막히거나 취소돼 이 화면에 남으면 잠근 버튼을 다시 푼다 */
-    setTimeout(function(){ renderServerAuth(); }, 4000);
+    setTimeout(function(){
+      googleNavInFlight = false;
+      renderServerAuth();
+    }, 4000);
   }
   function lobbyLogout(){
     var token = serverAccessToken;
@@ -22548,6 +22706,7 @@
   /* Google 로그인 화면에서 뒤로가기로 돌아오면(bfcache 복원)
      이동 중 잠가 둔 Google 버튼을 다시 누를 수 있게 푼다. */
   window.addEventListener("pageshow", function(){
+    googleNavInFlight = false;
     renderServerAuth();
   });
   $("btn-lobby-logout").addEventListener("click", function(){
@@ -23802,25 +23961,21 @@
     }
   };
 
-  /* 인앱 브라우저 안내: 카카오톡은 외부 브라우저 스킴, 인스타는 메뉴 안내 */
+  /* 인앱 브라우저 안내: 설명 글자 없이 '외부 브라우저로 열기'
+     버튼과 닫기 X만 보여준다(글자가 잘려 보이는 상태 방지).
+     게스트 플레이는 그대로 가능하고, Google 연결을 누를 때만
+     새 창/복사 팝업으로 안내한다. */
   (function(){
-    var ua = navigator.userAgent || "";
-    var banner = $("inapp-banner"), text = $("inapp-text"),
+    var banner = $("inapp-banner"),
         openBtn = $("btn-inapp-open"), closeBtn = $("btn-inapp-close");
-    if(!banner || !text) return;
-    if(/KAKAOTALK|Instagram|FBAN|FBAV|FB_IAB|Line\/|NAVER|Twitter|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|LinkedInApp|MicroMessenger|DaumApps|BAND\/|; wv\)/i.test(ua)){
-      /* 인앱에서는 Google OAuth를 시작하지 않는다. 연결을 약속하지
-         않고 게스트 플레이 유지 + 새 창/복사 팝업만 안내한다.
+    if(!banner) return;
+    if(inAppBrowser()){
+      /* 인앱에서는 Google OAuth를 시작하지 않는다.
          intent 주소로 현재 화면을 넘기면 빈 흰 화면이 떠서 쓰지 않는다. */
-      text.textContent = "앱 안에서는 Google 연결이 막혀요. 게스트로 플레이할 수 있어요.";
       if(openBtn){
         openBtn.hidden = false;
         openBtn.addEventListener("click", function(){
-          var win = null;
-          try{ win = window.open(GAME_URL + deepQuery, "_blank"); }
-          catch(e){}
-          if(win){ try{ win.opener = null; }catch(e){} }
-          else showGoogleInAppPopup();
+          openExternalBrowser(GAME_URL + deepQuery);
         });
       }
       banner.hidden = false;
@@ -24659,14 +24814,7 @@
       ? "10단계"
       : prog.unlocked + "단계") + " · 별 " + totalStars + "/30";
     var d = loadResumeSnapshot();
-    if(d){
-      resumeBtn.hidden = false;
-      var rsub = $("lobby-resume-sub");
-      if(rsub) rsub.textContent = (d.stageContext ? "스테이지 " + d.stageContext + " · " : "") +
-        (d.derbyMode ? "더비 홈런 " + (d.statHR || 0) + "개"
-          : d.inning + "회말 " + (d.homeScore || 0) + ":" + (d.awayScore || 0) +
-            " vs " + TEAMS[d.oppIdx].name);
-    }else resumeBtn.hidden = true;
+    resumeBtn.hidden = !d;
   }
   $("btn-lobby-stage").addEventListener("click", openStagePicker);
   $("btn-lobby-resume").addEventListener("click", resumeSavedGame);
