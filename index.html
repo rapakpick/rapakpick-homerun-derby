@@ -8866,6 +8866,176 @@
     #pitcher,#pitcher .blk-glove-arm{transition:none;}}
   body.lite-on .blk-trail-core{display:none;}
 
+  /* ===== 타격 모션 고도화: 실제 스윙 순서 모방 (2026-12-19) =====
+     완성 무료 배포가 없어 그림은 복사하지 않고, 실제 타격의
+     순서만 우리 부위형 캐릭터에 이식한다.
+     예전 모션의 어색함: 팔 그룹이 어깨를 축으로 250도 돌아
+     어깨가 몸통에서 떨어져 프로펠러처럼 돌았고, 배럴은 머리
+     위로 넘어가며(시계 방향) 쳤다. 실제 배럴은 뒤로 감겼다
+     아래로 떨어져 존을 지나 감아올라간다(반시계 방향).
+     새 순서:
+     ① 투수 와인드업 때 타자가 먼저 로드한다(.load): 손은 뒤로,
+        엉덩이·어깨는 감기고 앞다리가 들린다. 공이 오는 동안 유지.
+     ② 탭하면 앞발이 먼저 착지하고 엉덩이가 먼저 열리며, 손과
+        배럴은 뒤에 남는다(래그). 어깨는 엉덩이보다 늦게 돈다.
+     ③ 배럴이 마지막에 채찍처럼 존을 지난다. 컨택은 탭+약
+        119ms(0.54초의 22%)로 판정·임팩트(+118ms)와 그대로 맞는다.
+     ④ 익스텐션 → 머리 뒤로 감기는 팔로스루 → 균형 잡힌 피니시
+        자세로 공을 지켜보다 다음 투구 때 천천히 자세로 돌아온다.
+     대기 중에는 배트 끝이 작게 흔들리고(왜글) 손이 리듬을 탄다.
+     왜글은 개별 transform 속성(rotate/translate)으로 돌려
+     로드·스윙 transform과 합성되게 했다. */
+  .blk-swing-arm,.blk-bat-hinge,.blk-body-side,.blk-upper,.blk-hips,
+  .blk-front-leg,.blk-back-leg{
+    transition:transform .38s cubic-bezier(.3,.7,.3,1);}
+  /* 대기 리듬: 배트 왜글 + 손 바운스 + 상체·다리 미세 움직임 */
+  .blk-bat-hinge{animation:blkBatWaggle 1.16s ease-in-out infinite alternate;}
+  @keyframes blkBatWaggle{from{rotate:-4deg;}to{rotate:5deg;}}
+  .blk-swing-arm{animation:blkHandBob 1.16s ease-in-out -.29s infinite alternate;}
+  @keyframes blkHandBob{from{translate:0 1.2px;}to{translate:0 -1.6px;}}
+  .blk-upper{animation:blkUpperIdle2 1.16s ease-in-out infinite alternate;}
+  @keyframes blkUpperIdle2{
+    from{rotate:-.8deg;translate:0 0;}to{rotate:.8deg;translate:0 -1.5px;}}
+  .blk-front-leg{animation:blkFrontTap2 1.16s ease-in-out infinite alternate;}
+  @keyframes blkFrontTap2{from{rotate:-1.6deg;}to{rotate:.9deg;}}
+  .blk-back-leg{animation:blkBackLoad2 1.16s ease-in-out infinite alternate;}
+  @keyframes blkBackLoad2{from{rotate:.8deg;}to{rotate:-.6deg;}}
+  /* ① 로드: 와인드업과 함께 감긴다 */
+  #batter.load .blk-swing-arm{transform:translate(-6px,-3px) rotate(-8deg);}
+  #batter.load .blk-bat-hinge{transform:rotate(-14deg);}
+  #batter.load .blk-hips{transform:rotate(-7deg) translate(-4px,1px);}
+  #batter.load .blk-upper{transform:rotate(-6deg) translate(-3px,1px);}
+  #batter.load .blk-body-side{transform:translate(-3px,1px) rotate(-3deg) scale(.97,1);}
+  #batter.load .blk-front-leg{transform:rotate(-11deg) translate(-2px,-4px);}
+  #batter.load .blk-back-leg{transform:rotate(4deg);}
+  /* ②③④ 스윙 0.54초: 컨택 22%(약 119ms) */
+  #batter.swing .blk-swing-arm{animation:blkSwing2 .54s linear forwards;}
+  @keyframes blkSwing2{
+    0%{transform:translate(-6px,-3px) rotate(-8deg);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    8%{transform:translate(-7px,-1px) rotate(-10deg);
+      animation-timing-function:cubic-bezier(.5,.05,.7,.4);}
+    14%{transform:translate(-2px,7px) rotate(-22deg);
+      animation-timing-function:cubic-bezier(.55,.05,.8,.35);}
+    18%{transform:translate(8px,9px) rotate(-30deg);
+      animation-timing-function:cubic-bezier(.4,.2,.6,.6);}
+    22%{transform:translate(17px,5px) rotate(-34deg);
+      animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    30%{transform:translate(24px,-2px) rotate(-38deg);
+      animation-timing-function:cubic-bezier(.25,.6,.35,1);}
+    42%{transform:translate(18px,-14px) rotate(-30deg);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    58%{transform:translate(6px,-20px) rotate(-18deg);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    78%{transform:translate(2px,-14px) rotate(-10deg);
+      animation-timing-function:ease-in-out;}
+    100%{transform:translate(0px,-10px) rotate(-6deg);}}
+  #batter.swing .blk-bat-hinge{animation:blkBatHinge2 .54s linear forwards;}
+  @keyframes blkBatHinge2{
+    0%{transform:rotate(-14deg);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    8%{transform:rotate(-52deg);
+      animation-timing-function:cubic-bezier(.5,.05,.7,.4);}
+    14%{transform:rotate(-124deg);
+      animation-timing-function:cubic-bezier(.55,.05,.8,.35);}
+    18%{transform:rotate(-164deg);
+      animation-timing-function:cubic-bezier(.4,.2,.6,.6);}
+    22%{transform:rotate(-198deg);
+      animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    30%{transform:rotate(-222deg);
+      animation-timing-function:cubic-bezier(.25,.6,.35,1);}
+    42%{transform:rotate(-285deg);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    58%{transform:rotate(-337deg);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    78%{transform:rotate(-344deg);
+      animation-timing-function:ease-in-out;}
+    100%{transform:rotate(-340deg);}}
+  /* 엉덩이가 먼저, 어깨는 늦게: 분리(separation)가 힘을 만든다 */
+  #batter.swing .blk-hips{animation:blkHipSwing2 .54s linear forwards;}
+  @keyframes blkHipSwing2{
+    0%{transform:rotate(-7deg) translate(-4px,1px);
+      animation-timing-function:cubic-bezier(.4,.1,.6,.5);}
+    8%{transform:rotate(2deg) translate(0px,0px);
+      animation-timing-function:cubic-bezier(.5,.05,.7,.4);}
+    14%{transform:rotate(7deg) translate(3px,-1px);
+      animation-timing-function:cubic-bezier(.5,.1,.7,.5);}
+    22%{transform:rotate(11deg) translate(6px,-2px);
+      animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    30%{transform:rotate(13deg) translate(8px,-2px);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    58%{transform:rotate(14deg) translate(7px,-2px);
+      animation-timing-function:ease-in-out;}
+    100%{transform:rotate(11deg) translate(5px,-1px);}}
+  #batter.swing .blk-upper{animation:blkUpperSwing2 .54s linear forwards;}
+  @keyframes blkUpperSwing2{
+    0%{transform:rotate(-6deg) translate(-3px,1px);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    8%{transform:rotate(-5deg) translate(-3px,1px);
+      animation-timing-function:cubic-bezier(.5,.05,.7,.4);}
+    14%{transform:rotate(0deg) translate(0px,0px);
+      animation-timing-function:cubic-bezier(.55,.05,.8,.35);}
+    22%{transform:rotate(8deg) translate(5px,-2px);
+      animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    30%{transform:rotate(11deg) translate(7px,-3px);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    58%{transform:rotate(13deg) translate(6px,-3px);
+      animation-timing-function:ease-in-out;}
+    100%{transform:rotate(10deg) translate(5px,-2px);}}
+  #batter.swing .blk-body-side{animation:blkBodySwing2 .54s linear forwards;}
+  @keyframes blkBodySwing2{
+    0%{transform:translate(-3px,1px) rotate(-3deg) scale(.97,1);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    8%{transform:translate(-2px,0px) rotate(-2deg) scale(.96,1);
+      animation-timing-function:cubic-bezier(.5,.05,.7,.4);}
+    14%{transform:translate(1px,0px) rotate(1deg) scale(.95,1);
+      animation-timing-function:cubic-bezier(.55,.05,.8,.35);}
+    22%{transform:translate(6px,-1px) rotate(5deg) scale(.94,1);
+      animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    30%{transform:translate(8px,-2px) rotate(7deg) scale(.93,1);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    58%{transform:translate(7px,-2px) rotate(8deg) scale(.93,1);
+      animation-timing-function:ease-in-out;}
+    100%{transform:translate(6px,-1px) rotate(7deg) scale(.94,1);}}
+  /* 앞발 착지·버팀, 뒷발은 뒤꿈치가 들리며 피벗 */
+  #batter.swing .blk-front-leg{animation:blkFrontLeg2 .54s linear forwards;}
+  @keyframes blkFrontLeg2{
+    0%{transform:rotate(-11deg) translate(-2px,-4px);
+      animation-timing-function:cubic-bezier(.4,.2,.6,.6);}
+    8%{transform:rotate(2deg) translate(2px,0px);
+      animation-timing-function:cubic-bezier(.5,.05,.7,.4);}
+    22%{transform:rotate(5deg) translate(3px,0px);
+      animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    58%{transform:rotate(5deg) translate(3px,0px);
+      animation-timing-function:ease-in-out;}
+    100%{transform:rotate(4deg) translate(2px,0px);}}
+  #batter.swing .blk-back-leg{animation:blkBackLeg2 .54s linear forwards;}
+  @keyframes blkBackLeg2{
+    0%{transform:rotate(4deg);
+      animation-timing-function:cubic-bezier(.4,.1,.6,.5);}
+    8%{transform:rotate(1deg);
+      animation-timing-function:cubic-bezier(.5,.05,.7,.4);}
+    22%{transform:rotate(-6deg);
+      animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    58%{transform:rotate(-11deg);
+      animation-timing-function:ease-in-out;}
+    100%{transform:rotate(-9deg);}}
+  /* 배럴 궤적: 새 배럴 길(뒤→아래→존→위→머리 뒤)을 따라간다 */
+  #batter.swing .blk-trail{animation:blkTrail2 .54s linear forwards;}
+  #batter.swing .blk-trail-core{animation:blkTrailCore2 .54s linear forwards;}
+  @keyframes blkTrail2{
+    0%,10%{opacity:0;animation-timing-function:cubic-bezier(.4,0,.7,.5);}
+    20%{opacity:.32;animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    34%{opacity:.18;}62%{opacity:.06;}100%{opacity:0;}}
+  @keyframes blkTrailCore2{
+    0%,10%{opacity:0;animation-timing-function:cubic-bezier(.4,0,.7,.5);}
+    20%{opacity:.8;animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    34%{opacity:.4;}62%{opacity:.12;}100%{opacity:0;}}
+  @media (prefers-reduced-motion:reduce){
+    .blk-bat-hinge,.blk-swing-arm{animation:none;}
+    .blk-swing-arm,.blk-bat-hinge,.blk-body-side,.blk-upper,.blk-hips,
+    .blk-front-leg,.blk-back-leg{transition:none;}}
+
 </style>
 </head>
 <body>
@@ -11093,10 +11263,10 @@
        (.blk-trail)도 존을 지나 위로 올라가는 새 배럴 길을 따른다. */
     return "<ellipse cx='100' cy='231' rx='60' ry='8' fill='rgba(0,0,0,.34)'/>" +
       "<ellipse cx='100' cy='230' rx='40' ry='5.5' fill='rgba(0,0,0,.30)'/>" +
-      "<path class='blk-trail' d='M18 8 Q-2 48 54 78 Q128 104 206 112 Q214 58 154 18 Q112 -8 80 -16' fill='none' stroke='" +
+      "<path class='blk-trail' d='M-6 30 Q-24 92 40 150 Q86 196 150 128 Q196 92 188 44 Q150 -6 84 -20 Q40 -24 30 8' fill='none' stroke='" +
       kit.trail +
       "' stroke-width='15' stroke-linecap='round' opacity='0'/>" +
-      "<path class='blk-trail-core' d='M18 8 Q-2 48 54 78 Q128 104 206 112 Q214 58 154 18 Q112 -8 80 -16' fill='none' stroke='#ffffff' stroke-width='3' stroke-linecap='round' opacity='0'/>" +
+      "<path class='blk-trail-core' d='M-6 30 Q-24 92 40 150 Q86 196 150 128 Q196 92 188 44 Q150 -6 84 -20 Q40 -24 30 8' fill='none' stroke='#ffffff' stroke-width='3' stroke-linecap='round' opacity='0'/>" +
       "<g class='blk-back-leg'>" +
       "<path d='M92 150 L78 178 L70 205' fill='none' stroke='#dfe8f4' stroke-width='25' stroke-linecap='round' stroke-linejoin='round'/>" +
       "<path d='M84 158 L72 198' stroke='rgba(20,40,80,.18)' stroke-width='5' stroke-linecap='round'/>" +
@@ -14482,7 +14652,7 @@
     $("target-ring").classList.remove("perfect-now");
     $("pitcher").classList.remove("windup","throw");
     $("pitcher-ball").style.opacity = "1";
-    $("batter").classList.remove("swing","contact-hold");
+    $("batter").classList.remove("swing","contact-hold","load");
     renderScoreboard();
     hideBatterIntro();
     /* 도루(감독 작전 구조): 새 타석 첫 공 전에만 가끔 시도한다.
@@ -14588,6 +14758,7 @@
     }
     windupTimer = later(function(){
       $("pitcher").classList.add("windup");
+      $("batter").classList.add("load"); /* 타자도 같이 로드한다 */
       windupSound();
     }, delay <= 700 ? 0 : delay - 540);
     /* 600ms 투구 대기는 처음부터 끝까지 와인드업이 보이게 하고,
@@ -14600,6 +14771,7 @@
     throwTimer = windupTimer = null;
     throwVoicePass = false;
     $("pitcher").classList.remove("windup");
+    $("batter").classList.remove("load");
     var swingBtn = $("btn-swing");
     if(swingBtn) swingBtn.classList.remove("counting");
   }
@@ -15058,7 +15230,7 @@
     var adt = Math.abs(dt);
     if(pitch.isStrike && typeof recordCalibSample === "function")
       recordCalibSample(rawDt);
-    $("batter").classList.remove("contact-hold");
+    $("batter").classList.remove("contact-hold","load");
     $("batter").classList.add("swing");
     buzz(10);
     /* 바람 소리는 resolve에서 결과(헛스윙·안타·홈런·파울)마다 다르게 낸다 */
@@ -15219,6 +15391,7 @@
     }
   }
   function takePitchInner(){
+    $("batter").classList.remove("load"); /* 지켜보면 로드를 푼다 */
     if(pitch.isStrike) adapt.takeStrike++;
     else adapt.chase = Math.max(0, adapt.chase - 0.5); /* 볼을 골라내면 추격 습관 감소 */
     if(typeof recordPitchReview === "function")
