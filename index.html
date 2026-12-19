@@ -8042,7 +8042,7 @@
     #stage-picker .sn-innings{padding:3px 7px 3px 5px;font-size:12.5px;}
     #stage-picker .sn-innings svg{width:15px;height:15px;}}
 
-  /* ===== 내 정보 프로필 카드·테두리·칭호·배지·대표 선수 ===== */
+  /* ===== 내 정보 프로필 카드·테두리·칭호·배지 ===== */
   #profile-panel{display:none;}
   body[data-tab="my"] #screen-hero>#profile-panel{
     display:block !important;order:0;}
@@ -8081,8 +8081,8 @@
     background:linear-gradient(180deg,#ffe27a,var(--gold) 58%,var(--gold-deep));
     box-shadow:0 5px 14px rgba(0,0,0,.5);}
   .profile-pencil svg{width:21px;height:21px;display:block;}
-  .profile-pencil:focus-visible,.profile-choice:focus-visible,
-  .profile-rep:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+  .profile-pencil:focus-visible,.profile-choice:focus-visible{
+    outline:3px solid #fff;outline-offset:2px;}
   .profile-who{flex:1 1 auto;min-width:0;}
   .profile-name-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0;}
   .profile-name{font-size:clamp(23px,7vw,31px);line-height:1.12;color:#fff;
@@ -8131,15 +8131,14 @@
   .profile-grid.frames{grid-template-columns:repeat(5,minmax(0,1fr));}
   .profile-grid.titles{grid-template-columns:repeat(2,minmax(0,1fr));}
   .profile-grid.badges{grid-template-columns:repeat(3,minmax(0,1fr));}
-  .profile-grid.reps{grid-template-columns:repeat(4,minmax(0,1fr));}
-  .profile-choice,.profile-rep{position:relative;min-width:0;color:#eaf2ff;
+  .profile-choice{position:relative;min-width:0;color:#eaf2ff;
     font-family:inherit;text-align:center;cursor:pointer;
     border:1.5px solid rgba(125,184,255,.34);border-radius:15px;
     background:linear-gradient(180deg,rgba(16,52,116,.88),rgba(4,22,58,.94));
     box-shadow:0 5px 14px rgba(0,0,0,.32);}
   .profile-choice{padding:10px 3px 9px;}
   .profile-choice:disabled{cursor:default;opacity:.72;}
-  .profile-choice.sel,.profile-rep.sel{border-color:#ffd95e;
+  .profile-choice.sel{border-color:#ffd95e;
     box-shadow:inset 0 0 0 1px rgba(255,217,94,.55),0 0 16px rgba(255,199,44,.28);}
   .profile-check{position:absolute;top:5px;right:5px;z-index:2;width:22px;height:22px;
     display:grid;place-items:center;border-radius:50%;color:#231a00;
@@ -8186,13 +8185,6 @@
     width:22px;height:22px;display:grid;place-items:center;border-radius:50%;
     color:#fff;background:rgba(2,11,36,.9);border:1.5px solid rgba(255,255,255,.65);}
   .profile-badge .profile-lock svg{width:13px;height:13px;display:block;}
-  .profile-rep{padding:7px 3px 8px;}
-  .profile-rep .squad-portrait{height:58px;}
-  .profile-rep .squad-portrait svg{height:58px;}
-  .profile-rep-name{display:block;margin-top:3px;color:#fff;font-size:14px;
-    font-weight:900;line-height:1.25;white-space:nowrap;}
-  .profile-rep-meta{display:block;margin-top:1px;color:#ffd95e;font-size:12.5px;
-    font-weight:900;line-height:1.3;white-space:nowrap;}
   @media (max-width:380px){
     #profile-panel{padding:10px;}
     .profile-card{padding:12px;}
@@ -8208,7 +8200,6 @@
     .profile-choice-name{font-size:14px;}
     .profile-title-choice .profile-choice-name{font-size:16px;}
     .profile-badge .profile-lock{top:42px;right:calc(50% - 28px);}
-    .profile-rep .squad-portrait,.profile-rep .squad-portrait svg{height:52px;}
   }
 
 </style>
@@ -17184,7 +17175,7 @@
         stamp:0, cStreak:0, freeze:1},
       level:{xp:0, claimed:{}, seeded:false},
       volume:100, onboarded:false, repKey:"", repMode:"lineup",
-      cosmetics:{frame:"bronze", title:"", repKey:"",
+      cosmetics:{frame:"bronze", title:"",
         unlockedFrames:{bronze:true}, unlockedTitles:{},
         unlockedBadges:{}, attendanceTotal:0, bestRank:0},
       calib:{offset:0, samples:[]},
@@ -17485,8 +17476,6 @@
         base.cosmetics.unlockedFrames[cos.frame] ? cos.frame : "bronze";
       base.cosmetics.title = titleIds.indexOf(cos.title) >= 0 &&
         base.cosmetics.unlockedTitles[cos.title] ? cos.title : "";
-      base.cosmetics.repKey = typeof cos.repKey === "string"
-        ? cos.repKey.slice(0, 60) : "";
       var cosAttend = Math.floor(Number(cos.attendanceTotal));
       var attendFloor = Math.max(base.attendance.day || 0,
         base.extra.streak || 0, base.extra.streakClaimed || 0,
@@ -20010,8 +19999,7 @@
 
 
   /* ===== 내 정보 프로필 카드 =====
-     테두리·칭호·배지 해금과 장착, 대표 선수는 profile.cosmetics에
-     둔다. profile 자체가 계정별 보관(ACCOUNT_STASH_KEY) 대상이라
+     테두리·칭호·배지 해금과 장착은 profile.cosmetics에 둔다. profile 자체가 계정별 보관(ACCOUNT_STASH_KEY) 대상이라
      계정을 바꿔도 다른 계정 선택이 섞이지 않는다. 해금은 실제
      티어·시즌·스테이지·보유 카드·뽑기·출석·서버 순위만으로 판정하고,
      한 번 해금된 항목은 기록이 초기화돼도 그대로 남는다. */
@@ -20028,7 +20016,7 @@
     {id:"legendCollector", name:"전설 수집가", cond:"전설 선수 1명"}];
   function ensureProfileCosmetics(){
     if(!profile.cosmetics || typeof profile.cosmetics !== "object")
-      profile.cosmetics = {frame:"bronze", title:"", repKey:"",
+      profile.cosmetics = {frame:"bronze", title:"",
         unlockedFrames:{bronze:true}, unlockedTitles:{},
         unlockedBadges:{}, attendanceTotal:0, bestRank:0};
     var cos = profile.cosmetics;
@@ -20038,7 +20026,6 @@
     cos.unlockedFrames.bronze = true;
     if(!cos.frame) cos.frame = "bronze";
     if(cos.title === undefined) cos.title = "";
-    if(cos.repKey === undefined) cos.repKey = "";
     var ex = profile.extra || {};
     var attendFloor = Math.max(profile.attendance.day || 0,
       ex.streak || 0, ex.streakClaimed || 0,
@@ -20091,28 +20078,6 @@
       stageProg:stageProg, stageStars:stageStars, hrTotal:hrTotal,
       legendCount:legendCount, streakBest:streakBest};
   }
-  function profileRepEntries(){
-    var seen = {}, entries = [];
-    function add(key){
-      if(!key || seen[key]) return;
-      var entry = resolveRepEntry(key);
-      if(!entry) return;
-      seen[key] = true; entries.push(entry);
-    }
-    my().lineup.forEach(function(pl){
-      add("player:" + my().id + ":" + pl.name);
-    });
-    Object.keys(profile.gacha.owned).map(function(key){
-      return resolveRepEntry(key);
-    }).filter(function(entry){
-      return entry && !(entry.kind === "player" && entry.teamId === my().id);
-    }).sort(function(a, b){
-      var order = {S:0, A:1, B:2, C:3};
-      return (order[a.grade] || 9) - (order[b.grade] || 9) ||
-        a.name.localeCompare(b.name, "ko");
-    }).forEach(function(entry){ add(entry.key); });
-    return entries;
-  }
   function profileLockSVG(){
     return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' " +
       "stroke-width='2.4' stroke-linecap='round' aria-hidden='true'>" +
@@ -20136,8 +20101,6 @@
     var body = $("profile-body");
     if(!body || document.body.dataset.tab !== "my") return;
     var st = profileCosmeticState(), cos = st.cos;
-    var entries = profileRepEntries();
-    var repEntry = resolveRepEntry(cos.repKey) || currentRepEntry();
     var lv = levelInfo();
     var bestScore = Math.max(myBestScore(),
       lastRecord ? Math.round(Number(lastRecord.score) || 0) : 0);
@@ -20149,9 +20112,7 @@
       cos.unlockedFrames, cos.unlockedTitles, cos.unlockedBadges,
       cos.attendanceTotal, cos.bestRank,
       typeof serverMyRank !== "undefined" ? serverMyRank : null,
-      st.hrTotal, st.streakBest, profile.gacha.total,
-      repEntry && repEntry.key,
-      entries.map(function(e){ return e.key; })]);
+      st.hrTotal, st.streakBest, profile.gacha.total, my().id]);
     if(!force && signature === profileCardSignature) return;
     profileCardSignature = signature;
     var title = PROFILE_TITLES.filter(function(t){
@@ -20175,12 +20136,12 @@
           ? "현재 " + serverMyRank + "위" : "전체 TOP 30")}];
     var badgeCount = badges.filter(function(b){
       return cos.unlockedBadges[b.id]; }).length;
-    var repPlayer = buildRepPlayer(repEntry);
     body.innerHTML =
       "<div class='profile-card frame-" + cos.frame + "'>" +
         "<div class='profile-main'>" +
+          /* 특정 선수가 아닌 기본 블록 캐릭터(내 팀 유니폼·등번호 없음) */
           "<div class='profile-avatar'><span class='squad-portrait'>" +
-            playerPortraitHTML(repPlayer) + "</span>" +
+            playerPortraitHTML({}) + "</span>" +
             "<button class='profile-pencil' type='button' data-profile-nick='1' " +
             "aria-label='닉네임 바꾸기'><svg viewBox='0 0 24 24' fill='none' " +
             "stroke='currentColor' stroke-width='2.2' stroke-linecap='round' " +
@@ -20266,24 +20227,6 @@
             "<span class='profile-choice-name'>" + badge.name + "</span>" +
             "<span class='profile-choice-cond'>" + badge.cond +
             "</span></div>";
-        }).join("") + "</div></section>" +
-      "<section class='profile-sec' aria-label='대표 선수'>" +
-        "<div class='profile-sec-head'><h3>대표 선수</h3><span>보유 " +
-          entries.length + "명</span></div><div class='profile-grid reps'>" +
-        entries.map(function(entry){
-          var selected = repEntry && repEntry.key === entry.key;
-          var meta = entry.kind === "legend" ? "전설 · S등급"
-            : entry.team.name + " · " + entry.grade + "등급";
-          return "<button class='profile-rep" + (selected ? " sel" : "") +
-            "' type='button' data-profile-rep='" + esc(entry.key) +
-            "' aria-pressed='" + !!selected + "' aria-label='대표 선수 " +
-            esc(entry.name) + " " + esc(meta) +
-            (selected ? " 선택됨" : " 선택하기") + "'>" +
-            (selected ? "<span class='profile-check' aria-hidden='true'>✓</span>" : "") +
-            "<span class='squad-portrait'>" +
-            playerPortraitHTML(buildRepPlayer(entry)) + "</span>" +
-            "<span class='profile-rep-name'>" + esc(entry.name) + "</span>" +
-            "<span class='profile-rep-meta'>" + esc(meta) + "</span></button>";
         }).join("") + "</div></section>";
   }
   document.addEventListener("click", function(e){
@@ -20317,15 +20260,6 @@
         renderProfileCard(true);
       }
       return;
-    }
-    var repBtn = e.target.closest("[data-profile-rep]");
-    if(repBtn){
-      var key = repBtn.getAttribute("data-profile-rep");
-      if(resolveRepEntry(key)){
-        ensureProfileCosmetics().repKey = key; saveProfile();
-        ensureAudio(); beep(1040, .12, "triangle", .08);
-        renderProfileCard(true);
-      }
     }
   });
 
