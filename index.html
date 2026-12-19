@@ -427,7 +427,6 @@
   .zone{border:2.5px solid rgba(255,255,255,.95);
     box-shadow:0 0 16px rgba(255,255,255,.35),inset 0 0 22px rgba(47,127,224,.25);}
   #btn-swing{font-size:1.7rem;padding:1.15rem;border:2px solid rgba(255,255,255,.55);
-    position:sticky;bottom:max(10px, env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));z-index:20;
     box-shadow:0 8px 0 #02254f,0 18px 36px rgba(0,0,0,.55),0 0 28px rgba(47,127,224,.45);}
   #banner .big.good{color:#a6f2c6;text-shadow:0 4px 0 #0d6b3a,0 10px 34px rgba(0,0,0,.65);}
   #banner .big.bad{color:#ffb3bc;text-shadow:0 4px 0 #8f1622,0 10px 34px rgba(0,0,0,.65);}
@@ -9035,6 +9034,36 @@
     .blk-bat-hinge,.blk-swing-arm{animation:none;}
     .blk-swing-arm,.blk-bat-hinge,.blk-body-side,.blk-upper,.blk-hips,
     .blk-front-leg,.blk-back-leg{transition:none;}}
+
+  /* ===== 타격 버튼 복구 (2026-12-19 실기) =====
+     옛 규칙의 position:sticky + bottom:--bottom-padding이 뒤의
+     position:relative 규칙에도 bottom 값만 남아, 버튼이 하단
+     여백만큼 위로 끌려 올라가 게이지 뒤에 숨고 자기 자리만
+     비어 있었다. 오프셋을 완전히 지우고, 경기 화면은 그리드
+     행(스코어보드·경기장·게이지·스윙)으로 나눠 경기장만
+     남은 높이를 받아 줄어들게 한다. 게이지와 스윙 버튼은
+     겹칠 수 없고, 버튼 글자는 항상 온전히 보인다. */
+  body.in-game #app{height:min(var(--app-h,100svh),100svh);
+    min-height:0;overflow:hidden;}
+  #screen-game:not([hidden]){display:grid !important;
+    grid-template-rows:auto minmax(0,1fr) auto auto;
+    height:min(var(--app-h,100svh),100svh);
+    max-height:min(var(--app-h,100svh),100svh);min-height:0;
+    overflow:hidden;gap:6px;
+    padding:7px 9px calc(8px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  #screen-game #sb-row{grid-row:1;min-height:0;}
+  #screen-game #stage{grid-row:2;min-height:0 !important;height:auto;}
+  #screen-game .gauge-wrap{grid-row:3;position:relative;z-index:2;
+    margin:0 !important;}
+  #screen-game #action-row{grid-row:4;position:relative;z-index:3;
+    margin:0 !important;height:auto;}
+  #screen-game #btn-swing{position:relative !important;
+    top:auto !important;bottom:auto !important;left:auto;right:auto;
+    display:flex;align-items:center;justify-content:center;
+    width:100%;height:68px;min-height:68px;margin:0;padding:0;
+    font-size:29px;color:#fff;
+    background:linear-gradient(180deg,#1a6fe0,var(--blue) 60%,#003a82);}
 
 </style>
 </head>
