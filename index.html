@@ -8469,51 +8469,91 @@
   @media (prefers-reduced-motion:reduce){
     .pcard.grade-s::after{animation:none;display:none;}
   }
-  /* 선수단 카드 그림 빈칸 수정: 세로로 긴 캐릭터 그림이 작은 판
-     가운데 작게 떠서 양옆·위가 비던 것을, 시안처럼 판을 세로
-     카드 비율로 키우고 그림이 판 너비를 꽉 채우게 한다. */
+  /* 선수 카드 최종 마감 (2026-12-19 심각 수정)
+     원인 세 가지: ① cover로 채워 신발·배트 끝이 잘렸다
+     ② 등급 배지·+0이 타순 글자와 모자를 가렸다
+     ③ lazy 로딩이라 스크롤 전 카드가 흰 빈칸으로 보였다.
+     판 비율을 하나로 고정하고 전신을 다 보여주며(contain),
+     배지는 카드 맨 위 띠에 앉히고, 그림은 바로 불러온다. */
+  #squad-body .squad-card,
+  body[data-tab="my"] #squad-body .squad-card{
+    padding:38px 5px 9px;gap:2px;}
+  #squad-body .start9-slot{padding:38px 5px 9px;gap:2px;}
+  #squad-body .squad-card .card-badge,
+  #squad-body .start9-slot .card-badge{top:0;left:7px;}
+  #squad-body .squad-card .card-plus,
+  #squad-body .start9-slot .card-plus{top:7px;right:7px;}
+  #squad-body .start9-slot .s9-order{
+    color:#ffd95e;font-weight:900;}
+  #squad-body .start9-slot .s9-name{
+    margin-top:5px;font-size:15px;white-space:nowrap;}
+  #squad-body .start9-slot .s9-team{font-size:12px;}
   #squad-body .squad-card .squad-portrait,
-  body[data-tab="my"] #squad-body .squad-card .squad-portrait{
-    height:clamp(152px,44vw,232px);padding:0;}
+  body[data-tab="my"] #squad-body .squad-card .squad-portrait,
   #squad-body .start9-slot .squad-portrait{
-    height:clamp(142px,41vw,216px);padding:0;}
+    width:min(100%,148px);height:auto;aspect-ratio:7/10;padding:0;
+    margin:0 auto;flex:none;}
   #squad-body .squad-portrait img.card-art,
-  #squad-body .start9-slot .squad-portrait img.card-art{
-    width:100%;height:100%;max-width:none;object-fit:cover;
-    object-position:50% 14%;}
-  /* 그림 없는 선수(블록 캐릭터)도 판을 채우게 키운다 */
+  #squad-body .start9-slot .squad-portrait img.card-art,
+  .profile-avatar .squad-portrait img.card-art{
+    width:100%;height:100%;max-width:none;object-fit:contain;
+    object-position:50% 100%;}
+  /* 그림 없는 선수(블록 캐릭터)도 같은 판 안에 전신으로 */
   #squad-body .squad-card .squad-portrait .p3d,
   #squad-body .start9-slot .squad-portrait .p3d{
-    height:100%;width:auto;max-width:124%;
-    transform:scale(1.16) translateY(5%);}
+    height:100%;width:auto;max-width:100%;}
   #squad-body .squad-card .squad-portrait svg,
   #squad-body .start9-slot .squad-portrait svg,
   body[data-tab="my"] #squad-body .squad-card .squad-portrait svg{
     height:100%;width:100%;}
-  .start9-slot.empty{min-height:clamp(196px,55vw,272px);}
-  /* 대표 선수 머리 카드: 그림 판을 키워 빈칸 없이 채운다 */
+  .start9-slot.empty{min-height:196px;justify-content:center;}
+  #squad-body .squad-name{font-size:15.5px;margin-top:5px;}
+  #squad-body .squad-sub{font-size:12px;}
+  #squad-body .squad-stats{margin-top:5px;padding-top:6px;}
+  #squad-body .squad-stats small{font-size:11px;}
+  #squad-body .squad-stats b{font-size:16px;}
+  #squad-body .squad-pick{
+    width:100%;min-width:0;min-height:44px;margin-top:7px;
+    padding:4px 2px;font-size:12.5px;white-space:nowrap;}
+  #squad-body .squad-card.locked .squad-pick{
+    font-size:11.5px;letter-spacing:-.03em;}
+  /* 대표 선수 머리 카드: 오른쪽 빈 공간을 이름·등급·능력치로 채운다 */
+  #squad-body .squad-head,
+  body[data-tab="my"] #squad-body .squad-head{
+    align-items:center;gap:14px;padding:12px 14px;}
   #squad-body .squad-head .squad-portrait,
   body[data-tab="my"] #squad-body .squad-head .squad-portrait{
-    width:96px;height:132px;padding:0;overflow:hidden;border-radius:12px;}
+    width:112px;height:auto;aspect-ratio:7/10;padding:0;flex:none;
+    overflow:hidden;border-radius:12px;}
   #squad-body .squad-head .squad-portrait img.card-art{
-    width:100%;height:100%;max-width:none;object-fit:cover;
-    object-position:50% 14%;}
+    width:100%;height:100%;max-width:none;object-fit:contain;
+    object-position:50% 100%;}
   #squad-body .squad-head .squad-portrait .p3d{
-    height:100%;width:auto;max-width:124%;
-    transform:scale(1.16) translateY(5%);}
+    height:100%;width:auto;max-width:100%;}
   #squad-body .squad-head .squad-portrait svg{height:100%;width:100%;}
-  /* 큰 선수 카드(뽑기·강화 결과)도 같은 빈칸을 없앤다 */
-  .pcard-art{width:min(202px,100%);height:308px;}
+  #squad-body .squad-head .lb-rep-info{gap:4px;}
+  #squad-body .squad-head .lb-rep-info>b{font-size:25px;}
+  #squad-body .squad-head .lb-rep-info>span{font-size:13.5px;}
+  .squad-head-stats{display:flex;gap:14px;margin-top:6px;
+    font-size:12.5px;font-weight:800;color:#9db9e8;}
+  #squad-body .squad-head-stats b{font-size:19px;color:#fff;
+    font-variant-numeric:tabular-nums;}
+  /* 큰 선수 카드(뽑기·강화 결과·상세)도 전신 그대로 */
+  .pcard{padding-top:52px;}
+  .pcard-art{width:min(210px,100%);height:auto;aspect-ratio:7/10;
+    margin:0 auto;}
   .pcard-art img.card-art{width:100%;height:100%;max-width:none;
-    object-fit:cover;object-position:50% 14%;}
-  .pm-face.has-art img.card-art{padding:0;object-fit:cover;
-    object-position:50% 14%;}
-  @media (max-height:700px){
-    body[data-tab="my"] #squad-body .squad-card .squad-portrait{
-      height:clamp(152px,44vw,232px);}
-    body[data-tab="my"] #squad-body .squad-head .squad-portrait{
-      height:132px;}
-  }
+    object-fit:contain;object-position:50% 100%;}
+  .pm-face.has-art{width:min(210px,78vw);height:auto;aspect-ratio:7/10;}
+  .pm-face.has-art img.card-art{padding:0;object-fit:contain;
+    object-position:50% 100%;}
+  .owned-list .o-portrait img.card-art,
+  .combine-pick .cp-thumb img.card-art{
+    width:100%;height:100%;object-fit:contain;
+    object-position:50% 100%;}
+  img.card-art.art-failed{
+    object-fit:none;color:#33507e;font-size:13px;font-weight:900;
+    text-align:center;}
 
 </style>
 </head>
@@ -19585,9 +19625,11 @@
   function cardArtImg(teamId, name){
     var src = cardArtSrc(teamId, name);
     if(!src) return "";
+    /* lazy면 스크롤 전 카드가 흰 빈칸으로 보인다. 9장뿐이라 바로
+       불러오고, 실패해도 숨기지 않아 이름이 대신 보인다. */
     return "<img class='card-art' src='" + src + "' alt='" + esc(name) +
-      " 3D 치비 캐릭터' loading='lazy' decoding='async' " +
-      "onerror=\"this.style.display='none'\">";
+      " 3D 치비 캐릭터' loading='eager' decoding='async' " +
+      "onerror=\"this.classList.add('art-failed')\">";
   }
   /* 카드 초상: 그림 있으면 3D 치비, 없으면 기존 블록 캐릭터 */
   function cardPortraitHTML(pl, teamId){
@@ -20224,7 +20266,7 @@
     var pickLabel = !sel ? "시작 9명에 넣기"
       : (starting9Keys().length === 9 &&
          !(profile.repExplicit && profile.repKey === entry.key))
-        ? "✓ " + (order + 1) + "번 · 첫 타자로"
+        ? "✓ " + (order + 1) + "번 · 첫 타자"
         : "✓ " + (order + 1) + "번 · 빼기";
     return "<div class='squad-card grade-" + entry.grade.toLowerCase() +
       (sel ? " sel" : "") +
@@ -20339,11 +20381,11 @@
           "' type='button' data-start9-pick='" +
           esc(e.key) + "' aria-label='" + (i + 1) + "번 " + esc(e.name) +
           " " + slotAct + "'>" + cardBadgesHTML(e.grade, e.level, true) +
-          "<span class='s9-order'>" + (i + 1) +
-          "번 타자</span><span class='squad-portrait'>" +
+          "<span class='squad-portrait'>" +
           (e.kind === "legend" ? legendPortrait(e.legend)
             : cardPortraitHTML(epl, e.teamId)) + "</span>" +
-          "<span class='s9-name'>" + esc(e.name) + "</span>" +
+          "<span class='s9-name'><b class='s9-order'>" + (i + 1) +
+          "번</b> " + esc(e.name) + "</span>" +
           "<span class='s9-team'>" + esc(e.team.name) + " · " +
           esc(epl.pos || "") + "</span></button>";
       }else{
@@ -20380,7 +20422,11 @@
       "</span><span class='lb-rep-info'>" +
       "<b>" + esc(entry.name) + "</b><span>" + entry.grade + "등급 · +" +
       entry.level + " · " + esc(entry.team.name) + " · " +
-      esc(pl.pos || "") + "</span></span></div>" +
+      esc(pl.pos || "") + "</span>" +
+      "<span class='squad-head-stats'><span>파워 <b>" +
+      Math.round(pl.pow || 0) + "</b></span><span>컨택 <b>" +
+      Math.round(pl.con || 0) + "</b></span><span>주루 <b>" +
+      Math.round(pl.spd || 0) + "</b></span></span></span></div>" +
       "<div class='reward-sec'><h4>시작 9명 <span>" +
       startEntries.length + "/9</span></h4>" +
       "<div class='start9-slots'>" + slots + "</div>" +
