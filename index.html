@@ -7789,6 +7789,33 @@
     body[data-tab="match"] #start9-names{gap:5px;margin-top:8px;}
     body[data-tab="match"] #start9-names .s9-chip{padding:7px;}}
 
+  /* ===== 로비 배치 시안 2번 (2026-12-19) =====
+     상단 Lv·닉네임·코인은 그대로, 로고는 가운데 크게, 게임 시작과
+     스테이지 도전은 아래쪽에 한 덩어리로 붙이고, 인스타그램·유튜브
+     링크는 스테이지 도전 아래 하단 탭바 바로 위에 작게 한 줄로 둔다.
+     남는 높이는 링크 위가 아니라 로고 위아래로 나눠, 버튼 아래에
+     빈 공간이 남지 않고 긴 화면(인스타 인앱 837x2047)에서도
+     꽉 차 보인다. 로고 그림·버튼 기능·스테이지 별 표시는 그대로. */
+  #screen-lobby .lb-logo-wrap{margin-top:auto;margin-bottom:auto;}
+  #screen-lobby .lb-logo{width:min(100%,416px,calc(var(--app-h,100dvh)*.56));}
+  #screen-lobby .lb-play-row{margin-top:16px;}
+  #screen-lobby .lb-stage-row{margin-top:10px;}
+  #screen-lobby .creator-slim{margin-top:6px;padding-top:0;}
+  #screen-lobby .creator-slim a{min-height:42px;padding:6px 10px;}
+  @media (min-height:900px){
+    #screen-lobby .lb-logo{width:min(100%,432px,calc(var(--app-h,100dvh)*.58));}}
+  @media (max-height:860px){
+    #screen-lobby .lb-logo{width:min(100%,392px,calc(var(--app-h,100dvh)*.52));}}
+  @media (max-height:700px){
+    #screen-lobby .lb-logo{width:min(100%,340px,calc(var(--app-h,100dvh)*.45));}
+    #screen-lobby .lb-play-row{margin-top:12px;}
+    #screen-lobby .lb-stage-row{margin-top:8px;}
+    #screen-lobby .creator-slim a{min-height:40px;}}
+  @media (max-height:580px){
+    #screen-lobby .lb-logo{width:min(100%,284px,calc(var(--app-h,100dvh)*.39));}
+    #screen-lobby .creator-slim{margin-top:4px;}
+    #screen-lobby .creator-slim a{min-height:38px;padding:5px 8px;}}
+
 </style>
 </head>
 <body>
