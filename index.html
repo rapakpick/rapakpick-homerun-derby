@@ -8639,6 +8639,227 @@
     .wallet-pop,.rank-skeleton i{animation:none;}
     .coin-fly{display:none;}}
 
+  /* ===== 진짜 야구 타격 장면 집중 보완 =====
+     무료 배포를 다시 대조한 결론: Kenney Blocky Characters(CC0)는
+     라이선스가 깨끗하지만 야구 유니폼·배트·스윙 리그가 없고,
+     배트까지 있는 블록형 타자는 유료·재배포 금지 조건이 섞여 있다.
+     정적 무료 이미지를 붙이면 타선 교체·등급 장비·팔과 배트의
+     동시 움직임이 끊기므로, 외부 그림을 복사하지 않고 우리 부위형
+     캐릭터에 실제 중계 카메라와 타격 순서를 이식한다.
+     · 원근: 타자는 크게, 투수는 작게, 포수는 그 사이 크기로 둔다.
+     · 자세: 몸통을 3/4 측면으로 좁히고 뒤팔은 몸 뒤, 앞팔은 몸 앞에 둔다.
+     · 순서: 로드·스트라이드 → 엉덩이 먼저 → 어깨 → 손은 뒤에 남았다가
+       배럴이 마지막에 채찍처럼 존을 지난다. 컨택은 판정 +120ms와 맞춘다.
+     · 공: 굵은 무지개 궤적 대신 짧고 얇은 중계식 궤적과 회전하는 솔기를 쓴다. */
+  #stage{
+    --batter-w:min(clamp(124px,37vw,150px),calc(var(--app-h,100dvh)*.16));
+    --pitcher-w:min(clamp(70px,19.5vw,84px),calc(var(--app-h,100dvh)*.09));
+    box-shadow:inset 0 54px 82px rgba(0,0,0,.24),
+      inset 0 -74px 92px rgba(0,0,0,.30),0 18px 44px rgba(0,0,0,.5);}
+  #stage #batter{
+    left:calc(58% + 22px - var(--batter-w)*1.03);bottom:1.1%;
+    width:var(--batter-w);height:auto;aspect-ratio:200/240;z-index:6;}
+  #stage #pitcher{
+    left:58%;width:var(--pitcher-w);height:auto;aspect-ratio:180/232;
+    top:calc(69.7% - var(--pitcher-w)*1.289);z-index:3;
+    transition:transform .22s ease-out;}
+  #stage #catcher-ump{
+    left:calc(58% - 10px);bottom:.5%;z-index:5;
+    width:min(clamp(94px,26vw,108px),calc(var(--app-h,100dvh)*.115));}
+  #batter .p3d svg,#pitcher .p3d svg{
+    filter:drop-shadow(-2px 0 0 rgba(255,255,255,.16))
+      drop-shadow(0 10px 10px rgba(0,0,0,.48));}
+  #catcher-ump{filter:drop-shadow(0 8px 8px rgba(0,0,0,.45));}
+  #stage .batter-box{
+    left:calc(58% - var(--batter-w)*.75);bottom:1%;
+    width:calc(var(--batter-w)*.62);height:calc(var(--batter-w)*.62);
+    border:2px solid rgba(255,255,255,.62);
+    background:rgba(255,255,255,.025);
+    transform:perspective(260px) rotateX(48deg) skewX(-5deg);
+    box-shadow:0 0 0 1px rgba(0,0,0,.22);}
+  #stage .plate{width:38px;height:24px;
+    filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));}
+  #stage .zone{
+    border:1.5px solid rgba(255,255,255,.58);
+    background:linear-gradient(180deg,rgba(255,255,255,.035),transparent 55%,
+      rgba(0,0,0,.08));
+    box-shadow:0 0 0 1px rgba(0,0,0,.22),inset 0 0 18px rgba(255,255,255,.05);}
+  #stage .zone::before{background:rgba(255,255,255,.18);
+    box-shadow:20px 0 0 rgba(255,255,255,.18);}
+  #stage .zone::after{background:rgba(255,255,255,.18);
+    box-shadow:0 27px 0 rgba(255,255,255,.18);}
+  #target-ring{border-color:rgba(255,217,94,.34);
+    box-shadow:0 0 0 1px rgba(0,0,0,.18);}
+  #target-ring.perfect-now{border-color:rgba(55,224,139,.96);
+    box-shadow:0 0 14px rgba(55,224,139,.55);}
+  #trail-path{stroke-dasharray:none;
+    filter:drop-shadow(0 0 3px rgba(255,255,255,.45));}
+  #trail-glow{opacity:.34;}
+  body.fx-low #trail-glow{display:none;}
+
+  /* 타자 부위: 뒤팔은 어둡게 몸 뒤에, 엉덩이와 어깨는 따로 돈다 */
+  .blk-arm-rear{filter:brightness(.80) saturate(.88);}
+  .blk-upper,.blk-hips{transform-box:view-box;}
+  .blk-upper{transform-origin:102px 148px;
+    animation:blkUpperIdle .58s ease-in-out infinite alternate;}
+  .blk-hips{transform-origin:100px 150px;}
+  @keyframes blkUpperIdle{
+    from{transform:rotate(-.8deg) translateY(0);}
+    to{transform:rotate(.8deg) translateY(-1.5px);}}
+  .blk-front-leg{animation:blkFrontTap .58s ease-in-out infinite alternate;}
+  .blk-back-leg{animation:blkBackLoad .58s ease-in-out infinite alternate;}
+  @keyframes blkFrontTap{
+    from{transform:rotate(-1.4deg);}to{transform:rotate(.8deg);}}
+  @keyframes blkBackLoad{
+    from{transform:rotate(.7deg);}to{transform:rotate(-.5deg);}}
+  .blk-trail-core{opacity:0;}
+  #batter.swing .blk-trail{animation:blkTrail .42s linear forwards;}
+  #batter.swing .blk-trail-core{animation:blkTrailCore .42s linear forwards;}
+  @keyframes blkTrail{
+    0%,20%{opacity:0;animation-timing-function:cubic-bezier(.4,0,.7,.5);}
+    29%{opacity:.34;animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    55%{opacity:.20;}100%{opacity:0;}}
+  @keyframes blkTrailCore{
+    0%,20%{opacity:0;animation-timing-function:cubic-bezier(.4,0,.7,.5);}
+    29%{opacity:.82;animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    55%{opacity:.42;}100%{opacity:0;}}
+
+  /* 스윙: 손 위치와 배럴 각도를 실제 컨택 지점에 맞춘 키프레임.
+     29% = 약 122ms, 판정의 +120ms와 같은 순간이다. */
+  #batter.swing .blk-swing-arm{animation:blkSwing .42s linear forwards;}
+  @keyframes blkSwing{
+    0%{transform:translate(0px,0px) rotate(0deg);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    12%{transform:translate(-5px,3px) rotate(-9deg);
+      animation-timing-function:cubic-bezier(.45,.05,.65,.45);}
+    21%{transform:translate(-22px,29px) rotate(48deg);
+      animation-timing-function:cubic-bezier(.5,.05,.75,.45);}
+    24%{transform:translate(-27px,27px) rotate(92deg);
+      animation-timing-function:cubic-bezier(.55,0,.85,.35);}
+    27%{transform:translate(-27px,17px) rotate(132deg);
+      animation-timing-function:cubic-bezier(.45,.1,.75,.45);}
+    29%{transform:translate(-15px,7px) rotate(168deg);
+      animation-timing-function:cubic-bezier(.2,.75,.3,1);}
+    42%{transform:translate(2px,-9px) rotate(190deg);
+      animation-timing-function:cubic-bezier(.25,.6,.35,1);}
+    62%{transform:translate(7px,-37px) rotate(235deg);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    100%{transform:translate(2px,-41px) rotate(250deg);}}
+  #batter.swing .blk-bat-hinge{animation:blkBatHinge .42s linear forwards;}
+  @keyframes blkBatHinge{
+    0%{transform:rotate(0deg) scale(1);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    12%{transform:rotate(-4deg) scale(1);
+      animation-timing-function:cubic-bezier(.45,.05,.65,.45);}
+    21%{transform:rotate(-78deg) scale(1);
+      animation-timing-function:cubic-bezier(.5,.05,.75,.45);}
+    24%{transform:rotate(-62deg) scale(.72);
+      animation-timing-function:cubic-bezier(.55,0,.85,.35);}
+    27%{transform:rotate(-48deg) scale(.88);
+      animation-timing-function:cubic-bezier(.45,.1,.75,.45);}
+    29%{transform:rotate(-38deg) scale(1);
+      animation-timing-function:cubic-bezier(.2,.75,.3,1);}
+    42%{transform:rotate(-72deg) scale(1);
+      animation-timing-function:cubic-bezier(.25,.6,.35,1);}
+    62%{transform:rotate(-180deg) scale(.96);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    100%{transform:rotate(-220deg) scale(1);}}
+  #batter.swing .blk-body-side{animation:blkBodySwing .42s linear forwards;}
+  @keyframes blkBodySwing{
+    0%{transform:translate(0px,0px) rotate(0deg) scale(1,1);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    12%{transform:translate(-5px,1px) rotate(-4deg) scale(.96,1);
+      animation-timing-function:cubic-bezier(.45,.05,.65,.45);}
+    21%{transform:translate(0px,0px) rotate(1deg) scale(.94,1);
+      animation-timing-function:cubic-bezier(.5,.05,.75,.45);}
+    29%{transform:translate(6px,-1px) rotate(5deg) scale(.90,1);
+      animation-timing-function:cubic-bezier(.2,.75,.3,1);}
+    42%{transform:translate(8px,-2px) rotate(7deg) scale(.88,1);
+      animation-timing-function:cubic-bezier(.25,.6,.35,1);}
+    62%{transform:translate(7px,-2px) rotate(9deg) scale(.86,1);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    100%{transform:translate(6px,-1px) rotate(8deg) scale(.87,1);}}
+  #batter.swing .blk-upper{animation:blkUpperSwing .42s linear forwards;}
+  @keyframes blkUpperSwing{
+    0%{transform:rotate(0deg) translate(0px,0px);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    12%{transform:rotate(-4deg) translate(-2px,1px);
+      animation-timing-function:cubic-bezier(.45,.05,.65,.45);}
+    21%{transform:rotate(-1deg) translate(0px,0px);
+      animation-timing-function:cubic-bezier(.5,.05,.75,.45);}
+    29%{transform:rotate(6deg) translate(4px,-1px);
+      animation-timing-function:cubic-bezier(.2,.75,.3,1);}
+    42%{transform:rotate(8deg) translate(5px,-2px);
+      animation-timing-function:cubic-bezier(.25,.6,.35,1);}
+    100%{transform:rotate(9deg) translate(5px,-1px);}}
+  #batter.swing .blk-hips{animation:blkHipSwing .42s linear forwards;}
+  @keyframes blkHipSwing{
+    0%{transform:rotate(0deg) translate(0px,0px);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    12%{transform:rotate(-5deg) translate(-3px,1px);
+      animation-timing-function:cubic-bezier(.45,.05,.65,.45);}
+    21%{transform:rotate(4deg) translate(2px,0px);
+      animation-timing-function:cubic-bezier(.5,.05,.75,.45);}
+    29%{transform:rotate(8deg) translate(5px,-1px);
+      animation-timing-function:cubic-bezier(.2,.75,.3,1);}
+    42%{transform:rotate(9deg) translate(6px,-1px);
+      animation-timing-function:cubic-bezier(.25,.6,.35,1);}
+    100%{transform:rotate(10deg) translate(6px,-1px);}}
+  #batter.swing .blk-front-leg{animation:blkFrontLeg .42s linear forwards;}
+  @keyframes blkFrontLeg{
+    0%{transform:rotate(0deg);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    12%{transform:rotate(-6deg);
+      animation-timing-function:cubic-bezier(.45,.05,.65,.45);}
+    21%{transform:rotate(3deg);
+      animation-timing-function:cubic-bezier(.5,.05,.75,.45);}
+    29%{transform:rotate(5deg);
+      animation-timing-function:cubic-bezier(.2,.75,.3,1);}
+    100%{transform:rotate(4deg);}}
+  #batter.swing .blk-back-leg{animation:blkBackLeg .42s linear forwards;}
+  @keyframes blkBackLeg{
+    0%{transform:rotate(0deg);
+      animation-timing-function:cubic-bezier(.3,.6,.4,1);}
+    12%{transform:rotate(3deg);
+      animation-timing-function:cubic-bezier(.45,.05,.65,.45);}
+    21%{transform:rotate(0deg);
+      animation-timing-function:cubic-bezier(.5,.05,.75,.45);}
+    29%{transform:rotate(-4deg);
+      animation-timing-function:cubic-bezier(.2,.75,.3,1);}
+    62%{transform:rotate(-8deg);}
+    100%{transform:rotate(-9deg);}}
+  /* 장타 컨택 순간만 짧게 멈춰 타구 무게를 만든다 */
+  #batter.contact-hold .blk-swing-arm,
+  #batter.contact-hold .blk-bat-hinge,
+  #batter.contact-hold .blk-body-side,
+  #batter.contact-hold .blk-upper,
+  #batter.contact-hold .blk-hips,
+  #batter.contact-hold .blk-front-leg,
+  #batter.contact-hold .blk-back-leg,
+  #batter.contact-hold .blk-trail,
+  #batter.contact-hold .blk-trail-core{
+    animation-play-state:paused !important;}
+
+  /* 투수: 다리 들기 → 글러브 가슴 쪽으로 모으기 → 팔 늦게 따라오기.
+     릴리스 때는 몸이 홈 쪽으로 기울고 글러브가 옆구리로 빠진다. */
+  #pitcher.windup{transform:translateX(-50%) translateY(-3px) rotate(-2.5deg);}
+  #pitcher.throw{transform:translateX(-50%) translateY(3px) rotate(2.5deg);
+    transition-duration:.14s;}
+  #pitcher .blk-glove-arm{transform-box:view-box;
+    transform-origin:56px 98px;
+    transition:transform .3s ease-in-out .06s;}
+  #pitcher.windup .blk-glove-arm{transform:rotate(-58deg);}
+  #pitcher.throw .blk-glove-arm{transform:rotate(24deg);
+    transition-duration:.14s;transition-delay:0s;}
+  #pitcher .blk-throw-arm{transition:transform .32s ease-in-out .10s;}
+  #pitcher.throw .blk-throw-arm{transition-duration:.13s;transition-delay:0s;}
+  #pitcher .blk-pitch-leg{transition:transform .34s ease-in-out;}
+  #pitcher.throw .blk-pitch-leg{transition-duration:.14s;}
+  @media (prefers-reduced-motion:reduce){
+    .blk-upper,.blk-front-leg,.blk-back-leg{animation:none;}
+    #pitcher,#pitcher .blk-glove-arm{transition:none;}}
+  body.lite-on .blk-trail-core{display:none;}
+
 </style>
 </head>
 <body>
@@ -9182,10 +9403,18 @@
       <div id="ball-shadow" aria-hidden="true"></div>
       <div id="ball" aria-hidden="true">
         <svg viewBox="0 0 40 40">
-          <circle id="ball-base" cx="20" cy="20" r="18" fill="#fff" stroke="#c9d2e0" stroke-width="1.5"/>
+          <defs>
+            <radialGradient id="ball-grad" cx="34%" cy="28%" r="78%">
+              <stop offset="0" stop-color="#ffffff"/>
+              <stop offset=".58" stop-color="#f4f7fc"/>
+              <stop offset="1" stop-color="#b9c6da"/>
+            </radialGradient>
+          </defs>
+          <circle id="ball-base" cx="20" cy="20" r="18" fill="url(#ball-grad)" stroke="#c9d2e0" stroke-width="1.5"/>
           <g id="ball-pattern"></g>
           <path class="ball-seam" d="M9 6 Q17 20 9 34" fill="none" stroke="#d33" stroke-width="2.4" stroke-dasharray="3.5 3"/>
           <path class="ball-seam" d="M31 6 Q23 20 31 34" fill="none" stroke="#d33" stroke-width="2.4" stroke-dasharray="3.5 3"/>
+          <ellipse cx="14" cy="11" rx="7" ry="4.5" fill="rgba(255,255,255,.72)" transform="rotate(-24 14 11)"/>
         </svg>
       </div>
 
@@ -10412,7 +10641,7 @@
     var base = $("ball-base"), pat = $("ball-pattern"), ball = $("ball");
     if(!base || !pat || !ball) return;
     var skin = equippedSkin("ball");
-    base.setAttribute("fill", skin ? skin.base : "#fff");
+    base.setAttribute("fill", skin ? skin.base : "url(#ball-grad)");
     base.setAttribute("stroke", skin ? skin.accent : "#c9d2e0");
     pat.innerHTML = skin ? skinPatternSVG(skin, 20, 20, 18) : "";
     var seams = ball.querySelectorAll(".ball-seam");
@@ -10513,13 +10742,29 @@
     function pt(x, y, o){ return (x + nx * o).toFixed(1) + "," + (y + ny * o).toFixed(1); }
     var gx = x1 + dx * .30, gy = y1 + dy * .30;
     var rx = x1 + dx * .78, ry = y1 + dy * .78;
+    var wrap = "";
+    [.08, .18, .28].forEach(function(f){
+      var wx = x1 + dx * f, wy = y1 + dy * f, wo = hw + 1.8;
+      wrap += "<line x1='" + (wx + nx * wo).toFixed(1) + "' y1='" +
+        (wy + ny * wo).toFixed(1) + "' x2='" + (wx - nx * wo).toFixed(1) +
+        "' y2='" + (wy - ny * wo).toFixed(1) +
+        "' stroke='rgba(255,255,255,.42)' stroke-width='1.7' stroke-linecap='round'/>";
+    });
     return "<polygon points='" + pt(x1, y1, hw) + " " + pt(x2, y2, bw) + " " +
       pt(x2 + dx / len * bw * .8, y2 + dy / len * bw * .8, 0) + " " +
       pt(x2, y2, -bw) + " " + pt(x1, y1, -hw) +
       "' fill='url(#" + uid + "bat)' stroke='rgba(60,35,5,.55)' stroke-width='2' stroke-linejoin='round'/>" +
+      "<line x1='" + (gx - nx * bw * .34).toFixed(1) + "' y1='" +
+      (gy - ny * bw * .34).toFixed(1) + "' x2='" +
+      (x2 - nx * bw * .42).toFixed(1) + "' y2='" +
+      (y2 - ny * bw * .42).toFixed(1) +
+      "' stroke='rgba(255,255,255,.58)' stroke-width='" +
+      Math.max(2, w * .16).toFixed(1) + "' stroke-linecap='round'/>" +
+      "<circle cx='" + x2 + "' cy='" + y2 + "' r='" + (bw * .52).toFixed(1) +
+      "' fill='" + kit.bat1 + "' opacity='.34'/>" +
       "<polygon points='" + pt(x1, y1, hw + .6) + " " + pt(gx, gy, hw + 1.6) + " " +
       pt(gx, gy, -hw - 1.6) + " " + pt(x1, y1, -hw - .6) +
-      "' fill='" + kit.grip + "'/>" +
+      "' fill='" + kit.grip + "'/>" + wrap +
       (kit.ring ? "<line x1='" + (rx + nx * bw * .92).toFixed(1) + "' y1='" +
         (ry + ny * bw * .92).toFixed(1) + "' x2='" + (rx - nx * bw * .92).toFixed(1) +
         "' y2='" + (ry - ny * bw * .92).toFixed(1) + "' stroke='" + kit.ring +
@@ -10734,7 +10979,9 @@
     }
     var legR = role === "pitch"
       ? "<g class='blk-pitch-leg'>" : "<g>";
-    return (role === "pitch" ? ""
+    return (role === "pitch"
+        ? "<ellipse cx='90' cy='231' rx='50' ry='7.5' fill='rgba(0,0,0,.36)'/>" +
+          "<ellipse cx='90' cy='230' rx='34' ry='5' fill='rgba(0,0,0,.28)'/>"
         : "<ellipse cx='90' cy='230' rx='52' ry='8' fill='rgba(0,0,0,.38)'/>") +
       armL +
       "<rect x='58' y='146' width='27' height='56' rx='8' fill='#f4f7fc' stroke='#b8c6dc' stroke-width='2.4'/>" +
@@ -10750,6 +10997,8 @@
       "<path d='M52 92 Q90 80 128 92 L134 152 Q90 162 46 152 Z' fill='url(#" + uid +
       "jer)' stroke='rgba(20,40,80,.35)' stroke-width='2.6' stroke-linejoin='round'/>" +
       stripes +
+      "<path d='M112 88 L128 92 L134 152 Q124 157 112 158 Z' fill='rgba(20,40,80,.14)'/>" +
+      "<path d='M58 94 Q64 92 68 96 L66 154 Q56 153 48 150 Z' fill='rgba(255,255,255,.42)'/>" +
       "<path d='M74 86 L90 104 L106 86' fill='none' stroke='" + kit.collar +
       "' stroke-width='6' stroke-linejoin='round'/>" +
       (pl.num !== undefined && pl.num !== null && pl.num !== "" && pl.num !== "★"
@@ -10766,20 +11015,22 @@
     var kit = blkGradeKit(grade, team, useSkin);
     var uni = role === "bat" && pl.helmet ? pl.helmet : team.uniform;
     var skin = pl.skin || "#f2c79b", hair = pl.hair || "#1c1c22";
-    var head = "<rect x='94' y='66' width='22' height='20' rx='5' fill='" + skin + "'/>" +
-      "<rect x='80' y='14' width='56' height='58' rx='16' fill='" + skin +
+    var head = "<path d='M94 64 L116 64 L122 88 L92 88 Z' fill='" + skin + "'/>" +
+      "<path d='M92 82 Q104 72 124 84 L128 94 L88 94 Z' fill='rgba(150,90,50,.20)'/>" +
+      "<rect x='80' y='14' width='56' height='58' rx='18' fill='" + skin +
       "' stroke='rgba(0,0,0,.22)' stroke-width='2.4'/>" +
       blkHairSide(pl) +
-      "<path d='M136 44 q9 4 2 11' fill='" + skin + "' stroke='rgba(0,0,0,.2)' stroke-width='2'/>" +
-      "<ellipse cx='122' cy='44' rx='6.5' ry='8' fill='#fff'/>" +
-      "<circle cx='124.5' cy='45' r='3.8' fill='#1d1a16'/>" +
-      "<circle cx='126' cy='43.4' r='1.3' fill='#fff'/>" +
-      "<path d='M114 34 Q122 30 130 34' fill='none' stroke='" + hair +
+      "<path d='M135 42 q11 5 3 12 q-3 3-7 1' fill='" + skin + "' stroke='rgba(0,0,0,.2)' stroke-width='2'/>" +
+      "<path d='M112 68 Q124 76 135 66 L134 72 Q122 80 112 74 Z' fill='rgba(150,90,50,.16)'/>" +
+      "<ellipse cx='124' cy='44' rx='6.5' ry='8' fill='#fff'/>" +
+      "<circle cx='127' cy='45' r='3.8' fill='#1d1a16'/>" +
+      "<circle cx='128.5' cy='43.4' r='1.3' fill='#fff'/>" +
+      "<path d='M115 34 Q124 30 132 34' fill='none' stroke='" + hair +
       "' stroke-width='3.6' stroke-linecap='round'/>" +
       (pl.mouth === "grit"
-        ? "<rect x='116' y='60' width='17' height='7' rx='3' fill='#fff' stroke='#7a4a3a' stroke-width='2'/>"
-        : "<path d='M117 60 Q124 66 132 60' fill='none' stroke='#7a4a3a' stroke-width='3' stroke-linecap='round'/>") +
-      "<circle cx='102' cy='50' r='6.5' fill='" + skin + "' stroke='rgba(0,0,0,.18)' stroke-width='1.8'/>" +
+        ? "<rect x='118' y='60' width='16' height='7' rx='3' fill='#fff' stroke='#7a4a3a' stroke-width='2'/>"
+        : "<path d='M119 60 Q126 66 133 60' fill='none' stroke='#7a4a3a' stroke-width='3' stroke-linecap='round'/>") +
+      "<circle cx='100' cy='50' r='6.5' fill='" + skin + "' stroke='rgba(0,0,0,.18)' stroke-width='1.8'/>" +
       (pl.beard ? "<path d='M104 58 Q118 76 134 66 L132 56 Q118 66 106 50 Z' fill='" +
         hair + "' opacity='" + (pl.beard >= 2 ? ".95" : ".5") + "'/>" : "") +
       (pl.glasses ? "<rect x='112' y='36' width='22' height='16' rx='5' fill='none' stroke='#22262e' stroke-width='3'/>" : "") +
@@ -10794,18 +11045,23 @@
         "paint-order='stroke'>" + team.letter + "</text>" : "") +
       (kit.star ? blkStar(132, 12, 8, kit.star) : "") +
       (role === "bat"
-        ? "<rect x='76' y='28' width='15' height='32' rx='7' fill='" + uni +
-          "' stroke='rgba(0,0,0,.3)' stroke-width='2.2'/>" : "") +
-      "<ellipse cx='128' cy='33' rx='24' ry='6' fill='" + uni +
+        ? "<rect x='88' y='27' width='18' height='35' rx='8' fill='" + uni +
+          "' stroke='rgba(0,0,0,.3)' stroke-width='2.2'/>" +
+          "<circle cx='97' cy='45' r='4.5' fill='rgba(0,0,0,.28)'/>" : "") +
+      "<ellipse cx='134' cy='33' rx='25' ry='6' fill='" + uni +
       "' stroke='rgba(0,0,0,.3)' stroke-width='2.2'/>";
-    var torso = "<path d='M74 88 Q104 78 130 90 L126 152 Q100 160 72 150 Z' fill='url(#" +
+    var torso = "<path d='M82 88 Q104 78 126 92 L120 152 Q98 160 78 150 Z' fill='url(#" +
       uid + "jer)' stroke='rgba(20,40,80,.35)' stroke-width='2.6' stroke-linejoin='round'/>" +
-      "<path d='M92 84 L94 152 M108 82 L110 154' stroke='" + kit.stripe +
-      "' stroke-width='2.2' opacity='.32'/>" +
+      "<path d='M82 88 Q90 84 94 90 L90 154 Q82 153 78 150 Z' fill='rgba(20,40,80,.16)'/>" +
+      "<path d='M112 86 Q122 88 126 92 L120 152 Q114 155 108 156 Z' fill='rgba(255,255,255,.38)'/>" +
+      "<path d='M96 84 L97 152 M108 82 L109 154' stroke='" + kit.stripe +
+      "' stroke-width='2.2' opacity='.30'/>" +
+      "<path d='M94 84 Q104 94 116 86' fill='none' stroke='" + kit.collar +
+      "' stroke-width='5' stroke-linecap='round'/>" +
       (pl.num !== undefined && pl.num !== null && pl.num !== "" && pl.num !== "★"
-        ? "<text x='101' y='132' text-anchor='middle' font-size='24' font-weight='900' fill='" +
+        ? "<text transform='translate(102 132) scale(.82 1) rotate(-3)' text-anchor='middle' font-size='22' font-weight='900' fill='" +
           kit.numColor + "' stroke='#fff' stroke-width='2' paint-order='stroke'>" + pl.num + "</text>" : "") +
-      "<rect x='74' y='146' width='50' height='11' rx='4' fill='#1c2434'/>";
+      "<rect x='79' y='146' width='43' height='11' rx='4' fill='#1c2434'/>";
     if(role === "run"){
       return "<ellipse cx='100' cy='230' rx='50' ry='8' fill='rgba(0,0,0,.38)'/>" +
         "<g class='blk-run-leg-b'><path d='M100 150 L84 192' stroke='#dfe8f4' stroke-width='24' stroke-linecap='round'/>" +
@@ -10829,34 +11085,52 @@
        배트는 손목 힌지(.blk-bat-hinge)로 따로 감아 로드→래그→컨택
        (존 통과)→팔로스루 순서로 실제 치는 방향으로 돈다. 궤적
        (.blk-trail)도 존을 지나 위로 올라가는 새 배럴 길을 따른다. */
-    return "<ellipse cx='100' cy='230' rx='56' ry='8' fill='rgba(0,0,0,.38)'/>" +
-      "<path class='blk-trail' d='M26 52 Q70 80 122 94 Q172 110 206 108 Q212 58 168 24 Q128 -4 91 -8' fill='none' stroke='" +
+    return "<ellipse cx='100' cy='231' rx='60' ry='8' fill='rgba(0,0,0,.34)'/>" +
+      "<ellipse cx='100' cy='230' rx='40' ry='5.5' fill='rgba(0,0,0,.30)'/>" +
+      "<path class='blk-trail' d='M18 8 Q-2 48 54 78 Q128 104 206 112 Q214 58 154 18 Q112 -8 80 -16' fill='none' stroke='" +
       kit.trail +
-      "' stroke-width='11' stroke-linecap='round' opacity='0'/>" +
+      "' stroke-width='15' stroke-linecap='round' opacity='0'/>" +
+      "<path class='blk-trail-core' d='M18 8 Q-2 48 54 78 Q128 104 206 112 Q214 58 154 18 Q112 -8 80 -16' fill='none' stroke='#ffffff' stroke-width='3' stroke-linecap='round' opacity='0'/>" +
       "<g class='blk-back-leg'>" +
-      "<path d='M92 150 L70 196' stroke='#dfe8f4' stroke-width='25' stroke-linecap='round'/>" +
+      "<path d='M92 150 L78 178 L70 205' fill='none' stroke='#dfe8f4' stroke-width='25' stroke-linecap='round' stroke-linejoin='round'/>" +
+      "<path d='M84 158 L72 198' stroke='rgba(20,40,80,.18)' stroke-width='5' stroke-linecap='round'/>" +
       "<path d='M70 196 L66 210' stroke='" + kit.sock + "' stroke-width='18' stroke-linecap='round'/>" +
-      "<path d='M50 208 h34 q8 7 0 12 h-34 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
-      "<path d='M58 214 h20' stroke='" + kit.shoeStripe +
+      "<path d='M48 208 h36 q9 7 0 12 h-36 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
+      "<path d='M57 214 h21' stroke='" + kit.shoeStripe +
       "' stroke-width='3' stroke-linecap='round'/></g>" +
       "<g class='blk-front-leg'>" +
-      "<path d='M108 150 L132 194' stroke='#f4f7fc' stroke-width='25' stroke-linecap='round'/>" +
+      "<path d='M108 150 L128 181 L136 207' fill='none' stroke='#f4f7fc' stroke-width='25' stroke-linecap='round' stroke-linejoin='round'/>" +
+      "<path d='M116 158 L134 198' stroke='rgba(255,255,255,.72)' stroke-width='5' stroke-linecap='round'/>" +
       "<path d='M132 194 L138 210' stroke='" + kit.sock + "' stroke-width='18' stroke-linecap='round'/>" +
-      "<path d='M122 208 h36 q8 7 0 12 h-36 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
-      "<path d='M130 214 h22' stroke='" + kit.shoeStripe +
+      "<path d='M120 208 h38 q9 7 0 12 h-38 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
+      "<path d='M129 214 h23' stroke='" + kit.shoeStripe +
       "' stroke-width='3' stroke-linecap='round'/></g>" +
-      "<g class='blk-body-side'>" + torso + head + "</g>" +
-      "<g class='blk-swing-arm'>" +
-        "<g class='blk-bat-hinge'>" + blkBat(84, 74, 34, 8, 16, kit, uid) + "</g>" +
-        "<path d='M100 96 L82 78' stroke='" + kit.sleeve +
-        "' stroke-width='20' stroke-linecap='round'/>" +
-        "<path d='M110 100 L90 80' stroke='" + skin +
-        "' stroke-width='15' stroke-linecap='round'/>" +
-        (kit.band ? "<circle cx='94' cy='84' r='9' fill='" + kit.band + "'/>" : "") +
-        "<circle cx='84' cy='74' r='10' fill='" + (pl.accent || skin) +
+      /* 뒤팔은 몸 뒤에서 손잡이 위쪽을 잡는다 */
+      "<g class='blk-swing-arm blk-arm-rear'>" +
+        "<path d='M96 94 L76 110' stroke='" + kit.sleeve +
+        "' stroke-width='19' stroke-linecap='round'/>" +
+        "<path d='M76 110 L82 72' stroke='" + skin +
+        "' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/>" +
+        "<circle cx='76' cy='110' r='8' fill='" + skin + "'/>" +
+        "<circle cx='82' cy='72' r='9.5' fill='" + (pl.accent || skin) +
         "' stroke='rgba(0,0,0,.25)' stroke-width='2'/>" +
-        "<circle cx='93' cy='80' r='9' fill='" + (pl.accent || skin) +
-        "' stroke='rgba(0,0,0,.25)' stroke-width='2'/></g>" +
+        "<path d='M76 66 q7-3 12 3 M75 73 q7-3 13 2' fill='none' stroke='rgba(90,50,25,.55)' stroke-width='2' stroke-linecap='round'/></g>" +
+      "<g class='blk-body-side'><g class='blk-upper'>" + torso + head + "</g>" +
+        "<g class='blk-hips'><path d='M79 145 Q100 138 122 146 L120 158 Q99 164 80 157 Z' fill='#1c2434'/>" +
+        "<rect x='96' y='147' width='13' height='8' rx='2' fill='" +
+        (grade === "S" || grade === "A" ? "#ffd95e" : "#c9d2e0") + "'/></g></g>" +
+      /* 앞팔은 몸 앞에서 손잡이 아래쪽을 잡고, 배트와 함께 돈다 */
+      "<g class='blk-swing-arm blk-arm-front'>" +
+        "<g class='blk-bat-hinge'>" + blkBat(84, 74, 24, 2, 15, kit, uid) + "</g>" +
+        "<path d='M114 96 L100 118' stroke='" + kit.sleeve +
+        "' stroke-width='20' stroke-linecap='round'/>" +
+        "<path d='M100 118 L88 80' stroke='" + skin +
+        "' stroke-width='15' stroke-linecap='round' stroke-linejoin='round'/>" +
+        "<circle cx='100' cy='118' r='8.5' fill='" + skin + "'/>" +
+        (kit.band ? "<circle cx='92' cy='94' r='8.5' fill='" + kit.band + "'/>" : "") +
+        "<circle cx='88' cy='80' r='9.5' fill='" + (pl.accent || skin) +
+        "' stroke='rgba(0,0,0,.25)' stroke-width='2'/>" +
+        "<path d='M82 74 q7-3 12 3 M81 81 q7-3 13 2' fill='none' stroke='rgba(90,50,25,.55)' stroke-width='2' stroke-linecap='round'/></g>" +
       (grade === "S" ? blkStar(168, 34, 9, "#ffd95e") + blkStar(24, 96, 7, "#ffe27a") : "") +
       (grade === "A" ? blkStar(168, 38, 7, "#c792ff") : "");
   }
@@ -14202,7 +14476,7 @@
     $("target-ring").classList.remove("perfect-now");
     $("pitcher").classList.remove("windup","throw");
     $("pitcher-ball").style.opacity = "1";
-    $("batter").classList.remove("swing");
+    $("batter").classList.remove("swing","contact-hold");
     renderScoreboard();
     hideBatterIntro();
     /* 도루(감독 작전 구조): 새 타석 첫 공 전에만 가끔 시도한다.
@@ -14520,7 +14794,7 @@
     out.x = x; out.y = y; out.size = size; out.endX = ex; out.endY = ey;
     return out;
   }
-  function placeBall(x, y, size, opacity){
+  function placeBall(x, y, size, opacity, spinDeg){
     var els = cacheFxEls(), b = els.ball;
     /* 공 그림자: 공이 가까워질수록 크고 진해져 거리·타이밍이 읽힌다 */
     var sh = els.shadow;
@@ -14533,7 +14807,8 @@
     }
     /* 공 SVG 원 지름은 박스의 36/40(14.4px)이라, 퍼펙트 순간 실제
        보이는 공 지름이 목표 링 52px과 정확히 같아지게 보정한다 */
-    b.style.transform = "translate(" + x + "px," + y + "px) scale(" + (size / 14.4) + ")";
+    b.style.transform = "translate(" + x + "px," + y + "px) rotate(" +
+      (spinDeg || 0) + "deg) scale(" + (size / 14.4) + ")";
     b.style.opacity = opacity;
   }
   /* 궤적 라인: 점 배열을 받아 꼬리는 투명하게, 공 쪽은 선명하게 그린다.
@@ -14572,7 +14847,7 @@
     if(wNow !== trailWidthNow){
       trailWidthNow = wNow;
       path.setAttribute("stroke-width", wNow);
-      glow.setAttribute("stroke-width", wNow * 2.4);
+      glow.setAttribute("stroke-width", wNow * 1.7);
     }
     trail.style.opacity = opacity === undefined ? 1 : opacity;
     trail.classList.add("show");
@@ -14709,15 +14984,16 @@
       gs.setProperty("--bz2", ((c+z.bw)*100) + "%");
     }
     var pos = ballPos(p, ballPosOut);
-    placeBall(pos.x, pos.y, pos.size, 1);
-    /* 공 뒤 궤적: 공이 작을 때(멀 때)는 길게, 커질수록(가까울수록)
-       짧아지고 굵고 선명해진다. 구종 휨은 ballPos가 만든다. */
+    var spinDir = pitch.type.name === "커브" ? -1 : 1;
+    placeBall(pos.x, pos.y, pos.size, 1, p * 760 * spinDir);
+    /* 공 뒤 궤적은 실제 중계처럼 짧고 얇게 둔다. 구종 휨은
+       ballPos가 만들고, 색은 구종 구분이 될 만큼만 남긴다. */
     var near = Math.max(0, Math.min(1, p / 0.5));
     var steps = (fxLow || perfLiteDevice) ? 8 : 16; /* 궤적은 공 뒤쪽 꼬리만 */
-    var trailFrom = Math.max(0, p - 0.18);
+    var trailFrom = Math.max(0, p - 0.115);
     for(var i=0;i<=steps;i++)
       ballPos(trailFrom + (p - trailFrom) * i / steps, trailPts[i]);
-    drawTrail(trailPts, 4.5 + 4 * near, 0.78 + 0.22 * near, steps + 1);
+    drawTrail(trailPts, 2.4 + 1.5 * near, 0.58 + 0.25 * near, steps + 1);
     /* 퍼펙트 순간에 링이 초록으로 번쩍인다 */
     var dtNow = (now + 120) - (pitchStart + pitch.dur) -
       (pitch.timingOffset || 0) - (pitch.calibOffset || 0);
@@ -14776,6 +15052,7 @@
     var adt = Math.abs(dt);
     if(pitch.isStrike && typeof recordCalibSample === "function")
       recordCalibSample(rawDt);
+    $("batter").classList.remove("contact-hold");
     $("batter").classList.add("swing");
     buzz(10);
     /* 바람 소리는 resolve에서 결과(헛스윙·안타·홈런·파울)마다 다르게 낸다 */
@@ -15141,7 +15418,24 @@
     var launchAngle = launchFor(kind);
     var outsBefore = outs; /* 아웃 진루 표(outAdvance) 기준 아웃 수 */
     swingSound(kind); // 스윙한 경우에만, 결과마다 다른 바람 소리
-    impactFx(kind, dt); /* 컨택 지점 임팩트 링·불꽃 */
+    /* 임팩트는 누른 순간이 아니라 배럴이 존에 닿는 약 118ms 뒤에 터진다.
+       판정 자막·음성은 기존대로 즉시 나가고, 그림만 컨택과 맞춘다. */
+    var contactKinds = ["hr","triple","double","single","buntSingle",
+      "flyout","sacFly","lineout","groundout","doublePlay","error","foul"];
+    if(contactKinds.indexOf(kind) >= 0){
+      var impactPitch = pitch;
+      later(function(){
+        if(state === "resolving" && pitch === impactPitch) impactFx(kind, dt);
+      }, 118);
+      if(kind === "hr" || kind === "triple" || kind === "double"){
+        later(function(){
+          if(state !== "resolving" || pitch !== impactPitch) return;
+          $("batter").classList.add("contact-hold");
+          later(function(){ $("batter").classList.remove("contact-hold"); },
+            kind === "hr" ? 52 : 42);
+        }, 118);
+      }
+    }else impactFx(kind, dt);
 
     if(kind === "hr"){
       dist = Math.max(Math.round(fence) + 3,
@@ -15862,11 +16156,17 @@
   function flyBall(kind, dt){
     var stage = $("stage"), W = stage.clientWidth, H = stage.clientHeight;
     var start = ballPos(pitch && pitch.pressP ? pitch.pressP : 0.5), t0 = gameNow();
+    /* 컨택 타구는 배럴이 닿는 118ms까지 투구 궤적을 이어 달린 뒤
+       타구 비행으로 바뀐다. 누른 순간 공이 존으로 순간이동하지 않는다. */
+    var contactKinds = ["hr","triple","double","single","buntSingle",
+      "flyout","sacFly","lineout","groundout","doublePlay","error","foul"];
+    if(contactKinds.indexOf(kind) >= 0) t0 += 118;
     /* 히트스톱: 홈런 70ms·장타 50ms만 공 비행을 멈춰 무게를 준다.
        일반 안타에는 걸지 않는다(렉으로 읽히지 않게). */
-    if(celebrationsAllowed() &&
-       (kind === "hr" || kind === "triple" || kind === "double"))
-      t0 += kind === "hr" ? 70 : 50;
+    var hitstopMs = celebrationsAllowed() &&
+      (kind === "hr" || kind === "triple" || kind === "double")
+      ? (kind === "hr" ? 70 : 50) : 0;
+    t0 += hitstopMs;
     var endX, endY, dur = 950, arc = H*0.16;
     var dx = pitch && pitch.dirX !== undefined ? pitch.dirX : 0.5;
     if(kind === "hr"){ endX = W*dx; endY = H*0.05; }
@@ -15977,10 +16277,20 @@
       if(gamePaused){ waitWhilePaused(step); return; }
       now = gameNow(now);
       var elapsed = now - t0;
+      if(elapsed < 0){
+        /* 배럴이 닿기 전: 공은 투구 궤적을 그대로 이어 달린다 */
+        var pp = Math.min(pitch && pitch.pressP ? pitch.pressP : 0.5,
+          (pitch && pitch.pressP ? pitch.pressP : 0.5) +
+          (elapsed + hitstopMs) / ((pitch && pitch.dur ? pitch.dur : 900) * 2));
+        var bp = ballPos(Math.max(0, pp));
+        placeBall(bp.x, bp.y, bp.size, 1, pp * 760);
+        if(state === "resolving") nextFrame(step);
+        return;
+      }
       var t = Math.max(0, Math.min(elapsed/dur, 1));
       if(fielders.length){
-        var fadeIn = reduceMotion ? 1 : Math.min(1, elapsed / 170);
-        var ft = reduceMotion ? 1 : Math.min(1, elapsed / (dur * 0.82));
+        var fadeIn = reduceMotion ? 1 : Math.max(0, Math.min(1, elapsed / 170));
+        var ft = reduceMotion ? 1 : Math.max(0, Math.min(1, elapsed / (dur * 0.82)));
         var fe = 1 - Math.pow(1 - ft, 2);
         fielders.forEach(function(f, i){
           f.el.style.opacity = String(fadeIn);
@@ -15998,14 +16308,15 @@
         var size = start.size + ((arc ? 13 : start.size) - start.size)*t;
         /* 아웃 타구는 사라지지 않고 글러브까지 날아간다 */
         placeBall(pt.x, pt.y, size,
-          catchKind ? 1 : t > .92 ? Math.max(0, 1-(t-.92)*8) : 1);
+          catchKind ? 1 : t > .92 ? Math.max(0, 1-(t-.92)*8) : 1,
+          340 + elapsed * .55);
         if(showTrail && state === "resolving"){
-          var trailW = kind === "hr" ? 6.2 : kind === "triple" ? 5.2
-            : kind === "double" ? 4.8 : kind === "single" ? 4.2 : 3.6;
-          var span = kind === "hr" ? 0.72 : 0.5;
+          var trailW = kind === "hr" ? 4.6 : kind === "triple" ? 4.0
+            : kind === "double" ? 3.7 : kind === "single" ? 3.3 : 2.9;
+          var span = kind === "hr" ? 0.58 : 0.42;
           var pts = [], from = Math.max(0, t - span);
           for(var i=0;i<=16;i++) pts.push(ballAt(from + (t-from)*i/16));
-          drawTrail(pts, trailW, 0.95);
+          drawTrail(pts, trailW, 0.88);
         }
         if(state === "resolving") nextFrame(step);
         else if(showTrail) later(hideTrail, 260);
@@ -16082,7 +16393,7 @@
       pts.push({ x: v*v*lastHr.sx + 2*v*u*cx + u*u*lastHr.ex,
                  y: v*v*lastHr.sy + 2*v*u*cy + u*u*lastHr.ey });
     }
-    drawTrail(pts, 4, 0.95);
+    drawTrail(pts, 3.4, 0.88);
     var rl = $("replay-label");
     rl.textContent = "홈런 리플레이"; /* 데이터는 배너 카드에 이미 한 줄로 있다 */
     rl.classList.add("show");
@@ -16097,7 +16408,7 @@
       var t = Math.min((now-t0)/dur, 1), u = 1-t;
       var x = u*u*lastHr.sx + 2*u*t*cx + t*t*lastHr.ex;
       var y = u*u*lastHr.sy + 2*u*t*cy + t*t*lastHr.ey;
-      placeBall(x, y, 30 - 16*t, 1);
+      placeBall(x, y, 30 - 16*t, 1, t * 540);
       if(t < 1 && state === "resolving") nextFrame(step);
       else later(function(){
         hideTrail();
@@ -16116,7 +16427,7 @@
     $("swing-result").classList.remove("show");
     var pts = [];
     for(var i=0;i<=20;i++) pts.push(ballPos(0.6 * i / 20));
-    drawTrail(pts, 4.5, 0.95);
+    drawTrail(pts, 3.2, 0.82);
     var rl = $("replay-label");
     rl.textContent = "삼진 리플레이 · 탭하면 건너뛰기";
     rl.classList.add("show");
@@ -16129,7 +16440,7 @@
       now = gameNow(now);
       var t = Math.min((now-t0)/dur, 1);
       var pos = ballPos(0.6 * t);
-      placeBall(pos.x, pos.y, pos.size, 1);
+      placeBall(pos.x, pos.y, pos.size, 1, t * 456);
       if(t < 1 && state === "resolving") nextFrame(step);
       else later(function(){
         hideTrail();
