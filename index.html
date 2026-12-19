@@ -24841,17 +24841,15 @@
         + (cleared ? " cleared" : "");
       var sub = "5이닝 · 공 속도 +" +
         ((n - 1) * 1.5) + "%" +
-        (aceStage ? " · 상대 에이스 " + team.pitchers[0].name +
-          " 완투 · 불펜 도전 지정 미적용 · 이기면 클리어"
+        (aceStage ? " · 보스 완투 · 불펜 도전 지정 미적용 · 이기면 클리어"
           : " · 이기면 클리어");
       html += "<button class='" + cls + "' type='button' data-stage='" + n + "'" +
         (locked ? " disabled aria-disabled='true'" : "") +
         " aria-label='스테이지 " + n + " " + esc(team.full) +
-        (aceStage ? " 에이스 대결" : "") + (locked ? " 잠김" : " 시작") + "'>" +
+        (aceStage ? " 보스 대결" : "") + (locked ? " 잠김" : " 시작") + "'>" +
         "<span class='sn-num display'>" + (locked ? "🔒" : n) + "</span>" +
         "<span class='sn-info'><b>" + n + "단계 · " + esc(team.name) +
-        (aceStage ? "<span class='sn-ace-tag'>에이스 " +
-          esc(team.pitchers[0].name) + "</span>" : "") + "</b>" +
+        (aceStage ? "<span class='sn-ace-tag'>보스</span>" : "") + "</b>" +
         "<small>" + sub + "</small></span>" +
         "<span class='sn-stars' aria-hidden='true'>" +
         stageStarText(prog.stars[n] || 0) + "</span></button>";
@@ -24869,7 +24867,7 @@
     for(var k in prog.stars) totalStars += prog.stars[k];
     $("stage-picker-sub").textContent = "내 팀 " + my().name + " · 별 " + totalStars +
       "/30 · 이기면 다음 단계가 열려요. 단계가 오를수록 공이 빨라지고 " +
-      "단계마다 어려워져요. 5·10단계는 강한 상대 에이스와 " +
+      "단계마다 어려워져요. 5·10단계는 강한 보스와 " +
       "타격으로 승부해요.";
   }
   function openStagePicker(){
