@@ -9517,8 +9517,9 @@
      신발의 파란 부분만 골라낸 마스크(-mask.webp) 위에 색조 변환
      레이어를 얹어 구단별 대표 색으로 바꾼다(피부·배트·글러브·
      흰 바지는 그대로). 색 값은 JS UNI_TINT가 --uni-* 변수로 준다.
-     그림은 왼쪽을 보므로 타자는 홈플레이트 쪽(오른쪽), 투수는
-     타자 쪽(왼쪽)을 보게 각각 반전한다. 투수 릴리스 손이 공
+     원본 그림은 오른쪽을 본다. 타자는 원본 그대로 오른쪽
+     홈플레이트·투수 쪽을 보고(반전하면 등을 돌린 꼴이라
+     금지), 투수만 타자 쪽(왼쪽)을 보게 반전한다. 투수 릴리스 손이 공
      출발점(58%+14px·발 위 40px)과 맞는다.
      타자 프레임: 0 준비 · 1 레그리프트(로드) · 2 착지 ·
      3 엉덩이 열림 · 4 스윙 · 5 컨택 · 6 팔로스루 · 7 피니시.
@@ -9547,7 +9548,6 @@
     background-repeat:no-repeat;background-size:800% 100%;
     background-position:0% 0%;}
   .bs-frame{background-image:url(assets/batter-swing.webp);
-    transform:scaleX(-1);
     filter:drop-shadow(0 9px 9px rgba(0,0,0,.50));}
   .ps-frame{background-image:url(assets/pitcher-throw.webp);
     transform:scaleX(-1);
@@ -9573,10 +9573,13 @@
   [data-team="samsung"] .bs-tint,
   [data-team="samsung"] .ps-tint{display:none;}
   /* 준비 자세: 아주 작게 숨쉬어 정지 그림으로 보이지 않게 */
-  #batter:not(.load):not(.swing) .bs-frame,
-  #pitcher:not(.windup):not(.throw) .ps-frame{
+  #batter:not(.load):not(.swing) .bs-frame{
     animation:bsIdle 1.16s ease-in-out infinite alternate;}
-  @keyframes bsIdle{from{transform:scaleX(-1) translateY(0);}
+  #pitcher:not(.windup):not(.throw) .ps-frame{
+    animation:psIdle 1.16s ease-in-out infinite alternate;}
+  @keyframes bsIdle{from{transform:translateY(0);}
+    to{transform:translateY(-2px);}}
+  @keyframes psIdle{from{transform:scaleX(-1) translateY(0);}
     to{transform:scaleX(-1) translateY(-2px);}}
   /* 투수 와인드업과 함께 타자도 레그리프트 프레임으로 로드한다 */
   #batter.load .bs-frame,#batter.load .bs-tint{
