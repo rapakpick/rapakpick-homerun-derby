@@ -8469,6 +8469,51 @@
   @media (prefers-reduced-motion:reduce){
     .pcard.grade-s::after{animation:none;display:none;}
   }
+  /* 선수단 카드 그림 빈칸 수정: 세로로 긴 캐릭터 그림이 작은 판
+     가운데 작게 떠서 양옆·위가 비던 것을, 시안처럼 판을 세로
+     카드 비율로 키우고 그림이 판 너비를 꽉 채우게 한다. */
+  #squad-body .squad-card .squad-portrait,
+  body[data-tab="my"] #squad-body .squad-card .squad-portrait{
+    height:clamp(152px,44vw,232px);padding:0;}
+  #squad-body .start9-slot .squad-portrait{
+    height:clamp(142px,41vw,216px);padding:0;}
+  #squad-body .squad-portrait img.card-art,
+  #squad-body .start9-slot .squad-portrait img.card-art{
+    width:100%;height:100%;max-width:none;object-fit:cover;
+    object-position:50% 14%;}
+  /* 그림 없는 선수(블록 캐릭터)도 판을 채우게 키운다 */
+  #squad-body .squad-card .squad-portrait .p3d,
+  #squad-body .start9-slot .squad-portrait .p3d{
+    height:100%;width:auto;max-width:124%;
+    transform:scale(1.16) translateY(5%);}
+  #squad-body .squad-card .squad-portrait svg,
+  #squad-body .start9-slot .squad-portrait svg,
+  body[data-tab="my"] #squad-body .squad-card .squad-portrait svg{
+    height:100%;width:100%;}
+  .start9-slot.empty{min-height:clamp(196px,55vw,272px);}
+  /* 대표 선수 머리 카드: 그림 판을 키워 빈칸 없이 채운다 */
+  #squad-body .squad-head .squad-portrait,
+  body[data-tab="my"] #squad-body .squad-head .squad-portrait{
+    width:96px;height:132px;padding:0;overflow:hidden;border-radius:12px;}
+  #squad-body .squad-head .squad-portrait img.card-art{
+    width:100%;height:100%;max-width:none;object-fit:cover;
+    object-position:50% 14%;}
+  #squad-body .squad-head .squad-portrait .p3d{
+    height:100%;width:auto;max-width:124%;
+    transform:scale(1.16) translateY(5%);}
+  #squad-body .squad-head .squad-portrait svg{height:100%;width:100%;}
+  /* 큰 선수 카드(뽑기·강화 결과)도 같은 빈칸을 없앤다 */
+  .pcard-art{width:min(202px,100%);height:308px;}
+  .pcard-art img.card-art{width:100%;height:100%;max-width:none;
+    object-fit:cover;object-position:50% 14%;}
+  .pm-face.has-art img.card-art{padding:0;object-fit:cover;
+    object-position:50% 14%;}
+  @media (max-height:700px){
+    body[data-tab="my"] #squad-body .squad-card .squad-portrait{
+      height:clamp(152px,44vw,232px);}
+    body[data-tab="my"] #squad-body .squad-head .squad-portrait{
+      height:132px;}
+  }
 
 </style>
 </head>
