@@ -7789,6 +7789,41 @@
     body[data-tab="match"] #start9-names{gap:5px;margin-top:8px;}
     body[data-tab="match"] #start9-names .s9-chip{padding:7px;}}
 
+  /* ===== 로비 코인 팝업: 숫자 크게, 버는 법 세 칸, 버튼 두 개만 ===== */
+  #btn-lobby-coin{font-family:inherit;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;}
+  #btn-lobby-coin:active{transform:translateY(1px);}
+  #btn-lobby-coin:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+  #ui-popup.coin-mode #btn-ui-popup-x,
+  #ui-popup.coin-mode .ui-popup-foot{display:none !important;}
+  .coin-pop{text-align:center;}
+  .coin-pop-balance{display:flex;align-items:center;justify-content:center;
+    gap:10px;padding:6px 0 2px;color:#fff;}
+  .coin-pop-balance svg{width:44px;height:44px;flex:none;display:block;}
+  .coin-pop-balance b{font-size:clamp(44px,13vw,58px);line-height:1;
+    font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
+  .coin-pop-ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:8px;margin:16px 0 0;padding:0;list-style:none;}
+  .coin-pop-ways li{min-height:52px;display:flex;align-items:center;
+    justify-content:center;padding:8px 4px;border-radius:14px;
+    border:1.5px solid rgba(255,217,94,.5);
+    background:rgba(255,199,44,.1);color:#ffe9a3;
+    font-size:16px;font-weight:900;line-height:1.25;word-break:keep-all;}
+  .coin-pop-btns{display:grid;grid-template-columns:1.4fr 1fr;gap:9px;
+    margin-top:16px;}
+  .coin-pop-btns button{min-height:56px;border-radius:15px;
+    font-size:18px;font-weight:900;word-break:keep-all;}
+  #btn-coin-gacha{border:2px solid #ffe9a3;color:#231a00;
+    background:linear-gradient(180deg,#ffe27a 0%,var(--gold) 52%,var(--gold-deep) 100%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 5px 0 #7a5200,
+      0 14px 30px rgba(0,0,0,.5);}
+  #btn-coin-gacha:active{transform:translateY(3px);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 0 #7a5200,
+      0 8px 18px rgba(0,0,0,.45);}
+  #btn-coin-close{border:1.5px solid rgba(255,255,255,.5);
+    background:transparent;color:#eaf2ff;}
+  .coin-pop-btns button:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+
 </style>
 </head>
 <body>
@@ -7850,7 +7885,7 @@
           </span>
         </button>
         <div class="lb-wallet" aria-label="재화">
-          <span class="lb-cur" aria-label="코인"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#ffc72c" stroke="#b97e00" stroke-width="1.6"/><circle cx="12" cy="12" r="5.4" fill="none" stroke="#b97e00" stroke-width="1.6"/></svg><b id="lobby-coins">0</b></span>
+          <button class="lb-cur" id="btn-lobby-coin" type="button" aria-haspopup="dialog" aria-label="코인 보기"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#ffc72c" stroke="#b97e00" stroke-width="1.6"/><circle cx="12" cy="12" r="5.4" fill="none" stroke="#b97e00" stroke-width="1.6"/></svg><b id="lobby-coins">0</b></button>
         </div>
       </header>
       <div class="lb-logo-wrap">
@@ -20024,6 +20059,7 @@
         !$("ui-popup").contains(active)) ? active : null;
     }
     uiPopupKey = key || null;
+    $("ui-popup").classList.remove("coin-mode");
     $("ui-popup-title").textContent = title;
     $("ui-popup-body").innerHTML = html;
     $("ui-popup").hidden = false;
@@ -20042,6 +20078,7 @@
   }
   function closeUiPopup(){
     $("ui-popup").hidden = true;
+    $("ui-popup").classList.remove("coin-mode");
     if(typeof stopPopupFx === "function") stopPopupFx();
     uiPopupKey = null;
     var target = uiPopupReturnFocus;
@@ -20050,6 +20087,38 @@
       try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); }
     }
   }
+  /* 로비 상단 코인 팝업: 실제 보유 코인 숫자 크게, 버는 법 세 칸,
+     버튼은 뽑기 가기·닫기 두 개만 (공통 팝업의 X·확인 버튼은 숨긴다) */
+  function openCoinPopup(){
+    var coins = Math.max(0, Math.floor(Number(profile.coins) || 0));
+    $("lobby-coins").textContent = coins.toLocaleString();
+    openUiPopup("코인",
+      "<div class='coin-pop'>" +
+      "<div class='coin-pop-balance' aria-label='보유 코인 " +
+        coins.toLocaleString() + "개'>" +
+      "<svg viewBox='0 0 24 24' aria-hidden='true'>" +
+      "<circle cx='12' cy='12' r='9' fill='#ffc72c' stroke='#b97e00' stroke-width='1.6'/>" +
+      "<circle cx='12' cy='12' r='5.4' fill='none' stroke='#b97e00' stroke-width='1.6'/></svg>" +
+      "<b>" + coins.toLocaleString() + "</b></div>" +
+      "<ul class='coin-pop-ways' aria-label='코인 버는 법'>" +
+      "<li>경기 승리</li><li>출석</li><li>미션</li></ul>" +
+      "<div class='coin-pop-btns'>" +
+      "<button id='btn-coin-gacha' type='button'>뽑기 가기</button>" +
+      "<button id='btn-coin-close' type='button'>닫기</button>" +
+      "</div></div>", "coin");
+    $("ui-popup").classList.add("coin-mode");
+    $("btn-coin-gacha").addEventListener("click", function(){
+      ensureAudio(); beep(880, .1, "triangle", .08);
+      closeUiPopup();
+      goTab("gacha");
+    });
+    $("btn-coin-close").addEventListener("click", closeUiPopup);
+    $("btn-coin-close").focus();
+  }
+  $("btn-lobby-coin").addEventListener("click", function(){
+    ensureAudio(); beep(880, .1, "triangle", .08);
+    openCoinPopup();
+  });
   function openGachaPopup(key){
     if(key === "extraRewards")
       uiPopups.extraRewards = {title:"추가 보상", html:extraRewardsHTML()};
@@ -23040,6 +23109,8 @@
     var lvInfo = levelInfo();
     $("lobby-level-badge").textContent = "Lv." + lvInfo.lv;
     $("lobby-coins").textContent = profile.coins.toLocaleString();
+    $("btn-lobby-coin").setAttribute("aria-label",
+      "코인 " + profile.coins.toLocaleString() + "개 보기");
     try{
       var ace = opp().pitchers && opp().pitchers[0];
       if(ace) $("prep-ace").textContent = ace.name;
