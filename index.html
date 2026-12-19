@@ -8042,6 +8042,175 @@
     #stage-picker .sn-innings{padding:3px 7px 3px 5px;font-size:12.5px;}
     #stage-picker .sn-innings svg{width:15px;height:15px;}}
 
+  /* ===== 내 정보 프로필 카드·테두리·칭호·배지·대표 선수 ===== */
+  #profile-panel{display:none;}
+  body[data-tab="my"] #screen-hero>#profile-panel{
+    display:block !important;order:0;}
+  body[data-tab="my"] #my-account-group{order:1;}
+  body[data-tab="my"] #my-level-group{order:2;}
+  body[data-tab="my"] #reward-panel{order:3;}
+  body[data-tab="my"] #settings-panel{order:4;}
+  #profile-panel{padding:12px;overflow:hidden;
+    background:linear-gradient(180deg,rgba(10,44,102,.92),rgba(3,17,46,.96));
+    border:1px solid rgba(125,184,255,.45);
+    box-shadow:0 16px 36px rgba(0,0,0,.45);}
+  .profile-card{--frame-a:#d99a63;--frame-b:#7c3f16;--frame-glow:rgba(217,154,99,.42);
+    position:relative;border:3px solid transparent;border-radius:20px;
+    padding:14px;background:
+      linear-gradient(145deg,rgba(13,63,145,.96),rgba(4,25,68,.98)) padding-box,
+      linear-gradient(145deg,var(--frame-a),var(--frame-b) 48%,var(--frame-a)) border-box;
+    box-shadow:0 0 0 1px rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.48),
+      0 0 24px var(--frame-glow);}
+  .profile-card.frame-silver{--frame-a:#f4f7fb;--frame-b:#7d8da3;--frame-glow:rgba(203,220,242,.42);}
+  .profile-card.frame-gold{--frame-a:#ffe27a;--frame-b:#a86e00;--frame-glow:rgba(255,199,44,.48);}
+  .profile-card.frame-platinum{--frame-a:#b8ffe9;--frame-b:#2f8f7d;--frame-glow:rgba(95,227,200,.45);}
+  .profile-card.frame-diamond{--frame-a:#bdefff;--frame-b:#2563eb;--frame-glow:rgba(96,200,255,.58);}
+  .profile-main{display:flex;align-items:center;gap:14px;min-width:0;}
+  .profile-avatar{position:relative;flex:none;width:104px;height:124px;
+    border-radius:16px;overflow:visible;
+    background:radial-gradient(90% 80% at 50% 18%,rgba(96,200,255,.42),rgba(4,25,68,.92) 72%);
+    border:3px solid var(--frame-a);
+    box-shadow:inset 0 0 0 2px rgba(2,11,36,.55),0 8px 20px rgba(0,0,0,.45),
+      0 0 18px var(--frame-glow);}
+  .profile-avatar .squad-portrait{height:118px;}
+  .profile-avatar .squad-portrait svg{height:118px;}
+  .profile-pencil{position:absolute;right:-10px;bottom:-10px;z-index:3;
+    width:44px;height:44px;min-height:44px;border-radius:50%;padding:0;
+    display:grid;place-items:center;color:#231a00;
+    border:2px solid #fff3c4;
+    background:linear-gradient(180deg,#ffe27a,var(--gold) 58%,var(--gold-deep));
+    box-shadow:0 5px 14px rgba(0,0,0,.5);}
+  .profile-pencil svg{width:21px;height:21px;display:block;}
+  .profile-pencil:focus-visible,.profile-choice:focus-visible,
+  .profile-rep:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+  .profile-who{flex:1 1 auto;min-width:0;}
+  .profile-name-row{display:flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0;}
+  .profile-name{font-size:clamp(23px,7vw,31px);line-height:1.12;color:#fff;
+    word-break:keep-all;overflow-wrap:anywhere;
+    text-shadow:0 2px 0 rgba(2,11,36,.65);}
+  .profile-lv{flex:none;padding:4px 9px;border-radius:999px;white-space:nowrap;
+    border:1.5px solid rgba(125,184,255,.85);background:rgba(0,71,160,.72);
+    color:#dff1ff;font-size:14px;font-weight:900;line-height:1.2;
+    font-variant-numeric:tabular-nums;}
+  .profile-tier{margin-top:9px;display:flex;align-items:center;gap:8px;
+    color:#fff;font-size:18px;font-weight:900;line-height:1.2;white-space:nowrap;}
+  .profile-tier-badge{flex:none;width:34px;height:34px;display:grid;place-items:center;
+    border-radius:10px;color:#231a00;font-size:15px;font-weight:1000;
+    border:1.5px solid rgba(255,255,255,.75);
+    background:linear-gradient(180deg,#e8b07d,#9a5a28);}
+  .profile-tier-badge.t1{background:linear-gradient(180deg,#f4f7fb,#93a7bf);color:#16294d;}
+  .profile-tier-badge.t2{background:linear-gradient(180deg,#ffe27a,#e8a400);}
+  .profile-tier-badge.t3{background:linear-gradient(180deg,#b8ffe9,#2fbfa5);color:#04382e;}
+  .profile-tier-badge.t4{background:linear-gradient(180deg,#bdefff,#3a7bd5);color:#06263f;}
+  .profile-title{display:inline-flex;align-items:center;gap:6px;max-width:100%;
+    margin-top:10px;padding:6px 11px;border-radius:999px;white-space:nowrap;
+    border:1.5px solid rgba(255,217,94,.82);background:rgba(2,11,36,.68);
+    color:#ffe9a3;font-size:15px;font-weight:900;line-height:1.2;}
+  .profile-title.none{border-color:rgba(157,185,232,.5);color:#bcd7ff;}
+  .profile-title svg{width:17px;height:17px;flex:none;}
+  .profile-stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    gap:9px;margin-top:14px;}
+  .profile-stat{min-width:0;padding:10px 12px;border-radius:14px;
+    border:1px solid rgba(125,184,255,.42);background:rgba(2,11,36,.62);}
+  .profile-stat span{display:block;color:#bcd7ff;font-size:13px;font-weight:900;
+    line-height:1.25;white-space:nowrap;}
+  .profile-stat b{display:block;margin-top:2px;color:#fff;font-size:27px;
+    line-height:1.12;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .profile-stat b small{color:#7dd3fc;font-size:18px;font-weight:900;}
+  .profile-star-bar{height:8px;margin-top:7px;border-radius:999px;overflow:hidden;
+    background:rgba(255,255,255,.16);}
+  .profile-star-bar i{display:block;height:100%;border-radius:999px;
+    background:linear-gradient(90deg,#e8a400,#ffd95e);}
+  .profile-sec{margin-top:16px;}
+  .profile-sec-head{display:flex;align-items:center;gap:8px;margin:0 2px 9px;}
+  .profile-sec-head h3{margin:0;color:#fff;font-size:18px;line-height:1.2;
+    white-space:nowrap;}
+  .profile-sec-head span{margin-left:auto;color:#9db9e8;font-size:14px;
+    font-weight:900;white-space:nowrap;font-variant-numeric:tabular-nums;}
+  .profile-grid{display:grid;gap:8px;}
+  .profile-grid.frames{grid-template-columns:repeat(5,minmax(0,1fr));}
+  .profile-grid.titles{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .profile-grid.badges{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .profile-grid.reps{grid-template-columns:repeat(4,minmax(0,1fr));}
+  .profile-choice,.profile-rep{position:relative;min-width:0;color:#eaf2ff;
+    font-family:inherit;text-align:center;cursor:pointer;
+    border:1.5px solid rgba(125,184,255,.34);border-radius:15px;
+    background:linear-gradient(180deg,rgba(16,52,116,.88),rgba(4,22,58,.94));
+    box-shadow:0 5px 14px rgba(0,0,0,.32);}
+  .profile-choice{padding:10px 3px 9px;}
+  .profile-choice:disabled{cursor:default;opacity:.72;}
+  .profile-choice.sel,.profile-rep.sel{border-color:#ffd95e;
+    box-shadow:inset 0 0 0 1px rgba(255,217,94,.55),0 0 16px rgba(255,199,44,.28);}
+  .profile-check{position:absolute;top:5px;right:5px;z-index:2;width:22px;height:22px;
+    display:grid;place-items:center;border-radius:50%;color:#231a00;
+    background:#ffd95e;border:1.5px solid #fff3c4;font-size:14px;font-weight:1000;
+    line-height:1;}
+  .profile-ring{position:relative;width:52px;height:52px;margin:0 auto 7px;
+    display:grid;place-items:center;border-radius:50%;color:#fff;
+    font-size:19px;font-weight:1000;
+    border:5px solid #c47b42;background:radial-gradient(circle at 35% 28%,#174b9b,#04163a 72%);
+    box-shadow:inset 0 0 0 2px rgba(2,11,36,.65),0 5px 12px rgba(0,0,0,.42);}
+  .profile-ring.silver{border-color:#cbd5e1;}
+  .profile-ring.gold{border-color:#ffc72c;}
+  .profile-ring.platinum{border-color:#5fe3c8;}
+  .profile-ring.diamond{border-color:#60c8ff;}
+  .profile-ring svg,.profile-badge-icon svg{width:25px;height:25px;display:block;}
+  .profile-choice-name{display:block;color:#fff;font-size:15px;font-weight:900;
+    line-height:1.25;white-space:nowrap;}
+  .profile-choice-cond{display:block;margin-top:2px;color:#9db9e8;font-size:12.5px;
+    font-weight:800;line-height:1.3;white-space:nowrap;
+    font-variant-numeric:tabular-nums;}
+  .profile-lock-badge{position:absolute;top:5px;right:5px;z-index:2;width:22px;height:22px;
+    display:grid;place-items:center;border-radius:50%;color:#dbe9ff;
+    background:rgba(2,11,36,.9);border:1.5px solid rgba(255,255,255,.55);}
+  .profile-lock-badge svg{width:13px;height:13px;display:block;}
+  .profile-choice-state{display:block;margin-top:6px;color:#7df0b2;font-size:12.5px;
+    font-weight:900;line-height:1.25;white-space:nowrap;}
+  .profile-choice:disabled .profile-choice-state{color:#9db9e8;}
+  .profile-title-choice{padding:11px 8px 10px;}
+  .profile-title-choice .profile-choice-name{font-size:17px;}
+  .profile-title-choice .profile-choice-cond{font-size:13px;}
+  .profile-badge{padding:10px 3px 9px;cursor:default;}
+  .profile-badge-icon{width:52px;height:52px;margin:0 auto 7px;display:grid;
+    place-items:center;border-radius:50%;color:#fff;
+    border:3px solid rgba(255,255,255,.72);
+    box-shadow:inset 0 -8px 14px rgba(0,0,0,.28),0 5px 12px rgba(0,0,0,.4);}
+  .profile-badge-icon.hr{background:linear-gradient(180deg,#f97316,#b91c1c);}
+  .profile-badge-icon.streak{background:linear-gradient(180deg,#38bdf8,#1d4ed8);}
+  .profile-badge-icon.attend{background:linear-gradient(180deg,#94a3b8,#475569);}
+  .profile-badge-icon.gacha{background:linear-gradient(180deg,#c084fc,#7e22ce);}
+  .profile-badge-icon.stage{background:linear-gradient(180deg,#4ade80,#15803d);}
+  .profile-badge-icon.rank{background:linear-gradient(180deg,#facc15,#b45309);}
+  .profile-badge.locked .profile-badge-icon{filter:grayscale(.82);opacity:.62;}
+  .profile-badge .profile-lock{position:absolute;top:48px;right:calc(50% - 31px);
+    width:22px;height:22px;display:grid;place-items:center;border-radius:50%;
+    color:#fff;background:rgba(2,11,36,.9);border:1.5px solid rgba(255,255,255,.65);}
+  .profile-badge .profile-lock svg{width:13px;height:13px;display:block;}
+  .profile-rep{padding:7px 3px 8px;}
+  .profile-rep .squad-portrait{height:58px;}
+  .profile-rep .squad-portrait svg{height:58px;}
+  .profile-rep-name{display:block;margin-top:3px;color:#fff;font-size:14px;
+    font-weight:900;line-height:1.25;white-space:nowrap;}
+  .profile-rep-meta{display:block;margin-top:1px;color:#ffd95e;font-size:12.5px;
+    font-weight:900;line-height:1.3;white-space:nowrap;}
+  @media (max-width:380px){
+    #profile-panel{padding:10px;}
+    .profile-card{padding:12px;}
+    .profile-main{gap:11px;}
+    .profile-avatar{width:92px;height:112px;}
+    .profile-avatar .squad-portrait,.profile-avatar .squad-portrait svg{height:106px;}
+    .profile-name{font-size:23px;}
+    .profile-tier{font-size:16px;}
+    .profile-stat{padding:9px 10px;}
+    .profile-stat b{font-size:24px;}
+    .profile-grid{gap:6px;}
+    .profile-ring,.profile-badge-icon{width:46px;height:46px;}
+    .profile-choice-name{font-size:14px;}
+    .profile-title-choice .profile-choice-name{font-size:16px;}
+    .profile-badge .profile-lock{top:42px;right:calc(50% - 28px);}
+    .profile-rep .squad-portrait,.profile-rep .squad-portrait svg{height:52px;}
+  }
+
 </style>
 </head>
 <body>
@@ -8237,6 +8406,10 @@
         </button>
       </div>
     </div>
+
+    <section class="panel" id="profile-panel" aria-label="프로필">
+      <div id="profile-body"></div>
+    </section>
 
     <details class="panel my-group" id="my-account-group" aria-label="계정">
       <summary>계정 <span class="my-group-state" id="my-account-state"></span></summary>
@@ -17011,6 +17184,9 @@
         stamp:0, cStreak:0, freeze:1},
       level:{xp:0, claimed:{}, seeded:false},
       volume:100, onboarded:false, repKey:"", repMode:"lineup",
+      cosmetics:{frame:"bronze", title:"", repKey:"",
+        unlockedFrames:{bronze:true}, unlockedTitles:{},
+        unlockedBadges:{}, attendanceTotal:0, bestRank:0},
       calib:{offset:0, samples:[]},
       repExplicit:false, starting9:null,
       bullpen:{middle:"", closer:""},
@@ -17286,6 +17462,49 @@
           var sv = Math.floor(Number(data.stage.stars[sni]));
           if(isFinite(sv) && sv > 0) base.stage.stars[sni] = Math.min(3, sv);
         }
+    }
+
+    if(data.cosmetics && typeof data.cosmetics === "object"){
+      var cos = data.cosmetics;
+      var frameIds = ["bronze","silver","gold","platinum","diamond"];
+      var titleIds = ["firstHr","boss5","conqueror","legendCollector"];
+      var badgeIds = ["hr","streak","attend","gacha","stage","rank"];
+      if(cos.unlockedFrames && typeof cos.unlockedFrames === "object")
+        frameIds.forEach(function(id){
+          if(cos.unlockedFrames[id]) base.cosmetics.unlockedFrames[id] = true;
+        });
+      if(cos.unlockedTitles && typeof cos.unlockedTitles === "object")
+        titleIds.forEach(function(id){
+          if(cos.unlockedTitles[id]) base.cosmetics.unlockedTitles[id] = true;
+        });
+      if(cos.unlockedBadges && typeof cos.unlockedBadges === "object")
+        badgeIds.forEach(function(id){
+          if(cos.unlockedBadges[id]) base.cosmetics.unlockedBadges[id] = true;
+        });
+      base.cosmetics.frame = frameIds.indexOf(cos.frame) >= 0 &&
+        base.cosmetics.unlockedFrames[cos.frame] ? cos.frame : "bronze";
+      base.cosmetics.title = titleIds.indexOf(cos.title) >= 0 &&
+        base.cosmetics.unlockedTitles[cos.title] ? cos.title : "";
+      base.cosmetics.repKey = typeof cos.repKey === "string"
+        ? cos.repKey.slice(0, 60) : "";
+      var cosAttend = Math.floor(Number(cos.attendanceTotal));
+      var attendFloor = Math.max(base.attendance.day || 0,
+        base.extra.streak || 0, base.extra.streakClaimed || 0,
+        base.extra.monthClaimed && base.extra.monthClaimed[7] ? 7 : 0,
+        base.extra.monthKey === profileToday().slice(0, 7)
+          ? (base.extra.monthDays || 0) : 0);
+      base.cosmetics.attendanceTotal = Math.max(attendFloor,
+        isFinite(cosAttend) && cosAttend > 0 ? Math.min(99999, cosAttend) : 0);
+      var cosRank = Math.floor(Number(cos.bestRank));
+      base.cosmetics.bestRank = isFinite(cosRank) && cosRank > 0
+        ? Math.min(999999, cosRank) : 0;
+    }else{
+      /* 예전 기록은 확인되는 출석 숫자만큼만 누적 출석으로 잇는다 */
+      base.cosmetics.attendanceTotal = Math.max(base.attendance.day || 0,
+        base.extra.streak || 0, base.extra.streakClaimed || 0,
+        base.extra.monthClaimed && base.extra.monthClaimed[7] ? 7 : 0,
+        base.extra.monthKey === profileToday().slice(0, 7)
+          ? (base.extra.monthDays || 0) : 0);
     }
     var vol = Math.floor(Number(data.volume));
     base.volume = isFinite(vol) ? Math.max(10, Math.min(100, vol)) : 100;
@@ -18189,11 +18408,15 @@
   function claimAttendance(){
     var today = profileToday();
     if(profile.attendance.last === today) return "";
+    var cos = typeof ensureProfileCosmetics === "function"
+      ? ensureProfileCosmetics() : null;
+    var attendBefore = cos ? cos.attendanceTotal : 0;
     var ex = ensureExtra();
     var gap = profile.attendance.last
       ? dateGapDays(profile.attendance.last, today) : 0;
     var day = profile.attendance.day >= 7 ? 1 : profile.attendance.day + 1;
     profile.attendance = {last:today, day:day};
+    if(cos) cos.attendanceTotal = attendBefore + 1;
     /* 연속 출석: 어제 왔으면 이어진다. 하루만 빠지면 보호권 1개가
        자동으로 쓰여 연속이 유지되고, 이틀 이상 비면 1일부터 다시.
        보호권은 연속 7일마다 1개까지 다시 충전된다. */
@@ -18829,6 +19052,7 @@
       attendanceHTML() + dailyMissionsHTML() +
       weeklyHTML() + achievementsHTML() + shopHTML();
     bindRewardButtons(body);
+    if(typeof renderProfileCard === "function") renderProfileCard();
     renderLeague();
     /* 보상 팝업은 열 때 만들고, 열려 있을 때만 갈아 끼운다.
        로비 미션 팝업에서 업적을 받으면 목록·배지가 바로 갱신된다 */
@@ -19781,6 +20005,327 @@
     if(squadCard){
       e.preventDefault();
       toggleStarting9(squadCard.getAttribute("data-start9"));
+    }
+  });
+
+
+  /* ===== 내 정보 프로필 카드 =====
+     테두리·칭호·배지 해금과 장착, 대표 선수는 profile.cosmetics에
+     둔다. profile 자체가 계정별 보관(ACCOUNT_STASH_KEY) 대상이라
+     계정을 바꿔도 다른 계정 선택이 섞이지 않는다. 해금은 실제
+     티어·시즌·스테이지·보유 카드·뽑기·출석·서버 순위만으로 판정하고,
+     한 번 해금된 항목은 기록이 초기화돼도 그대로 남는다. */
+  var PROFILE_FRAMES = [
+    {id:"bronze", name:"브론즈", tier:0, cond:"기본 제공"},
+    {id:"silver", name:"실버", tier:1, cond:"티어 달성"},
+    {id:"gold", name:"골드", tier:2, cond:"티어 달성"},
+    {id:"platinum", name:"플래티넘", tier:3, cond:"티어 달성"},
+    {id:"diamond", name:"다이아", tier:4, cond:"티어 달성"}];
+  var PROFILE_TITLES = [
+    {id:"firstHr", name:"첫 홈런", cond:"홈런 1회"},
+    {id:"boss5", name:"보스 잡은 팬", cond:"5단계 보스 승리"},
+    {id:"conqueror", name:"라팍 정복자", cond:"10단계 클리어"},
+    {id:"legendCollector", name:"전설 수집가", cond:"전설 선수 1명"}];
+  function ensureProfileCosmetics(){
+    if(!profile.cosmetics || typeof profile.cosmetics !== "object")
+      profile.cosmetics = {frame:"bronze", title:"", repKey:"",
+        unlockedFrames:{bronze:true}, unlockedTitles:{},
+        unlockedBadges:{}, attendanceTotal:0, bestRank:0};
+    var cos = profile.cosmetics;
+    if(!cos.unlockedFrames) cos.unlockedFrames = {bronze:true};
+    if(!cos.unlockedTitles) cos.unlockedTitles = {};
+    if(!cos.unlockedBadges) cos.unlockedBadges = {};
+    cos.unlockedFrames.bronze = true;
+    if(!cos.frame) cos.frame = "bronze";
+    if(cos.title === undefined) cos.title = "";
+    if(cos.repKey === undefined) cos.repKey = "";
+    var ex = profile.extra || {};
+    var attendFloor = Math.max(profile.attendance.day || 0,
+      ex.streak || 0, ex.streakClaimed || 0,
+      ex.monthClaimed && ex.monthClaimed[7] ? 7 : 0,
+      ex.monthKey === profileToday().slice(0, 7) ? (ex.monthDays || 0) : 0);
+    cos.attendanceTotal = Math.max(attendFloor,
+      Math.floor(Number(cos.attendanceTotal)) || 0);
+    cos.bestRank = Math.max(0, Math.floor(Number(cos.bestRank)) || 0);
+    return cos;
+  }
+  function profileCosmeticState(){
+    var cos = ensureProfileCosmetics(), changed = false;
+    function unlock(map, id, ok){
+      if(ok && !map[id]){ map[id] = true; changed = true; }
+      return !!map[id];
+    }
+    var tierNow = leagueDivision();
+    var tierBest = Math.max(tierNow, profile.league.best || 0,
+      profile.league.pendingDivision >= 0
+        ? profile.league.pendingDivision : 0);
+    PROFILE_FRAMES.forEach(function(frame){
+      unlock(cos.unlockedFrames, frame.id, tierBest >= frame.tier);
+    });
+    var stageProg = loadStageProgress(), stageStars = 0;
+    for(var n = 1; n <= 10; n++) stageStars += stageProg.stars[n] || 0;
+    var hrTotal = (season.hr || 0) + (season.derbyHr || 0);
+    var legendCount = legendBookCount();
+    unlock(cos.unlockedTitles, "firstHr", hrTotal >= 1);
+    unlock(cos.unlockedTitles, "boss5", (stageProg.stars[5] || 0) > 0);
+    unlock(cos.unlockedTitles, "conqueror", (stageProg.stars[10] || 0) > 0);
+    unlock(cos.unlockedTitles, "legendCollector", legendCount >= 1);
+    if(typeof serverMyRank !== "undefined" && serverMyRank > 0 &&
+       (!cos.bestRank || serverMyRank < cos.bestRank)){
+      cos.bestRank = serverMyRank; changed = true;
+    }
+    var streakBest = Math.max(season.bestWinStreak || 0, season.streak || 0);
+    unlock(cos.unlockedBadges, "hr", hrTotal >= 1);
+    unlock(cos.unlockedBadges, "streak", streakBest >= 3);
+    unlock(cos.unlockedBadges, "attend", cos.attendanceTotal >= 7);
+    unlock(cos.unlockedBadges, "gacha", (profile.gacha.total || 0) >= 10);
+    unlock(cos.unlockedBadges, "stage", (stageProg.stars[10] || 0) > 0);
+    unlock(cos.unlockedBadges, "rank",
+      cos.bestRank > 0 && cos.bestRank <= 30);
+    if(!cos.unlockedFrames[cos.frame]){ cos.frame = "bronze"; changed = true; }
+    if(cos.title && !cos.unlockedTitles[cos.title]){
+      cos.title = ""; changed = true;
+    }
+    if(changed) saveProfile();
+    return {cos:cos, tierNow:tierNow, tierBest:tierBest,
+      stageProg:stageProg, stageStars:stageStars, hrTotal:hrTotal,
+      legendCount:legendCount, streakBest:streakBest};
+  }
+  function profileRepEntries(){
+    var seen = {}, entries = [];
+    function add(key){
+      if(!key || seen[key]) return;
+      var entry = resolveRepEntry(key);
+      if(!entry) return;
+      seen[key] = true; entries.push(entry);
+    }
+    my().lineup.forEach(function(pl){
+      add("player:" + my().id + ":" + pl.name);
+    });
+    Object.keys(profile.gacha.owned).map(function(key){
+      return resolveRepEntry(key);
+    }).filter(function(entry){
+      return entry && !(entry.kind === "player" && entry.teamId === my().id);
+    }).sort(function(a, b){
+      var order = {S:0, A:1, B:2, C:3};
+      return (order[a.grade] || 9) - (order[b.grade] || 9) ||
+        a.name.localeCompare(b.name, "ko");
+    }).forEach(function(entry){ add(entry.key); });
+    return entries;
+  }
+  function profileLockSVG(){
+    return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' " +
+      "stroke-width='2.4' stroke-linecap='round' aria-hidden='true'>" +
+      "<rect x='5' y='10' width='14' height='10' rx='2'/>" +
+      "<path d='M8 10V7a4 4 0 0 1 8 0v3'/></svg>";
+  }
+  function profileBadgeIcon(id){
+    var paths = {
+      hr:"<circle cx='12' cy='12' r='8'/><path d='M6.5 5.5c2.4 2.7 2.4 10.3 0 13M17.5 5.5c-2.4 2.7-2.4 10.3 0 13'/>",
+      streak:"<path d='m5 15 7-7 7 7M5 20l7-7 7 7'/>",
+      attend:"<rect x='4' y='5' width='16' height='15' rx='2'/><path d='M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4'/>",
+      gacha:"<rect x='4' y='10' width='16' height='10' rx='2'/><path d='M12 10v10M4 14h16M12 10a3 3 0 1 1 3-3c0 2-3 3-3 3Zm0 0a3 3 0 1 0-3-3c0 2 3 3 3 3Z'/>",
+      stage:"<path d='m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6-5.4-3-5.4 3 1.1-6L3.2 9.4l6.1-.8Z'/>",
+      rank:"<path d='M7 4h10v5a5 5 0 0 1-10 0Z'/><path d='M7 5H4a3 3 0 0 0 3.2 5M17 5h3a3 3 0 0 1-3.2 5M12 14v3M8.5 20h7M10 17h4l.7 3H9.3Z'/>"};
+    return "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' " +
+      "stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round' " +
+      "aria-hidden='true'>" + (paths[id] || paths.stage) + "</svg>";
+  }
+  var profileCardSignature = "";
+  function renderProfileCard(force){
+    var body = $("profile-body");
+    if(!body || document.body.dataset.tab !== "my") return;
+    var st = profileCosmeticState(), cos = st.cos;
+    var entries = profileRepEntries();
+    var repEntry = resolveRepEntry(cos.repKey) || currentRepEntry();
+    var lv = levelInfo();
+    var bestScore = Math.max(myBestScore(),
+      lastRecord ? Math.round(Number(lastRecord.score) || 0) : 0);
+    var nickname = profile.nickname ||
+      (typeof serverLoginProvider !== "undefined" &&
+       serverLoginProvider === "google" ? "Google 사용자" : "게스트");
+    var signature = JSON.stringify([nickname, lv.lv, st.tierNow,
+      bestScore, st.stageStars, cos.frame, cos.title,
+      cos.unlockedFrames, cos.unlockedTitles, cos.unlockedBadges,
+      cos.attendanceTotal, cos.bestRank,
+      typeof serverMyRank !== "undefined" ? serverMyRank : null,
+      st.hrTotal, st.streakBest, profile.gacha.total,
+      repEntry && repEntry.key,
+      entries.map(function(e){ return e.key; })]);
+    if(!force && signature === profileCardSignature) return;
+    profileCardSignature = signature;
+    var title = PROFILE_TITLES.filter(function(t){
+      return t.id === cos.title; })[0];
+    var frameCount = PROFILE_FRAMES.filter(function(f){
+      return cos.unlockedFrames[f.id]; }).length;
+    var titleCount = PROFILE_TITLES.filter(function(t){
+      return cos.unlockedTitles[t.id]; }).length;
+    var badges = [
+      {id:"hr", name:"홈런", cond:"홈런 " + Math.min(st.hrTotal, 1) + "/1회"},
+      {id:"streak", name:"연승",
+        cond:"3연승 · " + Math.min(st.streakBest, 3) + "/3"},
+      {id:"attend", name:"출석",
+        cond:"누적 " + Math.min(cos.attendanceTotal, 7) + "/7일"},
+      {id:"gacha", name:"뽑기",
+        cond:"뽑기 " + Math.min(profile.gacha.total || 0, 10) + "/10회"},
+      {id:"stage", name:"스테이지", cond:"10단계 클리어"},
+      {id:"rank", name:"랭킹", cond:cos.bestRank > 0 && cos.bestRank <= 30
+        ? "최고 " + cos.bestRank + "위"
+        : (typeof serverMyRank !== "undefined" && serverMyRank > 0
+          ? "현재 " + serverMyRank + "위" : "전체 TOP 30")}];
+    var badgeCount = badges.filter(function(b){
+      return cos.unlockedBadges[b.id]; }).length;
+    var repPlayer = buildRepPlayer(repEntry);
+    body.innerHTML =
+      "<div class='profile-card frame-" + cos.frame + "'>" +
+        "<div class='profile-main'>" +
+          "<div class='profile-avatar'><span class='squad-portrait'>" +
+            playerPortraitHTML(repPlayer) + "</span>" +
+            "<button class='profile-pencil' type='button' data-profile-nick='1' " +
+            "aria-label='닉네임 바꾸기'><svg viewBox='0 0 24 24' fill='none' " +
+            "stroke='currentColor' stroke-width='2.2' stroke-linecap='round' " +
+            "stroke-linejoin='round' aria-hidden='true'>" +
+            "<path d='M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/>" +
+            "<path d='m15 5 4 4'/></svg></button></div>" +
+          "<div class='profile-who'>" +
+            "<div class='profile-name-row'><span class='profile-name display'>" +
+              esc(nickname) + "</span><span class='profile-lv'>Lv." + lv.lv +
+              "</span></div>" +
+            "<div class='profile-tier'><span class='profile-tier-badge t" +
+              st.tierNow + "' aria-hidden='true'>" +
+              TIER_NAMES[st.tierNow].charAt(0) + "</span>" +
+              TIER_NAMES[st.tierNow] + " 티어</div>" +
+            "<span class='profile-title" + (title ? "" : " none") + "'>" +
+              "<svg viewBox='0 0 24 24' fill='currentColor' aria-hidden='true'>" +
+              "<path d='m3 18 1.5-9L10 13l2-8 2 8 5.5-4L21 18Z'/></svg>" +
+              esc(title ? title.name : "칭호 없음") + "</span>" +
+          "</div>" +
+        "</div>" +
+        "<div class='profile-stats'>" +
+          "<div class='profile-stat'><span>최고 점수</span><b>" +
+            bestScore.toLocaleString() + "</b></div>" +
+          "<div class='profile-stat'><span>스테이지 별</span><b>" +
+            st.stageStars + "<small>/30</small></b>" +
+            "<div class='profile-star-bar' aria-hidden='true'><i style='width:" +
+            Math.round(st.stageStars / 30 * 100) + "%'></i></div></div>" +
+        "</div>" +
+      "</div>" +
+      "<section class='profile-sec' aria-label='테두리'>" +
+        "<div class='profile-sec-head'><h3>테두리</h3><span>" +
+          frameCount + "/5</span></div><div class='profile-grid frames'>" +
+        PROFILE_FRAMES.map(function(frame){
+          var unlocked = !!cos.unlockedFrames[frame.id];
+          var selected = cos.frame === frame.id;
+          return "<button class='profile-choice" + (selected ? " sel" : "") +
+            "' type='button' data-profile-frame='" + frame.id + "'" +
+            (unlocked ? "" : " disabled") + " aria-pressed='" + selected +
+            "' aria-label='" + frame.name + " 테두리 " +
+            (selected ? "장착 중" : unlocked ? "장착하기"
+              : "잠김 · " + frame.name + " 티어 달성") + "'>" +
+            (selected ? "<span class='profile-check' aria-hidden='true'>✓</span>" : "") +
+            "<span class='profile-ring " + frame.id + "' aria-hidden='true'>" +
+            (unlocked ? frame.name.charAt(0) : profileLockSVG()) + "</span>" +
+            "<span class='profile-choice-name'>" + frame.name + "</span>" +
+            "<span class='profile-choice-cond'>" + frame.cond + "</span></button>";
+        }).join("") + "</div></section>" +
+      "<section class='profile-sec' aria-label='칭호'>" +
+        "<div class='profile-sec-head'><h3>칭호</h3><span>" +
+          titleCount + "/4</span></div><div class='profile-grid titles'>" +
+        PROFILE_TITLES.map(function(item){
+          var unlocked = !!cos.unlockedTitles[item.id];
+          var selected = cos.title === item.id;
+          return "<button class='profile-choice profile-title-choice" +
+            (selected ? " sel" : "") + "' type='button' data-profile-title='" +
+            item.id + "'" + (unlocked ? "" : " disabled") +
+            " aria-pressed='" + selected + "' aria-label='칭호 " + item.name +
+            " " + (selected ? "장착 중" : unlocked ? "장착하기"
+              : "잠김 · " + item.cond) + "'>" +
+            (selected ? "<span class='profile-check' aria-hidden='true'>✓</span>"
+              : unlocked ? "" : "<span class='profile-lock-badge' aria-hidden='true'>" +
+                profileLockSVG() + "</span>") +
+            "<span class='profile-choice-name'>" + item.name + "</span>" +
+            "<span class='profile-choice-cond'>" + item.cond + "</span>" +
+            "<span class='profile-choice-state'>" +
+            (selected ? "장착 중" : unlocked ? "장착하기" : "잠김") +
+            "</span></button>";
+        }).join("") + "</div></section>" +
+      "<section class='profile-sec' aria-label='배지'>" +
+        "<div class='profile-sec-head'><h3>배지</h3><span>" +
+          badgeCount + "/6</span></div><div class='profile-grid badges'>" +
+        badges.map(function(badge){
+          var unlocked = !!cos.unlockedBadges[badge.id];
+          return "<div class='profile-choice profile-badge" +
+            (unlocked ? "" : " locked") + "' role='img' aria-label='배지 " +
+            badge.name + " " + (unlocked ? "해금" : "잠김") + " · " +
+            badge.cond + "'>" +
+            (unlocked ? "<span class='profile-check' aria-hidden='true'>✓</span>"
+              : "<span class='profile-lock' aria-hidden='true'>" +
+                profileLockSVG() + "</span>") +
+            "<span class='profile-badge-icon " + badge.id +
+            "' aria-hidden='true'>" + profileBadgeIcon(badge.id) + "</span>" +
+            "<span class='profile-choice-name'>" + badge.name + "</span>" +
+            "<span class='profile-choice-cond'>" + badge.cond +
+            "</span></div>";
+        }).join("") + "</div></section>" +
+      "<section class='profile-sec' aria-label='대표 선수'>" +
+        "<div class='profile-sec-head'><h3>대표 선수</h3><span>보유 " +
+          entries.length + "명</span></div><div class='profile-grid reps'>" +
+        entries.map(function(entry){
+          var selected = repEntry && repEntry.key === entry.key;
+          var meta = entry.kind === "legend" ? "전설 · S등급"
+            : entry.team.name + " · " + entry.grade + "등급";
+          return "<button class='profile-rep" + (selected ? " sel" : "") +
+            "' type='button' data-profile-rep='" + esc(entry.key) +
+            "' aria-pressed='" + !!selected + "' aria-label='대표 선수 " +
+            esc(entry.name) + " " + esc(meta) +
+            (selected ? " 선택됨" : " 선택하기") + "'>" +
+            (selected ? "<span class='profile-check' aria-hidden='true'>✓</span>" : "") +
+            "<span class='squad-portrait'>" +
+            playerPortraitHTML(buildRepPlayer(entry)) + "</span>" +
+            "<span class='profile-rep-name'>" + esc(entry.name) + "</span>" +
+            "<span class='profile-rep-meta'>" + esc(meta) + "</span></button>";
+        }).join("") + "</div></section>";
+  }
+  document.addEventListener("click", function(e){
+    if(!e.target.closest) return;
+    var nickBtn = e.target.closest("[data-profile-nick]");
+    if(nickBtn){
+      ensureAudio(); beep(880, .1, "triangle", .08);
+      var group = $("my-account-group");
+      if(group) group.open = true;
+      if(typeof unlockNicknameEdit === "function") unlockNicknameEdit();
+      var nickPanel = $("nickname-panel");
+      if(nickPanel) nickPanel.scrollIntoView({block:"center", behavior:"smooth"});
+      return;
+    }
+    var frameBtn = e.target.closest("[data-profile-frame]");
+    if(frameBtn && !frameBtn.disabled){
+      var st = profileCosmeticState(), frameId = frameBtn.getAttribute("data-profile-frame");
+      if(st.cos.unlockedFrames[frameId]){
+        st.cos.frame = frameId; saveProfile();
+        ensureAudio(); beep(1040, .12, "triangle", .08);
+        renderProfileCard(true);
+      }
+      return;
+    }
+    var titleBtn = e.target.closest("[data-profile-title]");
+    if(titleBtn && !titleBtn.disabled){
+      var st2 = profileCosmeticState(), titleId = titleBtn.getAttribute("data-profile-title");
+      if(st2.cos.unlockedTitles[titleId]){
+        st2.cos.title = titleId; saveProfile();
+        ensureAudio(); beep(1040, .12, "triangle", .08);
+        renderProfileCard(true);
+      }
+      return;
+    }
+    var repBtn = e.target.closest("[data-profile-rep]");
+    if(repBtn){
+      var key = repBtn.getAttribute("data-profile-rep");
+      if(resolveRepEntry(key)){
+        ensureProfileCosmetics().repKey = key; saveProfile();
+        ensureAudio(); beep(1040, .12, "triangle", .08);
+        renderProfileCard(true);
+      }
     }
   });
 
@@ -21468,6 +22013,7 @@
     var acctStateEl = $("my-account-state");
     if(acctStateEl) acctStateEl.textContent = nick;
     if(typeof queueServerProfileSave === "function") queueServerProfileSave();
+    if(typeof renderProfileCard === "function") renderProfileCard();
     /* 로비 이름·로그인 이름도 바로 새 닉네임으로 맞춘다 */
     try{ renderServerAuth(); }catch(e){}
     try{
@@ -22904,6 +23450,7 @@
           });
           var prevRank = serverMyRank;
           serverMyRank = total + 1; renderMyRank();
+          if(typeof renderProfileCard === "function") renderProfileCard();
           if(typeof syncLobbyUI === "function") syncLobbyUI();
           /* 축하 팝업은 방금 등록된 이번 경기 기록일 때만 한 번 띄운다.
              재접속·주기 갱신에서 같은 팝업이 반복되지 않게 한다. */
@@ -23085,6 +23632,7 @@
             if(el && document.activeElement !== el)
               el.value = profile.nickname;
           });
+        if(typeof renderProfileCard === "function") renderProfileCard(true);
         if(typeof renderRewards === "function") renderRewards();
         if(typeof renderGacha === "function") renderGacha();
         if(typeof applyBallSkin === "function") applyBallSkin();
@@ -23141,6 +23689,7 @@
     }
     if(e.key === SEASON_KEY && e.newValue){
       season = loadSeason();
+      if(typeof renderProfileCard === "function") renderProfileCard(true);
       if(typeof renderSeason === "function") renderSeason();
       return;
     }
@@ -23493,6 +24042,7 @@
          연필 버튼을 눌러야만 입력칸이 활성화된다. */
       if(typeof lockNicknameEdit === "function") lockNicknameEdit();
       if(myNick) myNick.value = profile.nickname || "";
+      renderProfileCard(true);
       renderRewards(); renderSeason();
       if(typeof window.drawInviteQr === "function") window.drawInviteQr();
     }
