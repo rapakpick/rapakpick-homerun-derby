@@ -8859,6 +8859,13 @@
   #batter.contact-hold .blk-trail,
   #batter.contact-hold .blk-trail-core{
     animation-play-state:paused !important;}
+  #batter.contact-hold .blk-trail-wide,
+  #batter.contact-hold .blk-ground-shadow,
+  #batter.contact-hold .blk-ground-shadow-core,
+  #batter.contact-hold .blk-dust,
+  #batter.contact-hold .blk-head-side,
+  #batter.contact-hold .blk-smear{
+    animation-play-state:paused !important;}
 
   /* 투수: 다리 들기 → 글러브 가슴 쪽으로 모으기 → 팔 늦게 따라오기.
      릴리스 때는 몸이 홈 쪽으로 기울고 글러브가 옆구리로 빠진다. */
@@ -8878,7 +8885,7 @@
   @media (prefers-reduced-motion:reduce){
     .blk-upper,.blk-front-leg,.blk-back-leg{animation:none;}
     #pitcher,#pitcher .blk-glove-arm{transition:none;}}
-  body.lite-on .blk-trail-core{display:none;}
+  body.lite-on .blk-trail-core,body.lite-on .blk-trail-wide,body.lite-on .blk-smear,body.lite-on .blk-dust{display:none;}
 
   /* ===== 타격 모션 고도화: 실제 스윙 순서 모방 (2026-12-19) =====
      완성 무료 배포가 없어 그림은 복사하지 않고, 실제 타격의
@@ -8927,11 +8934,13 @@
   @keyframes blkSwing2{
     0%{transform:translate(-6px,-3px) rotate(-8deg);
       animation-timing-function:cubic-bezier(.3,.6,.4,1);}
-    8%{transform:translate(-7px,-1px) rotate(-10deg);
+    /* 앞발 착지(8%)에도 손은 뒤에 남는다: 엉덩이와 분리 */
+    8%{transform:translate(-8px,-1px) rotate(-11deg);
       animation-timing-function:cubic-bezier(.5,.05,.7,.4);}
-    14%{transform:translate(-2px,7px) rotate(-22deg);
-      animation-timing-function:cubic-bezier(.55,.05,.8,.35);}
-    18%{transform:translate(8px,9px) rotate(-30deg);
+    14%{transform:translate(-6px,4px) rotate(-16deg);
+      animation-timing-function:cubic-bezier(.65,.02,.85,.3);}
+    /* 마지막 약 40ms(14→22%)에 손이 몰아서 가속한다 */
+    18%{transform:translate(6px,9px) rotate(-28deg);
       animation-timing-function:cubic-bezier(.4,.2,.6,.6);}
     22%{transform:translate(17px,5px) rotate(-34deg);
       animation-timing-function:cubic-bezier(.2,.7,.3,1);}
@@ -8948,11 +8957,12 @@
   @keyframes blkBatHinge2{
     0%{transform:rotate(-14deg);
       animation-timing-function:cubic-bezier(.3,.6,.4,1);}
-    8%{transform:rotate(-52deg);
+    /* 배럴은 래그로 뒤에 남았다가 마지막 40ms에 채찍처럼 지난다 */
+    8%{transform:rotate(-34deg);
       animation-timing-function:cubic-bezier(.5,.05,.7,.4);}
-    14%{transform:rotate(-124deg);
-      animation-timing-function:cubic-bezier(.55,.05,.8,.35);}
-    18%{transform:rotate(-164deg);
+    14%{transform:rotate(-84deg);
+      animation-timing-function:cubic-bezier(.65,.02,.85,.3);}
+    18%{transform:rotate(-150deg);
       animation-timing-function:cubic-bezier(.4,.2,.6,.6);}
     22%{transform:rotate(-198deg);
       animation-timing-function:cubic-bezier(.2,.7,.3,1);}
@@ -8968,26 +8978,30 @@
   /* 엉덩이가 먼저, 어깨는 늦게: 분리(separation)가 힘을 만든다 */
   #batter.swing .blk-hips{animation:blkHipSwing2 .54s linear forwards;}
   @keyframes blkHipSwing2{
-    0%{transform:rotate(-7deg) translate(-4px,1px);
+    /* 분리 과장: 로드 -8도에서 앞발 착지 때 엉덩이만 먼저
+       약 30도 가까이 열고, 어깨·손은 뒤에 남는다(엘리트 분리
+       25~40도). 컨택 22%·판정 타이밍은 그대로다. */
+    0%{transform:rotate(-8deg) translate(-4px,1px);
       animation-timing-function:cubic-bezier(.4,.1,.6,.5);}
-    8%{transform:rotate(2deg) translate(0px,0px);
+    8%{transform:rotate(10deg) translate(2px,0px);
       animation-timing-function:cubic-bezier(.5,.05,.7,.4);}
-    14%{transform:rotate(7deg) translate(3px,-1px);
+    14%{transform:rotate(16deg) translate(4px,-1px);
       animation-timing-function:cubic-bezier(.5,.1,.7,.5);}
-    22%{transform:rotate(11deg) translate(6px,-2px);
+    22%{transform:rotate(19deg) translate(6px,-2px);
       animation-timing-function:cubic-bezier(.2,.7,.3,1);}
-    30%{transform:rotate(13deg) translate(8px,-2px);
+    30%{transform:rotate(21deg) translate(8px,-2px);
       animation-timing-function:cubic-bezier(.3,.6,.4,1);}
-    58%{transform:rotate(14deg) translate(7px,-2px);
+    58%{transform:rotate(22deg) translate(7px,-2px);
       animation-timing-function:ease-in-out;}
-    100%{transform:rotate(11deg) translate(5px,-1px);}}
+    100%{transform:rotate(18deg) translate(5px,-1px);}}
   #batter.swing .blk-upper{animation:blkUpperSwing2 .54s linear forwards;}
   @keyframes blkUpperSwing2{
-    0%{transform:rotate(-6deg) translate(-3px,1px);
+    0%{transform:rotate(-7deg) translate(-3px,1px);
       animation-timing-function:cubic-bezier(.3,.6,.4,1);}
-    8%{transform:rotate(-5deg) translate(-3px,1px);
+    /* 어깨는 엉덩이보다 늦게: 착지 순간에도 감긴 채 남는다 */
+    8%{transform:rotate(-7deg) translate(-3px,1px);
       animation-timing-function:cubic-bezier(.5,.05,.7,.4);}
-    14%{transform:rotate(0deg) translate(0px,0px);
+    14%{transform:rotate(-3deg) translate(-1px,0px);
       animation-timing-function:cubic-bezier(.55,.05,.8,.35);}
     22%{transform:rotate(8deg) translate(5px,-2px);
       animation-timing-function:cubic-bezier(.2,.7,.3,1);}
@@ -9037,18 +9051,116 @@
   /* 배럴 궤적: 새 배럴 길(뒤→아래→존→위→머리 뒤)을 따라간다 */
   #batter.swing .blk-trail{animation:blkTrail2 .54s linear forwards;}
   #batter.swing .blk-trail-core{animation:blkTrailCore2 .54s linear forwards;}
+  /* 잔상 면 리본: 궤적 전체가 아니라 배럴 뒤 구간만 면으로
+     쓸고 지나간다(pathLength=100, dash 구간 이동). 넓은 면 +
+     중간 면 + 흰 코어 3겹이라 선 잔상보다 속도감이 산다. */
+  .blk-trail,.blk-trail-wide,.blk-trail-core{
+    stroke-dasharray:42 100;stroke-dashoffset:42;}
+  #batter.swing .blk-trail-wide{animation:blkTrailWide2 .54s linear forwards;}
   @keyframes blkTrail2{
-    0%,10%{opacity:0;animation-timing-function:cubic-bezier(.4,0,.7,.5);}
-    20%{opacity:.32;animation-timing-function:cubic-bezier(.2,.7,.3,1);}
-    34%{opacity:.18;}62%{opacity:.06;}100%{opacity:0;}}
+    0%,8%{opacity:0;stroke-dashoffset:42;
+      animation-timing-function:cubic-bezier(.65,.02,.85,.3);}
+    14%{opacity:.34;stroke-dashoffset:20;
+      animation-timing-function:cubic-bezier(.4,.2,.6,.6);}
+    22%{opacity:.38;stroke-dashoffset:-6;
+      animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    30%{opacity:.24;stroke-dashoffset:-30;}
+    42%{opacity:.10;stroke-dashoffset:-54;}
+    58%,100%{opacity:0;stroke-dashoffset:-78;}}
+  @keyframes blkTrailWide2{
+    0%,8%{opacity:0;stroke-dashoffset:42;
+      animation-timing-function:cubic-bezier(.65,.02,.85,.3);}
+    14%{opacity:.15;stroke-dashoffset:20;
+      animation-timing-function:cubic-bezier(.4,.2,.6,.6);}
+    22%{opacity:.17;stroke-dashoffset:-6;
+      animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    30%{opacity:.10;stroke-dashoffset:-30;}
+    42%{opacity:.04;stroke-dashoffset:-54;}
+    58%,100%{opacity:0;stroke-dashoffset:-78;}}
   @keyframes blkTrailCore2{
-    0%,10%{opacity:0;animation-timing-function:cubic-bezier(.4,0,.7,.5);}
-    20%{opacity:.8;animation-timing-function:cubic-bezier(.2,.7,.3,1);}
-    34%{opacity:.4;}62%{opacity:.12;}100%{opacity:0;}}
+    0%,8%{opacity:0;stroke-dashoffset:42;
+      animation-timing-function:cubic-bezier(.65,.02,.85,.3);}
+    14%{opacity:.75;stroke-dashoffset:20;
+      animation-timing-function:cubic-bezier(.4,.2,.6,.6);}
+    22%{opacity:.85;stroke-dashoffset:-6;
+      animation-timing-function:cubic-bezier(.2,.7,.3,1);}
+    30%{opacity:.45;stroke-dashoffset:-30;}
+    42%{opacity:.16;stroke-dashoffset:-54;}
+    58%,100%{opacity:0;stroke-dashoffset:-78;}}
+  /* 접지 그림자: 체중이 뒤(로드)→앞(착지·컨택)으로 이동한다 */
+  .blk-ground-shadow,.blk-ground-shadow-core{
+    transform-box:view-box;transform-origin:100px 231px;
+    transition:transform .38s cubic-bezier(.3,.7,.3,1),opacity .38s;}
+  #batter.load .blk-ground-shadow{transform:translateX(-7px) scaleX(.93);}
+  #batter.load .blk-ground-shadow-core{transform:translateX(-9px) scaleX(.90);}
+  #batter.swing .blk-ground-shadow{animation:blkShadowSwing .54s linear forwards;}
+  #batter.swing .blk-ground-shadow-core{animation:blkShadowCoreSwing .54s linear forwards;}
+  @keyframes blkShadowSwing{
+    0%{transform:translateX(-7px) scaleX(.93);}
+    8%{transform:translateX(1px) scaleX(1.01);}
+    22%{transform:translateX(8px) scaleX(1.07);}
+    42%{transform:translateX(10px) scaleX(1.05);}
+    100%{transform:translateX(8px) scaleX(1.03);}}
+  @keyframes blkShadowCoreSwing{
+    0%{transform:translateX(-9px) scaleX(.90);opacity:.85;}
+    8%{transform:translateX(2px) scaleX(1.03);opacity:1;}
+    22%{transform:translateX(10px) scaleX(1.10);opacity:1;}
+    42%{transform:translateX(12px) scaleX(1.06);opacity:.95;}
+    100%{transform:translateX(10px) scaleX(1.04);opacity:.92;}}
+  /* 발 먼지: 앞발 착지(6~18%)와 뒷발 피벗(18~42%)에만 */
+  .blk-dust{opacity:0;transform-box:view-box;}
+  .blk-dust-front{transform-origin:140px 219px;}
+  .blk-dust-back{transform-origin:62px 219px;}
+  #batter.swing .blk-dust-front{animation:blkDustFront .54s linear forwards;}
+  #batter.swing .blk-dust-back{animation:blkDustBack .54s linear forwards;}
+  @keyframes blkDustFront{
+    0%,5%{opacity:0;transform:translate(0,0) scale(.5);}
+    9%{opacity:.55;transform:translate(3px,-1px) scale(1);}
+    18%{opacity:.28;transform:translate(9px,-3px) scale(1.45);}
+    30%,100%{opacity:0;transform:translate(14px,-4px) scale(1.8);}}
+  @keyframes blkDustBack{
+    0%,16%{opacity:0;transform:translate(0,0) scale(.5);}
+    24%{opacity:.5;transform:translate(-3px,-1px) scale(1);}
+    36%{opacity:.24;transform:translate(-9px,-3px) scale(1.4);}
+    50%,100%{opacity:0;transform:translate(-14px,-4px) scale(1.75);}}
+  /* 머리는 공에 고정: 상체가 돌아도 머리가 반대로 버텨
+     시선이 투수·컨택 지점에 남는다 */
+  .blk-head-side{transform-box:view-box;transform-origin:104px 88px;
+    transition:transform .38s cubic-bezier(.3,.7,.3,1);}
+  #batter.load .blk-head-side{transform:rotate(5deg);}
+  #batter.swing .blk-head-side{animation:blkHeadSwing .54s linear forwards;}
+  @keyframes blkHeadSwing{
+    0%{transform:rotate(5deg);}
+    8%{transform:rotate(5deg);}
+    14%{transform:rotate(3deg);}
+    22%{transform:rotate(-1deg) translateY(1px);}
+    42%{transform:rotate(-6deg);}
+    100%{transform:rotate(-4deg);}}
+  /* 스미어 배트: 가장 빠른 구간에만 뒤처진 배트 잔상이 겹친다 */
+  .blk-smear{opacity:0;transform-box:view-box;transform-origin:84px 74px;}
+  #batter.swing .blk-smear-1{animation:blkSmear1 .54s linear forwards;}
+  #batter.swing .blk-smear-2{animation:blkSmear2 .54s linear forwards;}
+  @keyframes blkSmear1{
+    0%,10%{opacity:0;transform:rotate(-30deg);}
+    14%{opacity:.30;transform:rotate(-58deg);}
+    18%{opacity:.32;transform:rotate(-112deg);}
+    22%{opacity:.24;transform:rotate(-162deg);}
+    30%{opacity:0;transform:rotate(-205deg);}
+    100%{opacity:0;transform:rotate(-260deg);}}
+  @keyframes blkSmear2{
+    0%,12%{opacity:0;transform:rotate(-34deg);}
+    16%{opacity:.16;transform:rotate(-72deg);}
+    20%{opacity:.18;transform:rotate(-118deg);}
+    24%{opacity:.12;transform:rotate(-158deg);}
+    34%,100%{opacity:0;transform:rotate(-200deg);}}
   @media (prefers-reduced-motion:reduce){
     .blk-bat-hinge,.blk-swing-arm{animation:none;}
     .blk-swing-arm,.blk-bat-hinge,.blk-body-side,.blk-upper,.blk-hips,
-    .blk-front-leg,.blk-back-leg{transition:none;}}
+    .blk-front-leg,.blk-back-leg{transition:none;}
+    #batter.swing .blk-trail-wide,#batter.swing .blk-ground-shadow,
+    #batter.swing .blk-ground-shadow-core,#batter.swing .blk-dust,
+    #batter.swing .blk-head-side,#batter.swing .blk-smear{animation:none;}
+    .blk-ground-shadow,.blk-ground-shadow-core,.blk-head-side{transition:none;}}
 
   /* ===== 타격 버튼 복구 (2026-12-19 실기) =====
      옛 규칙의 position:sticky + bottom:--bottom-padding이 뒤의
@@ -11590,7 +11702,15 @@
       (role === "bat"
         ? "<rect x='88' y='27' width='18' height='35' rx='8' fill='" + uni +
           "' stroke='rgba(0,0,0,.3)' stroke-width='2.2'/>" +
-          "<circle cx='97' cy='45' r='4.5' fill='rgba(0,0,0,.28)'/>" : "") +
+          "<rect x='91' y='30' width='12' height='29' rx='6' fill='none' " +
+          "stroke='rgba(255,255,255,.35)' stroke-width='2'/>" +
+          "<circle cx='97' cy='45' r='4.5' fill='rgba(0,0,0,.28)'/>" +
+          /* 헬멧 통풍구 + 턱끈 */
+          "<ellipse cx='96' cy='13' rx='4' ry='2.6' fill='rgba(0,0,0,.35)'/>" +
+          "<ellipse cx='110' cy='11' rx='4' ry='2.6' fill='rgba(0,0,0,.35)'/>" +
+          "<ellipse cx='123' cy='14' rx='3.6' ry='2.4' fill='rgba(0,0,0,.35)'/>" +
+          "<path d='M97 62 Q106 74 122 70' fill='none' " +
+          "stroke='rgba(20,26,40,.65)' stroke-width='3' stroke-linecap='round'/>" : "") +
       "<ellipse cx='134' cy='33' rx='25' ry='6' fill='" + uni +
       "' stroke='rgba(0,0,0,.3)' stroke-width='2.2'/>";
     var torso = "<path d='M82 88 Q104 78 126 92 L120 152 Q98 160 78 150 Z' fill='url(#" +
@@ -11604,7 +11724,17 @@
       (pl.num !== undefined && pl.num !== null && pl.num !== "" && pl.num !== "★"
         ? "<text transform='translate(102 132) scale(.82 1) rotate(-3)' text-anchor='middle' font-size='22' font-weight='900' fill='" +
           kit.numColor + "' stroke='#fff' stroke-width='2' paint-order='stroke'>" + pl.num + "</text>" : "") +
-      "<rect x='79' y='146' width='43' height='11' rx='4' fill='#1c2434'/>";
+      /* 유니폼 디테일: 앞여밈 파이핑·단추·밑단 주름·벨트 고리 */
+      "<path d='M104 88 L103 146' stroke='" + kit.stripe +
+      "' stroke-width='2.4' opacity='.55'/>" +
+      "<circle cx='104' cy='102' r='2.2' fill='" + kit.stripe + "'/>" +
+      "<circle cx='104' cy='116' r='2.2' fill='" + kit.stripe + "'/>" +
+      "<circle cx='103' cy='130' r='2.2' fill='" + kit.stripe + "'/>" +
+      "<path d='M84 138 q4 6 2 12 M118 136 q-3 6-1 12' fill='none' " +
+      "stroke='rgba(20,40,80,.20)' stroke-width='2.4' stroke-linecap='round'/>" +
+      "<rect x='79' y='146' width='43' height='11' rx='4' fill='#1c2434'/>" +
+      "<path d='M88 146 v11 M112 146 v11' stroke='rgba(255,255,255,.35)' " +
+      "stroke-width='3'/>";
     if(role === "run"){
       return "<ellipse cx='100' cy='230' rx='50' ry='8' fill='rgba(0,0,0,.38)'/>" +
         "<g class='blk-run-leg-b'><path d='M100 150 L84 192' stroke='#dfe8f4' stroke-width='24' stroke-linecap='round'/>" +
@@ -11628,26 +11758,46 @@
        배트는 손목 힌지(.blk-bat-hinge)로 따로 감아 로드→래그→컨택
        (존 통과)→팔로스루 순서로 실제 치는 방향으로 돈다. 궤적
        (.blk-trail)도 존을 지나 위로 올라가는 새 배럴 길을 따른다. */
-    return "<ellipse cx='100' cy='231' rx='60' ry='8' fill='rgba(0,0,0,.34)'/>" +
-      "<ellipse cx='100' cy='230' rx='40' ry='5.5' fill='rgba(0,0,0,.30)'/>" +
-      "<path class='blk-trail' d='M-6 30 Q-24 92 40 150 Q86 196 150 128 Q196 92 188 44 Q150 -6 84 -20 Q40 -24 30 8' fill='none' stroke='" +
+    return "<ellipse class='blk-ground-shadow' cx='100' cy='231' rx='60' ry='8' fill='rgba(0,0,0,.34)'/>" +
+      "<ellipse class='blk-ground-shadow-core' cx='100' cy='230' rx='40' ry='5.5' fill='rgba(0,0,0,.30)'/>" +
+      "<path class='blk-trail-wide' pathLength='100' d='M-6 30 Q-24 92 40 150 Q86 196 150 128 Q196 92 188 44 Q150 -6 84 -20 Q40 -24 30 8' fill='none' stroke='" +
       kit.trail +
-      "' stroke-width='15' stroke-linecap='round' opacity='0'/>" +
-      "<path class='blk-trail-core' d='M-6 30 Q-24 92 40 150 Q86 196 150 128 Q196 92 188 44 Q150 -6 84 -20 Q40 -24 30 8' fill='none' stroke='#ffffff' stroke-width='3' stroke-linecap='round' opacity='0'/>" +
+      "' stroke-width='34' stroke-linecap='round' opacity='0'/>" +
+      "<path class='blk-trail' pathLength='100' d='M-6 30 Q-24 92 40 150 Q86 196 150 128 Q196 92 188 44 Q150 -6 84 -20 Q40 -24 30 8' fill='none' stroke='" +
+      kit.trail +
+      "' stroke-width='17' stroke-linecap='round' opacity='0'/>" +
+      "<path class='blk-trail-core' pathLength='100' d='M-6 30 Q-24 92 40 150 Q86 196 150 128 Q196 92 188 44 Q150 -6 84 -20 Q40 -24 30 8' fill='none' stroke='#ffffff' stroke-width='3' stroke-linecap='round' opacity='0'/>" +
+      /* 착지·피벗 먼지 (스윙 때만 CSS로 터진다) */
+      "<g class='blk-dust blk-dust-front' fill='#e8d9b8'>" +
+      "<ellipse cx='140' cy='219' rx='13' ry='4.5'/>" +
+      "<ellipse cx='152' cy='216' rx='8' ry='3.4'/>" +
+      "<ellipse cx='130' cy='216' rx='7' ry='3'/></g>" +
+      "<g class='blk-dust blk-dust-back' fill='#e8d9b8'>" +
+      "<ellipse cx='62' cy='219' rx='12' ry='4.5'/>" +
+      "<ellipse cx='50' cy='216' rx='8' ry='3.4'/>" +
+      "<ellipse cx='72' cy='216' rx='7' ry='3'/></g>" +
       "<g class='blk-back-leg'>" +
       "<path d='M92 150 L78 178 L70 205' fill='none' stroke='#dfe8f4' stroke-width='25' stroke-linecap='round' stroke-linejoin='round'/>" +
       "<path d='M84 158 L72 198' stroke='rgba(20,40,80,.18)' stroke-width='5' stroke-linecap='round'/>" +
+      "<path d='M86 156 L74 196' stroke='" + kit.stripe +
+      "' stroke-width='3.4' opacity='.65' stroke-linecap='round'/>" +
       "<path d='M70 196 L66 210' stroke='" + kit.sock + "' stroke-width='18' stroke-linecap='round'/>" +
+      "<path d='M60 201 h13 M59 206 h13' stroke='rgba(255,255,255,.75)' stroke-width='2.6' stroke-linecap='round'/>" +
       "<path d='M48 208 h36 q9 7 0 12 h-36 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
       "<path d='M57 214 h21' stroke='" + kit.shoeStripe +
-      "' stroke-width='3' stroke-linecap='round'/></g>" +
+      "' stroke-width='3' stroke-linecap='round'/>" +
+      "<path d='M54 220 l2 5 M66 220 l2 5 M78 220 l2 5' stroke='#2a3242' stroke-width='3' stroke-linecap='round'/></g>" +
       "<g class='blk-front-leg'>" +
       "<path d='M108 150 L128 181 L136 207' fill='none' stroke='#f4f7fc' stroke-width='25' stroke-linecap='round' stroke-linejoin='round'/>" +
       "<path d='M116 158 L134 198' stroke='rgba(255,255,255,.72)' stroke-width='5' stroke-linecap='round'/>" +
+      "<path d='M118 156 L136 196' stroke='" + kit.stripe +
+      "' stroke-width='3.4' opacity='.65' stroke-linecap='round'/>" +
       "<path d='M132 194 L138 210' stroke='" + kit.sock + "' stroke-width='18' stroke-linecap='round'/>" +
+      "<path d='M128 200 h14 M130 205 h14' stroke='rgba(255,255,255,.75)' stroke-width='2.6' stroke-linecap='round'/>" +
       "<path d='M120 208 h38 q9 7 0 12 h-38 q-7-6 0-12 Z' fill='" + kit.shoe + "'/>" +
       "<path d='M129 214 h23' stroke='" + kit.shoeStripe +
-      "' stroke-width='3' stroke-linecap='round'/></g>" +
+      "' stroke-width='3' stroke-linecap='round'/>" +
+      "<path d='M127 220 l2 5 M140 220 l2 5 M152 220 l2 5' stroke='#2a3242' stroke-width='3' stroke-linecap='round'/></g>" +
       /* 뒤팔은 몸 뒤에서 손잡이 위쪽을 잡는다 */
       "<g class='blk-swing-arm blk-arm-rear'>" +
         "<path d='M96 94 L76 110' stroke='" + kit.sleeve +
@@ -11657,13 +11807,18 @@
         "<circle cx='76' cy='110' r='8' fill='" + skin + "'/>" +
         "<circle cx='82' cy='72' r='9.5' fill='" + (pl.accent || skin) +
         "' stroke='rgba(0,0,0,.25)' stroke-width='2'/>" +
-        "<path d='M76 66 q7-3 12 3 M75 73 q7-3 13 2' fill='none' stroke='rgba(90,50,25,.55)' stroke-width='2' stroke-linecap='round'/></g>" +
-      "<g class='blk-body-side'><g class='blk-upper'>" + torso + head + "</g>" +
+        "<path d='M76 66 q7-3 12 3 M75 73 q7-3 13 2' fill='none' stroke='rgba(90,50,25,.55)' stroke-width='2' stroke-linecap='round'/>" +
+        "<path d='M74 82 q8 4 16 1' fill='none' stroke='" +
+        (kit.band || kit.stripe) + "' stroke-width='4' stroke-linecap='round'/></g>" +
+      "<g class='blk-body-side'><g class='blk-upper'>" + torso +
+        "<g class='blk-head-side'>" + head + "</g></g>" +
         "<g class='blk-hips'><path d='M79 145 Q100 138 122 146 L120 158 Q99 164 80 157 Z' fill='#1c2434'/>" +
         "<rect x='96' y='147' width='13' height='8' rx='2' fill='" +
         (grade === "S" || grade === "A" ? "#ffd95e" : "#c9d2e0") + "'/></g></g>" +
       /* 앞팔은 몸 앞에서 손잡이 아래쪽을 잡고, 배트와 함께 돈다 */
       "<g class='blk-swing-arm blk-arm-front'>" +
+        "<g class='blk-smear blk-smear-2'>" + blkBat(84, 74, 24, 2, 15, kit, uid) + "</g>" +
+        "<g class='blk-smear blk-smear-1'>" + blkBat(84, 74, 24, 2, 15, kit, uid) + "</g>" +
         "<g class='blk-bat-hinge'>" + blkBat(84, 74, 24, 2, 15, kit, uid) + "</g>" +
         "<path d='M114 96 L100 118' stroke='" + kit.sleeve +
         "' stroke-width='20' stroke-linecap='round'/>" +
@@ -11673,7 +11828,9 @@
         (kit.band ? "<circle cx='92' cy='94' r='8.5' fill='" + kit.band + "'/>" : "") +
         "<circle cx='88' cy='80' r='9.5' fill='" + (pl.accent || skin) +
         "' stroke='rgba(0,0,0,.25)' stroke-width='2'/>" +
-        "<path d='M82 74 q7-3 12 3 M81 81 q7-3 13 2' fill='none' stroke='rgba(90,50,25,.55)' stroke-width='2' stroke-linecap='round'/></g>" +
+        "<path d='M82 74 q7-3 12 3 M81 81 q7-3 13 2' fill='none' stroke='rgba(90,50,25,.55)' stroke-width='2' stroke-linecap='round'/>" +
+        "<path d='M80 90 q8 4 16 1' fill='none' stroke='" +
+        (kit.band || kit.stripe) + "' stroke-width='4' stroke-linecap='round'/></g>" +
       (grade === "S" ? blkStar(168, 34, 9, "#ffd95e") + blkStar(24, 96, 7, "#ffe27a") : "") +
       (grade === "A" ? blkStar(168, 38, 7, "#c792ff") : "");
   }
