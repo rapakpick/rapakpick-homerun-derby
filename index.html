@@ -8651,9 +8651,14 @@
      · 순서: 로드·스트라이드 → 엉덩이 먼저 → 어깨 → 손은 뒤에 남았다가
        배럴이 마지막에 채찍처럼 존을 지난다. 컨택은 판정 +120ms와 맞춘다.
      · 공: 굵은 무지개 궤적 대신 짧고 얇은 중계식 궤적과 회전하는 솔기를 쓴다. */
+  /* 거리감 보정(2026-12-19 실기): 투수 발이 타자 머리 바로 위에
+     붙어 보여 너무 가까웠다. 투수를 작게 줄이고 마운드 위쪽
+     (68%)으로 올려 뒤로 보내고, 타자·포수도 한 단계 줄여
+     투수 발과 타자 머리 사이에 빈 잔디 간격을 만든다.
+     존·공 도착 지점은 그대로라 판정·타이밍은 바뀌지 않는다. */
   #stage{
-    --batter-w:min(clamp(124px,37vw,150px),calc(var(--app-h,100dvh)*.16));
-    --pitcher-w:min(clamp(70px,19.5vw,84px),calc(var(--app-h,100dvh)*.09));
+    --batter-w:min(clamp(104px,31vw,122px),calc(var(--app-h,100dvh)*.135));
+    --pitcher-w:min(clamp(50px,14.5vw,62px),calc(var(--app-h,100dvh)*.068));
     box-shadow:inset 0 54px 82px rgba(0,0,0,.24),
       inset 0 -74px 92px rgba(0,0,0,.30),0 18px 44px rgba(0,0,0,.5);}
   #stage #batter{
@@ -8661,11 +8666,12 @@
     width:var(--batter-w);height:auto;aspect-ratio:200/240;z-index:6;}
   #stage #pitcher{
     left:58%;width:var(--pitcher-w);height:auto;aspect-ratio:180/232;
-    top:calc(69.7% - var(--pitcher-w)*1.289);z-index:3;
+    top:calc(68% - var(--pitcher-w)*1.289);z-index:3;
     transition:transform .22s ease-out;}
+  #stage #rosin{left:calc(58% + 20px);top:calc(68% - 2px);}
   #stage #catcher-ump{
     left:calc(58% - 10px);bottom:.5%;z-index:5;
-    width:min(clamp(94px,26vw,108px),calc(var(--app-h,100dvh)*.115));}
+    width:min(clamp(82px,23vw,96px),calc(var(--app-h,100dvh)*.10));}
   #batter .p3d svg,#pitcher .p3d svg{
     filter:drop-shadow(-2px 0 0 rgba(255,255,255,.16))
       drop-shadow(0 10px 10px rgba(0,0,0,.48));}
@@ -14767,7 +14773,7 @@
   function ballPos(p, out){
     if(!stageW) measureStage();
     var W = stageW, H = stageH;
-    var sx = W*0.58 + 14, sy = H*0.697 - 38; /* 투수 발=그림 속 마운드 중심(69.7%), 손 릴리스와 궤적 시작 일치 */
+    var sx = W*0.58 + 10, sy = H*0.68 - 30; /* 투수 발=마운드 위쪽(68%), 손 릴리스와 궤적 시작 일치 */
     var cx = W*0.58, cy = H*0.80;
     var ex = cx + pitch.locX*31, ey = cy + pitch.locY*41;
     /* 퍼펙트 순간(pressP)에 공 중심이 목표 링 중심과 정확히 겹친다 */
