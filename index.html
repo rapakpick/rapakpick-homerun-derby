@@ -9254,6 +9254,76 @@
     body[data-tab="match"] #start9-names .s9-chip{
       padding:4px 7px 6px;min-height:48px;}}
 
+  /* ===== 손맛 강화 (2026-12-19): 컨택 순간 한 방 =====
+     누른 순간이 아니라 배럴이 닿는 약 118ms 뒤에 소리·진동·
+     화면 펀치·공 찌그러짐이 한꺼번에 터진다. 판정·타이밍·
+     공 크기(52px)는 그대로고, 번쩍임 끄기·효과 줄이기·모션
+     줄이기에서는 전부 꺼진다. */
+  #stage{transform-origin:50% 74%;}
+  #stage.punch-hr{animation:stagePunchHr .5s cubic-bezier(.16,.84,.3,1);}
+  #stage.punch-hit{animation:stagePunchHit .38s cubic-bezier(.16,.84,.3,1);}
+  #stage.punch-soft{animation:stagePunchSoft .28s cubic-bezier(.16,.84,.3,1);}
+  @keyframes stagePunchHr{0%{transform:scale(1);}
+    18%{transform:scale(1.045) translate(-7px,5px) rotate(-.7deg);}
+    42%{transform:scale(1.02) translate(6px,-4px) rotate(.5deg);}
+    68%{transform:scale(1.008) translate(-3px,2px);}
+    100%{transform:scale(1);}}
+  @keyframes stagePunchHit{0%{transform:scale(1);}
+    20%{transform:scale(1.028) translate(-4px,3px) rotate(-.4deg);}
+    50%{transform:scale(1.01) translate(3px,-2px) rotate(.25deg);}
+    100%{transform:scale(1);}}
+  @keyframes stagePunchSoft{0%{transform:scale(1);}
+    25%{transform:scale(1.014) translate(-2px,2px);}
+    100%{transform:scale(1);}}
+  /* 임팩트 코어·링을 더 크고 뜨겁게, 납작한 충격파 타원 추가 */
+  .impact-core{width:46px;height:46px;margin:-23px 0 0 -23px;
+    background:radial-gradient(circle,#fff 0%,#fff3c4 30%,
+      #ffd95e 52%,rgba(255,160,44,.5) 68%,transparent 78%);}
+  .impact-ring{width:66px;height:66px;margin:-33px 0 0 -33px;
+    border-width:4px;}
+  .impact-shock{position:absolute;width:96px;height:34px;
+    margin:-17px 0 0 -48px;border:3px solid rgba(255,243,196,.95);
+    border-radius:50%;pointer-events:none;
+    box-shadow:0 0 20px rgba(255,199,44,.8),
+      inset 0 0 14px rgba(255,199,44,.45);}
+  .impact-spark{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;}
+  .impact-streak{height:5px;}
+  body.fx-low .impact-shock{display:none;}
+  /* 공이 배트에 눌리는 찌그러짐: 안쪽 SVG만 변형해 위치는 그대로 */
+  #ball.squash svg{animation:ballSquash .22s cubic-bezier(.16,.84,.3,1);}
+  @keyframes ballSquash{0%{transform:scale(1.45,.62);}
+    45%{transform:scale(.82,1.22);}100%{transform:scale(1);}}
+  /* 스윙 버튼: 누르는 맛 + 퍼펙트 순간 초록 점등 + 컨택 번쩍 */
+  #btn-swing{transition:transform .06s ease,filter .06s ease,
+    box-shadow .09s ease;}
+  #btn-swing:active{transform:translateY(5px) scale(.982);
+    filter:brightness(1.22);}
+  #btn-swing.perfect-glow{
+    box-shadow:0 0 0 3px #37e08b,0 0 26px rgba(55,224,139,.95),
+      0 6px 0 #02254f;filter:brightness(1.18);}
+  #btn-swing.hit-flash{animation:swingHitFlash .3s ease-out;}
+  @keyframes swingHitFlash{0%{filter:brightness(1.65);}
+    100%{filter:brightness(1);}}
+  /* 게이지 바늘: 컨택 등급만큼 번쩍여 손끝 판정이 눈에 남는다 */
+  #needle.hit-perfect{background:#37e08b;
+    box-shadow:0 0 0 2px #06351f,0 0 18px rgba(55,224,139,1);}
+  #needle.hit-good{background:#ffd23e;
+    box-shadow:0 0 0 2px #4a3400,0 0 16px rgba(255,210,62,.95);}
+  #needle.hit-soft{background:#ffb35c;
+    box-shadow:0 0 12px rgba(255,179,92,.9);}
+  body.noflash-on #stage.punch-hr,body.noflash-on #stage.punch-hit,
+  body.noflash-on #stage.punch-soft,body.lite-on #stage.punch-hr,
+  body.lite-on #stage.punch-hit,body.lite-on #stage.punch-soft,
+  body.noflash-on #ball.squash svg,body.lite-on #ball.squash svg,
+  body.noflash-on #btn-swing.hit-flash,
+  body.lite-on #btn-swing.hit-flash{animation:none !important;}
+  body.noflash-on .impact-shock,body.lite-on .impact-shock{
+    display:none !important;}
+  @media (prefers-reduced-motion:reduce){
+    #stage.punch-hr,#stage.punch-hit,#stage.punch-soft,
+    #ball.squash svg,#btn-swing.hit-flash{animation:none;}
+    .impact-shock{display:none;}}
+
 </style>
 </head>
 <body>
@@ -13815,13 +13885,34 @@
       o.start(t); o.stop(t + dur + 0.02);
     }catch(e){}
   }
-  function crack(power){ // 배트에 공 맞는 소리: 파열음 + 나무 울림 + 몸통 저음
+  /* 컨택 게이트: 판정은 누른 순간 나지만 맞는 소리는 배럴이
+     닿는 약 118ms 뒤에 터져야 손맛이 산다. resolve가 컨택
+     타구에서 crackGateUntil을 세우면 그 안의 crack 호출이
+     컨택 순간으로 미뤄진다(리플레이 등 게이트 밖 호출은 즉시). */
+  var crackGateUntil = 0;
+  function crack(power){
+    var wait = crackGateUntil - Date.now();
+    if(wait > 8){
+      crackGateUntil = 0;
+      var panAt = sprayPan, pAt = power;
+      later(function(){
+        var keepPan = sprayPan; sprayPan = panAt;
+        crackNow(pAt); sprayPan = keepPan;
+      }, wait);
+      return;
+    }
+    crackNow(power);
+  }
+  function crackNow(power){ // 배트에 공 맞는 소리: 파열음 + 나무 울림 + 몸통 저음
     var p = power || 0.65;
-    noiseBurst(.07, "highpass", 1300, null, .5 * p, 0, null, null, sprayPan);
-    noiseBurst(.1, "bandpass", 2600, 1500, .42 * p, 0, 1.1, null, sprayPan);
-    toneDrop(215, 72, .14, .34 * p, 0, null, sprayPan);
-    if(p >= 0.8) toneDrop(110, 45, .3, .3 * p, .01, null, sprayPan); // 장타급 타격의 묵직한 울림
-    if(p >= 0.62) noiseBurst(.05, "highpass", 3200, null, .3 * p, 0, null, null, sprayPan); // 배트 스냅
+    var det = 0.94 + Math.random() * 0.12; /* 매번 같은 소리가 아니게 */
+    noiseBurst(.045, "highpass", 3800 * det, null, .55 * p, 0, null, null, sprayPan); // 첫 쪼개짐
+    noiseBurst(.07, "highpass", 1300 * det, null, .52 * p, 0, null, null, sprayPan);
+    noiseBurst(.1, "bandpass", 2600 * det, 1500 * det, .44 * p, 0, 1.1, null, sprayPan);
+    toneDrop(225 * det, 70, .15, .38 * p, 0, null, sprayPan);
+    if(p >= 0.5) toneDrop(96, 42, .26, .42 * p, .005, null, sprayPan); // 가슴 울리는 저음
+    if(p >= 0.8) toneDrop(110, 45, .34, .34 * p, .01, null, sprayPan); // 장타급 타격의 묵직한 울림
+    if(p >= 0.62) noiseBurst(.05, "highpass", 3200, null, .32 * p, 0, null, null, sprayPan); // 배트 스냅
   }
   function cheer(){ /* 환호: 해설 중이면 덕킹해 해설이 묻히지 않게 */
     var scale = voiceBusy() ? 0.4 : 1;
@@ -15289,14 +15380,21 @@
   function impactFx(kind, dt){
     if(!celebrationsAllowed()) return;
     var contact = ["hr","triple","double","single","buntSingle","flyout",
-      "sacFly","lineout","groundout","doublePlay","error","foul"];
+      "sacFly","lineout","groundout","doublePlay","error","foul","sacBunt"];
     if(contact.indexOf(kind) < 0) return;
     var layer = $("impact-layer"); if(!layer) return;
     var pos = ballPos(Math.min(.62, Math.max(.3,
       (gameNow() - pitchStart) / (pitch.dur * 2))));
     var solid = ["hr","triple","double","single"].indexOf(kind) >= 0;
-    var power = kind === "hr" ? 1.7 : kind === "foul" ? .55
-      : Math.max(.75, 1.35 - Math.abs(dt || 0) / 240);
+    var perfectHit = Math.abs(dt || 0) <=
+      ((pitch && pitch.effPerfect) || perfectMs());
+    var power = kind === "hr" ? 2.05 : kind === "foul" ? .6
+      : Math.max(.85, 1.55 - Math.abs(dt || 0) / 220);
+    if(perfectHit && solid) power *= 1.18;
+    /* 타구가 날아갈 방향: 불꽃이 그쪽으로 쏠려 튄다 */
+    var dirX = pitch && pitch.dirX !== undefined ? pitch.dirX : .5;
+    var flyAng = Math.atan2(-1, (dirX - .5) * 1.7);
+    if(kind === "foul") flyAng = (dt || 0) < 0 ? -2.6 : -0.55;
     function spawn(cls){
       var el = document.createElement("div");
       el.className = cls;
@@ -15307,44 +15405,65 @@
     /* 중심 섬광: 맞는 순간 한 번 번쩍인다 */
     var core = spawn("impact-core");
     core.animate([
-      {transform:"scale(.4)", opacity:1},
-      {transform:"scale(" + (2.6 * power) + ")", opacity:0}
-    ], {duration: kind === "hr" ? 420 : 300, easing:"cubic-bezier(.16,.84,.3,1)"})
+      {transform:"scale(.35)", opacity:1},
+      {transform:"scale(" + (3.1 * power) + ")", opacity:0}
+    ], {duration: kind === "hr" ? 460 : 320, easing:"cubic-bezier(.16,.84,.3,1)"})
       .onfinish = function(){ core.remove(); };
-    /* 이중 링: 바깥 금색 링이 먼저, 안쪽 흰 링이 뒤따라 퍼진다 */
-    [0, 70].forEach(function(delayMs, ri){
+    /* 납작한 충격파: 배트 면에서 옆으로 퍼지는 타원 */
+    if(kind !== "foul"){
+      var shock = spawn("impact-shock");
+      shock.animate([
+        {transform:"rotate(" + (flyAng + Math.PI / 2) +
+          "rad) scale(.3,.5)", opacity:1},
+        {transform:"rotate(" + (flyAng + Math.PI / 2) +
+          "rad) scale(" + (2.4 * power) + "," + (1.5 * power) + ")",
+          opacity:0}
+      ], {duration: kind === "hr" ? 520 : 380,
+          easing:"cubic-bezier(.16,.84,.3,1)"})
+        .onfinish = function(){ shock.remove(); };
+    }
+    /* 링: 바깥 금색이 먼저, 흰 링이 뒤따라, 홈런·퍼펙트는 셋째까지 */
+    var ringDelays = (kind === "hr" || (perfectHit && solid))
+      ? [0, 60, 130] : [0, 65];
+    ringDelays.forEach(function(delayMs, ri){
       var ring = spawn(ri ? "impact-ring ring2" : "impact-ring");
       ring.animate([
-        {transform:"scale(.35)", opacity:1},
-        {transform:"scale(" + ((ri ? 1.5 : 2.3) * power) + ")", opacity:0}
-      ], {duration: (kind === "hr" ? 560 : 400) - ri * 80, delay:delayMs,
+        {transform:"scale(.3)", opacity:1},
+        {transform:"scale(" + ((ri === 2 ? 1.1 : ri ? 1.7 : 2.6) *
+          power) + ")", opacity:0}
+      ], {duration: (kind === "hr" ? 600 : 430) - ri * 70, delay:delayMs,
           easing:"cubic-bezier(.16,.84,.3,1)"})
         .onfinish = function(){ ring.remove(); };
     });
     if(fxLow || (typeof liteOn === "function" && liteOn())) return;
-    /* 방사형 줄기: 정타일수록 길고 많다 */
-    var nStreak = kind === "hr" ? 12 : solid ? 9 : kind === "foul" ? 4 : 6;
+    /* 줄기: 절반은 타구 방향으로 길게, 나머지는 방사형으로 */
+    var nStreak = kind === "hr" ? 16 : solid ? 12 : kind === "foul" ? 5 : 8;
     for(var si = 0; si < nStreak; si++){
       var st = spawn("impact-streak");
-      var sa = (si / nStreak) * Math.PI * 2 + Math.random() * .5;
-      var sd = (46 + Math.random() * 54) * power;
-      st.style.width = Math.round((22 + Math.random() * 22) * power) + "px";
+      var aimed = si % 2 === 0;
+      var sa = aimed
+        ? flyAng + (Math.random() - .5) * 1.15
+        : (si / nStreak) * Math.PI * 2 + Math.random() * .5;
+      var sd = (52 + Math.random() * 62) * power * (aimed ? 1.3 : .85);
+      st.style.width = Math.round((24 + Math.random() * 26) * power) + "px";
       st.animate([
         {transform:"rotate(" + sa + "rad) translateX(6px) scaleX(.4)", opacity:1},
         {transform:"rotate(" + sa + "rad) translateX(" + sd + "px) scaleX(1)", opacity:0}
-      ], {duration: 300 + Math.random() * 200, easing:"cubic-bezier(.16,.84,.3,1)"})
+      ], {duration: 300 + Math.random() * 220, easing:"cubic-bezier(.16,.84,.3,1)"})
         .onfinish = (function(el){ return function(){ el.remove(); }; })(st);
     }
-    var n = kind === "hr" ? 22 : kind === "foul" ? 6 : solid ? 15 : 10;
+    var n = kind === "hr" ? 30 : kind === "foul" ? 8 : solid ? 20 : 13;
     for(var i = 0; i < n; i++){
       var sp = spawn("impact-spark");
-      var a = Math.random() * Math.PI * 2;
-      var d = (38 + Math.random() * 68) * power;
+      var a = i % 3 === 0
+        ? flyAng + (Math.random() - .5) * 1.5
+        : Math.random() * Math.PI * 2;
+      var d = (44 + Math.random() * 80) * power;
       sp.animate([
-        {transform:"translate(0,0) scale(1)", opacity:1},
+        {transform:"translate(0,0) scale(1.15)", opacity:1},
         {transform:"translate(" + (Math.cos(a) * d) + "px," +
-          (Math.sin(a) * d - 16) + "px) scale(.25)", opacity:0}
-      ], {duration: 340 + Math.random() * 260, easing:"cubic-bezier(.16,.84,.3,1)"})
+          (Math.sin(a) * d - 20) + "px) scale(.2)", opacity:0}
+      ], {duration: 360 + Math.random() * 280, easing:"cubic-bezier(.16,.84,.3,1)"})
         .onfinish = (function(el){ return function(){ el.remove(); }; })(sp);
     }
   }
@@ -15413,6 +15532,10 @@
     if(ringOn !== pitchLoop.ringOn){
       pitchLoop.ringOn = ringOn;
       cacheFxEls().ring.classList.toggle("perfect-now", ringOn);
+      /* 퍼펙트 순간 스윙 버튼도 같이 점등돼 손끝 타이밍이 읽힌다 */
+      var sbGlow = $("btn-swing");
+      if(sbGlow) sbGlow.classList.toggle("perfect-glow",
+        ringOn && celebrationsAllowed());
     }
     if(p >= 0.6){ takePitch(); return; }
     rafId = nextFrame(pitchLoop);
@@ -15752,6 +15875,9 @@
     lastRunnerMoves = null; /* 이전 플레이 진루가 이번 판정에 남지 않게 */
     var prevBases = bases.slice();
     $("target-ring").classList.remove("perfect-now");
+    var sbClear = $("btn-swing");
+    if(sbClear) sbClear.classList.remove("perfect-glow");
+    pitchLoop.ringOn = false;
     /* 궤적은 판정 후에도 잠깐(450ms) 남아 어디로 왔는지 보여준다.
        안타·홈런은 타구 궤적이 이어받으므로 지우지 않는다. */
     if(["hr","triple","double","single","buntSingle","flyout","sacFly","lineout"].indexOf(kind) < 0)
@@ -15829,24 +15955,80 @@
     var launchAngle = launchFor(kind);
     var outsBefore = outs; /* 아웃 진루 표(outAdvance) 기준 아웃 수 */
     swingSound(kind); // 스윙한 경우에만, 결과마다 다른 바람 소리
-    /* 임팩트는 누른 순간이 아니라 배럴이 존에 닿는 약 118ms 뒤에 터진다.
-       판정 자막·음성은 기존대로 즉시 나가고, 그림만 컨택과 맞춘다. */
+    /* 손맛 번들: 임팩트는 누른 순간이 아니라 배럴이 존에 닿는
+       약 118ms 뒤에 소리(crack 게이트)·진동·화면 펀치·공
+       찌그러짐·바늘 번쩍이 한꺼번에 터진다. 판정 자막·음성은
+       기존대로 즉시 나가고, 맞는 느낌만 컨택과 맞춘다. */
     var contactKinds = ["hr","triple","double","single","buntSingle",
-      "flyout","sacFly","lineout","groundout","doublePlay","error","foul"];
+      "flyout","sacFly","lineout","groundout","doublePlay","error","foul",
+      "sacBunt"];
     if(contactKinds.indexOf(kind) >= 0){
+      crackGateUntil = Date.now() + 118;
       var impactPitch = pitch;
+      var perfectContact = Math.abs(dt) <=
+        (pitch.effPerfect || perfectMs());
       later(function(){
-        if(state === "resolving" && pitch === impactPitch) impactFx(kind, dt);
+        if(state !== "resolving" || pitch !== impactPitch) return;
+        impactFx(kind, dt);
+        /* 타자 컨택 홀드: 히트스톱과 같은 길이라 배트·공이 함께 멈춘다 */
+        var holdMs = kind === "hr" ? 95
+          : kind === "triple" || kind === "double" ? 75
+          : kind === "single" || kind === "lineout" ||
+            kind === "flyout" || kind === "sacFly" ? 55
+          : kind === "foul" || kind === "buntSingle" ||
+            kind === "sacBunt" ? 30 : 40;
+        $("batter").classList.add("contact-hold");
+        later(function(){ $("batter").classList.remove("contact-hold"); },
+          holdMs);
+        if(celebrationsAllowed()){
+          var stgP = $("stage");
+          var punchCls = kind === "hr" ? "punch-hr"
+            : ["triple","double","single","lineout"].indexOf(kind) >= 0 ||
+              perfectContact ? "punch-hit" : "punch-soft";
+          stgP.classList.remove("punch-hr","punch-hit","punch-soft",
+            "shake","shake-sm","shake-hr");
+          void stgP.offsetWidth; stgP.classList.add(punchCls);
+          later(function(){ stgP.classList.remove(punchCls); },
+            kind === "hr" ? 520 : 400);
+          var ballEl = $("ball");
+          ballEl.classList.remove("squash"); void ballEl.offsetWidth;
+          ballEl.classList.add("squash");
+          later(function(){ ballEl.classList.remove("squash"); }, 240);
+          var sbHit = $("btn-swing");
+          if(sbHit && kind !== "foul"){
+            sbHit.classList.remove("hit-flash");
+            void sbHit.offsetWidth; sbHit.classList.add("hit-flash");
+            later(function(){ sbHit.classList.remove("hit-flash"); }, 320);
+          }
+          var nd = $("needle");
+          if(nd){
+            nd.classList.remove("hit-perfect","hit-good","hit-soft");
+            nd.classList.add(perfectContact ? "hit-perfect"
+              : Math.abs(dt) <= (pitch.effPerfect || perfectMs()) +
+                  diffNow().good ? "hit-good" : "hit-soft");
+            later(function(){
+              nd.classList.remove("hit-perfect","hit-good","hit-soft");
+            }, 650);
+          }
+        }
+        /* 진동도 컨택 순간에: 정타일수록 묵직하게, 파울은 짧게 두 번 */
+        if(kind === "hr") buzz([55, 30, 95, 30, 170]);
+        else if(kind === "triple" || kind === "double")
+          buzz([45, 28, 75]);
+        else if(kind === "single" || kind === "lineout")
+          buzz([35, 24, 52]);
+        else if(kind === "foul") buzz([16, 22, 16]);
+        else if(kind === "buntSingle" || kind === "sacBunt") buzz(20);
+        else buzz(38);
       }, 118);
-      if(kind === "hr" || kind === "triple" || kind === "double"){
-        later(function(){
-          if(state !== "resolving" || pitch !== impactPitch) return;
-          $("batter").classList.add("contact-hold");
-          later(function(){ $("batter").classList.remove("contact-hold"); },
-            kind === "hr" ? 52 : 42);
-        }, 118);
-      }
-    }else impactFx(kind, dt);
+    }else{
+      impactFx(kind, dt);
+      /* 헛스윙·지켜보기: 공이 미트에 꽂히는 진동만 짧게 */
+      if(kind === "swingStrike" || kind === "calledStrike")
+        buzz(strikes >= 2 ? [30, 40, 55] : 24);
+      else if(kind === "ball" || kind === "walk" || kind === "hbp")
+        buzz(14);
+    }
 
     if(kind === "hr"){
       dist = Math.max(Math.round(fence) + 3,
@@ -15861,7 +16043,7 @@
       msg = name + "의 " + runs + "점 홈런! 비거리 " + dist + "m, "+my().wallGa+" 들썩입니다.";
       bannerDelay = 600;
       crack(1); crowdSwell(0.9, 1.7);
-      buzz([40, 40, 90, 40, 140]);
+      /* 진동은 컨택 번들(118ms)에서 터진다 */
       var standsEl = $("stands");
       if(standsEl){ standsEl.classList.add("crowd-up");
         later(function(){ standsEl.classList.remove("crowd-up"); }, 2400); }
@@ -16230,7 +16412,7 @@
     if(isHitNow && combo >= 2){
       comboChime(combo);
       if(kind !== "hr"){
-        buzz(combo >= 5 ? [25, 40, 60] : 25);
+        /* 진동은 컨택 번들에서 이미 터졌다 */
         if(combo >= 3 && !streakVoice)
           burst(Math.min(170, 50 + combo * 20));
       }
@@ -16252,15 +16434,8 @@
       var fl = $("flash");
       fl.classList.remove("go"); void fl.offsetWidth; fl.classList.add("go");
     }
-    if(celebrationsAllowed() && (kind === "hr" || kind === "triple" ||
-        kind === "double" || (perfectHit && kind === "single"))){
-      var stg = $("stage");
-      var shakeCls = kind === "hr" ? "shake-hr" : "shake-sm";
-      stg.classList.remove("shake", "shake-sm", "shake-hr");
-      void stg.offsetWidth; stg.classList.add(shakeCls);
-      later(function(){ stg.classList.remove(shakeCls); },
-        kind === "hr" ? 460 : 300);
-    }
+    /* 화면 흔들림은 컨택 번들의 펀치(punch-*)로 옮겼다:
+       누른 순간이 아니라 맞는 순간에 흔들려야 손맛이 산다 */
     var hitKind = ["hr","triple","double","single","buntSingle"].indexOf(kind) >= 0;
     // 안타·홈런: 배너와 해설이 같은 문구로 외친다.
     // 예: "안타입니다, 빠른 발의 리드오프 김지찬!" / "홈런입니다, 베테랑 거포 최형우!"
@@ -16573,13 +16748,22 @@
     /* 컨택 타구는 배럴이 닿는 118ms까지 투구 궤적을 이어 달린 뒤
        타구 비행으로 바뀐다. 누른 순간 공이 존으로 순간이동하지 않는다. */
     var contactKinds = ["hr","triple","double","single","buntSingle",
-      "flyout","sacFly","lineout","groundout","doublePlay","error","foul"];
+      "flyout","sacFly","lineout","groundout","doublePlay","error","foul",
+      "sacBunt"];
     if(contactKinds.indexOf(kind) >= 0) t0 += 118;
-    /* 히트스톱: 홈런 70ms·장타 50ms만 공 비행을 멈춰 무게를 준다.
-       일반 안타에는 걸지 않는다(렉으로 읽히지 않게). */
-    var hitstopMs = celebrationsAllowed() &&
-      (kind === "hr" || kind === "triple" || kind === "double")
-      ? (kind === "hr" ? 70 : 50) : 0;
+    /* 히트스톱: 맞는 순간 공·배트가 함께 멈춰 무게를 준다.
+       정타일수록 길고, 파울·번트는 짧게만 걸어 렉으로 읽히지
+       않게 한다. 타자 홀드(컨택 번들)와 길이를 맞췄다. */
+    var perfectFly = Math.abs(dt || 0) <=
+      ((pitch && pitch.effPerfect) || perfectMs());
+    var hitstopMs = !celebrationsAllowed() ? 0
+      : kind === "hr" ? 105
+      : kind === "triple" || kind === "double" ? 80
+      : kind === "single" || kind === "lineout" ? (perfectFly ? 65 : 45)
+      : kind === "flyout" || kind === "sacFly" ? (perfectFly ? 55 : 35)
+      : kind === "groundout" || kind === "doublePlay" ||
+        kind === "error" ? 35
+      : kind === "foul" ? 18 : 0;
     t0 += hitstopMs;
     var endX, endY, dur = 950, arc = H*0.16;
     var dx = pitch && pitch.dirX !== undefined ? pitch.dirX : 0.5;
@@ -16718,19 +16902,28 @@
         }
       }
       if(t < 1){
-        var pt = ballAt(t);
-        var size = start.size + ((arc ? 13 : start.size) - start.size)*t;
+        /* 출발 폭발: 정타는 처음에 확 튀어나가고 끝에서 느려진다.
+           도착 시각(t=1)은 그대로라 수비 포구·송구 박자는 안 바뀐다 */
+        var easeK = kind === "hr" ? 1.55
+          : kind === "triple" || kind === "double" ? 1.42
+          : kind === "single" || kind === "lineout" ? 1.32
+          : kind === "foul" ? 1.35
+          : kind === "groundout" || kind === "doublePlay" ? 1.25 : 1.18;
+        var te = celebrationsAllowed()
+          ? 1 - Math.pow(1 - t, easeK) : t;
+        var pt = ballAt(te);
+        var size = start.size + ((arc ? 13 : start.size) - start.size)*te;
         /* 아웃 타구는 사라지지 않고 글러브까지 날아간다 */
         placeBall(pt.x, pt.y, size,
           catchKind ? 1 : t > .92 ? Math.max(0, 1-(t-.92)*8) : 1,
           340 + elapsed * .55);
         if(showTrail && state === "resolving"){
-          var trailW = kind === "hr" ? 4.6 : kind === "triple" ? 4.0
-            : kind === "double" ? 3.7 : kind === "single" ? 3.3 : 2.9;
-          var span = kind === "hr" ? 0.58 : 0.42;
-          var pts = [], from = Math.max(0, t - span);
-          for(var i=0;i<=16;i++) pts.push(ballAt(from + (t-from)*i/16));
-          drawTrail(pts, trailW, 0.88);
+          var trailW = kind === "hr" ? 5.6 : kind === "triple" ? 4.8
+            : kind === "double" ? 4.5 : kind === "single" ? 4.0 : 3.4;
+          var span = kind === "hr" ? 0.62 : 0.46;
+          var pts = [], from = Math.max(0, te - span);
+          for(var i=0;i<=16;i++) pts.push(ballAt(from + (te-from)*i/16));
+          drawTrail(pts, trailW, 0.94);
         }
         if(state === "resolving") nextFrame(step);
         else if(showTrail) later(hideTrail, 260);
