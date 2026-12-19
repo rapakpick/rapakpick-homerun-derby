@@ -9656,6 +9656,66 @@
   #swing-result .sr-bar{height:8px;margin:6px 0 1px;}
   #replay-label,#btn-skip-replay{height:34px;min-height:34px;
     padding:0 12px;font-size:14px;}
+
+  /* ===== 95점 자동검증 반영 (2026-12-19) =====
+     전 탭을 실제로 눌러 확인한 겹침·빈칸·잔상만 정리한다.
+     판정 배너는 글자만큼만, 타이밍 팝업은 타자를 비켜 오른쪽
+     아래에 두고, 이닝 카드는 위쪽에 붙여 투수·타자가 보이게 한다. */
+  #banner{width:fit-content;min-width:0;max-width:min(300px,78%);}
+  #banner .big,#banner .praise,#banner .sub{width:auto;max-width:100%;}
+  #swing-result{width:min(204px,54%);}
+  #overlay{top:8px;left:8px;right:8px;padding:10px 12px 12px;
+    border-radius:16px;}
+  #ov-mascots{height:48px;margin-bottom:0;}
+  #ov-mascots .mm{width:72px;height:48px;overflow:hidden;border-radius:10px;}
+  #ov-mascots .mascot-photo,#ov-mascots svg{width:72px;height:48px;
+    max-width:72px;object-fit:cover;object-position:50% 18%;}
+  #overlay .ov-inning{margin-top:4px;font-size:30px;line-height:1.15;}
+  #overlay .ov-sub{margin-top:3px;font-size:14px;line-height:1.35;}
+  #overlay #ov-lines{margin-top:7px;}
+  #overlay #ov-lines th,#overlay #ov-lines td{padding:4px 2px;}
+  /* 카드가 사라지는 중간 잔상이 경기장 위에 남지 않게 즉시 끈다 */
+  #overlay,#batter-intro,#hr-cutscene,#dugout-cut{transition:none !important;}
+  /* 게이지 바늘이 양 끝에서 반쪽으로 잘리지 않게 한다 */
+  #screen-game #gauge{overflow:visible;}
+  /* 안내 배너는 첫 안내 팝업 뒤에 숨었다가 닫으면 다시 보인다 */
+  body:has(#onboarding:not([hidden])) #offline-banner,
+  body:has(#onboarding:not([hidden])) #inapp-banner{display:none !important;}
+  /* 경기 준비 토스트는 대진 그림을 가리지 않게 타격 버튼 위에 띄운다 */
+  body[data-tab="match"] #lobby-toast{top:auto !important;
+    bottom:calc(var(--tabbar-h,72px) + 92px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  /* 리그 대진 카드: 남는 높이를 위아래 빈칸이 아니라 간격으로 쓴다 */
+  #league-body .lg-fixture{justify-content:space-between;gap:10px;}
+  /* 미션 진행 바가 빈 줄로 보이지 않게 트랙을 또렷하게 한다 */
+  .mission-list li{padding:7px 0;}
+  .mission-bar{height:6px;margin-top:6px;
+    background:rgba(157,185,232,.22);
+    box-shadow:inset 0 0 0 1px rgba(157,185,232,.18);}
+  /* 뽑기 결과: 카드 안 카드와 중복 광택을 빼고 선수 카드만 크게 */
+  .ui-popup-body .gacha-result{padding:2px 0 0;border:0;
+    background:transparent;box-shadow:none;}
+  .ui-popup-body .gacha-result::after{display:none;}
+  .ui-popup-body .gacha-result .grade{margin-bottom:8px;}
+  /* 결과 카드가 팝업 높이를 넘겨 아래 효과 글자가 잘리지 않게 한다 */
+  .ui-popup-body .gacha-result .grade{font-size:26px;margin-bottom:5px;}
+  .ui-popup-body .gacha-result .pcard{padding-top:30px;}
+  .ui-popup-body .gacha-result .pcard-art{width:min(154px,58%);}
+  .ui-popup-body .gacha-result .pcard-name{margin-top:6px;font-size:24px;}
+  .ui-popup-body .gacha-result .pcard-meta{font-size:13.5px;}
+  .ui-popup-body .gacha-result .pcard-stats{margin-top:6px;padding-top:5px;}
+  .ui-popup-body .gacha-result .pcard-stats b{font-size:20px;}
+  /* 팝업이 열려 있으면 보상·오프라인 알림이 제목을 가리지 않게 숨긴다 */
+  body:has(#ui-popup:not([hidden])) #reward-pop.show,
+  body:has(#ui-popup:not([hidden])) #offline-banner{
+    opacity:0 !important;visibility:hidden !important;}
+  .ui-popup-body .gacha-result small{display:block;margin-top:7px;
+    padding:0 4px;font-size:13.5px;line-height:1.4;
+    white-space:normal;overflow:visible;
+    text-overflow:clip;word-break:keep-all;}
+  /* 랭킹 로딩: 빈 줄만 보이지 않게 상태 글자를 함께 보인다 */
+  .rank-skeleton>span{display:block;text-align:center;color:#bcd7ff;
+    font-size:14px;font-weight:900;line-height:1.35;padding:2px 0 4px;}
 </style>
 </head>
 <body>
@@ -10077,7 +10137,7 @@
       <summary>랭킹</summary>
       <p class="server-today" id="server-today-hero">오늘 플레이 중</p>
       <div class="server-top-title">전체 랭킹 TOP 30 <span class="server-live"><span class="server-live-dot" aria-hidden="true"></span><span class="server-live-text">실시간 자동 갱신</span></span></div>
-      <div id="server-top-hero"><div class="rank-skeleton" role="status" aria-label="전체 랭킹 불러오는 중"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div id="server-top-hero"><div class="rank-skeleton" role="status" aria-label="전체 랭킹 불러오는 중"><span>전체 랭킹 불러오는 중</span><i></i><i></i><i></i><i></i><i></i></div></div>
       <p class="server-my-rank" id="server-my-rank-hero"></p>
       <div class="rank-local-title">이번 접속 내 기록 <span>TOP 10</span></div>
       <div id="rank-hero"><p class="rank-empty">아직 기록이 없어요. 첫 경기를 마치고 1위에 올라보세요!</p></div>
@@ -10348,7 +10408,7 @@
       </div>
       <p class="server-status" id="server-status" aria-live="polite">경기가 끝나면 기록이 서버 랭킹에 자동으로 저장돼요.</p>
       <div class="server-top-title">전체 랭킹 TOP 30 <span class="server-live"><span class="server-live-dot" aria-hidden="true"></span><span class="server-live-text">실시간 자동 갱신</span></span></div>
-      <div id="server-top"><div class="rank-skeleton" role="status" aria-label="전체 랭킹 불러오는 중"><i></i><i></i><i></i><i></i><i></i></div></div>
+      <div id="server-top"><div class="rank-skeleton" role="status" aria-label="전체 랭킹 불러오는 중"><span>전체 랭킹 불러오는 중</span><i></i><i></i><i></i><i></i><i></i></div></div>
       <p class="server-my-rank" id="server-my-rank">내 순위 · 경기 기록을 등록하면 전체 순위가 표시돼요</p>
     </div>
     <div class="result-btns">
@@ -14881,11 +14941,12 @@
       for(var j=0;j<innings;j++){
         /* 미진행 이닝은 - 로 둔다. ×는 경기가 끝나고 홈팀이 리드해
            마지막 이닝을 치지 않은 경우에만 쓴다. */
+        var emptyRun = runs[j] === undefined || runs[j] === null ||
+          runs[j] === "";
         var notBatted = isHome && state === "result" &&
-          j === innings - 1 && runs[j] === undefined &&
-          homeScore > awayScore;
-        r += "<td>" + (notBatted ? "×"
-          : runs[j] === undefined ? "-" : runs[j]) + "</td>";
+          j === innings - 1 && emptyRun && homeScore > awayScore;
+        r += "<td>" + (notBatted ? "×" : emptyRun ? "-" : runs[j]) +
+          "</td>";
       }
       return r + "<td class='total'>" + total + "</td><td>" + hits + "</td><td>" + err + "</td></tr>";
     }
@@ -17610,12 +17671,14 @@
     shown.forEach(function(r, i){
       /* 동점은 같은 순위(1·2·2·4)로 센다. 서버 내 순위 계산과 맞춘다. */
       if(prevScore === null || r.score !== prevScore){ rankNo = i + 1; prevScore = r.score; }
-      var cls = (rankNo <= 3 ? "top" + rankNo + " " : "") +
+      var hasScore = Number(r.score) > 0;
+      var cls = (hasScore && rankNo <= 3 ? "top" + rankNo + " " : "") +
         (lastRecord && r.id === lastRecord.id ? "me" : "");
-      /* 1·2·3위는 메달색 순위 알약 + 작은 글자(전설·에이스·스타) */
-      var medalLabel = rankNo === 1 ? "★ 전설" :
+      /* 1·2·3위는 메달색 순위 알약 + 작은 글자(전설·에이스·스타).
+         0점 기록은 순위가 있어도 메달을 주지 않는다. */
+      var medalLabel = !hasScore ? "" : rankNo === 1 ? "★ 전설" :
         rankNo === 2 ? "★ 에이스" : rankNo === 3 ? "★ 스타" : "";
-      var rankCell = rankNo <= 3 ?
+      var rankCell = hasScore && rankNo <= 3 ?
         "<span class='rank-num'>" + rankNo + "위</span>" +
         "<small class='rank-medal'>" + medalLabel + "</small>" : rankNo;
       html += "<tr class='" + cls + "'><td>" + rankCell + "</td>" +
@@ -17628,10 +17691,12 @@
     return html + "</table>";
   }
   function rankingHTML(){
-    if(!rankings.length)
+    var scoredRankings = rankings.filter(function(r){
+      return Number(r.score) > 0; });
+    if(!scoredRankings.length)
       return "<p class='rank-empty'>아직 기록이 없어요. 첫 경기를 마치고 1위에 올라보세요!<br />" +
         "<button class='rank-retry-btn' type='button' data-rank-play='1'>경기 시작</button></p>";
-    var list = rankings.slice()
+    var list = scoredRankings.slice()
       .sort(function(a, b){ return b.score - a.score; });
     return rankTableHTML(list, "홈런", function(r){ return r.hr; });
   }
@@ -18632,6 +18697,7 @@
       if(statHits < 1 && outs < 1) return;
       score = statHR * 400 + statHits * 120 + statDist;
       if(statHits === 0) score = Math.min(score, ZERO_HIT_CAP);
+      if(score <= 0) return;
       lastRecord = { id: now.getTime(), hr: statHR, hits: statHits,
         rbi: statRBI, dist: statDist, score: score, grade: "C",
         home: statHR, away: outs, win: false, draw: false, mode: "더비",
@@ -18641,6 +18707,7 @@
       if(statHits < 1 && homeScore < 1 && awayScore < 1 && inning < 2)
         return;
       score = scoreBreakdown(false).total;
+      if(score <= 0) return;
       lastRecord = { id: now.getTime(), hr: statHR, hits: statHits,
         rbi: statRBI, dist: statDist, score: score,
         grade: gradeOf(score), home: homeScore, away: awayScore,
@@ -23972,7 +24039,7 @@
       rows = rows.map(function(r){
         return {nickname:displayNickname(r.nickname),
           score:r.score, mode:"", ukey:r.ukey || ""};
-      });
+      }).filter(function(r){ return Number(r.score) > 0; });
       /* 랭킹 중복 제거: user_id가 있는 기록은 사람 기준으로 최고
          기록 하나만 남기고, 같은 닉네임의 다른 사람은 합치지
          않는다. user_id가 없는 옛 기록은 닉네임 기준으로만
@@ -24035,7 +24102,8 @@
           : !!myNick && (r.nickname || "") === myNick &&
             (!myScore || score === myScore);
         /* 1·2·3위는 이름 옆에 작은 배지(전설·에이스·스타) */
-        var medal = rankNo === 1 ? "<span class='s-medal gold'>★ 전설</span>" :
+        var medal = score <= 0 ? "" :
+          rankNo === 1 ? "<span class='s-medal gold'>★ 전설</span>" :
           rankNo === 2 ? "<span class='s-medal silver'>★ 에이스</span>" :
           rankNo === 3 ? "<span class='s-medal bronze'>★ 스타</span>" : "";
         /* 티어는 표시 순위(동점 보정 rankNo) 기준으로 가른다.
@@ -25181,7 +25249,7 @@
   /* 경기 종료 자동 저장: 닉네임이 있으면 바로 등록하고, 없으면
      결과 화면 닉네임 칸에 입력하는 즉시(입력 멈춤·Enter) 자동 등록한다. */
   function autoRegisterRanking(){
-    if(!lastRecord) return;
+    if(!lastRecord || Number(lastRecord.score) <= 0) return;
     if(serverRegisteredId === lastRecord.id){
       setRankNote(" 랭킹 자동 저장 완료 · " + (currentNickname() || "") +
         " · " + Number(lastRecord.score || 0).toLocaleString() + "점", true);
@@ -25206,7 +25274,7 @@
       return q.filter(function(x){
         return x && typeof x === "object" && x.id &&
           typeof x.nickname === "string" && x.nickname &&
-          isFinite(Number(x.score)) && Number(x.score) >= 0;
+          isFinite(Number(x.score)) && Number(x.score) > 0;
       });
     }catch(e){ return []; }
   }
@@ -26287,7 +26355,7 @@
       ["server-top", "server-top-hero"].forEach(function(id){
         var el = $(id);
         if(el) el.innerHTML = "<div class='rank-skeleton' role='status'" +
-          " aria-label='전체 랭킹 불러오는 중'><i></i><i></i><i></i><i></i><i></i></div>";
+          " aria-label='전체 랭킹 불러오는 중'><span>전체 랭킹 불러오는 중</span><i></i><i></i><i></i><i></i><i></i></div>";
       });
     }
     serverLoadTop(true); serverLoadToday(); serverLoadMyRank();
@@ -27862,8 +27930,14 @@
       Math.floor(Number(d.awayHits)) || 0); /* 옛 스냅샷 H 정합성 */
     homeErr = Math.max(0, Math.floor(Number(d.homeErr)) || 0);
     awayErr = Math.max(0, Math.floor(Number(d.awayErr)) || 0);
-    homeRuns = Array.isArray(d.homeRuns) ? d.homeRuns : [];
-    awayRuns = Array.isArray(d.awayRuns) ? d.awayRuns : [];
+    function cleanRuns(a){
+      return Array.isArray(a) ? a.map(function(v){
+        return v === null || v === undefined || v === "" ? null
+          : Math.max(0, Math.floor(Number(v)) || 0);
+      }) : [];
+    }
+    homeRuns = cleanRuns(d.homeRuns);
+    awayRuns = cleanRuns(d.awayRuns);
     function arr10(a){ var out = [0,0,0,0,0,0,0,0,0,0];
       if(Array.isArray(a)) for(var i=0;i<10;i++)
         out[i] = Math.max(0, Math.floor(Number(a[i])) || 0);
