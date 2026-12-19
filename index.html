@@ -9508,10 +9508,9 @@
   .lg-team .lg-mascot img{object-position:50% 4%;}
 
   /* ===== 타자·투수 스프라이트 (2026-12-19) =====
-     타자 얼굴은 전 프레임 3/4 측면으로 다시 그렸다(디자인팀
-     시안, 2026-12-20 실기 지적): 준비~컨택은 코·눈동자가
-     투수·공 쪽을 향하고, 팔로스루~피니시는 날아가는 공을
-     올려다본다. 카메라를 보는 프레임은 없다.
+     타자는 사용자가 준 시트, 투수는 같은 결로 새로 그렸다
+     (2026-12-20 실기 지적): 칠 때 얼굴이 앞으로, 두 눈이
+     다 보이게 공 쪽을 본다. 옆얼굴 프레임은 없다.
      8프레임 시트(타자 assets/batter-swing.webp 셀 300x360,
      투수 assets/pitcher-throw.webp 셀 320x360)를 게임 화면
      타자·투수로 쓴다. 원본은 삼성 파랑 유니폼이라, 유니폼·헬멧·
@@ -9522,7 +9521,7 @@
      타자 쪽(왼쪽)을 보게 각각 반전한다. 투수 릴리스 손이 공
      출발점(58%+14px·발 위 40px)과 맞는다.
      타자 프레임: 0 준비 · 1 레그리프트(로드) · 2 착지 ·
-     3 엉덩이 열림 · 4 컨택 · 5~6 팔로스루 · 7 피니시.
+     3 엉덩이 열림 · 4 스윙 · 5 컨택 · 6 팔로스루 · 7 피니시.
      스윙 0.54초·컨택 약 21%(113ms)는 기존 블록 스윙과 같은
      타이밍이라 타격음·히트스톱(contact-hold)과 그대로 맞는다.
      투수 프레임: 0 셋포지션 · 1 다리 들기 · 2 스트라이드 ·
@@ -9586,23 +9585,24 @@
   /* 타자 스윙: 착지→엉덩이 열림→컨택→팔로스루→피니시 */
   #batter.swing .bs-frame,#batter.swing .bs-tint{
     animation:bsSwing .54s linear forwards;}
+  /* 새 시트(사용자 제공): 컨택은 5번 프레임이라 21%에 맞춘다 */
   @keyframes bsSwing{
     0%{background-position:28.5714% 0%;
       -webkit-mask-position:28.5714% 0%;mask-position:28.5714% 0%;
       animation-timing-function:step-end;}
-    8%{background-position:42.8571% 0%;
+    7%{background-position:42.8571% 0%;
       -webkit-mask-position:42.8571% 0%;mask-position:42.8571% 0%;
       animation-timing-function:step-end;}
-    21%{background-position:57.1429% 0%;
+    14%{background-position:57.1429% 0%;
       -webkit-mask-position:57.1429% 0%;mask-position:57.1429% 0%;
       animation-timing-function:step-end;}
-    35%{background-position:71.4286% 0%;
+    21%{background-position:71.4286% 0%;
       -webkit-mask-position:71.4286% 0%;mask-position:71.4286% 0%;
       animation-timing-function:step-end;}
-    52%{background-position:85.7143% 0%;
+    45%{background-position:85.7143% 0%;
       -webkit-mask-position:85.7143% 0%;mask-position:85.7143% 0%;
       animation-timing-function:step-end;}
-    72%,100%{background-position:100% 0%;
+    70%,100%{background-position:100% 0%;
       -webkit-mask-position:100% 0%;mask-position:100% 0%;}}
   /* 히트스톱: 컨택 프레임에서 배트·공과 함께 멈춘다 */
   #batter.contact-hold .bs-frame,
