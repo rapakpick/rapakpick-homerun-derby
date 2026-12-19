@@ -7789,7 +7789,7 @@
     body[data-tab="match"] #start9-names{gap:5px;margin-top:8px;}
     body[data-tab="match"] #start9-names .s9-chip{padding:7px;}}
 
-  /* ===== 로비 코인 팝업: 숫자 크게, 버는 법 세 칸, 버튼 두 개만 ===== */
+  /* ===== 로비 코인 팝업: 숫자 크게, 버튼 두 개만 ===== */
   #btn-lobby-coin{font-family:inherit;cursor:pointer;
     -webkit-tap-highlight-color:transparent;}
   #btn-lobby-coin:active{transform:translateY(1px);}
@@ -7802,15 +7802,8 @@
   .coin-pop-balance svg{width:44px;height:44px;flex:none;display:block;}
   .coin-pop-balance b{font-size:clamp(44px,13vw,58px);line-height:1;
     font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.02em;}
-  .coin-pop-ways{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-    gap:8px;margin:16px 0 0;padding:0;list-style:none;}
-  .coin-pop-ways li{min-height:52px;display:flex;align-items:center;
-    justify-content:center;padding:8px 4px;border-radius:14px;
-    border:1.5px solid rgba(255,217,94,.5);
-    background:rgba(255,199,44,.1);color:#ffe9a3;
-    font-size:16px;font-weight:900;line-height:1.25;word-break:keep-all;}
   .coin-pop-btns{display:grid;grid-template-columns:1.4fr 1fr;gap:9px;
-    margin-top:16px;}
+    margin-top:18px;}
   .coin-pop-btns button{min-height:56px;border-radius:15px;
     font-size:18px;font-weight:900;word-break:keep-all;}
   #btn-coin-gacha{border:2px solid #ffe9a3;color:#231a00;
@@ -20087,7 +20080,7 @@
       try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); }
     }
   }
-  /* 로비 상단 코인 팝업: 실제 보유 코인 숫자 크게, 버는 법 세 칸,
+  /* 로비 상단 코인 팝업: 실제 보유 코인 숫자 크게,
      버튼은 뽑기 가기·닫기 두 개만 (공통 팝업의 X·확인 버튼은 숨긴다) */
   function openCoinPopup(){
     var coins = Math.max(0, Math.floor(Number(profile.coins) || 0));
@@ -20100,8 +20093,6 @@
       "<circle cx='12' cy='12' r='9' fill='#ffc72c' stroke='#b97e00' stroke-width='1.6'/>" +
       "<circle cx='12' cy='12' r='5.4' fill='none' stroke='#b97e00' stroke-width='1.6'/></svg>" +
       "<b>" + coins.toLocaleString() + "</b></div>" +
-      "<ul class='coin-pop-ways' aria-label='코인 버는 법'>" +
-      "<li>경기 승리</li><li>출석</li><li>미션</li></ul>" +
       "<div class='coin-pop-btns'>" +
       "<button id='btn-coin-gacha' type='button'>뽑기 가기</button>" +
       "<button id='btn-coin-close' type='button'>닫기</button>" +
