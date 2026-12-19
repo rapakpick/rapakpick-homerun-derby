@@ -9066,40 +9066,41 @@
     background:linear-gradient(180deg,#1a6fe0,var(--blue) 60%,#003a82);}
 
   /* ===== 경기 장면 위치 재조정 (2026-12-19 실기) =====
-     공 크기는 괜찮다는 확인을 받아 공 지름·목표 링(40px)과
+     공 지름·목표 링은 원래 52px로 되돌리고
      판정·타이밍(pressP·effPerfect)은 그대로 두고 위치만 고친다.
-     이전 좌표는 홈을 경기장 높이 95%에 붙여 타자·포수 발이
-     아래 모서리에 닿고, 투수 발(63.4%)이 그림 속 마운드
-     중심(66.5%)보다 위에 떠 마운드가 비어 보였다.
-     그림(높이 390%) 속 홈(50%·70.6%)을 경기 축(58%·88%)으로
-     올리면 마운드 중심은 88-(70.6-63.5)*3.9=59.5%에 온다.
-     투수 발은 마운드 중심에, 타자 두 발은 왼쪽 타자 박스
-     안에(앞발이 포수 미트와 겹치지 않게 왼쪽으로), 포수 몸
-     중심은 플레이트 축(58%) 뒤에, 존 중심은 타자 가슴
-     높이(79.5%)에 맞춘다. 공 궤적 시작·도착도 같은 좌표다. */
+     그림(높이 390%) 속 홈(50%·70.6%)을 경기 축(58%·88%)에
+     맞추면 마운드 중심은 약 60%, 왼쪽 타자 박스는 플레이트
+     왼쪽 12~99px·세로 85~93%에 온다. 실기 캡처에서 타자
+     뒷발이 박스 왼쪽 선 밖에 있고 발이 플레이트(88%)보다
+     아래(포수 쪽)에 있어, 타자를 오른쪽 16px·위쪽으로 옮겨
+     두 발을 박스 안에 넣고 발 높이를 플레이트 깊이에 맞춘다.
+     투수는 마운드 중심에 발을 붙이고, 포수는 플레이트 뒤로
+     조금 내려 깊이를 벌리며, 존·공 도착점은 타자 가슴 아래
+     (80.4%)로 함께 내린다. 공 궤적 시작·도착도 같은 좌표다. */
   #stage{
     --batter-w:min(clamp(108px,30vw,124px),calc(var(--app-h,100dvh)*.14));
     --pitcher-w:min(clamp(64px,17.5vw,76px),calc(var(--app-h,100dvh)*.082));
     --catcher-w:min(clamp(118px,32vw,136px),calc(var(--app-h,100dvh)*.15));}
   #stage::before{left:58%;top:88%;height:390%;min-width:100%;
     transform:translate(-50%,-70.6%);}
-  /* 투수: 그림 속 발끝(219/240)이 마운드 중심(59.5%)에 붙는다 */
+  /* 투수: 발이 그림 속 마운드 중심(약 60%)에 붙는다 */
   #stage #pitcher{left:58%;width:var(--pitcher-w);height:auto;
-    aspect-ratio:180/232;top:calc(59.5% - var(--pitcher-w)*1.176);z-index:3;}
-  #stage #rosin{left:calc(58% + 42px);top:calc(59.5% - 2px);}
-  /* 타자: 두 발이 왼쪽 타자 박스 안, 발끝은 아래 모서리에서 띄운다 */
-  #stage #batter{left:calc(58% - 10px - var(--batter-w)*1.03);bottom:6.4%;
+    aspect-ratio:180/232;top:calc(60.2% - var(--pitcher-w)*1.176);z-index:3;}
+  #stage #rosin{left:calc(58% + 42px);top:calc(60.2% - 2px);}
+  /* 타자: 두 발이 그림 속 왼쪽 타자 박스 안, 발은 플레이트 깊이 */
+  #stage #batter{left:calc(58% + 6px - var(--batter-w)*1.03);bottom:8.2%;
     width:var(--batter-w);height:auto;aspect-ratio:200/240;z-index:6;}
-  /* 그림 속 타자 박스와 겹치는 DOM 박스는 끄고, 플레이트만 겹쳐 밝힌다 */
+  /* 그림 속 타자 박스와 겹치는 DOM 박스는 끄고, 플레이트만 겹쳐 밝힌다.
+     플레이트는 포수보다 앞(투수 쪽)이라 포수 다리 앞에 보인다 */
   #stage .batter-box{display:none;}
-  #stage .plate{left:58%;bottom:calc(12% - 10px);width:34px;height:20px;z-index:3;}
-  /* 존: 타자 가슴 높이, 코스 |1.0|이 가장자리와 맞는다(27px·34px 배율) */
-  #stage .zone{left:58%;top:79.5%;width:54px;height:68px;z-index:4;}
+  #stage .plate{left:58%;bottom:calc(12% - 10px);width:34px;height:20px;z-index:6;}
+  /* 존: 타자 가슴 아래 높이, 코스 |1.0|이 가장자리와 맞는다(27px·34px 배율) */
+  #stage .zone{left:58%;top:80.4%;width:54px;height:68px;z-index:4;}
   #stage .zone::before{box-shadow:18px 0 0 rgba(255,255,255,.18);}
   #stage .zone::after{box-shadow:0 23px 0 rgba(255,255,255,.18);}
-  #target-ring{width:40px;height:40px;}
-  /* 포수·심판: 포수 몸 중심(59/160)이 플레이트 축 뒤에 온다 */
-  #stage #catcher-ump{left:calc(58% - var(--catcher-w)*.369);bottom:3.2%;z-index:5;
+  #target-ring{width:52px;height:52px;}
+  /* 포수·심판: 포수 몸 중심(59/160)이 플레이트 축 뒤, 타자보다 뒤쪽 */
+  #stage #catcher-ump{left:calc(58% - var(--catcher-w)*.369);bottom:1.8%;z-index:5;
     width:var(--catcher-w);}
 
 </style>
@@ -11852,7 +11853,7 @@
     /* 홈→1루→2루→3루→홈: 안타는 1루, 2루타는 2루, 3루타는 3루,
        홈런은 홈까지 실제로 베이스를 밟으며 이동한다 */
     /* 2루 지점은 투수(58%) 왼쪽으로 비켜 투수를 가리지 않는다 */
-    var pts = [[.58,.93],[.88,.66],[.44,.44],[.28,.66],[.58,.93]];
+    var pts = [[.58,.905],[.88,.66],[.44,.44],[.28,.66],[.58,.905]];
     var baseLabel = ["", "1루", "2루", "3루", "홈"];
     /* 도착 베이스 링·이름표·점선 경로는 투수를 가려 만들지 않는다 */
     function finishRunners(){
@@ -14934,7 +14935,7 @@
     pitch.calibOffset = (typeof calibOffset === "function") ? calibOffset() : 0;
     var pressP = 0.5 - 60 / pitch.dur + pitch.timingOffset / (2 * pitch.dur) +
       pitch.calibOffset / (2 * pitch.dur);
-    pitch.pressP = pressP; // 공 크기가 목표 크기(40px)가 되는 순간 = 퍼펙트 타이밍
+    pitch.pressP = pressP; // 공 크기가 목표 크기(52px)가 되는 순간 = 퍼펙트 타이밍
     /* 레전드(자동 상 포함)에서도 퍼펙트 창 하한 20ms를 보장해
        칠 수 없는 조합이 되지 않게 한다. */
     /* 컨택이 좋은 타자는 퍼펙트 창이 조금 넓다 */
@@ -15011,8 +15012,8 @@
   function ballPos(p, out){
     if(!stageW) measureStage();
     var W = stageW, H = stageH;
-    var sx = W*0.58 + 14, sy = H*0.595 - 40; /* 투수 발=마운드 중심(59.5%), 손 릴리스와 궤적 시작 일치 */
-    var cx = W*0.58, cy = H*0.795; /* 존 중심(타자 가슴 높이)과 일치 */
+    var sx = W*0.58 + 14, sy = H*0.602 - 40; /* 투수 발=마운드 중심(60.2%), 손 릴리스와 궤적 시작 일치 */
+    var cx = W*0.58, cy = H*0.804; /* 존 중심(타자 가슴 아래 높이)과 일치 */
     var ex = cx + pitch.locX*27, ey = cy + pitch.locY*34;
     /* 퍼펙트 순간(pressP)에 공 중심이 목표 링 중심과 정확히 겹친다 */
     var t = Math.min(p/(pitch.pressP || 0.5), 1);
@@ -15030,13 +15031,13 @@
       x += (cx-W*0.08-ex)*k*0.85; y += H*0.05*k; /* 포수 미트(존 아래 왼쪽)로 들어간다 */
     }
     /* 공 크기 = 타이밍: 멀리서 작게 시작해 가까워질수록 커진다.
-       목표 링(40px)과 크기가 딱 맞을 때가 퍼펙트, 작으면 빠름, 크면 늦음.
+       목표 링(52px)과 크기가 딱 맞을 때가 퍼펙트, 작으면 빠름, 크면 늦음.
        직구는 빨리 커지고 커브는 천천히 커진다(dur 차이). */
     /* 플레이트를 지난 뒤에는 조금만 더 커져 포수 미트 앞에서
        멈춘다. 늦게까지 두 배로 커지면 포수를 덮어 버린다. */
     var dp = p - (pitch.pressP || 0.44);
-    var size = dp <= 0 ? 40 * Math.pow(2, dp / 0.16) : 40 + dp * 75;
-    size = Math.max(7, Math.min(52, size));
+    var size = dp <= 0 ? 52 * Math.pow(2, dp / 0.16) : 52 + dp * 98;
+    size = Math.max(9, Math.min(68, size));
     out = out || {};
     out.x = x; out.y = y; out.size = size; out.endX = ex; out.endY = ey;
     return out;
@@ -15046,14 +15047,14 @@
     /* 공 그림자: 공이 가까워질수록 크고 진해져 거리·타이밍이 읽힌다 */
     var sh = els.shadow;
     if(sh){
-      var sk = Math.max(.22, Math.min(1.7, size / 40));
+      var sk = Math.max(.22, Math.min(1.7, size / 52));
       sh.style.transform = "translate(" + x + "px," + (y + size * .6 + 7) +
         "px) scale(" + sk + "," + (sk * .9) + ")";
       sh.style.opacity = String((opacity === undefined ? 1 : opacity) *
         Math.min(.6, .16 + size / 100));
     }
     /* 공 SVG 원 지름은 박스의 36/40(14.4px)이라, 퍼펙트 순간 실제
-       보이는 공 지름이 목표 링 40px과 정확히 같아지게 보정한다 */
+       보이는 공 지름이 목표 링 52px과 정확히 같아지게 보정한다 */
     b.style.transform = "translate(" + x + "px," + y + "px) rotate(" +
       (spinDeg || 0) + "deg) scale(" + (size / 14.4) + ")";
     b.style.opacity = opacity;
