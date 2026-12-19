@@ -7798,6 +7798,38 @@
     #rank-panel-hero .server-top-list li.top2 .s-score,
     #rank-panel-hero .server-top-list li.top3 .s-score{font-size:15.5px;}}
 
+  /* ===== 경기 준비 배치: 상대 에이스·승리 보상을 대진 바로 밑으로 =====
+     순서는 대진 → 상대 에이스·승리 보상 → 팀 바꾸기 → 티어 →
+     시작 9명 → 불펜 도전 지정 → 아이템 장착 → 타격하기.
+     두 칸은 대진 바로 밑이라 고정 '타격하기' 버튼에 가리지 않고,
+     칸·글자 모두 min-width:0으로 묶어 긴 이름·코인 숫자도
+     칸 밖으로 넘치지 않고 안에서 접힌다. 마지막으로 보이는
+     아이템 장착도 스크롤 여백으로 버튼 위에 온전히 보인다. */
+  body[data-tab="match"] .prep-info{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    min-width:0;max-width:100%;}
+  body[data-tab="match"] .prep-info .pi{
+    min-width:0;max-width:100%;overflow:hidden;}
+  /* 두 칸만 남겼으므로 두 번째 칸(승리 보상)에 걸리던 옛
+     '가운데 칸 숨김' 규칙을 해제한다. */
+  .prep-info .pi:nth-child(2){display:flex !important;}
+  body[data-tab="match"] .prep-info .pi-label,
+  body[data-tab="match"] .prep-info .pi-value{
+    max-width:100%;text-align:center;line-height:1.3;
+    word-break:keep-all;overflow-wrap:anywhere;}
+  body[data-tab="match"] .item-box{
+    scroll-margin-bottom:calc(var(--tabbar-h,58px) + 96px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  /* 짧은 화면에서는 간격·대진 그림·명단 칸을 조금 줄여
+     아이템 장착까지 고정 '타격하기' 버튼 위에 한 화면으로
+     들어오게 한다. 긴 화면(인스타 인앱)은 기존 크기를 유지한다. */
+  @media (max-height:900px){
+    body[data-tab="match"] .hero-top{gap:7px;}
+    body[data-tab="match"] .vt-mascot{height:72px;}
+    body[data-tab="match"] .versus-vs{margin-top:14px;}
+    body[data-tab="match"] #start9-names{gap:5px;margin-top:8px;}
+    body[data-tab="match"] #start9-names .s9-chip{padding:7px;}}
+
 </style>
 </head>
 <body>
@@ -7908,6 +7940,12 @@
         </div>
         <div class="season-map" id="season-map" aria-label="이닝 지도"></div>
       </div>
+      <div class="prep-info" aria-label="경기 정보">
+        <div class="pi"><span class="pi-label">상대 에이스</span>
+          <span class="pi-value" id="prep-ace">치리노스</span></div>
+        <div class="pi"><span class="pi-label">승리 보상</span>
+          <span class="pi-value" id="prep-reward"><span class="gold">코인 120개</span></span></div>
+      </div>
       <details class="team-fold" id="team-fold">
         <summary id="team-fold-summary">팀 바꾸기</summary>
         <div class="team-pick-label" id="my-label">내 팀 <b>고르기</b></div>
@@ -7954,14 +7992,6 @@
         <button id="btn-info" type="button" aria-expanded="false" aria-label="라인업·기록 보기">라인업</button>
         <button id="btn-reward" type="button" aria-expanded="false" aria-label="보상 보기. 출석·일일 미션·승리 보상을 확인합니다"> 보상</button>
         <button id="btn-gacha" type="button" aria-expanded="false" aria-label="뽑기 보기. 선수와 아이템 뽑기, 강화를 확인합니다"> 뽑기</button>
-      </div>
-      <div class="prep-info" aria-label="경기 정보">
-        <div class="pi"><span class="pi-label">상대 에이스</span>
-          <span class="pi-value" id="prep-ace">치리노스</span></div>
-        <div class="pi"><span class="pi-label">내 시즌</span>
-          <span class="pi-value" id="prep-season">0승 0패</span></div>
-        <div class="pi"><span class="pi-label">승리 보상</span>
-          <span class="pi-value" id="prep-reward"><span class="gold">코인 120개</span></span></div>
       </div>
       <div class="play-start" role="group" aria-label="타격 경기 시작">
         <button id="btn-start-bat" class="play-start-btn bat" type="button"
@@ -23099,7 +23129,8 @@
       var ace = opp().pitchers && opp().pitchers[0];
       if(ace) $("prep-ace").textContent = ace.name;
     }catch(e){}
-    $("prep-season").textContent = season.w + "승 " + season.l + "패" +
+    var prepSeason = $("prep-season");
+    if(prepSeason) prepSeason.textContent = season.w + "승 " + season.l + "패" +
       (season.streak >= 2 ? " · " + season.streak + "연승" : "");
     var rewardMult = rewardMultOf();
     var modeMult = derbyMode ? 0.8 : selectedMode >= 5 ? 1.5 : 1;
