@@ -5212,59 +5212,13 @@
     color:#231a00;font-size:13.5px;font-weight:900;}
   #btn-inapp-close{flex:none;width:44px;min-height:44px;border:1px solid rgba(255,255,255,.35);
     border-radius:12px;background:transparent;color:#eaf2ff;font-size:18px;}
-  /* Google 연결 팝업(인앱 전용): 제목·한 줄·버튼 4개만.
-     837x2047 인스타 인앱에서도 글자가 잘리거나 겹치지 않게
-     버튼은 한 줄에 하나씩, 너비를 꽉 채우고 줄바꿈을 허용한다. */
-  #google-inapp-popup{position:fixed;inset:0;z-index:500;display:flex;
-    align-items:center;justify-content:center;box-sizing:border-box;
-    padding:18px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
-    background:rgba(2,8,24,.72);-webkit-text-size-adjust:100%;text-size-adjust:100%;}
-  #google-inapp-popup[hidden]{display:none !important;}
-  .gip-sheet{box-sizing:border-box;width:min(100%,360px);max-height:100%;
-    overflow-y:auto;padding:22px 18px 18px;border-radius:20px;
-    border:1.5px solid rgba(255,199,44,.65);background:#041a44;color:#eaf2ff;
-    box-shadow:0 18px 44px rgba(0,0,0,.6);}
-  .gip-sheet h2{margin:0;font-size:22px;line-height:1.25;color:#fff;
-    text-align:center;word-break:keep-all;}
-  .gip-desc{margin:8px 0 0;font-size:15px;font-weight:700;line-height:1.45;
-    color:#c9dcff;text-align:center;word-break:keep-all;}
-  .gip-btns{display:flex;flex-direction:column;gap:10px;margin-top:18px;}
-  .gip-btns button{box-sizing:border-box;width:100%;min-height:54px;
-    padding:12px 16px;border-radius:14px;font-size:17px;font-weight:900;
-    line-height:1.3;text-align:center;white-space:normal;word-break:keep-all;
-    overflow-wrap:break-word;cursor:pointer;}
-  .gip-btns button:focus-visible{outline:3px solid #fff;outline-offset:2px;}
-  /* 이동이 막혔을 때: ⋯ 메뉴 안내를 크게, 주소 복사를 가장 큰
-     버튼으로 둔다(복사는 인앱에서도 반드시 되는 길). */
-  .gip-steps{list-style:none;margin:18px 0 0;padding:0;
-    display:flex;flex-direction:column;gap:10px;}
-  .gip-steps li{display:flex;align-items:center;gap:12px;
-    padding:14px;border-radius:14px;background:rgba(255,255,255,.08);
-    border:1.5px solid rgba(255,255,255,.22);
-    font-size:18px;font-weight:900;line-height:1.35;color:#fff;
-    word-break:keep-all;}
-  .gip-steps .gip-num{flex:none;width:34px;height:34px;border-radius:50%;
-    display:flex;align-items:center;justify-content:center;
-    background:linear-gradient(180deg,#ffd95e,var(--gold));
-    color:#231a00;font-size:18px;font-weight:900;}
-  .gip-steps .gip-dots{display:inline-flex;align-items:center;
-    justify-content:center;min-width:44px;height:30px;padding:0 8px;
-    border-radius:999px;background:#2a2f3a;border:1.5px solid rgba(255,255,255,.4);
-    font-size:20px;font-weight:900;letter-spacing:2px;color:#fff;
-    vertical-align:middle;}
-  .gip-or{display:flex;align-items:center;gap:10px;margin:16px 0 0;
-    color:#9db9e8;font-size:14px;font-weight:900;}
-  .gip-or::before,.gip-or::after{content:"";flex:1;height:1px;
-    background:rgba(255,255,255,.25);}
-  #btn-gip-copy{border:0;color:#231a00;min-height:66px;font-size:20px;
-    background:linear-gradient(180deg,#ffd95e,var(--gold));
-    box-shadow:0 8px 22px rgba(255,199,44,.35);}
-  #btn-gip-open{border:1.5px solid rgba(255,255,255,.45);
-    background:rgba(255,255,255,.08);color:#fff;}
-  #btn-gip-close{border:0;background:transparent;color:#bcd7ff;
-    min-height:48px;}
-  .gip-status{min-height:24px;margin:12px 0 0;font-size:15px;font-weight:800;
-    line-height:1.45;color:#7df0b2;text-align:center;word-break:keep-all;}
+  /* 주소 복사는 안내 팝업 없이 인앱 배너 안에 작게 둔다.
+     기본 흐름은 '외부 브라우저로 열기'/'Google로 로그인'을 누르면
+     팝업 없이 바로 외부 브라우저로 넘어가는 것이다. */
+  #btn-inapp-copy{flex:none;min-height:44px;padding:8px 12px;
+    border:1px solid rgba(255,255,255,.35);border-radius:999px;
+    background:transparent;color:#eaf2ff;font-size:13.5px;
+    font-weight:900;line-height:1.2;white-space:nowrap;}
   #screen-result{padding-bottom:calc(226px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));}
   /* ===== 전 화면 중복 제거 + 강화 배너 + 최적화 (2026-12-17) =====
      하단 탭이 이미 경기·리그·뽑기·랭킹·내 정보를 가리키므로
@@ -7589,11 +7543,11 @@
     #banner.show .big.bad:not(.small):not(.long){animation:none;}}
 
   /* --- 5) 다른 팝업: 세로 깨짐·버튼 잘림 방지 (강화 팝업 유지) --- */
-  #ui-popup .ui-popup-sheet,.stage-sheet,.gip-sheet,.pm-card{
+  #ui-popup .ui-popup-sheet,.stage-sheet,.pm-card{
     max-width:100%;overflow-x:hidden;}
   .ui-popup-head h2{min-width:0;overflow-wrap:anywhere;}
   .ui-popup-body button,.stage-sheet button,
-  .gip-sheet button,.pm-card button{
+  .pm-card button{
     max-width:100%;min-width:0;word-break:keep-all;}
   .ui-popup-body .claim-btn{flex:0 1 auto;white-space:normal;
     line-height:1.3;}
@@ -7606,7 +7560,6 @@
   .stage-node .sn-info{min-width:0;}
   .stage-node .sn-info b,.stage-node .sn-info small{
     white-space:normal;word-break:keep-all;overflow-wrap:anywhere;}
-  .gip-btns button{white-space:normal;line-height:1.3;}
 
   /* ===== 게임 템포 (2026-12-19) =====
      타자 소개 카드는 탭하면 바로 투구 준비로 넘어가고, 스윙 버튼
@@ -7730,9 +7683,10 @@
 
   /* ===== 실기 수정: 인앱 배너 글자 제거 + 랭킹 카드 한 줄 =====
      1) 인앱 배너는 잘리는 설명 글자를 빼고 '외부 브라우저로 열기'
-        버튼과 닫기 X만 남긴다. 배너 너비는 버튼 크기에 맞춰
-        글자가 잘려 보일 자리가 없다. 게스트 플레이와 Google
-        연결 팝업(눌렀을 때만)은 그대로다.
+        버튼, 작은 '주소 복사', 닫기 X만 남긴다. 배너 너비는
+        버튼 크기에 맞춰 글자가 잘려 보일 자리가 없다.
+        안내 팝업은 없고, 버튼을 누르면 바로 외부 브라우저로
+        넘어간다.
      2) 랭킹 카드는 순위·닉네임·배지(전설/에이스/스타)·티어·점수를
         세로로 쌓지 않고 가로 한 줄로 둔다. 닉네임만 한 줄
         말줄임으로 줄고, 배지·티어·점수는 고정 폭이라 겹치지
@@ -7743,6 +7697,11 @@
   #btn-inapp-open{white-space:nowrap;padding:8px 16px;
     border-radius:999px;font-size:14.5px;line-height:1.2;}
   #btn-inapp-close{border-radius:999px;line-height:1;}
+  #btn-inapp-copy{padding:8px 10px;font-size:13px;}
+  @media (max-width:380px){
+    #btn-inapp-open{padding:8px 10px;font-size:13.5px;}
+    #btn-inapp-copy{padding:8px;font-size:12.5px;}
+    #btn-inapp-close{width:40px;}}
 
   .server-top-list li{display:grid;align-items:center;
     grid-template-columns:44px minmax(0,1fr) auto auto;
@@ -7837,6 +7796,7 @@
   <noscript><p style="padding:24px;text-align:center;font-weight:800;line-height:1.6">라팍픽 홈런 더비는 자바스크립트가 필요해요.<br />브라우저 설정에서 자바스크립트를 켜고 다시 열어주세요.</p></noscript>
   <div id="inapp-banner" hidden role="alert" aria-label="외부 브라우저 안내">
     <button id="btn-inapp-open" type="button">외부 브라우저로 열기</button>
+    <button id="btn-inapp-copy" type="button">주소 복사</button>
     <button id="btn-inapp-close" type="button" aria-label="안내 닫기">×</button>
   </div>
   <div id="offline-banner" hidden role="alert"><span class="ob-text">오프라인 · 경기는 계속, 랭킹은 연결되면 자동 등록</span><button id="btn-offline-close" type="button" aria-label="오프라인 안내 닫기">×</button></div>
@@ -8563,22 +8523,6 @@
       <div class="ui-popup-foot" id="ui-popup-foot">
         <button id="btn-ui-popup-ok" class="ui-popup-ok" type="button">확인</button>
       </div>
-    </div>
-  </div>
-  <div id="google-inapp-popup" hidden role="dialog" aria-modal="true" aria-labelledby="gip-title">
-    <div class="gip-sheet">
-      <h2 id="gip-title">외부 브라우저로 열기</h2>
-      <ol class="gip-steps">
-        <li><span class="gip-num" aria-hidden="true">1</span><span>오른쪽 위 <span class="gip-dots">⋯</span> 누르기</span></li>
-        <li><span class="gip-num" aria-hidden="true">2</span><span>'브라우저에서 열기' 누르기</span></li>
-      </ol>
-      <p class="gip-or" aria-hidden="true">또는</p>
-      <div class="gip-btns">
-        <button id="btn-gip-copy" type="button">주소 복사하기</button>
-        <button id="btn-gip-open" type="button">외부 브라우저로 열기 다시 시도</button>
-        <button id="btn-gip-close" type="button">닫기</button>
-      </div>
-      <p class="gip-status" id="gip-status" aria-live="polite"></p>
     </div>
   </div>
   <div id="pause-ready" hidden aria-hidden="true"><span class="display">준비</span></div>
@@ -20194,7 +20138,7 @@
      모달 첫 요소로 되돌린다. */
   document.addEventListener("keydown", function(e){
     if(e.key !== "Tab") return;
-    var modalIds = ["google-inapp-popup", "ui-popup", "onboarding",
+    var modalIds = ["ui-popup", "onboarding",
       "player-modal", "stage-picker", "pause-overlay"];
     var modal = null;
     for(var i = 0; i < modalIds.length; i++){
@@ -21771,44 +21715,19 @@
     return SERVER_CONFIG.googleRedirectTo ||
       "https://rapakpick.github.io/rapakpick-homerun-derby/";
   }
-  function setGipStatus(text){
-    var el = $("gip-status");
-    if(el) el.textContent = text || "";
-  }
-  var gipReturnFocus = null;
-  function showGoogleInAppPopup(){
-    var pop = $("google-inapp-popup");
-    if(!pop) return;
-    setGipStatus("");
-    if(pop.hidden){
-      var active = document.activeElement;
-      gipReturnFocus = (active && active !== document.body &&
-        !pop.contains(active)) ? active : null;
-    }
-    pop.hidden = false;
-    var copyBtn = $("btn-gip-copy");
-    if(copyBtn) copyBtn.focus();
-  }
-  function hideGoogleInAppPopup(){
-    var pop = $("google-inapp-popup");
-    if(!pop || pop.hidden) return;
-    pop.hidden = true;
-    var target = gipReturnFocus;
-    gipReturnFocus = null;
-    if(target && document.contains(target) && target.getClientRects().length){
-      try{ target.focus({preventScroll:true}); }catch(e){ target.focus(); }
-    }
-  }
-  /* 인앱에서 외부 브라우저로 넘기기.
+  /* 인앱에서 외부 브라우저로 넘기기. 안내 팝업은 띄우지 않는다:
+     '외부 브라우저로 열기'/'Google로 로그인'을 누르면 바로 이동을
+     시도한다.
      window.open(_blank)은 인스타 인앱에서 외부로 나가지 못하고
      인앱 안에 머물면서 성공한 것처럼 돌아와, 눌러도 아무 일이
      없는 상태가 됐다(실기 확인). 그래서 쓰지 않는다.
      대신 안드로이드는 Chrome intent, 아이폰은 Safari 스킴을
      숨은 iframe으로 시도한다. 현재 화면을 그 주소로 넘기지
      않으므로 실패해도 빈 흰 화면이 뜨지 않고 이 화면에 남는다.
-     이동에 성공하면 인앱이 뒤로 가 화면이 가려지므로, 0.7초 뒤에도
-     화면이 그대로 보이면 이동이 막힌 것으로 보고 ⋯ 메뉴 안내와
-     주소 복사 팝업을 크게 띄운다. 버튼만 눌리고 끝나는 경우는 없다. */
+     이동에 성공하면 인앱이 뒤로 가 화면이 가려진다. 잠시 뒤에도
+     화면이 그대로 보이면 이동이 막힌 것이므로, 팝업 대신 배너를
+     다시 보여주고 작은 토스트로만 알린다. 남은 길은 배너 안의
+     작은 '주소 복사'다. */
   var externalTargetUrl = "";
   var externalFallbackTimer = null;
   function externalSchemeUrl(url){
@@ -21834,54 +21753,50 @@
       return true;
     }catch(e){ return false; }
   }
-  function openExternalBrowser(url, fromPopup){
+  function openExternalBrowser(url){
     externalTargetUrl = url || externalTargetUrl || publicGameUrl();
     var attempted = tryExternalScheme(externalTargetUrl);
     if(externalFallbackTimer) clearTimeout(externalFallbackTimer);
     externalFallbackTimer = setTimeout(function(){
       externalFallbackTimer = null;
       if(document.hidden) return;
-      showGoogleInAppPopup();
-      setGipStatus(fromPopup
-        ? "아직 앱 안에 있어요. 위 ⋯ 메뉴나 주소 복사를 이용해 주세요."
-        : "");
-    }, attempted ? 700 : 0);
+      var banner = $("inapp-banner");
+      if(banner) banner.hidden = false;
+      showLobbyToast("아직 앱 안이에요 · '주소 복사'로 브라우저에서 열어 주세요");
+    }, attempted ? 900 : 0);
     return attempted;
   }
-  /* 외부 브라우저로 넘어가 화면이 가려지면 안내 팝업을 띄우지
-     않는다(나중에 인앱으로 돌아왔을 때 팝업이 남아 있지 않게). */
+  /* 외부 브라우저로 넘어가 화면이 가려지면 실패 안내를 띄우지
+     않는다(나중에 인앱으로 돌아왔을 때 안내가 남아 있지 않게). */
   document.addEventListener("visibilitychange", function(){
     if(document.hidden && externalFallbackTimer){
       clearTimeout(externalFallbackTimer);
       externalFallbackTimer = null;
     }
   });
+  /* 배너 안 작은 '주소 복사': 팝업 없이 바로 복사하고 버튼
+     글자로만 결과를 알린다. */
   (function(){
-    var pop = $("google-inapp-popup");
-    if(!pop) return;
-    $("btn-gip-open").addEventListener("click", function(){
-      setGipStatus("여는 중…");
-      openExternalBrowser(externalTargetUrl || publicGameUrl(), true);
-    });
-    $("btn-gip-copy").addEventListener("click", function(){
+    var copyBtn = $("btn-inapp-copy");
+    if(!copyBtn) return;
+    var copyTimer = null;
+    copyBtn.addEventListener("click", function(){
       var url = externalTargetUrl || publicGameUrl();
-      function ok(){
-        setGipStatus("주소를 복사했어요. 브라우저 주소창에 붙여넣어 주세요.");
+      function done(text){
+        copyBtn.textContent = text;
+        if(copyTimer) clearTimeout(copyTimer);
+        copyTimer = setTimeout(function(){
+          copyBtn.textContent = "주소 복사";
+        }, 2200);
       }
-      function fail(){ setGipStatus("복사하지 못했어요. 다시 눌러 주세요."); }
+      function ok(){ done("복사됨"); }
+      function fail(){ done("복사 실패"); }
       if(navigator.clipboard && navigator.clipboard.writeText)
         navigator.clipboard.writeText(url).then(ok, function(){
           if(fallbackCopy(url)) ok(); else fail();
         });
       else if(fallbackCopy(url)) ok();
       else fail();
-    });
-    $("btn-gip-close").addEventListener("click", hideGoogleInAppPopup);
-    pop.addEventListener("click", function(e){
-      if(e.target === pop) hideGoogleInAppPopup();
-    });
-    document.addEventListener("keydown", function(e){
-      if(e.key === "Escape" && !pop.hidden) hideGoogleInAppPopup();
     });
   })();
   /* 게스트 → Google 전환: 익명 계정에 Google 신원을 연결(linkIdentity)
@@ -23960,7 +23875,7 @@
      · 도전 링크: 기록 공유에 점수·매치업을 실어 보내면 받은 사람이
        같은 경기로 내 점수 깨기 도전을 시작한다.
      · 카카오톡·인스타그램 인앱 브라우저: 로그인·홈 화면 추가가 막히기
-       쉬워 외부 브라우저로 여는 안내를 띄운다.
+       쉬워 외부 브라우저로 바로 넘긴다.
      · 아이폰 홈 화면 추가: 설치 프롬프트가 없는 사파리용 안내.
      · 앱 바로가기(manifest shortcuts)의 ?go= 목적지로 바로 이동. */
   var GAME_URL = "https://rapakpick.github.io/rapakpick-homerun-derby/";
@@ -24066,15 +23981,17 @@
     }
   };
 
-  /* 인앱 브라우저 안내: 설명 글자 없이 '외부 브라우저로 열기'
-     버튼과 닫기 X만 보여준다(글자가 잘려 보이는 상태 방지).
-     누르면 외부 브라우저 이동을 시도하고, 막히면 ⋯ 메뉴 안내와
-     주소 복사 팝업을 크게 띄운다(openExternalBrowser). */
+  /* 인앱 브라우저 안내: 설명 글자 없이 '외부 브라우저로 열기',
+     작은 '주소 복사', 닫기 X만 보여준다(글자가 잘려 보이는
+     상태 방지). 누르면 안내 팝업 없이 바로 외부 브라우저로
+     넘어간다(openExternalBrowser). */
   (function(){
     var banner = $("inapp-banner"),
         openBtn = $("btn-inapp-open"), closeBtn = $("btn-inapp-close");
     if(!banner) return;
     if(inAppBrowser()){
+      /* 도전 정보까지 실은 주소를 복사·Google 이동에도 그대로 쓴다 */
+      externalTargetUrl = GAME_URL + deepQuery;
       /* 인앱에서는 Google OAuth를 시작하지 않는다. 외부 이동은
          현재 화면을 넘기지 않는 방식이라 빈 흰 화면이 뜨지 않는다. */
       if(openBtn){
