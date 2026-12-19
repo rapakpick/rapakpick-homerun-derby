@@ -9634,6 +9634,28 @@
   @media (prefers-reduced-motion:reduce){
     #batter:not(.load):not(.swing) .bs-frame,
     #pitcher:not(.windup):not(.throw) .ps-frame{animation:none;}}
+
+  /* ===== 판정 배너·타이밍 팝업 축소 (2026-12-19 실기 지적) =====
+     삼진 배너가 화면 위쪽을 크게 가리고 타이밍 팝업이 타자를
+     덮던 것을 고친다. 배너는 왼쪽 위 작은 카드로, 타이밍 팝업은
+     오른쪽 아래 작은 카드로 옮겨 타자·존·포수가 보이게 한다. */
+  #banner{top:8px;left:8px;right:auto;max-width:min(292px,76%);
+    padding:7px 12px 8px;border-radius:14px;
+    background:rgba(2,11,36,.93) !important;}
+  #banner .big,#banner .big.short,#banner .big.small,#banner .big.long{
+    font-size:23px;line-height:1.18;text-align:left;}
+  #banner .praise{font-size:14px;line-height:1.3;text-align:left;margin-top:2px;}
+  #banner .sub{font-size:14px;line-height:1.3;text-align:left;margin-top:1px;}
+  #stage.hr-on #banner{top:8px;}
+  #swing-result{left:auto;right:8px;bottom:8px;
+    width:min(216px,56%);padding:7px 11px 8px;border-radius:14px;
+    transform:translateY(10px);}
+  #swing-result.show{transform:none;}
+  #swing-result .sr-judge{font-size:18px;line-height:1.15;}
+  #swing-result .sr-timing{font-size:14px;margin-top:1px;}
+  #swing-result .sr-bar{height:8px;margin:6px 0 1px;}
+  #replay-label,#btn-skip-replay{height:34px;min-height:34px;
+    padding:0 12px;font-size:14px;}
 </style>
 </head>
 <body>
@@ -14829,7 +14851,7 @@
     var j = $("sr-judge");
     j.textContent = judge; j.className = "sr-judge display " + cls;
     $("sr-timing").textContent = (Math.abs(dtMs) <= 8 ? "타이밍 정확했어요!"
-      : "타이밍 " + (Math.abs(dtMs) / 1000).toFixed(2) + "초 " + (dtMs < 0 ? "빨랐어요" : "늦었어요")) +
+      : "타이밍 " + Math.round(Math.abs(dtMs)).toLocaleString("ko-KR") + "ms " + (dtMs < 0 ? "빨랐어요" : "늦었어요")) +
       (dist && pitch && pitch.sprayLabel ? " · " + pitch.sprayLabel + " 방향" : "");
     var pos = Math.max(2, Math.min(98, 50 + dtMs / 5));
     $("sr-marker").style.left = pos + "%";
@@ -15694,9 +15716,9 @@
     /* 늦음 구간 초반까지만 커져 타이밍 단서를 지키고, 그 뒤에는
        미트 속으로 들어가며 줄어 포수·플레이트를 덮지 않는다 */
     var size = dp <= 0 ? 52 * Math.pow(2, dp / 0.16)
-      : 52 + Math.min(dp, 0.035) * 285 -
-        Math.max(0, postK - 0.35) / 0.65 * 28;
-    size = Math.max(9, Math.min(62, size));
+      : 52 + Math.min(dp, 0.03) * 200 -
+        Math.max(0, postK - 0.18) / 0.82 * 36;
+    size = Math.max(9, Math.min(58, size));
     out = out || {};
     out.x = x; out.y = y; out.size = size; out.endX = ex; out.endY = ey;
     return out;
@@ -16751,7 +16773,7 @@
         sub = (goAhead ? "역전 홈런 · " : tying ? "동점 홈런 · " : "") +
           "타구 " + velo + "km/h · 발사각 " + angle + "°" +
           " · 타이밍 " + (Math.abs(dt) <= 8 ? "정확" :
-            (Math.abs(dt) / 1000).toFixed(2) + "초 " + (dt < 0 ? "빠름" : "늦음"));
+            Math.round(Math.abs(dt)).toLocaleString("ko-KR") + "ms " + (dt < 0 ? "빠름" : "늦음"));
       }
       /* 판정 패널은 음성 길이를 아는 시점(아래 voiceMs 계산 뒤)에
          띄워 유지 시간을 음성에 맞춘다. 안타류는 타구 비행·주자
