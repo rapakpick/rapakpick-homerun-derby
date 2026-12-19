@@ -9163,6 +9163,67 @@
   #rank-panel-hero .server-empty .rank-retry-btn{margin:12px 4px 0;}
   #replay-label{max-width:calc(100% - 24px);}
 
+  /* ===== 랭킹 닉네임: 최소 세 글자 보장 + 눌러서 전체 보기 =====
+     전설·에이스·스타 배지가 닉네임 옆에서 자리를 먹어 긴 이름이
+     한 글자만 보이고 잘렸다. 배지는 티어 배지 옆(둘째 줄)으로
+     내리고, 닉네임 칸은 세 글자+말줄임 너비를 최소로 보장한다.
+     네 글자 이상은 줄을 눌러 전체 이름을 펼치고 다시 누르면 접힌다. */
+  .server-top-list .s-name{gap:4px;}
+  .server-top-list .s-nick{min-width:3.1em;}
+  .server-top-list li.is-long-nick{cursor:pointer;
+    -webkit-tap-highlight-color:transparent;}
+  .server-top-list li.is-long-nick .s-nick{min-width:4.05em;
+    text-decoration:underline dotted rgba(255,217,94,.65);
+    text-underline-offset:3px;}
+  .server-top-list .s-nick-more{flex:none;font-size:11px;line-height:1;
+    color:#ffd95e;transition:transform .18s ease;}
+  .server-top-list li.nick-open{content-visibility:visible;}
+  .server-top-list li.nick-open .s-name{overflow:visible;
+    white-space:normal;align-items:flex-start;}
+  .server-top-list li.nick-open .s-nick{min-width:0;overflow:visible;
+    white-space:normal;text-overflow:clip;overflow-wrap:anywhere;
+    word-break:break-word;text-decoration:none;}
+  .server-top-list li.nick-open .s-nick-more{transform:rotate(180deg);
+    margin-top:4px;}
+  .server-top-list li.is-long-nick:focus-visible{outline:3px solid #ffd95e;
+    outline-offset:2px;}
+  .server-top-list .s-mode{gap:5px;flex-wrap:wrap;}
+  @media (prefers-reduced-motion:reduce){
+    .server-top-list .s-nick-more{transition:none;}}
+  /* 좁은 폰에서도 닉네임 세 글자가 들어갈 자리를 먼저 확보한다 */
+  @media (max-width:430px){
+    #rank-panel-hero .server-top-list li{
+      grid-template-columns:44px minmax(0,1fr) auto;column-gap:7px;
+      padding:8px 9px;}
+    #rank-panel-hero .server-top-list .s-score{font-size:16px;}
+    #rank-panel-hero .server-top-list li.top1 .s-score{font-size:17px;}
+    #rank-panel-hero .server-top-list li.top2 .s-score,
+    #rank-panel-hero .server-top-list li.top3 .s-score{font-size:16.5px;}}
+
+  /* ===== 스트라이크존·목표 링: 포수 앞, 타자 가슴 높이 =====
+     존 중심이 80.4%라 포수 머리·몸에 겹치고 포수(z5)가 존(z4)
+     라인을 덮어 작고 흐리게 보였다. 중심을 타자 가슴 높이
+     (74.6%)로 올리고 포수보다 앞에 두며, 박스를 64x80으로 키워
+     코스 |1.0|이 가장자리와 맞게 한다(가로 32px·세로 40px
+     배율, 공 도착점·링 위치도 같은 좌표). 공·목표 링 52px과
+     판정·타이밍은 그대로다. */
+  #stage .zone{left:58%;top:74.6%;width:64px;height:80px;z-index:6;
+    border:3px solid rgba(255,255,255,.96);border-radius:7px;
+    background:rgba(2,11,36,.16);
+    box-shadow:0 0 0 1.5px rgba(2,11,36,.55),
+      0 0 14px rgba(255,255,255,.35),
+      inset 0 0 18px rgba(47,127,224,.18);}
+  #stage .zone::before{width:2px;background:rgba(255,255,255,.5);
+    box-shadow:19px 0 0 rgba(255,255,255,.5);}
+  #stage .zone::after{height:2px;background:rgba(255,255,255,.5);
+    box-shadow:0 25px 0 rgba(255,255,255,.5);}
+  #target-ring{width:52px;height:52px;
+    border:3px dashed rgba(255,199,44,.98);
+    box-shadow:0 0 0 1.5px rgba(2,11,36,.45),
+      0 0 12px rgba(255,199,44,.55),
+      inset 0 0 10px rgba(255,199,44,.25);}
+  #pitch-dot{z-index:8;}
+
 </style>
 </head>
 <body>
@@ -15033,8 +15094,8 @@
     g.setProperty("--bz2", ((pressP+bw)*100) + "%");
     $("pitch-chip").classList.remove("show"); // 구종·구속은 투구 후에 공개
     var ring = $("target-ring");
-    ring.style.left = "calc(50% + " + Math.round(pitch.locX*27) + "px)";
-    ring.style.top = "calc(50% + " + Math.round(pitch.locY*34) + "px)";
+    ring.style.left = "calc(50% + " + Math.round(pitch.locX*32) + "px)";
+    ring.style.top = "calc(50% + " + Math.round(pitch.locY*40) + "px)";
     ring.classList.remove("perfect-now");
     renderScoreboard();
     hideTrail();
@@ -15077,8 +15138,8 @@
     if(!stageW) measureStage();
     var W = stageW, H = stageH;
     var sx = W*0.58 + 14, sy = H*0.602 - 40; /* 투수 발=마운드 중심(60.2%), 손 릴리스와 궤적 시작 일치 */
-    var cx = W*0.58, cy = H*0.804; /* 존 중심(타자 가슴 아래 높이)과 일치 */
-    var ex = cx + pitch.locX*27, ey = cy + pitch.locY*34;
+    var cx = W*0.58, cy = H*0.746; /* 존 중심(타자 가슴 높이·포수 앞)과 일치 */
+    var ex = cx + pitch.locX*32, ey = cy + pitch.locY*40;
     /* 퍼펙트 순간(pressP)에 공 중심이 목표 링 중심과 정확히 겹친다 */
     var t = Math.min(p/(pitch.pressP || 0.5), 1);
     var ease = t*t*(3-2*t)*0.3 + t*0.7;
@@ -15094,7 +15155,8 @@
     if(p > (pitch.pressP || 0.5)){
       var k = Math.min(1, (p-(pitch.pressP || 0.5))/(0.6-(pitch.pressP || 0.5)));
       postK = k;
-      x += (cx-W*0.045-ex)*k*0.9; y += H*0.035*k; /* 포수 미트로 들어간다 */
+      x += (cx-W*0.045-ex)*k*0.9;
+      y += (H*0.855-ey)*k*0.92; /* 가슴 높이 존에서 포수 미트로 내려 들어간다 */
     }
     /* 공 크기 = 타이밍: 멀리서 작게 시작해 가까워질수록 커진다.
        목표 링(52px)과 크기가 딱 맞을 때가 퍼펙트, 작으면 빠름, 크면 늦음.
@@ -22948,6 +23010,34 @@
   var serverTopCacheRows = null, serverTopLoading = false;
   var serverTopReloadPending = false;
   var serverTopLoadedAt = 0, serverTopSignature = "", serverTopPrevKeys = null;
+  /* 랭킹에서 펼쳐 둔 긴 닉네임 줄. 실시간 갱신으로 다시 그려도
+     펼쳐진 상태가 유지되게 행 키를 기억한다. */
+  var openRankNickKey = "";
+  function toggleRankNick(li){
+    var key = li.getAttribute("data-rank-key") || "";
+    var willOpen = !li.classList.contains("nick-open");
+    openRankNickKey = willOpen ? key : "";
+    document.querySelectorAll(".server-top-list li.is-long-nick")
+      .forEach(function(other){
+        var open = willOpen &&
+          other.getAttribute("data-rank-key") === key;
+        other.classList.toggle("nick-open", open);
+        other.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+  }
+  document.addEventListener("click", function(e){
+    var li = e.target.closest
+      ? e.target.closest(".server-top-list li.is-long-nick") : null;
+    if(li) toggleRankNick(li);
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.key !== "Enter" && e.key !== " ") return;
+    var li = e.target.closest
+      ? e.target.closest(".server-top-list li.is-long-nick") : null;
+    if(!li) return;
+    e.preventDefault();
+    toggleRankNick(li);
+  });
   function markServerLive(){
     var d = new Date(), pad = function(n){ return (n < 10 ? "0" : "") + n; };
     var text = "실시간 · " + pad(d.getHours()) + ":" + pad(d.getMinutes()) +
@@ -23119,13 +23209,30 @@
         var isCut = i > 0 && band && prevBandTier !== null &&
           band.tier !== prevBandTier;
         if(band) prevBandTier = band.tier;
+        /* 닉네임은 최소 세 글자가 보이게 하고, 네 글자 이상은
+           줄을 눌러 전체 이름을 펼친다. 전설·에이스·스타 배지는
+           닉네임 자리를 먹지 않게 티어 배지 옆으로 내린다. */
+        var nickText = r.nickname || "익명";
+        var isLongNick = Array.from(nickText).length > 3;
+        var isNickOpen = isLongNick && !!openRankNickKey &&
+          rowKeys[i] === openRankNickKey;
         return "<li class='top" + rankNo + (isNew ? " is-new" : "") +
           (isMe ? " is-me" : "") + (isCut ? " tier-cut" : "") +
-          "'><span class='s-rank'>" + rankNo + "위</span>" +
+          (isLongNick ? " is-long-nick" : "") +
+          (isNickOpen ? " nick-open" : "") + "'" +
+          (isLongNick
+            ? " tabindex='0' role='button' aria-expanded='" +
+              (isNickOpen ? "true" : "false") +
+              "' aria-label='닉네임 전체 보기: " + esc(nickText) +
+              "' data-rank-key='" + esc(rowKeys[i]) + "'"
+            : "") +
+          "><span class='s-rank'>" + rankNo + "위</span>" +
           "<span class='s-name'><span class='s-nick' title='" +
-          esc(r.nickname || "익명") + "'>" +
-          esc(r.nickname || "익명") + "</span>" + medal + "</span>" +
-          "<span class='s-mode'>" + tierBadge + "</span>" +
+          esc(nickText) + "'>" + esc(nickText) + "</span>" +
+          (isLongNick
+            ? "<span class='s-nick-more' aria-hidden='true'>▾</span>" : "") +
+          "</span>" +
+          "<span class='s-mode'>" + medal + tierBadge + "</span>" +
           "<span class='s-score'>" + score.toLocaleString() + "점</span></li>";
       }).join("") + "</ol>";
       if(rows.length < 30)
