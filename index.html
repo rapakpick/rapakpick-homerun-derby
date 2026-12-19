@@ -20680,8 +20680,10 @@
       if(googleBtn){
         googleBtn.disabled = signing;
         var gText = $("btn-lobby-google-text");
-        var gLabel = inAppBrowser()
-          ? googleInAppLabel() : "Google로 로그인";
+        /* 이름은 인앱에서도 'Google로 로그인'으로 고정한다.
+           누르면 인앱에서는 외부 브라우저로 넘어가 Google 로그인이
+           이어지는 동작은 googleLogin() 그대로다. */
+        var gLabel = "Google로 로그인";
         if(gText) gText.textContent = gLabel;
         googleBtn.setAttribute("aria-label", gLabel);
       }
