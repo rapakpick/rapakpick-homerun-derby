@@ -9852,8 +9852,11 @@
   .runner .fig-sprite{animation:figRun .3s ease-in-out infinite alternate;}
   @keyframes figRun{from{transform:translateY(0) rotate(-1.5deg);}
     to{transform:translateY(-4px) rotate(1.5deg);}}
-  .runner.flip .fig-sprite img{transform:scaleX(-1);}
-  .runner.flip .fig-tint{transform:translateX(-50%) scaleX(-1);}
+  /* 주자 원본 그림은 오른쪽을 본다. 왼쪽으로 뛰는 구간
+     (1루→2루·2루→3루)에서는 그림과 색 레이어를 함께 뒤집어
+     얼굴·몸이 왼쪽을 향하게 한다. 뒤집기는 이 한 번만 건다. */
+  .runner.flip .fig-sprite img{transform:scaleX(-1) !important;}
+  .runner.flip .fig-tint{transform:translateX(-50%) scaleX(-1) !important;}
   .fielder .fig-sprite{transition:transform .28s ease-out;}
   .fielder.catch-up .fig-sprite{transform:translateY(-4px);}
   .fielder.catch-mid .fig-sprite{transform:translateY(14px) rotate(5deg);}
@@ -12179,6 +12182,73 @@
   }
   var lastRunnerMoves = null; // advanceRunners가 실제 진루를 기록한다
   var runnerToken = 0; // 이전 플레이 주자 타이머가 새 주자를 지우지 않게
+  /* 베이스 좌표(홈·1루·2루·3루·홈)와 구간별 주자 얼굴 방향.
+     홈→1루 오른쪽, 1루→2루 왼쪽, 2루→3루 왼쪽, 3루→홈 오른쪽.
+     1·3루는 홈 축(58%) 대칭이고 2루는 투수 왼쪽으로 살짝
+     비켜 투수를 가리지 않는다. 방향은 픽셀 이동량이 아니라
+     구간 번호로 정한다: 화면이 좁아져도 2루→3루는 항상 왼쪽이다. */
+  var BASE_PTS = [[.58,.905],[.87,.67],[.52,.435],[.29,.67],[.58,.905]];
+  function runnerFacesLeft(segFrom){ return segFrom === 1 || segFrom === 2; }
+  function setRunnerFacing(el, left){
+    if(el._facingLeft === left) return;
+    el._facingLeft = left;
+    el.classList.toggle("flip", left);
+    el.dataset.facing = left ? "left" : "right";
+    /* 클래스 규칙과 인라인 스타일을 함께 걸어, 어떤 캐스케이드에서도
+       그림과 유니폼 색 레이어가 같은 방향으로 뒤집히게 한다 */
+    var img = el.querySelector(".fig-sprite img");
+    if(img) img.style.transform = left ? "scaleX(-1)" : "";
+    var tint = el.querySelector(".fig-tint");
+    if(tint) tint.style.transform =
+      left ? "translateX(-50%) scaleX(-1)" : "";
+  }
+  /* 도루 장면: 자막·음성만이 아니라 주자가 실제로 다음 베이스로
+     뛴다(1루→2루·2루→3루 모두 왼쪽). 저지되면 베이스 앞에서
+     멈춰 사라진다. */
+  function animateStealRunner(from, to, ok, runnerName){
+    var stage = $("stage"); if(!stage) return;
+    var token = ++runnerToken;
+    var box = $("runners"); box.innerHTML = "";
+    var W = stage.clientWidth, H = stage.clientHeight;
+    var el = document.createElement("div");
+    el.className = "runner";
+    el.innerHTML = runnerSVG(runnerPlayerByName(runnerName));
+    box.appendChild(el);
+    setRunnerFacing(el, runnerFacesLeft(from));
+    var x0 = BASE_PTS[from][0] * W, y0 = BASE_PTS[from][1] * H;
+    var x1 = BASE_PTS[to][0] * W, y1 = BASE_PTS[to][1] * H;
+    if(!ok){ x1 = x0 + (x1 - x0) * 0.72; y1 = y0 + (y1 - y0) * 0.72; }
+    el.style.left = x0 + "px"; el.style.top = y0 + "px";
+    el.style.transform = "scale(" + (.62 + (y0 / H) * .55) + ")";
+    runnerSounds("steal", [{from:from, to:to, delay:0}]);
+    if(reduceMotion){
+      el.style.left = x1 + "px"; el.style.top = y1 + "px";
+      later(function(){ if(token === runnerToken) box.innerHTML = ""; }, 1000);
+      return;
+    }
+    var t0 = null;
+    function step(now){
+      if(token !== runnerToken) return;
+      if(gamePaused){ waitWhilePaused(step); return; }
+      now = gameNow(now);
+      if(t0 === null) t0 = now;
+      var t = (now - t0) / 700;
+      if(t >= 1){
+        el.style.left = x1 + "px"; el.style.top = y1 + "px";
+        el.style.transform = "scale(" + (.62 + (y1 / H) * .55) + ")";
+        var hold = (now - t0 - 700) / 500;
+        el.style.opacity = String(Math.max(0, 1 - hold));
+        if(hold >= 1){ if(el.parentNode) el.parentNode.removeChild(el); return; }
+        nextFrame(step); return;
+      }
+      var x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
+      el.style.left = x + "px"; el.style.top = y + "px";
+      el.style.zIndex = String(10 + Math.round((y / H) * 10));
+      el.style.transform = "scale(" + (.62 + (y / H) * .55) + ")";
+      nextFrame(step);
+    }
+    nextFrame(step);
+  }
   function animateRunners(kind, prevBases, prevNames, curBatter){
     var moves = [];
     function who(from){
@@ -12223,10 +12293,7 @@
     var W = stage.clientWidth, H = stage.clientHeight;
     /* 홈→1루→2루→3루→홈: 안타는 1루, 2루타는 2루, 3루타는 3루,
        홈런은 홈까지 실제로 베이스를 밟으며 이동한다 */
-    /* 홈→1루 오른쪽, 1루→2루 왼쪽 위, 2루→3루 왼쪽 아래,
-       3루→홈 오른쪽. 1·3루는 홈 축(58%) 대칭이고 2루는 투수
-       왼쪽으로 살짝 비켜 투수를 가리지 않는다 */
-    var pts = [[.58,.905],[.87,.67],[.52,.435],[.29,.67],[.58,.905]];
+    var pts = BASE_PTS;
     var baseLabel = ["", "1루", "2루", "3루", "홈"];
     /* 도착 베이스 링·이름표·점선 경로는 투수를 가려 만들지 않는다 */
     function finishRunners(){
@@ -12241,6 +12308,9 @@
       moves.forEach(function(m){
         var el = document.createElement("div");
         el.className = "runner"; el.innerHTML = runnerSVG(m.pl);
+        /* 도착 구간 방향 그대로 선다: 2루·3루 도착은 왼쪽,
+           1루·홈 도착은 오른쪽을 본다 */
+        setRunnerFacing(el, runnerFacesLeft(m.to - 1));
         el.style.left = (pts[m.to][0] * W) + "px";
         el.style.top = (pts[m.to][1] * H) + "px";
         $("runners").appendChild(el);
@@ -12253,6 +12323,8 @@
       var el = document.createElement("div");
       el.className = "runner"; el.innerHTML = runnerSVG(m.pl);
       $("runners").appendChild(el);
+      /* 첫 프레임부터 구간 방향: 2루에서 출발하면 처음부터 왼쪽 */
+      setRunnerFacing(el, runnerFacesLeft(m.from));
       var path = [];
       for(var k=m.from;k<=m.to;k++) path.push([pts[k][0]*W, pts[k][1]*H]);
       el.style.left = path[0][0] + "px"; el.style.top = path[0][1] + "px";
@@ -12267,7 +12339,9 @@
         if(t < 0){ el.style.opacity = "0"; nextFrame(step); return; }
         el.style.opacity = "1";
         var segI = Math.min(segs - 1, Math.floor(t * segs));
-        el.classList.toggle("flip", path[segI + 1][0] < path[segI][0] - 4);
+        /* 구간이 바뀔 때마다 얼굴 방향을 바꾼다:
+           홈→1루 오른쪽 · 1루→2루 왼쪽 · 2루→3루 왼쪽 · 3루→홈 오른쪽 */
+        setRunnerFacing(el, runnerFacesLeft(m.from + segI));
         if(t >= 1){
           // 도착한 베이스에 잠깐 서 있다가 사라진다
           var endPt = path[path.length - 1];
@@ -12289,9 +12363,9 @@
         el.style.left = x + "px"; el.style.top = y + "px";
         el.style.zIndex = String(10 + Math.round((y / H) * 10));
         /* 가까울수록 크게: 홈·1루·3루 주자가 2루 주자보다 크게 보인다.
-           방향 뒤집기는 .flip 클래스(그림·틴트) 한 번만 건다.
-           여기서 scaleX(-1)까지 겹치면 두 번 뒤집혀, 2루타·3루타로
-           왼쪽(1루→2루→3루)으로 뛰면서 얼굴은 오른쪽을 봤다. */
+           방향 뒤집기는 setRunnerFacing 한 곳에서만 건다. 여기서
+           scaleX(-1)까지 겹치면 두 번 뒤집혀, 왼쪽으로 뛰면서
+           얼굴은 오른쪽을 보게 된다. */
         var depthScale = .62 + (y / H) * .55;
         el.style.transform = "scale(" + depthScale + ")";
         nextFrame(step);
@@ -13107,7 +13181,7 @@
      재생한다. 버퍼 재생이 실패하면 기존 Audio 요소로, 그것도
      실패하면 기기 음성으로 넘어간다. */
   var voiceBuffers = {}, voiceBufferJobs = {}, voiceBufferOrder = [];
-  var VOICE_BUFFER_CAP = 36; /* 디코딩된 음성이 메모리를 무한히 먹지 않게 */
+  var VOICE_BUFFER_CAP = 44; /* 디코딩된 음성이 메모리를 무한히 먹지 않게 */
   function touchVoiceBuffer(name){
     var i = voiceBufferOrder.indexOf(name);
     if(i >= 0) voiceBufferOrder.splice(i, 1);
@@ -13155,8 +13229,17 @@
     voiceBufferJobs[name] = job;
     return job;
   }
-  /* 실측 음량이 유독 작은 녹음만 재생 게인으로 맞춘다(최대 -4.2dB라 안 찢어진다) */
-  var VOICE_GAIN = {strikeout:1.45, nick7:1.45};
+  /* 녹음 202개 실측(평균·최대 음량)으로 맞춘 재생 게인.
+     판정 콜 평균 음량이 -24.4dB(삼진)부터 -15.5dB(땅볼)까지
+     벌어져 있어, 작은 콜은 키우고 유독 큰 파울·땅볼 콜은 줄인다.
+     키우는 값은 최대 음량이 -0.4dB를 넘지 않게 잡아 찢어지지 않는다. */
+  var VOICE_GAIN = {strikeout:1.55, nick7:1.5, hit:1.23, double:1.19,
+    triple:1.07, strike:1.3, walk:1.22, draw:1.29, pass:1.2, lose:1.2,
+    league:1.11, sacbunt:1.07, foul:0.75, groundout:0.75, nick3:0.8,
+    nick9:1.23, "intro-hanwha6":1.2, "intro-hanwha9":1.2,
+    "intro-kia8":1.32, "intro-doosan3":1.12, "intro-doosan7":1.26,
+    "nick-doosan3":1.27, "nick-kia5":1.23, "nick-lotte8":1.26,
+    "nick-lotte9":1.11};
   function makeBufferVoice(name, buf, onEnded){
     /* 볼륨은 masterGain 한 곳에서만 적용한다. 여기서 또 곱하면
        슬라이더 50%에서 해설만 25%로 줄어든다 */
@@ -13501,7 +13584,9 @@
         }
         currentVoice = voiceCache[name]; myVoiceEl = currentVoice;
         currentVoice.currentTime = 0;
-        currentVoice.volume = masterVolume;
+        /* 버퍼 재생과 같은 음량 보정(HTML 오디오는 1을 넘을 수 없다) */
+        currentVoice.volume = Math.min(1,
+          masterVolume * (VOICE_GAIN[name] || 1));
         currentVoice.playbackRate = 1.0;
         currentVoice.onended = function(){ finishVoice(false); };
         currentVoice.onerror = function(){ finishVoice(true); };
@@ -13628,8 +13713,11 @@
     if(netSaverOn()) return;
     /* 핵심 판정 콜과 내 팀 선수 소개·별명 음성을 버퍼로 미리 받는다.
        나머지 녹음은 처음 재생할 때 받는다. */
+    /* 아웃 콜까지 미리 받는다: 처음 플라이·땅볼·병살이 나올 때
+       그 자리에서 받아 오면 판정 음성이 배너보다 늦게 울렸다 */
     var keys = ["playball","league","pass","start","hit","homerun","strike",
-      "ball","foul","strikeout","walk","double","triple"];
+      "ball","foul","strikeout","walk","double","triple",
+      "flyout","groundout","doubleplay","lineout","sacfly","sacbunt"];
     try{
       var preloadPlayers = my().lineup.slice();
       if(typeof starting9Entries === "function")
@@ -13988,12 +14076,14 @@
     }
   }
   /* 주자 발소리 + 베이스 밟는 소리 + 홈인 함성.
-     주자 애니메이션(640ms/베이스)과 같은 박자로 맞춘다. */
+     주자 애니메이션(700ms/베이스)과 같은 박자로 맞춘다.
+     예전 640ms 기준이라 베이스 밟는 소리와 홈인 함성이
+     실제 도착보다 베이스마다 60ms씩 먼저 울렸다. */
   function runnerSounds(kind, moves){
     var jog = kind === "walk" || (kind === "ball" && balls >= 4);
     var trot = kind === "hr";
     moves.forEach(function(m, idx){
-      var segs = m.to - m.from, durMs = 640 * segs, start = (m.delay || 0) / 1000;
+      var segs = m.to - m.from, durMs = 700 * segs, start = (m.delay || 0) / 1000;
       if(idx < 2){ // 발소리가 뭉개지지 않게 앞 두 주자만
         var stepMs = jog ? 235 : trot ? 215 : 175;
         for(var t = stepMs, n = 1; t < durMs; t += stepMs, n++){
@@ -14004,7 +14094,7 @@
         }
       }
       for(var k = 1; k <= segs; k++){
-        var at = start + 640 * k / 1000, base = m.from + k;
+        var at = start + 700 * k / 1000, base = m.from + k;
         toneDrop(base === 4 ? 150 : 125, 65, .12, base === 4 ? .14 : .09, at);
         noiseBurst(.06, "lowpass", 700, null, .06, at);
         if(base === 4){ // 홈을 밟으면 함성
@@ -14359,10 +14449,10 @@
         var table = m[1] === "intro" ? INTRO_MS : NICK_MS;
         return table[Number(m[2]) - 1] || 3000;
       }
-      /* 타팀 선수 소개·별명 녹음도 삼성 녹음과 비슷한 길이다.
-         1600ms로 잡으면 자막·배너가 음성보다 먼저 사라진다. */
-      if(/^intro-/.test(it.file)) return 3200;
-      if(/^nick-/.test(it.file)) return 2200;
+      /* 타팀 선수 소개 녹음 실측은 3.2~4.16초, 별명은 최대 2.3초다.
+         짧게 잡으면 자막·배너가 음성보다 먼저 사라진다. */
+      if(/^intro-/.test(it.file)) return 3900;
+      if(/^nick-/.test(it.file)) return 2150;
       return VOICE_MS[it.file] || 1600;
     }
     return 300 + (it.tts || "").length * 140;
@@ -14416,6 +14506,29 @@
     hr:["라팍 지붕이 들썩입니다!","공이 아직도 날아가는 중입니다."]
   };
   function humor(kind){ return HUMOR[kind] && Math.random() < 0.75 ? " " + pick(HUMOR[kind]) : ""; }
+  /* 이름 뒤 주격 조사: 받침 있으면 '이', 없으면 '가'.
+     이 함수가 없어 라인드라이브 아웃 해설을 만들 때 오류가 났다. */
+  function subj(name){
+    var s = String(name || ""), c = s.charCodeAt(s.length - 1);
+    return (c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0)
+      ? "이" : "가";
+  }
+  /* 타구 방향(dirX)으로 실제 잡는 수비수를 정한다. 화면 수비 장면
+     (flyBall)과 해설이 같은 선수를 가리키게 한 곳에서 정한다. */
+  function fielderForDir(kind, dirX){
+    var want = (kind === "flyout" || kind === "sacFly")
+        ? [dirX < 0.38 ? "좌익수" : dirX < 0.62 ? "중견수" : "우익수", "중견수"]
+      : kind === "error"
+        ? (dirX < 0.5 ? ["유격수", "2루수"] : ["2루수", "유격수"])
+      : [dirX < 0.35 ? "3루수" : dirX < 0.5 ? "유격수" :
+         dirX < 0.65 ? "2루수" : "1루수", "유격수"];
+    var lineup = (opp() && opp().lineup) || [];
+    for(var i = 0; i < want.length; i++){
+      var f = lineup.filter(function(pl){ return pl.pos === want[i]; })[0];
+      if(f) return f;
+    }
+    return lineup[0] || null;
+  }
   /* say()는 소리 섹션에 있다: 녹음 음성과 같은 큐로 점수·칭찬을 말한다.
      자막 바는 없고, 해설이 비지 않게 억지로 멘트를 채우지도 않는다. */
   function showOverlay(titleHTML, sub, withLines){
@@ -15125,7 +15238,7 @@
     renderScoreboard();
     hideBatterIntro();
     /* 도루(감독 작전 구조): 새 타석 첫 공 전에만 가끔 시도한다.
-       새 화면 없이 1회 옆 주자 표시와 자막·음성으로만 알린다. */
+       새 화면 없이 주자가 직접 뛰는 장면과 자막·음성으로 알린다. */
     var stealDelay = 0;
     if(featureOn("steal") && !derbyMode && half === "bottom" && newBatter &&
        balls === 0 && strikes === 0 && outs < 2 &&
@@ -15142,6 +15255,8 @@
         bases[stealFrom - 1] = false;
         baseRunners[stealFrom - 1] = null;
         stealDelay = 1200;
+        /* 도루 주자가 실제로 뛴다: 1루→2루·2루→3루 모두 왼쪽 방향 */
+        animateStealRunner(stealFrom, stealFrom + 1, stealOk, runnerName);
         if(stealOk){
           bases[stealFrom] = true;
           baseRunners[stealFrom] = runnerName;
@@ -16110,6 +16225,16 @@
     }
     var launchAngle = launchFor(kind);
     var outsBefore = outs; /* 아웃 진루 표(outAdvance) 기준 아웃 수 */
+    /* 잡는 수비수는 실제 타구 방향으로 정한다. 예전에는 코스(locX)
+       기준이라 공은 우측으로 가는데 유격수가 잡는 해설이 나왔고,
+       땅볼·플라이 해설은 수비수 이름 없이 뭉뚱그렸다. */
+    if(["flyout","sacFly","lineout","groundout","doublePlay","error"]
+        .indexOf(kind) >= 0)
+      pitch.catchFielder = fielderForDir(kind, dirX);
+    var cfName = pitch.catchFielder
+      ? pitch.catchFielder.pos + " " + pitch.catchFielder.name : "수비수";
+    /* 장타 방향 말: 실제 타구 방향과 같은 쪽을 말한다 */
+    var gapLabel = dirX < 0.42 ? "좌중간" : dirX > 0.58 ? "우중간" : "중견";
     /* 장면 먼저, 말은 포구 순간에: 라인드라이브·플라이·땅볼·병살
        같은 타구 아웃은 배너·음성·타이밍 패널이 먼저 떠서 수비
        장면을 가리지 않게, 공이 글러브에 닿거나 1루 송구가 끝나는
@@ -16255,7 +16380,7 @@
       big = "3루타!"; cls = "good";
       sub = name + callSuffix(batter()) + (runs ? " · " + runs + "점 득점" : " · 주자 3루");
       msg = pick([
-        "우중간을 깊숙이 가릅니다! " + name + ", 3루까지 전력 질주합니다. 3루타!",
+        gapLabel + "을 깊숙이 가릅니다! " + name + ", 3루까지 전력 질주합니다. 3루타!",
         "담장 아래 떨어지는 타구! " + name + "의 발이 빛나는 3루타입니다."]);
       crack(0.85); crowdRoar(); delay = 3300; atBatEnd = true; bannerDelay = 600;
     } else if(kind === "sacBunt"){
@@ -16295,7 +16420,7 @@
       sub = outs + "아웃" + (runs ? " · 1점 득점" : "");
       msg = (pitch.doublePlayFrom === "lineout"
         ? "라인드라이브를 잡아 1루 주자까지 더블 아웃! " + opp().name + " 수비가 병살로 이닝 흐름을 끊습니다."
-        : "유격수 땅볼! 2루에서 하나, 1루에서 둘! " + opp().name + " 수비가 병살로 이닝 흐름을 끊습니다.") +
+        : cfName + " 땅볼! 2루에서 하나, 1루에서 둘! " + opp().name + " 수비가 병살로 이닝 흐름을 끊습니다.") +
         (runs ? " 그래도 3루 주자는 홈인해 1점 득점합니다." +
                 (prevBases[1] ? " 2루 주자는 3루로 진루합니다." : "")
               : outsBefore >= 1 && prevBases[2]
@@ -16308,7 +16433,7 @@
       if(derbyMode) outs = Math.min(10, outs + 1);
       big = "실책 출루입니다!"; cls = "small good";
       sub = name + " 출루 · 상대 실책" + (runs ? " · " + runs + "점 득점" : "");
-      msg = opp().name + " 수비가 공을 놓칩니다! " + name + ", 실책으로 1루에 살아 나갑니다.";
+      msg = opp().name + " " + cfName + subj(pitch.catchFielder ? pitch.catchFielder.name : "") + " 공을 놓칩니다! " + name + ", 실책으로 1루에 살아 나갑니다.";
       crack(0.45); crowdSwell(0.45, 1.0); delay = 2200; bannerDelay = 400;
     } else if(kind === "double"){
       dist = Math.max(72, Math.min(Math.round(fence) - 2,
@@ -16319,7 +16444,7 @@
       big = "2루타!"; cls = "good";
       sub = name + callSuffix(batter()) + (runs ? " · " + runs + "점 득점" : "");
       msg = pick([
-        "쳤습니다! 좌중간을 가르는 2루타! " + name + ", 2루까지 여유 있게 들어갑니다.",
+        "쳤습니다! " + gapLabel + "을 가르는 2루타! " + name + ", 2루까지 여유 있게 들어갑니다.",
         "담장 상단을 때리는 장타! " + name + "의 2루타가 터집니다."]);
       crack(0.8); crowdSwell(0.65, 1.4); applause(800, 0.7); delay = 3200; atBatEnd = true; bannerDelay = 550;
     } else if(kind === "single"){
@@ -16332,7 +16457,7 @@
       sub = name + callSuffix(batter()) + (runs ? " · " + runs + "점 득점" : "");
       msg = pick([
         "깔끔한 안타! " + name + "가 " + pitchDesc + "을 받아쳐 출루합니다.",
-        "유격수 키를 넘기는 안타! " + name + ", 1루에 안착합니다."]);
+        pitch.sprayLabel + "수 앞에 떨어지는 안타! " + name + ", 1루에 안착합니다."]);
       crack(0.62); crowdSwell(0.5, 1.1); applause(650, 0.6); delay = 3000; atBatEnd = true; bannerDelay = 450;
     } else if(kind === "flyout"){
       outs++; atBatEnd = true;
@@ -16349,7 +16474,7 @@
         : pitch.tagUp2
         ? "깊은 플라이! 잡히긴 했지만 2루 주자가 태그업해 3루로 갑니다."
         : pick([
-        "안타성 타구였지만 " + opp().name + " 외야수가 잡아냅니다. 아웃입니다!",
+        "안타성 타구였지만 " + opp().name + " " + cfName + subj(pitch.catchFielder ? pitch.catchFielder.name : "") + " 잡아냅니다. 아웃입니다!",
         "높게 떴지만 담장 앞에서 잡힙니다. " + name + ", 물러납니다."]) + humor("flyout");
       crack(0.55); crowdOoh(); delay = 1750;
     } else if(kind === "lineout"){
@@ -16367,7 +16492,7 @@
       big = "땅볼 아웃입니다!"; cls = "small bad";
       sub = outs + "아웃" + (runs ? " · 1점 득점" : "");
       msg = pick([
-        "내야 땅볼! 유격수가 잡아 1루에 던집니다. 땅볼 아웃.",
+        "내야 땅볼! " + cfName + subj(pitch.catchFielder ? pitch.catchFielder.name : "") + " 잡아 1루에 던집니다. 땅볼 아웃.",
         "배트에 맞았지만 내야를 벗어나지 못합니다. " + name + ", 물러납니다."]) +
         (runs ? " 3루 주자는 홈인해 1점 득점합니다." : "") +
         (outsBefore < 2 && (prevBases[0] || prevBases[1])
@@ -17062,8 +17187,8 @@
           ? (dx < 0.5 ? ["유격수", "2루수"] : ["2루수", "유격수"])
         : [dx < 0.35 ? "3루수" : dx < 0.5 ? "유격수" :
            dx < 0.65 ? "2루수" : "1루수", "유격수"];
-      /* 라인드라이브는 해설이 부르는 그 수비수가 잡는다 */
-      var mainPl = catchKind === "line" && pitch && pitch.catchFielder
+      /* 해설이 부르는 그 수비수가 화면에서도 잡는다(전 아웃 공통) */
+      var mainPl = pitch && pitch.catchFielder && kind !== "sacBunt"
         ? pitch.catchFielder : oppFielderByPos(mainPos);
       var errSide = dx < 0.5 ? -1 : 1;
       main = makeFielder(mainPl,
