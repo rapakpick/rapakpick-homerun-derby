@@ -12715,6 +12715,9 @@
   var throwVoiceWaitCapMs = 2000; /* 타자 교체 때는 총량 상한에서 남은 만큼만 */
   var throwVoicePass = false; /* 소개 카드 탭: 소개 음성을 끊지 않고 투구 준비로 */
   var pendingTopNote = null, pendingInningNote = null;
+  /* 턴 전환 세대: 오버레이 타이머가 탭·워치독 강제 진행 뒤에
+     늦게 터져 다음 투구를 리셋(멈춤처럼 보임)하지 않게 막는다 */
+  var turnGen = 0, endedBottomInning = 0, inningFirstBatter = false;
   /* 이닝 전환은 오버레이 1단으로 합쳐 보여줄 초 공격·체인지 안내 */
   var throwModalSince = 0; /* 선수 모달 때문에 투구를 미룬 시작 시각 */
   var seasonRecorded = false, lastRecord = null, lastSwingData = null;
@@ -14803,6 +14806,7 @@
     });
     inning = 1; half = "top"; lgOrder = 0; outs = 0; balls = 0; strikes = 0;
     pendingTopNote = null; pendingInningNote = null; throwVoicePass = false;
+    turnGen++; endedBottomInning = 0; inningFirstBatter = false;
     bases = [false,false,false]; baseRunners = [null,null,null];
     batterIdx = (typeof firstBatterIndex === "function") ? firstBatterIndex() : 0;
     pitchCount = 0; newBatter = true;
@@ -14851,7 +14855,11 @@
       half = "bottom"; state = "intro"; renderScoreboard();
       showOverlay(pendingDerbySeed ? "도전 더비" : "데일리 더비", (pendingDerbySeed ? "친구와 같은 공 순서로" : "오늘의 공 순서로") + " 아웃 10개까지, 홈런 몇 개를 칠 수 있을까요? 홈런이 아닌 타격 결과는 아웃 1개로 세고, 홈런 5개 이상이면 승리예요. 파울만 계속 쳐도 총 투구 60개에서 마칩니다. "+("첫 타자는 " + batter().name + ", 다음부터 시작 9명 타순대로 돌아가며 칩니다.")+" 난이도 " + tierLabel() + "입니다.");
       say("홈런 더비 시작합니다! 아웃 열 개까지 홈런 개수 승부입니다!", {priority:"high", rate:1.05});
-      later(function(){ hideOverlay(); nextPitch(); }, 1250);
+      var derbyGen = ++turnGen;
+      later(function(){
+        if(derbyGen !== turnGen || state !== "intro") return;
+        hideOverlay(); nextPitch();
+      }, 1250);
     }
     else startInning(1);
   }
@@ -14917,7 +14925,11 @@
       say(inningLabel() + "초 종료. " + my().name + " 리드, " +
         homeScore + " 대 " + awayScore + ", 경기 종료입니다.",
         {priority:"high", rate:1.05});
-      later(function(){ hideOverlay(); finish(); }, 900);
+      var skipGen = ++turnGen;
+      later(function(){
+        if(skipGen !== turnGen || state !== "break") return;
+        hideOverlay(); finish();
+      }, 650);
       return;
     }
     /* 초 공격 결과는 따로 오버레이를 띄우지 않고 말 시작 오버레이
@@ -14976,7 +14988,7 @@
       if(pitcherChanged) renderPitcher();
     }
     bases = [false,false,false]; baseRunners = [null,null,null];
-    newBatter = true;
+    newBatter = true; inningFirstBatter = true;
     if(homeRuns[inning-1] === undefined) homeRuns[inning-1] = 0;
     state = "intro";
     flowEnteredAt = Date.now();
@@ -15022,12 +15034,22 @@
           ? " 투수는 " + pitcherNow.name + "입니다." : ""),
         {priority:"high", rate:1.05});
     pendingTopNote = null; pendingInningNote = null;
-    later(function(){ hideOverlay(); nextPitch(); }, 900);
-    /* 이닝 전환 오버레이 1단 0.9초 */
+    var bottomGen = ++turnGen;
+    later(function(){
+      /* 탭·워치독이 이미 넘겼으면 늦은 타이머는 버린다.
+         예전에는 이 타이머가 준비·투구 중인 다음 공을 리셋해
+         상대 턴이 바뀔 때마다 멈춘 것처럼 보였다 */
+      if(bottomGen !== turnGen || state !== "intro") return;
+      hideOverlay(); nextPitch();
+    }, 650);
+    /* 이닝 전환 오버레이 1단 0.65초 */
   }
 
   function endBottom(){
     if(derbyMode){ finishDerby(); return; }
+    if(endedBottomInning === inning) return; /* 늦은 타이머·탭 중복 방지 */
+    endedBottomInning = inning;
+    turnGen++; /* 이전 전환 타이머 무효화 */
     state = "break";
     flowEnteredAt = Date.now();
     clearFielders();
@@ -15208,6 +15230,8 @@
     }
   }
   function nextPitchInner(){
+    if(state === "pitching" && pitch) return; /* 늦은 전환 타이머가 공을 지우지 않게 */
+    cancelThrow(); /* 이전 준비 상태의 투구 예약이 겹치지 않게 */
     if(derbyMode && derbyPitchCount >= DERBY_PITCH_CAP){
       finishDerby(); return; /* 총 투구 상한 도달 */
     }
@@ -15276,7 +15300,14 @@
         saveResumeSnapshot();
         if(outs >= outLimit()){
           state = "resolving";
-          later(function(){ hideCallStrip(); endBottom(); }, 1700);
+          flowEnteredAt = Date.now();
+          resolveNext = null; resolveAdvanceFn = null;
+          var stealGen = ++turnGen, stealInning = inning;
+          later(function(){
+            if(stealGen !== turnGen || inning !== stealInning ||
+               state !== "resolving") return;
+            hideCallStrip(); endBottom();
+          }, 1400);
           return;
         }
       }
@@ -15310,13 +15341,18 @@
          만큼만 더 기다리고 던진다. 소개 음성 자체는 끊지 않고
          투구 준비 중에도 이어진다. 도루 안내가 겹쳐도 같은
          상한 안에 묶는다. */
-      batterWaitCapMs = 1600;
-      throwDelay = Math.min(1600,
-        Math.max(1000, Math.min(1600, introHoldMs || 1000)) + stealDelay);
+      batterWaitCapMs = inningFirstBatter ? 1200 : 1600;
+      throwDelay = Math.min(batterWaitCapMs,
+        Math.max(900, Math.min(batterWaitCapMs, introHoldMs || 1000)) +
+        stealDelay);
+      inningFirstBatter = false;
     }
     scheduleThrow(throwDelay, batterWaitCapMs);
   }
   function scheduleThrow(delayMs, totalCapMs, voicePass){
+    if(throwTimer) clearLater(throwTimer);
+    if(windupTimer) clearLater(windupTimer);
+    throwTimer = windupTimer = null;
     throwVoiceWaitMs = 0;
     throwVoicePass = !!voicePass;
     var delay = delayMs || 600;
@@ -16001,6 +16037,7 @@
   function emergencyAdvance(){
     try{
       resolveNext = null; resolveAdvanceFn = null;
+      if(state === "pitching") state = "resolving";
       if(outs >= outLimit()) endBottom(); else nextPitch();
     }catch(e){
       if(window.console && console.warn) console.warn("emergency", e);
@@ -16932,6 +16969,10 @@
        장면 먼저인 판정은 sceneMs만큼 발표가 늦어진 만큼 더한다. */
     delay = Math.max(delay + sceneMs,
       sceneMs + Math.min(5200, voiceMs + (atBatEnd ? 300 : 150)));
+    /* 이닝이 끝나는 3아웃은 상대 턴 전환이 길게 느껴지지 않게
+       판정 대기를 장면+2초로 묶는다(해설 음성은 끊지 않는다) */
+    if(!derbyMode && outs >= outLimit())
+      delay = Math.min(delay, sceneMs + 2000);
     if(kind === "hr") delay = 2350; /* 점수 음성은 다음 타자 소개와 겹쳐 이어진다 */
     var prevRunnerNames = baseRunners.slice();
     /* 연출 예외가 나도 아래 판정 종료 타이머 등록까지는 반드시 간다 */
@@ -16999,6 +17040,8 @@
         : Math.min(delay, 1600);
     /* 장면 먼저인 판정은 포구 장면 + 발표가 끝나기 전에 넘기지 않는다 */
     if(sceneMs) minResolveMs = Math.max(minResolveMs, sceneMs + 1400);
+    if(!derbyMode && outs >= outLimit())
+      minResolveMs = Math.min(minResolveMs, sceneMs + 1500);
     var advanceResolve = function(){
       if(resolveAdvanced || myResolveGen !== resolveGen ||
          state !== "resolving") return;
@@ -18871,7 +18914,7 @@
       var limit = state === "pitching" ? 2500
         : state === "resolving" ? 6000
         : state === "ready" ? 6000
-        : state === "result" ? 3000 : 3500; /* intro·break */
+        : state === "result" ? 3000 : 2000; /* intro·break 전환 */
       if(state === "result" && !$("screen-result").hidden){
         flowEnteredAt = now; return; /* 결과 화면이 떠 있으면 정상 */
       }
@@ -21037,15 +21080,20 @@
      lazy로 받는다(첫 로딩에 155장이 딸려 오지 않는다).
      경기 안 타자·투수 캐릭터는 바꾸지 않는다. */
   var CARD_ART = {
-    "samsung:김지찬":"assets/card-samsung-kimjichan.webp",
-    "samsung:김성윤":"assets/card-samsung-kimsungyun.webp",
-    "samsung:디아즈":"assets/card-samsung-diaz.webp",
-    "samsung:최형우":"assets/card-samsung-choihyungwoo.webp",
-    "samsung:이재현":"assets/card-samsung-leejaehyun.webp",
-    "samsung:김영웅":"assets/card-samsung-kimyoungwoong.webp",
-    "samsung:박승규":"assets/card-samsung-parkseungkyu.webp",
-    "samsung:강민호":"assets/card-samsung-kangminho.webp",
-    "samsung:류지혁":"assets/card-samsung-ryujihyuk.webp",
+    /* 삼성 9장도 다른 구단과 같은 assets/cards/ 폴더·같은 이름 규칙
+       (b-samsung-타순)으로 둔다(2026-12-20 강화 실기): 옛
+       assets/card-samsung-*.webp 주소는 배포본에서 빠져 김지찬·
+       박승규 등 삼성 선수만 깨진 아이콘으로 보였다. 새 파일·새
+       주소라 옛 실패 캐시도 타지 않는다. */
+    "samsung:김지찬":"assets/cards/b-samsung-1.webp",
+    "samsung:김성윤":"assets/cards/b-samsung-2.webp",
+    "samsung:디아즈":"assets/cards/b-samsung-3.webp",
+    "samsung:최형우":"assets/cards/b-samsung-4.webp",
+    "samsung:이재현":"assets/cards/b-samsung-5.webp",
+    "samsung:김영웅":"assets/cards/b-samsung-6.webp",
+    "samsung:박승규":"assets/cards/b-samsung-7.webp",
+    "samsung:강민호":"assets/cards/b-samsung-8.webp",
+    "samsung:류지혁":"assets/cards/b-samsung-9.webp",
     "lg:홍창기":"assets/cards/b-lg-1.webp",
     "lg:신민재":"assets/cards/b-lg-2.webp",
     "lg:오스틴":"assets/cards/b-lg-3.webp",
@@ -21215,12 +21263,49 @@
     if(typeof CARD_ART === "undefined" || !CARD_ART) return "";
     var src = CARD_ART[key] || "";
     if(!src) return "";
+    /* 키에서 구단을 뽑아 실패 시 같은 구단 타자 그림으로 바꾼다:
+       타자 "팀:이름", 투수·전설 "pitcher:팀:이름" */
+    var parts = String(key).split(":");
+    var teamId = (parts[0] === "pitcher" || parts[0] === "legend")
+      ? (parts[1] || "") : (parts[0] || "");
     /* 로그인·숨은 탭에서는 불러오지 않고, 카드가 보일 때만 받는다.
-       실패하면 alt 이름이 판 위에 대신 보인다(빈 카드 방지). */
-    return "<img class='card-art' src='" + src + "?v=20261220clean2' alt='" + esc(name) +
-      " 3D 치비 캐릭터' loading='lazy' fetchpriority='low' decoding='async' " +
-      "onerror=\"this.classList.add('art-failed')\">";
+       실패하면 깨진 아이콘·alt 글자를 남기지 않고 다시 받거나
+       구단 타자 그림으로 바꾼다(cardArtImgError). */
+    return "<img class='card-art' src='" + src + "?v=20261220cards' alt='" + esc(name) +
+      " 3D 치비 캐릭터' loading='lazy' decoding='async' data-team='" +
+      esc(teamId) + "' data-src='" + src + "' " +
+      "onerror=\"window.cardArtImgError&&window.cardArtImgError(this)\">";
   }
+  /* 선수 카드 그림 실패 처리 (2026-12-20 강화 실기에서 삼성 선수만
+     깨진 아이콘+alt 글자로 남았다). 마스코트와 같은 방식: 버전
+     쿼리 제거 → 캐시 우회 순서로 두 번 다시 받고, 그래도 실패하면
+     같은 구단 인게임 타자 그림으로 바꿔 빈 카드가 없게 한다. */
+  window.cardArtImgError = function(img){
+    if(!img || !img.dataset || !img.dataset.src) return;
+    var step = +(img.dataset.retry || 0);
+    if(step < 2){
+      img.dataset.retry = String(step + 1);
+      img.src = img.dataset.src + (step === 1 ? "?r=" + Date.now() : "");
+      setTimeout(function(){
+        if(img.isConnected && img.complete && img.naturalWidth === 0)
+          window.cardArtImgError(img);
+      }, 900);
+      return;
+    }
+    if(img.parentNode){
+      var wrap = document.createElement("span");
+      wrap.innerHTML = spritePortraitHTML(img.dataset.team || "");
+      var node = wrap.firstChild;
+      if(node){ img.parentNode.replaceChild(node, img); return; }
+    }
+    img.alt = "";
+    img.classList.add("art-failed");
+  };
+  document.addEventListener("error", function(e){
+    var t = e.target;
+    if(t && t.tagName === "IMG" && t.classList &&
+       t.classList.contains("card-art")) window.cardArtImgError(t);
+  }, true);
   /* 카드 초상: 그림 있으면 3D 치비, 없으면 인게임 타자 그림 */
   function cardPortraitHTML(pl, teamId){
     var img = pl ? cardArtImg(teamId || pl.teamId, pl.name) : "";
@@ -27766,6 +27851,7 @@
     voiceUnlocked = true; ensureAudio(); beep(880, .1, "triangle", .08);
     clearTimers(); hideOverlay(); hideBanner();
     forceClearPause();
+    turnGen++; endedBottomInning = 0; inningFirstBatter = false;
     forcedDifficulty = ""; preLeagueSelection = null;
     activeFormation = "bal";
     myIdx = d.myIdx; oppIdx = d.oppIdx;
@@ -27877,7 +27963,11 @@
         : inning + "회말 · " + my().name + " " + homeScore + " : " +
           awayScore + " " + opp().name + "에서 이어갑니다."));
     say("이어하기입니다. " + scoreText(), {priority:"high", rate:1.05});
-    later(function(){ hideOverlay(); nextPitch(); }, 1400);
+    var resumeGen = ++turnGen;
+    later(function(){
+      if(resumeGen !== turnGen || state !== "intro") return;
+      hideOverlay(); nextPitch();
+    }, 1100);
   }
   function renderStageEntry(){
     var stageBtn = $("btn-lobby-stage"), resumeBtn = $("btn-lobby-resume");
