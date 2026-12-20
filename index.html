@@ -11386,7 +11386,7 @@
     var step = +(img.dataset.retry || 0);
     if(step < 2){
       img.dataset.retry = String(step + 1);
-      img.src = "assets/mascot-" + img.dataset.team + ".jpg" +
+      img.src = "assets/mascots/" + img.dataset.team + ".jpg" +
         (step === 1 ? "?r=" + Date.now() : "");
       /* 재시도가 캐시된 실패로 즉시 끝나 에러 이벤트를 놓쳐도,
          잠시 뒤 직접 검사해 다음 단계로 반드시 넘긴다 */
@@ -11438,9 +11438,15 @@
       nc:" mascot-photo-nc", kiwoom:" mascot-photo-kiwoom",
       ssg:" mascot-photo-ssg"}[team.id];
     if(cls === undefined) cls = "";
-    return '<img class="mascot-photo' + cls + '" src="assets/mascot-' +
-      team.id + '.jpg?v=20261220chibi" alt="" loading="' +
-      (eager ? "eager" : "lazy") + '" decoding="async" data-team="' + team.id +
+    /* 그림 경로는 assets/mascots/ 새 폴더를 쓴다(2026-12-20 실기):
+       옛 assets/mascot-*.jpg 주소는 배포본에서 계속 깨져 리그
+       대진 칸이 비어 보였다. 새 파일·새 주소라 옛 실패 캐시도
+       타지 않는다. */
+    return '<img class="mascot-photo' + cls + '" src="assets/mascots/' +
+      team.id + '.jpg?v=20261220league" alt="" loading="' +
+      (eager ? "eager" : "lazy") + '"' +
+      (eager ? ' fetchpriority="high"' : "") +
+      ' decoding="async" data-team="' + team.id +
       '" data-letter="' + (team.letter || "?") + '" data-color="' +
       (team.color || "#0047a0") + '" />';
   }
@@ -12278,11 +12284,12 @@
         var y = path[si][1] + (path[si+1][1] - path[si][1]) * lt;
         el.style.left = x + "px"; el.style.top = y + "px";
         el.style.zIndex = String(10 + Math.round((y / H) * 10));
-        /* 가까울수록 크게: 홈·1루·3루 주자가 2루 주자보다 크게 보인다 */
+        /* 가까울수록 크게: 홈·1루·3루 주자가 2루 주자보다 크게 보인다.
+           방향 뒤집기는 .flip 클래스(그림·틴트) 한 번만 건다.
+           여기서 scaleX(-1)까지 겹치면 두 번 뒤집혀, 2루타·3루타로
+           왼쪽(1루→2루→3루)으로 뛰면서 얼굴은 오른쪽을 봤다. */
         var depthScale = .62 + (y / H) * .55;
-        el.style.transform = "scaleX(" +
-          (path[si+1][0] >= path[si][0] ? 1 : -1) + ") scale(" +
-          depthScale + ")";
+        el.style.transform = "scale(" + depthScale + ")";
         nextFrame(step);
       }
       nextFrame(step);
@@ -26705,7 +26712,7 @@
       }
     };
     img.onload = finish; img.onerror = finish;
-    img.src = "assets/mascot-" + my().id + ".jpg";
+    img.src = "assets/mascots/" + my().id + ".jpg";
     if(document.fonts && document.fonts.ready)
       document.fonts.ready.then(function(){ if(img.complete) finish(); });
   });
@@ -27075,7 +27082,7 @@
         }
       };
       img.onload = finish; img.onerror = finish;
-      img.src = "assets/mascot-" + my().id + ".jpg";
+      img.src = "assets/mascots/" + my().id + ".jpg";
       if(document.fonts && document.fonts.ready)
         document.fonts.ready.then(function(){ if(img.complete) finish(); });
     });
