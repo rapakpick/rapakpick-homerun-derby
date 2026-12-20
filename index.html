@@ -11376,13 +11376,24 @@
     kia:"호랑이 마스코트", doosan:"곰 마스코트", lotte:"갈매기 마스코트",
     kt:"마법사 마스코트", hanwha:"독수리 마스코트", nc:"공룡 마스코트",
     kiwoom:"히어로 마스코트", ssg:"랜더스 마스코트"};
-  /* 마스코트 그림이 한 번이라도 실패하면 깨진 그림 아이콘이 그대로
-     남았다(2026-12-20 리그 실기). 버전 쿼리 없이 한 번 다시 받고,
-     그래도 실패하면 구단 색·이니셜 배지로 바꿔 빈 상자를 남기지 않는다. */
+  /* 마스코트 그림 실패 처리 (2026-12-20 리그 실기에서 깨진 아이콘이
+     그대로 남았다). 캡처 단계 전역 리스너 하나로 실패를 받고, 렌더 후
+     스캔(complete인데 naturalWidth 0)까지 겹쳐 어떤 경로로 실패해도
+     다시 받거나 구단 배지로 바꾼다. 재시도는 버전 쿼리 제거 → 캐시
+     우회 순서로 두 번, 그래도 실패하면 배지. */
   window.mascotImgError = function(img){
-    if(!img.dataset.retry){
-      img.dataset.retry = "1";
-      img.src = "assets/mascot-" + img.dataset.team + ".jpg";
+    if(!img || !img.dataset || !img.dataset.team) return;
+    var step = +(img.dataset.retry || 0);
+    if(step < 2){
+      img.dataset.retry = String(step + 1);
+      img.src = "assets/mascot-" + img.dataset.team + ".jpg" +
+        (step === 1 ? "?r=" + Date.now() : "");
+      /* 재시도가 캐시된 실패로 즉시 끝나 에러 이벤트를 놓쳐도,
+         잠시 뒤 직접 검사해 다음 단계로 반드시 넘긴다 */
+      setTimeout(function(){
+        if(img.isConnected && img.complete && img.naturalWidth === 0)
+          window.mascotImgError(img);
+      }, 900);
       return;
     }
     var badge = document.createElement("span");
@@ -11393,6 +11404,31 @@
     badge.textContent = img.dataset.letter || "?";
     if(img.parentNode) img.parentNode.replaceChild(badge, img);
   };
+  document.addEventListener("error", function(e){
+    var t = e.target;
+    if(t && t.tagName === "IMG" && t.classList &&
+       t.classList.contains("mascot-photo")) window.mascotImgError(t);
+  }, true);
+  /* 에러 이벤트를 놓친 채 깨진 상태로 남은 그림을 찾아 같은 처리를 한다 */
+  function mascotScan(){
+    var imgs = document.querySelectorAll("img.mascot-photo");
+    for(var i = 0; i < imgs.length; i++){
+      var im = imgs[i];
+      if(im.complete && im.naturalWidth === 0) window.mascotImgError(im);
+    }
+  }
+  window.addEventListener("load", function(){
+    mascotScan();
+    setTimeout(mascotScan, 600);
+    setTimeout(mascotScan, 2000);
+  });
+  if(window.MutationObserver){
+    var mascotScanTimer = 0;
+    new MutationObserver(function(){
+      clearTimeout(mascotScanTimer);
+      mascotScanTimer = setTimeout(mascotScan, 350);
+    }).observe(document.documentElement, {childList:true, subtree:true});
+  }
   function mascotSVG(team, mood, eager){
     /* 10개 구단 모두 같은 광택 치비 결로 그린 마스코트 그림을 쓴다.
        옛 SVG 마스코트 폴백은 그림체 통일에서 빠진 자리라 제거했다. */
@@ -11406,7 +11442,7 @@
       team.id + '.jpg?v=20261220chibi" alt="" loading="' +
       (eager ? "eager" : "lazy") + '" decoding="async" data-team="' + team.id +
       '" data-letter="' + (team.letter || "?") + '" data-color="' +
-      (team.color || "#0047a0") + '" onerror="mascotImgError(this)" />';
+      (team.color || "#0047a0") + '" />';
   }
   function matchupMascotsHTML(){
     return '<span class="mm mm-cheer">' + mascotSVG(my(), "cheer") + '</span>' +
