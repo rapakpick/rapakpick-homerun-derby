@@ -10110,6 +10110,42 @@
   #league-panel .lg-div-name{white-space:nowrap;
     font-size:clamp(15px,4.6vw,17px);}
   #league-panel .lg-season{white-space:nowrap;}
+
+  /* ===== 프로 검수 수정 (2026-12-20) =====
+     전 화면을 직접 눌러 확인한 이상점만 고친다. */
+  /* 경기 준비: 대진 마스코트를 키운 뒤 짧은 화면에서 아이템 장착
+     줄이 고정 '타격하기' 버튼 뒤로 완전히 숨었다. 920px 이하에서는
+     대진·시작 9명·불펜 칸을 줄여 아이템 줄까지 한 화면에 보인다 */
+  @media (max-height:920px){
+    body[data-tab="match"] .vt-mascot{height:56px !important;}
+    body[data-tab="match"] .prep-info .pi{padding:5px 8px;}
+    body[data-tab="match"] #start9-names .s9-chip{min-height:44px;
+      padding-top:4px;padding-bottom:4px;}
+    body[data-tab="match"] .bp-slot{min-height:48px;
+      padding-top:5px;padding-bottom:5px;}
+    body[data-tab="match"] .tier-chip{min-height:38px;}}
+  /* 뽑기 결과: 카드가 커서 아래 실력·효과 줄이 확인 버튼에
+     반쯤 가렸다. 팝업 안 카드만 조금 줄인다 */
+  .ui-popup-body .pcard{width:min(248px,100%);}
+  .ui-popup-body{padding-bottom:4px;}
+  /* 강화 버튼: 재료가 부족해 비활성인데도 금색이라 눌리는
+     버튼처럼 보였다. 비활성은 확실히 흐리게 한다 */
+  .owned-list .enh-btn:disabled{opacity:.45;filter:grayscale(.55);
+    box-shadow:none;}
+  /* 닉네임 연필: 아바타 모서리에서 닉네임 옆으로 옮긴 자리 */
+  .profile-name-row .profile-pencil{position:static;flex:none;
+    width:36px;height:36px;min-height:36px;margin-left:2px;}
+  .profile-name-row .profile-pencil svg{width:17px;height:17px;}
+  /* 스테이지 10단계 '재대결'은 작게 붙이고 이름 칸 밖으로
+     넘쳐 별과 겹치지 않게 자른다 */
+  #stage-picker .sn-name{overflow:hidden;text-overflow:ellipsis;}
+  #stage-picker .sn-rematch{font-size:12.5px;font-weight:900;
+    color:#ffe9a3;}
+  /* 보스 칩까지 있는 줄에서 이름이 말줄임되지 않게
+     별·칩·간격을 조금씩 줄인다 */
+  #stage-picker .stage-node{gap:8px;}
+  #stage-picker .sn-stars{font-size:16px;letter-spacing:1px;}
+  #stage-picker .sn-boss{padding:4px 6px;font-size:12.5px;}
 </style>
 
 </head>
@@ -14542,7 +14578,9 @@
     $("swing-result").classList.remove("show");
     $("ov-mascots").innerHTML = matchupMascotsHTML();
     $("ov-title").innerHTML = titleHTML;
-    $("ov-sub").textContent = sub || "";
+    /* '선발·에이스'·구종 나열이 '·' 뒤에서 끊기지 않게 단어
+       결합 문자를 붙인다. 줄바꿈은 띄어쓰기 자리에서만 난다 */
+    $("ov-sub").textContent = (sub || "").replace(/·/g, "·\u2060");
     var ov = $("ov-lines");
     if(withLines){ ov.innerHTML = linescoreHTML(); ov.hidden = false;
       ov.classList.toggle("many", Math.max(5, totalInnings, inning) > 6); }
@@ -15020,6 +15058,9 @@
     checkAutoDifficulty();
     var batNotice = pendingDiffNotice; pendingDiffNotice = null;
     if(batNotice) sub = batNotice.text + " · " + sub;
+    /* 오버레이 동안에도 타자가 서 있게 먼저 그린다 (예전에는
+       첫 투구 전까지 포수·심판만 있었다) */
+    renderBatter();
     showOverlay(inningLabel() + "<b>말</b>", sub, true);
     /* 오버레이 동안 마스코트(showOverlay)와 응원 소리를 함께 낸다 */
     inningSting(); crowdSwell(0.5, 0.9); applause(650, 0.55);
@@ -17958,6 +17999,11 @@
     $("vt-home-name").style.color = {samsung:"#ffc72c", lg:"#ff8fa3", kia:"#ff8fa3", doosan:"#7ea6ff",
       lotte:"#ff8fa3", kt:"#e8e8f0", hanwha:"#ffb35c", nc:"#8fb8e8", kiwoom:"#ff8fa3", ssg:"#ff8fa3"}[m.id] || m.color;
     $("vt-away-name").textContent = o.name;
+    /* 팀을 바꾸면 상대 에이스 표시도 같이 바꾼다 (예전에는 로비
+       동기화 때만 갱신돼 상대가 삼성인데 치리노스로 남았다) */
+    var prepAce = $("prep-ace");
+    if(prepAce && o.pitchers && o.pitchers[0])
+      prepAce.textContent = o.pitchers[0].name;
     $("vt-away-name").style.color = {samsung:"#6db3ff", lg:"#ff8fa3", doosan:"#7ea6ff", nc:"#8fb8e8"}[o.id] || o.color;
     $("vt-home-mascot").innerHTML = mascotSVG(m, "cheer", true);
     $("vt-away-mascot").innerHTML = mascotSVG(o, "normal", true);
@@ -19667,6 +19713,11 @@
     return {row:rows[0], rank:rows[0].rank, tied:rows[0].tied, rows:rows};
   }
   function leagueRankLabel(mine){
+    /* 한 경기도 안 한 시즌 초반에 전 구단 공동 1위로 보이는
+       것은 이상하다. 첫 경기 전에는 시즌 전으로 표시한다. */
+    var anyPlayed = mine.rows && mine.rows.some(function(r){
+      return r.played > 0; });
+    if(!anyPlayed) return "시즌 전";
     return (mine.tied ? "공동 " : "") + mine.rank + "위";
   }
   function restoreLeagueSelection(){
@@ -20807,7 +20858,7 @@
         : profile.attendance.day < 7 && day <= profile.attendance.day;
       var isNext = !claimedToday && day === nextDay;
       return "<span class='attend-day" + (done ? " done" : isNext ? " next" : "") + "'>" +
-        day + "일차<br />" + rewardShort(r) + "</span>";
+        (done ? "✓ " : "") + day + "일차<br />" + rewardShort(r) + "</span>";
     }).join("");
     return "<div class='reward-sec'>" + (noTitle ? "" : "<h4>출석</h4>") +
       "<div class='attend-row'>" + attend + "</div></div>";
@@ -21271,8 +21322,10 @@
     /* 로그인·숨은 탭에서는 불러오지 않고, 카드가 보일 때만 받는다.
        실패하면 깨진 아이콘·alt 글자를 남기지 않고 다시 받거나
        구단 타자 그림으로 바꾼다(cardArtImgError). */
-    return "<img class='card-art' src='" + src + "?v=20261220cards' alt='" + esc(name) +
-      " 3D 치비 캐릭터' loading='lazy' decoding='async' data-team='" +
+    /* 이름은 카드·강화 행에 글자로 따로 있어 그림 alt는 비운다.
+       그림이 늦거나 실패해도 '김지찬 3D 치비 캐릭터' 같은 alt
+       글자가 깨진 아이콘과 함께 칸을 채우지 않는다 */
+    return "<img class='card-art' src='" + src + "?v=20261220cards' alt='' aria-hidden='true' loading='lazy' decoding='async' data-team='" +
       esc(teamId) + "' data-src='" + src + "' " +
       "onerror=\"window.cardArtImgError&&window.cardArtImgError(this)\">";
   }
@@ -22341,16 +22394,19 @@
         "<div class='profile-main'>" +
           /* 특정 선수가 아닌 기본 타자 그림(내 팀 색, 등번호 없음) */
           "<div class='profile-avatar'><span class='squad-portrait'>" +
-            playerPortraitHTML({}) + "</span>" +
-            "<button class='profile-pencil' type='button' data-profile-nick='1' " +
-            "aria-label='닉네임 바꾸기'><svg viewBox='0 0 24 24' fill='none' " +
-            "stroke='currentColor' stroke-width='2.2' stroke-linecap='round' " +
-            "stroke-linejoin='round' aria-hidden='true'>" +
-            "<path d='M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/>" +
-            "<path d='m15 5 4 4'/></svg></button></div>" +
+            playerPortraitHTML({}) + "</span></div>" +
           "<div class='profile-who'>" +
+            /* 연필은 아바타가 아니라 닉네임 옆에 둔다: 아바타에
+               붙으면 사진 바꾸기 버튼으로 보인다 */
             "<div class='profile-name-row'><span class='profile-name display'>" +
-              esc(nickname) + "</span><span class='profile-lv'>Lv." + lv.lv +
+              esc(nickname) + "</span>" +
+              "<button class='profile-pencil' type='button' data-profile-nick='1' " +
+              "aria-label='닉네임 바꾸기'><svg viewBox='0 0 24 24' fill='none' " +
+              "stroke='currentColor' stroke-width='2.2' stroke-linecap='round' " +
+              "stroke-linejoin='round' aria-hidden='true'>" +
+              "<path d='M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z'/>" +
+              "<path d='m15 5 4 4'/></svg></button>" +
+              "<span class='profile-lv'>Lv." + lv.lv +
               "</span></div>" +
             "<div class='profile-tier'><span class='profile-tier-badge t" +
               st.tierNow + "' aria-hidden='true'>" +
@@ -23278,7 +23334,7 @@
         (o.level < 5 && profile.materials >= cost ? "" : " disabled") + ">" +
         (o.level >= 5 ? "최대 +5" : "강화 · 재료 " + cost) + "</button></span></li>";
     }).join("") + "</ul>"
-      : "<p class='reward-note'>카드 0장</p>";
+      : "<p class='reward-note'>뽑은 카드가 없어요 · 기본 9명은 강화 대상이 아니에요</p>";
     var setCount = myTeamCardCount(), setPct = setBonusPct();
     var setHTML = "<div class='reward-sec'><h4> " + esc(my().name) +
       " 팀 세트덱 <span>뽑은 내 팀 카드 " + setCount + "장 · 현재 접촉 창 +" +
@@ -23470,13 +23526,16 @@
       "<div class='enh-combine-row'>" +
       "<button type='button' class='enhance-banner' data-popup='enhance' " +
       "aria-label='강화 열기'><span class='eb-icon'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><path d='M12 14V4'/><path d='m6.5 9.5 5.5-5.5 5.5 5.5'/><path d='M5 20h14'/></svg></span>" +
-      "<span class='eb-text'><b class='display'>강화</b><small>" +
-      ownedKeys.length + "장</small></span></button>" +
+      "<span class='eb-text'><b class='display'>강화</b><small>카드 " +
+      ownedKeys.length + "장 · 재료 " + profile.materials +
+      "개</small></span></button>" +
       "<button type='button' class='enhance-banner' data-popup='combine' " +
       "aria-label='합성 열기'><span class='eb-icon'><svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' aria-hidden='true'><circle cx='8' cy='8' r='4.5'/><circle cx='16' cy='16' r='4.5'/><path d='M11.5 11.5 12.5 12.5'/></svg></span>" +
       "<span class='eb-text'><b class='display'>합성</b><small>" +
       (profile.pendingCombine ? "후보 3장 중 1장 고르기"
-        : "재료 6개부터") +
+        : profile.materials >= 6
+          ? "재료 " + profile.materials + "개 · 합성 가능"
+          : "재료 " + profile.materials + "/6개") +
       "</small></span></button></div>" +
       "<div class='gacha-menu'>" +
       "<button type='button' data-popup='legend'><span class='gm-num display'>" +
@@ -27678,10 +27737,14 @@
       html += "<button class='" + cls + "' type='button' data-stage='" + n + "'" +
         (locked ? " disabled aria-disabled='true'" : "") +
         " aria-label='스테이지 " + n + " " + esc(team.full) +
+        (n === 10 ? " 재대결" : "") +
         (aceStage ? " 보스 대결" : "") + (locked ? " 잠김" : " 시작") + "'>" +
         "<span class='sn-num display'>" + n + "단계</span>" +
         "<span class='sn-mascot' aria-hidden='true'>" + mascotSVG(team) + "</span>" +
-        "<span class='sn-name'>" + esc(team.name) + "</span>" +
+        /* 10단계는 9단계 최강 상대와의 재대결이다. 이름만 같으면
+           중복으로 보이므로 재대결임을 적는다 */
+        "<span class='sn-name'>" + esc(team.name) +
+        (n === 10 ? " <small class='sn-rematch'>재대결</small>" : "") + "</span>" +
         "<span class='sn-stars' aria-hidden='true'>" +
         stageStarText(prog.stars[n] || 0) + "</span>" +
         (aceStage ? "<span class='sn-boss'>보스</span>" : "") +
