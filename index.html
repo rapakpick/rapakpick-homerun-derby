@@ -5491,6 +5491,17 @@
   #fielder-layer{position:absolute;inset:0;z-index:6;pointer-events:none;}
   .fielder{position:absolute;width:64px;height:82px;margin:-74px 0 0 -32px;
     transform-origin:50% 100%;opacity:0;transition:opacity .16s ease;}
+  /* 판정 배너를 잡는 수비수 반대쪽에 띄워 포구 장면을 가리지 않는다 */
+  #stage.banner-right #banner{left:auto;right:8px;}
+  /* 포구 순간 링: 공이 닿은 글러브 지점을 한 번 짚어준다 */
+  .catch-ring{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;
+    border:4px solid #ffd95e;border-radius:50%;pointer-events:none;
+    box-shadow:0 0 0 3px rgba(35,26,0,.35),0 0 18px rgba(255,199,44,.7);
+    animation:catchRing .55s ease-out forwards;}
+  @keyframes catchRing{from{transform:scale(.35);opacity:1;}
+    to{transform:scale(1.3);opacity:0;}}
+  @media (prefers-reduced-motion:reduce){
+    .catch-ring{animation:none;opacity:0;}}
   .fielder .p3d-aura{display:none;}
   .fielder .blk-glove-arm{transform-box:fill-box;transform-origin:78% 15%;
     transition:transform .28s ease-out;}
@@ -9579,6 +9590,14 @@
     mask-image:url(assets/pitcher-throw-mask.webp);}
   [data-team="samsung"] .bs-tint,
   [data-team="samsung"] .ps-tint{display:none;}
+  /* 같은 색 계열 대결(파랑끼리·빨강끼리 등)에서는 우리 타자·주자만
+     흰 홈 유니폼으로 바꿔 상대 투수·포수·수비수와 구분한다.
+     마스크(유니폼·헬멧·신발) 부분의 채도를 빼고 밝기를 올려
+     음영은 남긴 채 흰색으로 만든다. 삼성 원본 파랑이라 평소
+     숨기는 색 레이어도 이때는 보여줘야 한다. */
+  #batter .batter-sprite[data-uni="white"] .bs-tint,
+  .runner .fig-sprite[data-uni="white"] .fig-tint{display:block;
+    filter:saturate(0) brightness(4.15) contrast(1.02);}
   /* 포수·심판 그림 (2026-12-20): 옛 SVG 자리(가로:세로 160:128)를
      그대로 차지하고, 포수 몸 중심이 플레이트 축 뒤에 온다.
      포수 파란 부분만 마스크+색조 변환으로 상대팀 색을 입힌다. */
@@ -12305,7 +12324,10 @@
       (withBall ? "<span id='pitcher-ball' aria-hidden='true'></span>" : "");
   }
   function runnerPremiumSVG(team, pl){
-    return figHTML("runner", (pl && pl.teamId) || team.id);
+    var teamId = (pl && pl.teamId) || team.id;
+    /* 주자는 방금 친 타자와 같은 선수라, 같은 색 계열 대결에서는
+       타자와 똑같이 흰 홈 유니폼으로 이어진다 */
+    return figHTML("runner", teamId, uniClash(teamId));
   }
   /* 주자 이름으로 실제 선수 캐릭터를 찾는다(타팀 카드·전설 포함).
      예전에는 누가 뛰든 전원 같은 얼굴·내 팀 유니폼이었다. */
@@ -12689,6 +12711,18 @@
     kt:[0, 0.12, 0.50], hanwha:[166, 1.15, 1.05],
     nc:[-4, 0.80, 0.66], kiwoom:[132, 0.85, 0.62],
     ssg:[132, 1.00, 0.90]};
+  /* 유니폼 색 계열: 타자(타팀 카드·전설 혼합 포함)의 실제 표시 색이
+     상대 투수·포수 색과 같은 계열이면 타자·주자를 흰 홈 유니폼으로
+     바꾼다(data-uni="white"). 한화 주황·KT 검정은 단독 계열이라
+     같은 구단 선수가 상대일 때만 흰색이 된다. */
+  var UNI_FAMILY = {
+    samsung:"blue", doosan:"blue", lotte:"blue", nc:"blue",
+    lg:"red", kia:"red", ssg:"red", kiwoom:"red",
+    hanwha:"orange", kt:"black"};
+  function uniClash(teamId){
+    return !!UNI_FAMILY[teamId] &&
+      UNI_FAMILY[teamId] === UNI_FAMILY[opp().id];
+  }
   function spriteStyle(pl, teamId){
     var bw = pl.build
       ? Math.max(.88, Math.min(1.13, .93 + (pl.build - .9) * .32)) : 1;
@@ -12702,6 +12736,7 @@
   function batterSpriteHTML(pl){
     var teamId = blkTeamOf(pl).id;
     return "<span class='batter-sprite' data-team='" + teamId +
+      (uniClash(teamId) ? "' data-uni='white" : "") +
       "' aria-hidden='true' style='" + spriteStyle(pl, teamId) +
       "'><span class='bs-shadow'></span>" +
       "<span class='bs-frame'><span class='bs-tint'></span></span></span>";
@@ -12717,9 +12752,10 @@
   /* 주자·수비수 그림 (2026-12-20 전체 그림체 교체): 타자·포수와
      같은 치비 결로 새로 그린 그림. 파란 유니폼 부분만 마스크로
      골라 타자·투수와 같은 색조 변환으로 구단 색을 입힌다. */
-  function figHTML(kind, teamId){
+  function figHTML(kind, teamId, white){
     var t = UNI_TINT[teamId];
     return "<span class='fig-sprite fig-" + kind + "' data-team='" + teamId +
+      (white ? "' data-uni='white" : "") +
       "' aria-hidden='true'" +
       (t ? " style='--uni-hue:" + t[0] + "deg;--uni-sat:" + t[1] +
         ";--uni-bri:" + t[2] + "'" : "") +
@@ -14852,7 +14888,7 @@
       var el = $(elId); if(el) el.classList.remove("show");
     });
     var stageEl = $("stage");
-    if(stageEl) stageEl.classList.remove("banner-on","hr-on","call-on","replay-on");
+    if(stageEl) stageEl.classList.remove("banner-on","hr-on","call-on","replay-on","banner-right");
     var gameEl = $("screen-game");
     if(gameEl) gameEl.classList.remove("banner-on","overlay-on","intro-on");
     captionGen++;
@@ -15016,7 +15052,7 @@
     captionGen++; /* 이전 판정 자막·예약 배너를 즉시 무효화 */
     hideOverlay(); hideBatterIntro();
     $("banner").classList.remove("show");
-    $("stage").classList.remove("banner-on","hr-on");
+    $("stage").classList.remove("banner-on","hr-on","banner-right");
     $("screen-game").classList.remove("banner-on");
     $("call-strip").textContent = text;
     $("call-strip").classList.add("show");
@@ -15073,7 +15109,7 @@
     hideCallStrip();
     $("pitch-chip").classList.remove("show");
     $("banner").classList.remove("show");
-    $("stage").classList.remove("banner-on", "hr-on");
+    $("stage").classList.remove("banner-on", "hr-on", "banner-right");
     $("screen-game").classList.remove("banner-on");
   }
   /* 다음 투구·다음 타자 시작 시 이전 판정 자막을 전부 즉시 지운다.
@@ -16682,6 +16718,23 @@
     }
     var launchAngle = launchFor(kind);
     var outsBefore = outs; /* 아웃 진루 표(outAdvance) 기준 아웃 수 */
+    /* 장면 먼저, 말은 포구 순간에: 라인드라이브·플라이·땅볼·병살
+       같은 타구 아웃은 배너·음성·타이밍 패널이 먼저 떠서 수비
+       장면을 가리지 않게, 공이 글러브에 닿거나 1루 송구가 끝나는
+       시각(sceneMs)까지 판정 발표를 미룬다. 그 사이에는 타구
+       궤적과 수비수 포구·송구 장면만 보인다. */
+    var sceneMs = kind === "lineout" ? 750
+      : kind === "flyout" || kind === "sacFly" ? 1300
+      : kind === "groundout" || kind === "sacBunt" ? 1350
+      : kind === "doublePlay" ? 1750
+      : kind === "error" ? 1150
+      : kind === "foul" ? 600 : 0;
+    /* 배너는 잡는 수비수 반대쪽에 띄워 포구 자세를 가리지 않는다.
+       땅볼·병살은 1루(오른쪽) 송구가 끝나야 하므로 왼쪽 고정. */
+    var bannerRightSide = sceneMs && (
+      (kind === "flyout" || kind === "sacFly" || kind === "lineout" ||
+       kind === "error") ? dirX < 0.5
+      : kind === "foul" ? dt < 0 : false);
     swingSound(kind); // 스윙한 경우에만, 결과마다 다른 바람 소리
     /* 손맛 번들: 임팩트는 누른 순간이 아니라 배럴이 존에 닿는
        약 118ms 뒤에 소리(crack 게이트)·진동·화면 펀치·공
@@ -17083,7 +17136,8 @@
           angle:angle, dist:panelDist,
           delayMs:(kind === "single" || kind === "double" ||
             kind === "triple" || kind === "buntSingle")
-            ? (bannerDelay || 800) + JUDGE_SUB_MS + 60 : 0};
+            ? (bannerDelay || 800) + JUDGE_SUB_MS + 60
+            : sceneMs ? sceneMs + JUDGE_SUB_MS + 60 : 0};
     }
     if(runs > 0){
       homeScore += runs;
@@ -17219,7 +17273,7 @@
       " <b>" + clampSpeed(pitch.type, pitch.speed) + "km/h</b>" +
       (pitch.aero ? " · 휘어짐 " + pitch.aero.breakCm + "cm" : "");
     chip.classList.toggle("good", pitch.isStrike && pitch.judgeLabel === "좋음");
-    if(bannerDelay){ // 비행 중 표시, 배너 뜨면 숨기고 1.25초 뒤엔 완전히 내린다
+    if(bannerDelay && !sceneMs){ // 비행 중 표시, 배너 뜨면 숨기고 1.25초 뒤엔 완전히 내린다
       chip.classList.add("show");
       armSubtitle("pitchChip", JUDGE_SUB_MS, function(){ chip.classList.remove("show"); });
     } else chip.classList.remove("show");       // 판정 연출 중에는 숨김
@@ -17288,56 +17342,77 @@
       crowdRoar(); applause(1100, 0.95);
       if(kind !== "hr") burst(90);
     }
-    judgementFx(kind); // 판정마다 다른 효과음, 바로 뒤에 녹음 음성이 이어진다
-    /* 심판 신호는 판정 순간 직접: 녹음 없는 판정(몸맞공·폭투·낫아웃)과
-       음소거에서도 신호가 나온다 */
-    if(kind === "foul") umpireCall("foul");
-    else if(kind === "hbp" || pitch.droppedThirdReach ||
-            (kind === "ball" && balls >= 4)) umpireCall("walk");
-    else if(kind === "ball") umpireCall("ball");
-    else if(kind === "swingStrike" || kind === "calledStrike")
-      umpireCall(strikes >= 3 ? "out" : "strike");
     var voiceMs = voiceItems.length ? voiceSeqMs(voiceItems)
       : 500 + voiceText.length * 178;
     hrDeferredTTS.forEach(function(t){ voiceMs += 300 + t.length * 140; });
-    if(voiceItems.length) sayCallSeq(voiceItems);
-    else sayCall(voiceText);
-    hrDeferredTTS.forEach(function(t){
-      say(t, {priority:"low", rate:1.05, keep:true});
-    });
-    if(bannerDelay){
-      /* 판정 순간 자막·음성 동시 → 타구 비행 뒤 배너가 이어서 뜬다.
-         배너 자막은 음성 전체 문구(점수·아웃 포함)와 같고, 호칭
-         음성이 끝날 때까지 사라지지 않는다. */
-      showCallStrip(callText, captionHoldMs(voiceMs, 0, CALL_SUB_MS));
-      /* 자막은 음성 실제 종료 때 내린다. 타이머는 8초 안전장치로만 */
-      armSubtitle("callStrip", 8000, hideCallStrip);
-      var capGen = captionGen;
-      later(function(){
-        if(state === "resolving" && capGen === captionGen){
-          showBanner(big, sub, cls, praise, captionVoice,
-            captionHoldMs(voiceMs, bannerDelay, JUDGE_SUB_MS), kind === "hr");
-          armSubtitle("banner", 8000, hideBanner);
-        }
-      }, bannerDelay);
-    } else {
-      showBanner(big, sub, cls, praise, captionVoice,
-        captionHoldMs(voiceMs, 0, JUDGE_SUB_MS));
-      armSubtitle("banner", 8000, hideBanner);
-    }
-    if(pendingSwingPanel){
-      var panel = pendingSwingPanel, panelPitch = pitch;
-      if(panel.delayMs > 0)
-        later(function(){ if(state === "resolving" && pitch === panelPitch)
-          showSwingResult(panel.judge, panel.cls, panel.dt, panel.velo,
-            panel.angle, panel.dist, voiceMs); }, panel.delayMs);
-      else showSwingResult(panel.judge, panel.cls, panel.dt, panel.velo,
-        panel.angle, panel.dist, voiceMs);
-    }
+    /* 판정 발표 묶음(효과음·심판 신호·음성·배너·패널).
+       타구 아웃(sceneMs)은 포구·송구 장면이 먼저 보이도록 이
+       묶음 전체를 sceneMs 뒤로 미루고, 그 전에는 이전 배너·
+       자막·패널·구종 칩을 내려 장면을 가리는 것을 없앤다. */
+    var announcePitch = pitch;
+    var announce = function(){
+      if(state !== "resolving" || pitch !== announcePitch) return;
+      judgementFx(kind); // 판정마다 다른 효과음, 바로 뒤에 녹음 음성이 이어진다
+      /* 심판 신호는 판정 순간 직접: 녹음 없는 판정(몸맞공·폭투·낫아웃)과
+         음소거에서도 신호가 나온다 */
+      if(kind === "foul") umpireCall("foul");
+      else if(kind === "hbp" || pitch.droppedThirdReach ||
+              (kind === "ball" && balls >= 4)) umpireCall("walk");
+      else if(kind === "ball") umpireCall("ball");
+      else if(kind === "swingStrike" || kind === "calledStrike")
+        umpireCall(strikes >= 3 ? "out" : "strike");
+      if(voiceItems.length) sayCallSeq(voiceItems);
+      else sayCall(voiceText);
+      hrDeferredTTS.forEach(function(t){
+        say(t, {priority:"low", rate:1.05, keep:true});
+      });
+      if(bannerDelay && !sceneMs){
+        /* 판정 순간 자막·음성 동시 → 타구 비행 뒤 배너가 이어서 뜬다.
+           배너 자막은 음성 전체 문구(점수·아웃 포함)와 같고, 호칭
+           음성이 끝날 때까지 사라지지 않는다. */
+        showCallStrip(callText, captionHoldMs(voiceMs, 0, CALL_SUB_MS));
+        /* 자막은 음성 실제 종료 때 내린다. 타이머는 8초 안전장치로만 */
+        armSubtitle("callStrip", 8000, hideCallStrip);
+        var capGen = captionGen;
+        later(function(){
+          if(state === "resolving" && capGen === captionGen){
+            showBanner(big, sub, cls, praise, captionVoice,
+              captionHoldMs(voiceMs, bannerDelay, JUDGE_SUB_MS), kind === "hr");
+            armSubtitle("banner", 8000, hideBanner);
+          }
+        }, bannerDelay);
+      } else {
+        showBanner(big, sub, cls, praise, captionVoice,
+          captionHoldMs(voiceMs, 0, JUDGE_SUB_MS));
+        armSubtitle("banner", 8000, hideBanner);
+      }
+      /* 배너는 수비수 반대쪽에: 포구 자세가 배너 뒤로 숨지 않는다 */
+      $("stage").classList.toggle("banner-right", !!bannerRightSide);
+      if(pendingSwingPanel){
+        var panel = pendingSwingPanel, panelPitch = pitch;
+        /* 패널 지연은 판정 순간 기준이라, 발표가 sceneMs만큼
+           늦어진 만큼 빼서 배너 뒤 순서만 유지한다 */
+        var panelWait = Math.max(0, panel.delayMs - sceneMs);
+        if(panelWait > 0)
+          later(function(){ if(state === "resolving" && pitch === panelPitch)
+            showSwingResult(panel.judge, panel.cls, panel.dt, panel.velo,
+              panel.angle, panel.dist, voiceMs); }, panelWait);
+        else showSwingResult(panel.judge, panel.cls, panel.dt, panel.velo,
+          panel.angle, panel.dist, voiceMs);
+      }
+    };
+    if(sceneMs){
+      hideBanner(); hideCallStrip();
+      cancelSubtitle("swingResult");
+      $("swing-result").classList.remove("show");
+      chip.classList.remove("show");
+      later(announce, sceneMs);
+    } else announce();
     /* 다음 투구는 음성 실제 종료(onended/onend) 뒤에 시작한다.
-       delay는 음성 종료 신호가 안 올 때의 안전 상한으로만 쓴다. */
-    delay = Math.max(delay,
-      Math.min(5200, voiceMs + (atBatEnd ? 300 : 150)));
+       delay는 음성 종료 신호가 안 올 때의 안전 상한으로만 쓴다.
+       장면 먼저인 판정은 sceneMs만큼 발표가 늦어진 만큼 더한다. */
+    delay = Math.max(delay + sceneMs,
+      sceneMs + Math.min(5200, voiceMs + (atBatEnd ? 300 : 150)));
     if(kind === "hr") delay = 2350; /* 점수 음성은 다음 타자 소개와 겹쳐 이어진다 */
     var prevRunnerNames = baseRunners.slice();
     /* 연출 예외가 나도 아래 판정 종료 타이머 등록까지는 반드시 간다 */
@@ -17403,6 +17478,8 @@
         ? 2250 /* 삼진 리플레이(1150+1050ms)가 끝나기 전에 넘기지 않는다 */
         : nonEnding ? 1000 /* 비종료 판정 최소 연출 1.6→1.0초 */
         : Math.min(delay, 1600);
+    /* 장면 먼저인 판정은 포구 장면 + 발표가 끝나기 전에 넘기지 않는다 */
+    if(sceneMs) minResolveMs = Math.max(minResolveMs, sceneMs + 1400);
     var advanceResolve = function(){
       if(resolveAdvanced || myResolveGen !== resolveGen ||
          state !== "resolving") return;
@@ -17419,7 +17496,9 @@
     resolveAdvanceFn = advanceResolve;
     resolveTimer = later(advanceResolve, delay); /* 안전 상한 */
     /* 음성 실제 종료 기준: 해설이 끝나면 자막을 내리고 다음 투구로.
-       sayCallSeq 큐 등록(60ms) 뒤에 확인하려고 150ms 뒤에 등록한다. */
+       sayCallSeq 큐 등록(60ms) 뒤에 확인하려고 발표 시작 150ms 뒤에
+       등록한다. 장면 먼저인 판정은 발표(sceneMs) 전에는 음성이
+       비어 있어도 넘어가지 않게 그만큼 늦게 등록한다. */
     later(function(){
       if(myResolveGen !== resolveGen) return;
       onVoiceIdle(function(){
@@ -17429,7 +17508,7 @@
           minResolveMs - (Date.now() - resolveStartedAt));
         later(advanceResolve, wait);
       });
-    }, 150);
+    }, sceneMs + 150);
   }
   var resolveNext = null, resolveTimer = null, resolveGen = 0;
   var resolveAdvanceFn = null; /* 현재 판정의 종료 함수(중복 진행 방지) */
@@ -17458,7 +17537,9 @@
      받기, scoop=땅볼 건지기 */
   var GLOVE_OFF = {up:[18,-74], mid:[16,-56], scoop:[14,-40]};
   function makeFielder(pl, gx, gy, pose, H){
-    var s = 0.7 + (gy / H) * 0.5, off = GLOVE_OFF[pose];
+    /* 포구 장면이 주인공이라 수비수를 크게: 작은 그림이면
+       잡는 순간이 말보다 먼저 지나가 버린다 */
+    var s = 0.88 + (gy / H) * 0.55, off = GLOVE_OFF[pose];
     var el = document.createElement("div");
     el.className = "fielder";
     el.innerHTML = figHTML("fielder", opp().id);
@@ -17525,7 +17606,10 @@
     if(pitch && pitch.hangTime && arc > 0)
       dur = Math.round(dur * Math.max(0.85, Math.min(1.2, pitch.hangTime / 5)));
     if(kind === "hr") lastHr = {sx:start.x, sy:start.y, ex:endX, ey:endY, arc:arc};
-    var showTrail = ["hr","triple","double","single","buntSingle","flyout","sacFly"].indexOf(kind) >= 0;
+    /* 아웃 타구도 궤적을 남긴다: 라인드라이브·땅볼은 공만으로는
+       어디로 가서 잡혔는지 보이지 않는다 */
+    var showTrail = ["hr","triple","double","single","buntSingle","flyout","sacFly",
+      "lineout","groundout","doublePlay","error","sacBunt"].indexOf(kind) >= 0;
     /* 수비 연출 준비: 잡는 수비수와 송구 받을 수비수 */
     var catchKind = kind === "flyout" || kind === "sacFly" ? "fly"
       : kind === "lineout" ||
@@ -17535,6 +17619,14 @@
       : kind === "doublePlay" ? "dp"
       : kind === "error" ? "error" : null;
     clearFielders();
+    /* 포구 순간 링: 공이 글러브에 닿은 지점을 한 번 짚어준다 */
+    function catchRing(x, y){
+      var layer = $("fielder-layer"); if(!layer) return;
+      var r = document.createElement("div");
+      r.className = "catch-ring";
+      r.style.left = x + "px"; r.style.top = y + "px";
+      layer.appendChild(r);
+    }
     var token = fielderToken, fielders = [], throws = [], main = null;
     var mainOffX = 0;
     if(catchKind){
@@ -17590,8 +17682,8 @@
     var holdMs = !catchKind ? 0
       : catchKind === "error" ? 1250 /* 굴러간 공과 쫓는 수비수를 보여준다 */
       : throws.length
-      ? throws[throws.length - 1].at + throws[throws.length - 1].dur + 480
-      : 560;
+      ? throws[throws.length - 1].at + throws[throws.length - 1].dur + 750
+      : 900; /* 포구 자세를 발표 배너와 함께 잠깐 더 보여준다 */
     function ballAt(t){
       return { x: start.x + (endX-start.x)*t,
                y: start.y + (endY-start.y)*t - Math.sin(t*Math.PI)*arc };
@@ -17665,7 +17757,7 @@
         caught = true;
         if(catchKind === "error"){
           if(main) main.el.classList.add("error-miss");
-        }else glovePop(0.22);
+        }else{ glovePop(0.22); catchRing(endX, endY); }
         if(showTrail) later(hideTrail, 200);
       }
       var after = elapsed - dur;
@@ -17696,7 +17788,8 @@
           bSize = 15;
         } else {
           bx = th.to.gx; by = th.to.gy; bSize = 14;
-          if(!th.popped){ th.popped = true; glovePop(0.18); }
+          if(!th.popped){ th.popped = true; glovePop(0.18);
+            catchRing(th.to.gx, th.to.gy); }
         }
       });
       /* 마지막 200ms에 수비수와 공이 함께 사라진다 */
