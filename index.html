@@ -3960,7 +3960,7 @@
   .league-sub{font-size:12px;font-weight:800;color:#bcd7ff;line-height:1.4;word-break:keep-all;}
   .league-bar{height:9px;border-radius:999px;background:rgba(255,255,255,.16);margin:9px 0 6px;overflow:hidden;}
   .league-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#e8a400,#ffe27a);}
-  .league-tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:9px;}
+  .league-tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-top:9px;}
   .league-tier{padding:6px 2px;border-radius:10px;border:1px solid rgba(255,255,255,.2);text-align:center;
     font-size:11.5px;font-weight:900;color:#9db9e8;line-height:1.35;word-break:keep-all;}
   .league-tier.on{border-color:var(--gold);background:rgba(255,199,44,.2);color:#ffe9a3;}
@@ -6609,7 +6609,8 @@
     font-size:19px;font-weight:900;}
   .tier-chip[data-tier="1"] .tier-badge{background:linear-gradient(180deg,#f2f6ff,#8fa8c8);color:#16294d;}
   .tier-chip[data-tier="2"] .tier-badge{background:linear-gradient(180deg,#ffd95e,#e8a400);color:#231a00;}
-  .tier-chip[data-tier="3"] .tier-badge{background:linear-gradient(180deg,#9be8ff,#3a7bd5);color:#06263f;}
+  .tier-chip[data-tier="3"] .tier-badge{background:linear-gradient(180deg,#b8f1e4,#3aa88f);color:#06382c;}
+  .tier-chip[data-tier="4"] .tier-badge{background:linear-gradient(180deg,#a8dcff,#2f7fd0);color:#06283f;}
   .tier-chip b{font-size:19px;font-weight:900;white-space:nowrap;line-height:1.2;}
   body[data-tab="match"] .tier-chip{min-height:50px;}
   @media (max-height:760px){.tier-chip{min-height:46px;}}
@@ -6632,14 +6633,14 @@
     transition:opacity .15s ease,visibility 0s linear .15s;}
   #hr-cutscene.show,#dugout-cut.show{visibility:visible;transition:opacity .15s ease;}
 
-  /* ===== 5티어 · 연승 도파민 (2026-12-17) =====
-     티어 5개(브론즈·실버·골드·플래티넘·다이아), 전체 랭킹 TOP 30은
-     상위 티어를 넉넉하게 나눈다(배분 띠는 화면에 보여주지 않는다).
+  /* ===== 5티어 · 연승 도파민 =====
+     티어는 브론즈·실버·골드·플래티넘·다이아 5개다. 전체 랭킹
+     TOP 30도 다이아 1~5위 · 플래티넘 6~15위 · 골드 16~24위 ·
+     실버 25~28위 · 브론즈 29~30위로 나눠 각 줄 티어 배지로
+     보여준다(배분 띠는 화면에 보여주지 않는다).
      연승은 불꽃 알약으로
      로비·경기 준비·경기 중·결과에 뜨고, 연승·레벨이 오를수록
      다음 경기가 어려워진다. */
-  .tier-chip[data-tier="3"] .tier-badge{background:linear-gradient(180deg,#b8ffe9,#2fbfa5);color:#04382e;}
-  .tier-chip[data-tier="4"] .tier-badge{background:linear-gradient(180deg,#9be8ff,#3a7bd5);color:#06263f;}
   .tier-chip .tier-main{display:flex;flex-direction:column;gap:1px;min-width:0;}
   .tier-chip .tier-main small{font-size:12px;font-weight:900;color:#ffd9a8;
     line-height:1.3;white-space:normal;word-break:keep-all;}
@@ -6688,11 +6689,11 @@
   /* 랭킹 티어 배지는 각 줄에만 붙인다(배분 띠·배분 숫자는 안 보여준다) */
   .s-tier{display:inline-block;padding:2px 9px;border-radius:999px;
     font-size:12px;font-weight:900;line-height:1.35;white-space:nowrap;}
-  .s-tier.t4{color:#dff4ff;background:rgba(37,99,201,.55);border:1px solid #7fd4ff;}
-  .s-tier.t3{color:#d8fff4;background:rgba(15,155,130,.5);border:1px solid #5fe3c8;}
   .s-tier.t2{color:#ffe9a3;background:rgba(180,120,0,.5);border:1px solid #ffd95e;}
   .s-tier.t1{color:#eef4ff;background:rgba(120,145,180,.5);border:1px solid #c9daf0;}
   .s-tier.t0{color:#ffd9b8;background:rgba(150,80,30,.55);border:1px solid #f0b27a;}
+  .s-tier.t3{color:#d8fff4;background:rgba(20,130,105,.55);border:1px solid #6fe3c8;}
+  .s-tier.t4{color:#e2f2ff;background:rgba(30,110,190,.6);border:1px solid #8fd0ff;}
   .server-top-list li.tier-cut{margin-top:14px;position:relative;}
   .league-tiers{grid-template-columns:repeat(5,minmax(0,1fr));}
   .league-tier{font-size:11px;padding:6px 1px;}
@@ -8080,8 +8081,8 @@
       0 0 24px var(--frame-glow);}
   .profile-card.frame-silver{--frame-a:#f4f7fb;--frame-b:#7d8da3;--frame-glow:rgba(203,220,242,.42);}
   .profile-card.frame-gold{--frame-a:#ffe27a;--frame-b:#a86e00;--frame-glow:rgba(255,199,44,.48);}
-  .profile-card.frame-platinum{--frame-a:#b8ffe9;--frame-b:#2f8f7d;--frame-glow:rgba(95,227,200,.45);}
-  .profile-card.frame-diamond{--frame-a:#bdefff;--frame-b:#2563eb;--frame-glow:rgba(96,200,255,.58);}
+  .profile-card.frame-platinum{--frame-a:#b8f1e4;--frame-b:#2b8a72;--frame-glow:rgba(111,227,200,.5);}
+  .profile-card.frame-diamond{--frame-a:#a8dcff;--frame-b:#2f7fd0;--frame-glow:rgba(143,208,255,.55);}
   .profile-main{display:flex;align-items:center;gap:14px;min-width:0;}
   .profile-avatar{position:relative;flex:none;width:104px;height:124px;
     border-radius:16px;overflow:visible;
@@ -8117,8 +8118,8 @@
     background:linear-gradient(180deg,#e8b07d,#9a5a28);}
   .profile-tier-badge.t1{background:linear-gradient(180deg,#f4f7fb,#93a7bf);color:#16294d;}
   .profile-tier-badge.t2{background:linear-gradient(180deg,#ffe27a,#e8a400);}
-  .profile-tier-badge.t3{background:linear-gradient(180deg,#b8ffe9,#2fbfa5);color:#04382e;}
-  .profile-tier-badge.t4{background:linear-gradient(180deg,#bdefff,#3a7bd5);color:#06263f;}
+  .profile-tier-badge.t3{background:linear-gradient(180deg,#b8f1e4,#3aa88f);color:#06382c;}
+  .profile-tier-badge.t4{background:linear-gradient(180deg,#a8dcff,#2f7fd0);color:#06283f;}
   .profile-title{display:inline-flex;align-items:center;gap:6px;max-width:100%;
     margin-top:10px;padding:6px 11px;border-radius:999px;white-space:nowrap;
     border:1.5px solid rgba(255,217,94,.82);background:rgba(2,11,36,.68);
@@ -8168,8 +8169,8 @@
     box-shadow:inset 0 0 0 2px rgba(2,11,36,.65),0 5px 12px rgba(0,0,0,.42);}
   .profile-ring.silver{border-color:#cbd5e1;}
   .profile-ring.gold{border-color:#ffc72c;}
-  .profile-ring.platinum{border-color:#5fe3c8;}
-  .profile-ring.diamond{border-color:#60c8ff;}
+  .profile-ring.platinum{border-color:#6fe3c8;}
+  .profile-ring.diamond{border-color:#8fd0ff;}
   .profile-ring svg,.profile-badge-icon svg{width:25px;height:25px;display:block;}
   .profile-choice-name{display:block;color:#fff;font-size:15px;font-weight:900;
     line-height:1.25;white-space:nowrap;}
@@ -10567,7 +10568,7 @@
         <summary>스테이지·티어</summary>
         <ul class="guide-list">
           <li><b>스테이지</b> 1~10단계 · 5·10단계 에이스 대결 · 이어하기로 중단 경기 재개</li>
-          <li><b>티어</b> 브론즈→다이아 · 오를수록 빠르고 창 좁아짐 · 랭킹 다이아 1~5 · 플래티넘 6~15 · 골드 16~24 · 실버 25~28 · 브론즈 29~30</li>
+          <li><b>티어</b> 브론즈→실버→골드→플래티넘→다이아 · 오를수록 빠르고 창 좁아짐 · 랭킹 다이아 1~5 · 플래티넘 6~15 · 골드 16~24 · 실버 25~28 · 브론즈 29~30</li>
         </ul>
       </details>
       <details class="help-group" name="help-group">
@@ -11801,8 +11802,8 @@
      2026-12-21 전체 점검(5이닝·기본 선수·몬테카를로): 티어 곡선이
      브론즈→실버 절벽(공 속도 +32%)이라 실버 완화·골드 재조정을
      넣고 퍼펙트 아웃 비중을 낮췄다. 평균 실력(오차 σ60ms) 승률
-     브론즈 약 65% · 실버 37% · 골드 17% · 플래티넘 12% ·
-     다이아 7%로 티어마다 대략 절반씩 내려간다. 뽑기·강화·세트
+     브론즈 약 65% · 실버 37% · 골드 17%로 티어마다 대략
+     절반씩 내려간다. 뽑기·강화·세트
      전력(최대 +12%)을 갖추면 한 티어 위 승률까지 오른다.
      우리가 5점 이상 앞설 때만 자동으로 레전드(상)로 올리고,
      점수 차가 5점 미만으로 줄면 직접 고른 난이도로 되돌린다:
@@ -11826,14 +11827,13 @@
              hitBoost:0.46, outShare:0.52, goodOut:0.725, contactOut:0.905, chaseFoul:0.50,
              spdBias:0.85, strikeAdj:-0.03,
              gaugeShift:40, wobbleAmp:1.7, wobbleFreq:1.3},
-    legend: {label:"다이아 티어", speed:1.30, perfect:22, good:26, contact:68, foulWin:168,
+    legend: {label:"플래티넘 티어", speed:1.30, perfect:22, good:26, contact:68, foulWin:168,
              hitBoost:0.40, outShare:0.54, goodOut:0.785, contactOut:0.925, chaseFoul:0.44,
              spdBias:0.55, strikeAdj:-0.05,
              gaugeShift:56, wobbleAmp:2.6, wobbleFreq:1.9}
   };
   /* 난이도는 고르지 않는다: 내 리그 티어만 적용한다.
-     티어 5개 브론즈→실버→골드→플래티넘→다이아 순으로 어려워진다
-     (골드는 실버보다, 플래티넘은 다이아보다 한 단계씩 따로 조인다).
+     티어는 브론즈→실버→골드→플래티넘→다이아 5개다.
      여기에 연승·레벨·티어 유지 압력이 쌓여 이길수록·오를수록
      다음 경기가 더 어려워진다(computeBalanceLevel). */
   var difficulty = "rookie";
@@ -11863,7 +11863,7 @@
   function rewardMultOf(){
     if(typeof stageContext !== "undefined" && stageContext)
       return difficulty === "legend" ? 2 : difficulty === "pro" ? 1.5 : 1;
-    return [1, 1.5, 1.75, 1.95, 2.2][myTierIndex()];
+    return [1, 1.5, 1.75, 2, 2.25][myTierIndex()];
   }
   /* 경기 준비에는 내 티어 하나만 보여준다 */
   function syncDiffButtons(){
@@ -12034,7 +12034,8 @@
        18%는 기본 전력으로 닿을 수 없어 밸런스가 늘 구제 쪽에
        붙어 있었다. */
     var target = difficulty === "rookie" ? 0.50
-      : difficulty === "legend" ? (myTierIndex() >= 4 ? 0.12 : 0.15)
+      : myTierIndex() >= 4 ? 0.12
+      : myTierIndex() === 3 || difficulty === "legend" ? 0.15
       : myTierIndex() === 2 ? 0.20 : 0.30;
     /* 양방향: 목표 위면 강화(+), 아래면 구제(-, 최대 -0.6).
        여기에 연승·레벨·티어 압력(heat)을 더한다. */
@@ -12046,21 +12047,6 @@
   /* 승률 밸런스+폼이 걸린 실제 난이도. 표시·보상·라벨은 원래 난이도 그대로다. */
   function diffNow(){
     var base = DIFF[difficulty];
-    /* 플래티넘 티어: 다이아보다 한 단계 풀어 따로 조인다 */
-    if(!(typeof stageContext !== "undefined" && stageContext) &&
-       difficulty === "legend" && myTierIndex() === 3){
-      /* 모든 지표가 골드와 다이아 사이에 오게 맞춘다: 홈런계수는
-         골드 이하, 퍼펙트·좋음·접촉 아웃 확률은 골드 이상,
-         파울 창은 골드 이하로 티어 난이도가 단조 증가한다 */
-      base = {label:"플래티넘 티어", speed:base.speed * 0.965,
-        perfect:base.perfect * 1.14, good:base.good * 1.1,
-        contact:base.contact * 1.015, foulWin:base.foulWin * 1.004,
-        hitBoost:base.hitBoost * 1.015, outShare:base.outShare - 0.003,
-        goodOut:base.goodOut - 0.015, contactOut:base.contactOut - 0.005,
-        chaseFoul:base.chaseFoul + 0.015, spdBias:base.spdBias * 1.1,
-        strikeAdj:base.strikeAdj + 0.005, gaugeShift:base.gaugeShift * 0.93,
-        wobbleAmp:base.wobbleAmp * 0.85, wobbleFreq:base.wobbleFreq * 0.88};
-    }
     /* 실버 티어: 브론즈(루키)에서 프로로 바로 뛰면 공 속도 +32%·
        퍼펙트 창 -25%의 절벽이라 한 단계 풀어 곡선을 잇는다
        (2026-12-21 밸런스 점검: 티어마다 승률이 대략 절반씩
@@ -12087,6 +12073,18 @@
         chaseFoul:base.chaseFoul - 0.02, spdBias:base.spdBias * 0.92,
         strikeAdj:base.strikeAdj - 0.005, gaugeShift:base.gaugeShift * 1.15,
         wobbleAmp:base.wobbleAmp * 1.18, wobbleFreq:base.wobbleFreq * 1.12};
+    }
+    /* 다이아 티어: 플래티넘(레전드 기본)보다 한 단계 어렵게 조인다 */
+    if(!(typeof stageContext !== "undefined" && stageContext) &&
+       difficulty === "legend" && myTierIndex() >= 4){
+      base = {label:"다이아 티어", speed:base.speed * 1.04,
+        perfect:base.perfect * 0.92, good:base.good * 0.93,
+        contact:base.contact * 0.95, foulWin:base.foulWin * 0.96,
+        hitBoost:base.hitBoost * 0.94, outShare:base.outShare + 0.012,
+        goodOut:base.goodOut + 0.02, contactOut:base.contactOut + 0.008,
+        chaseFoul:base.chaseFoul - 0.015, spdBias:base.spdBias * 0.94,
+        strikeAdj:base.strikeAdj - 0.004, gaugeShift:base.gaugeShift * 1.12,
+        wobbleAmp:base.wobbleAmp * 1.15, wobbleFreq:base.wobbleFreq * 1.1};
     }
     /* 스테이지 곡선: 2→3단계(루키→프로)·6→7단계(프로→레전드)
        절벽을 단계별 완화로 잇는다. 보스 5·10단계는 완화 없음. */
@@ -13332,17 +13330,19 @@
     "intro-kia8":1.32, "intro-doosan3":1.12, "intro-doosan7":1.26,
     "nick-doosan3":1.27, "nick-kia5":1.23, "nick-lotte8":1.26,
     "nick-lotte9":1.11};
-  function makeBufferVoice(name, buf, onEnded){
+  function makeBufferVoice(name, buf, onEnded, rate){
     /* 볼륨은 masterGain 한 곳에서만 적용한다. 여기서 또 곱하면
        슬라이더 50%에서 해설만 25%로 줄어든다 */
     var gain = audioCtx.createGain(); gain.gain.value = VOICE_GAIN[name] || 1;
     gain.connect(masterGain);
     var wrap = {isBufferVoice:true, loading:!buf, paused:true,
       duration:buf ? buf.duration : 10, _offset:0, _startedAt:0,
+      playbackRate:rate || 1,
       _src:null, _gain:gain, _cancelled:false, onended:null, onerror:null};
     Object.defineProperty(wrap, "currentTime", {get:function(){
       return wrap.paused ? wrap._offset
-        : Math.min(wrap.duration, wrap._offset + audioCtx.currentTime - wrap._startedAt);
+        : Math.min(wrap.duration, wrap._offset +
+            (audioCtx.currentTime - wrap._startedAt) * wrap.playbackRate);
     }});
     Object.defineProperty(wrap, "volume", {
       get:function(){ return gain.gain.value; },
@@ -13351,6 +13351,7 @@
       if(wrap._cancelled || !buf) return Promise.resolve();
       ensureAudio();
       var src = audioCtx.createBufferSource(); src.buffer = buf;
+      src.playbackRate.value = wrap.playbackRate;
       src.connect(gain); wrap._src = src;
       wrap.paused = false; wrap._startedAt = audioCtx.currentTime;
       src.onended = function(){
@@ -13376,6 +13377,7 @@
   /* 해설 음성 큐: 녹음 음성(mp3)과 실시간 해설(점수·칭찬처럼 그때그때
      달라지는 문장)을 한 줄로 세워 겹치지 않게 차례로 말한다. */
   var speaking = false, sayToken = 0;
+  var currentIntroVoice = false; /* 지금 재생 중인 음성이 타자 소개인지 */
   var currentVoiceWatchdog = null; /* 재생 중 녹음의 워치독 타이머 */
   /* 음성 실제 종료(onended/TTS onend) 기준 대기: 큐가 비고 재생이
      끝나면 등록된 콜백을 깨운다. 자막 유지·다음 투구는 이 신호를
@@ -13416,18 +13418,46 @@
   var TTS_QUEUE_CAP_MS = 10000;
   function clearVoiceQueue(preserveLow){
     /* 판정 콜이 앞 해설을 끊을 때(preserveLow) 대기 중이던 저우선순위
-       멘트는 버리지 않고 큐에 남겨 판정 뒤에 이어 말한다. */
+       멘트는 버리지 않고 큐에 남겨 판정 뒤에 이어 말한다.
+       타자 소개 음성(intro)은 재생 중이든 대기 중이든 끊지 않는다:
+       소개가 시작·점수 해설 뒤에 밀린 채 첫 공 판정이 오면 큐째
+       지워져 선수 이름이 아예 안 들리던 문제(KT 등 전 구단)라,
+       판정 콜은 소개가 끝난 바로 뒤에 이어 말한다. */
+    var protectIntro = preserveLow && currentIntroVoice &&
+      (currentVoice || speaking);
     voiceQueue = preserveLow
-      ? voiceQueue.filter(function(q){ return q.type === "tts" && q.priority === "low" &&
-          (q.keep || Date.now() - (q.enqueuedAt || 0) <= LOW_QUEUE_TTL_MS); })
+      ? voiceQueue.filter(function(q){ return q.intro ||
+          (q.type === "tts" && q.priority === "low" &&
+          (q.keep || Date.now() - (q.enqueuedAt || 0) <= LOW_QUEUE_TTL_MS)); })
       : [];
-    if(currentVoiceWatchdog){ clearLater(currentVoiceWatchdog); currentVoiceWatchdog = null; }
-    if(currentVoice){ try{ if(currentVoice.cancel) currentVoice.cancel();
-        else currentVoice.pause(); }catch(e){} currentVoice = null; }
-    speaking = false; speakingLow = false; sayToken++;
-    try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
-    duckForVoice(false);
+    if(!protectIntro){
+      if(currentVoiceWatchdog){ clearLater(currentVoiceWatchdog); currentVoiceWatchdog = null; }
+      if(currentVoice){ try{ if(currentVoice.cancel) currentVoice.cancel();
+          else currentVoice.pause(); }catch(e){} currentVoice = null; }
+      speaking = false; speakingLow = false; sayToken++;
+      currentIntroVoice = false;
+      try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+    }
+    if(!voiceBusy()) duckForVoice(false);
     notifyVoiceIdle();
+  }
+  /* 소개 음성이 끝나기까지 남은 시간 추정: 판정 진행 상한을 그만큼
+     늘려, 소개 뒤에 붙은 판정 콜이 다음 타자 소개보다 늦어지지 않게 한다 */
+  function introVoiceRemainMs(){
+    var queued = voiceQueue.some(function(q){ return q.intro; });
+    if(currentIntroVoice && currentVoice &&
+       isFinite(currentVoice.duration))
+      return Math.min(4000, Math.max(0,
+        (currentVoice.duration - currentVoice.currentTime) * 1000 /
+        (currentVoice.playbackRate || 1)) + (queued ? 3200 : 0));
+    if(currentIntroVoice && speaking) return queued ? 5800 : 2600;
+    return queued ? 3200 : 0;
+  }
+  function enqueueVoiceItem(item){
+    /* 타자 소개는 대기 중인 해설 맨 앞으로: 시작·점수 해설 뒤에
+       밀리면 첫 공 판정 전에 시작조차 못 한다 */
+    if(item.intro) voiceQueue.unshift(item);
+    else enqueueAheadOfLow(item);
   }
   function enqueueAheadOfLow(item){ /* 고우선순위는 보존된 저우선순위보다 먼저 */
     var idx = -1;
@@ -13455,20 +13485,29 @@
     }catch(e){}
     return my().id !== "samsung";
   }
-  function playVoice(name, fallback){
+  function playVoice(name, fallback, opts){
     if(!voiceUnlocked || muted) return;
+    opts = opts || {};
     if(!VOICE_FILES[name]){ /* 파일이 없으면 조용히 건너뛰지 않고 TTS를 큐에 넣는다 */
       if(fallback){
-        enqueueAheadOfLow({type:"tts", text:fallback, priority:"high", rate:1.05});
+        enqueueVoiceItem({type:"tts", text:fallback, priority:"high",
+          rate:opts.rate || 1.05, intro:!!opts.intro});
         pumpVoice();
       }
       return;
     }
-    /* 삼성 전용 녹음(start/win/intro/nick)은 비삼성 팀에서 TTS로 */
+    /* 삼성 전용 녹음(start/win/intro/nick)은 비삼성 팀에서 같은 문구를
+       TTS로 큐에 넣는다. 예전 sayCall 경로는 큐를 통째로 지워
+       플레이볼·타자 소개까지 같이 사라졌다. */
     if(samsungVoiceBlocked(name)){
-      sayCall(fallback || (name === "start"
+      var blockedText = fallback || (name === "start"
         ? my().full + " 홈런 더비, 경기 시작합니다!"
-        : name === "win" ? my().full + " 승리입니다! " + cheerText() + "!" : ""));
+        : name === "win" ? my().full + " 승리입니다! " + cheerText() + "!" : "");
+      if(blockedText){
+        enqueueVoiceItem({type:"tts", text:blockedText, priority:"high",
+          rate:opts.rate || 1.05, intro:!!opts.intro});
+        pumpVoice();
+      }
       return;
     }
     if(name === "strike") umpireCall("strike");
@@ -13476,8 +13515,9 @@
     if(name === "foul") umpireCall("foul");
     if(name === "walk") umpireCall("walk");
     if(name === "ball") umpireCall("ball");
-    if(name === "homerun") clearVoiceQueue(true); // 홈런 음성은 앞 해설을 끊고 즉시(대기 멘트는 뒤에)
-    enqueueAheadOfLow({type:"file", name:name, fallback:fallback});
+    if(name === "homerun") clearVoiceQueue(true); // 홈런 음성은 앞 해설을 끊고 즉시(소개·대기 멘트는 뒤에)
+    enqueueVoiceItem({type:"file", name:name, fallback:fallback,
+      intro:!!opts.intro, rate:opts.rate || 1});
     pumpVoice();
   }
   /* ===== 음성 배포본 조사 결과 적용 =====
@@ -13545,10 +13585,12 @@
     if(item.type === "tts"){
       try{
         speaking = true; speakingLow = item.priority === "low";
+        currentIntroVoice = !!item.intro;
         var token = ++sayToken, done = false;
         var finishSay = function(){
           if(done || token !== sayToken) return;
           done = true; speaking = false; speakingLow = false;
+          currentIntroVoice = false;
           if(!voiceQueue.length) duckForVoice(false);
           pumpVoice(); notifyVoiceIdle();
         };
@@ -13606,10 +13648,11 @@
           later(sayWatchdog, stepMs);
         };
         later(sayWatchdog, sayElapsedMs);
-      }catch(e){ speaking = false; pumpVoice(); }
+      }catch(e){ speaking = false; currentIntroVoice = false; pumpVoice(); }
       return;
     }
     var name = item.name;
+    currentIntroVoice = !!item.intro;
     var voiceDone = false, myVoiceEl = null, voiceWatchdog = null;
     var finishVoice = function(failed){
       if(voiceDone) return; voiceDone = true;
@@ -13617,9 +13660,10 @@
       if(currentVoiceWatchdog === voiceWatchdog) currentVoiceWatchdog = null;
       /* 이미 끊긴(교체된) 녹음의 늦은 종료 신호는 새 녹음을 건드리지 않는다 */
       if(currentVoice !== myVoiceEl) return;
-      currentVoice = null;
+      currentVoice = null; currentIntroVoice = false;
       if(failed && item.fallback)
-        voiceQueue.unshift({type:"tts", text:item.fallback, priority:"high", rate:1.05});
+        voiceQueue.unshift({type:"tts", text:item.fallback, priority:"high",
+          rate:item.intro ? 1.12 : 1.05, intro:!!item.intro});
       if(!voiceQueue.length) duckForVoice(false);
       pumpVoice(); notifyVoiceIdle();
     };
@@ -13679,7 +13723,7 @@
         /* 버퍼 재생과 같은 음량 보정(HTML 오디오는 1을 넘을 수 없다) */
         currentVoice.volume = Math.min(1,
           masterVolume * (VOICE_GAIN[name] || 1));
-        currentVoice.playbackRate = 1.0;
+        currentVoice.playbackRate = item.rate || 1;
         currentVoice.onended = function(){ finishVoice(false); };
         currentVoice.onerror = function(){ finishVoice(true); };
         var pr = currentVoice.play();
@@ -13688,7 +13732,8 @@
     };
     duckForVoice(true);
     /* 자리 표시자를 먼저 잡아 로딩 중에도 큐 순서가 밀리지 않게 한다 */
-    myVoiceEl = makeBufferVoice(name, voiceBuffers[name] || null, finishVoice);
+    myVoiceEl = makeBufferVoice(name, voiceBuffers[name] || null, finishVoice,
+      item.rate || 1);
     currentVoice = myVoiceEl;
     armWatchdog();
     if(voiceBuffers[name]){
@@ -13697,7 +13742,7 @@
     }else{
       loadVoiceBuffer(name).then(function(buf){
         if(voiceDone || currentVoice !== myVoiceEl || myVoiceEl._cancelled) return;
-        var real = makeBufferVoice(name, buf, finishVoice);
+        var real = makeBufferVoice(name, buf, finishVoice, item.rate || 1);
         real.loading = false;
         currentVoice = real; myVoiceEl = real;
         if(gamePaused){ real.paused = true; pauseVoiceWasPlaying = true; return; }
@@ -13718,8 +13763,12 @@
     opts = opts || {};
     var item = {type:"tts", text:text, rate:opts.rate,
       priority:opts.priority || "low", enqueuedAt:Date.now(),
-      keep:!!opts.keep};
-    if(opts.priority === "high"){
+      keep:!!opts.keep, intro:!!opts.intro};
+    if(opts.intro){
+      /* 타자 소개 TTS(전설 등 녹음 없는 선수)도 녹음 소개와 같은
+         자리: 대기 해설 맨 앞, 판정 콜이 지우지 않는다 */
+      voiceQueue.unshift(item);
+    } else if(opts.priority === "high"){
       /* 밀린 저우선순위 멘트를 버리지 않고, 그 앞에만 끼워 넣는다 */
       var idx = -1;
       for(var i=0;i<voiceQueue.length;i++)
@@ -14945,7 +14994,9 @@
     if(derbyMode){
       half = "bottom"; state = "intro"; renderScoreboard();
       showOverlay(pendingDerbySeed ? "도전 더비" : "데일리 더비", (pendingDerbySeed ? "친구와 같은 공 순서로" : "오늘의 공 순서로") + " 아웃 10개까지, 홈런 몇 개를 칠 수 있을까요? 홈런이 아닌 타격 결과는 아웃 1개로 세고, 홈런 5개 이상이면 승리예요. 파울만 계속 쳐도 총 투구 60개에서 마칩니다. "+("첫 타자는 " + batter().name + ", 다음부터 시작 9명 타순대로 돌아가며 칩니다.")+" 난이도 " + tierLabel() + "입니다.");
-      say("홈런 더비 시작합니다! 아웃 열 개까지 홈런 개수 승부입니다!", {priority:"high", rate:1.05});
+      say("홈런 더비 시작합니다! 아웃 열 개까지 홈런 개수 승부입니다! 투수는 " +
+        opp().name + " " + currentPitcher().name + "입니다.",
+        {priority:"high", rate:1.05});
       var derbyGen = ++turnGen;
       later(function(){
         if(derbyGen !== turnGen || state !== "intro") return;
@@ -14972,14 +15023,12 @@
        이동한다(최대 0.08, 이닝당 최대 3점은 그대로). */
     /* 상대 득점 기대값(이닝당): 티어가 오를수록 매끄럽게 오른다.
        예전에는 난이도 3단계 분포에 티어 보정을 따로 얹어
-       플래티넘 약 0.96점이 골드 약 1.10점보다 낮아지는 역전이
-       있었다. 이제 티어 5단계 누적 경계표로 직접 정한다:
-       브론즈 0.79 · 실버 0.94 · 골드 1.02 · 플래티넘 1.07 ·
-       다이아 1.14점/이닝 (5이닝 합계 약 3.9~5.7점).
+       역전이 있었다. 이제 티어 5단계 누적 경계표로 직접 정한다:
+       브론즈 0.79 · 실버 0.94 · 골드 1.02 · 플래티넘 1.10 ·
+       다이아 1.17점/이닝 (5이닝 합계 약 3.9~5.9점).
        스테이지는 내 티어가 아니라 단계 난이도 기준으로
        루키=브론즈 행, 프로=골드 행, 레전드=1.10점 행을 쓴다. */
-    var oppRows = [[.45,.80,.96],[.36,.74,.96],[.32,.71,.95],
-      [.30,.69,.94],[.28,.66,.92]];
+    var oppRows = [[.45,.80,.96],[.36,.74,.96],[.32,.71,.95],[.29,.68,.93],[.26,.65,.92]];
     var inStage = typeof stageContext !== "undefined" && stageContext;
     var oppRow = inStage
       ? (difficulty === "legend" ? [.29,.68,.93]
@@ -15025,9 +15074,15 @@
     }
     /* 초 공격 결과는 따로 오버레이를 띄우지 않고 말 시작 오버레이
        1단에 합친다(예전 말 종료·초 종료·말 시작 3단 2.3초). */
+    /* 상대 공격도 선수 이름으로 말한다: 자동 진행이라 상대 타자가
+       화면에 서지 않아, 이름이 없으면 상대 구단 선수는 내레이션이
+       아예 없는 것처럼 들린다(KT 등 전 구단) */
+    var oppLeadBat = opp().lineup[(inning - 1) % 9];
     pendingTopNote = {
       sub: opp().name + (runs > 0 ? " " + runs + "점" : " 무득점"),
-      voice: runs > 0 ? opp().name + " " + runs + "점. " : ""};
+      voice: (oppLeadBat ? oppLeadBat.name + " 등 " : "") +
+        opp().name + " 타선 공격 종료" +
+        (runs > 0 ? ", " + runs + "점" : "") + ". "};
     startBottom();
   }
 
@@ -15117,16 +15172,19 @@
     showOverlay(inningLabel() + "<b>말</b>", sub, true);
     /* 오버레이 동안 마스코트(showOverlay)와 응원 소리를 함께 낸다 */
     inningSting(); crowdSwell(0.5, 0.9); applause(650, 0.55);
-    // 이닝이 바뀌면 현재 점수를 짧게 꼭 말해준다.
+    // 이닝이 바뀌면 현재 점수를 짧게 꼭 말해준다. 다만 타자 소개보다
+    // 뒤에 둔다(low·keep): 점수 해설이 소개 앞에 서면 첫 타자 이름이
+    // 첫 공 판정에 밀려 사라졌다. 선발 투수 이름도 1회에 꼭 말한다
+    // (교체·지정 때만 말하면 선발은 내레이션이 없었다).
     say((batNotice ? batNotice.voice + " " : "") +
         (pendingInningNote && pendingInningNote.voice
           ? pendingInningNote.voice + " " : "") +
         inningLabel() + "말, " +
         (pendingTopNote ? pendingTopNote.voice : "") +
         homeScore + " 대 " + awayScore + "입니다." +
-        (pitcherChanged || pitcherNow.designated
-          ? " 투수는 " + pitcherNow.name + "입니다." : ""),
-        {priority:"high", rate:1.05});
+        (pitcherChanged || pitcherNow.designated || inning === 1
+          ? " 투수는 " + opp().name + " " + pitcherNow.name + "입니다." : ""),
+        {priority:"low", rate:1.05, keep:true});
     pendingTopNote = null; pendingInningNote = null;
     var bottomGen = ++turnGen;
     later(function(){
@@ -15416,14 +15474,16 @@
       var introText = batterIntroText(my(), batter(), batterIdx % 9);
       var introFile = playerVoiceFile(batter(), "intro");
       if(introFile){
-        /* 전 구단 소개 녹음: 이름·등번호·포지션·별명/특징을 불러준다 */
-        playVoice(introFile, introText);
-      } else say(introText, {priority:"high", rate:1.05});
+        /* 전 구단 소개 녹음: 이름·등번호·포지션·별명/특징을 불러준다.
+           소개는 큐 맨 앞 + 판정 콜 보호(intro)로 이름까지 반드시
+           들리게 하고, 조금 빠르게 틀어 판정 콜 지연을 줄인다 */
+        playVoice(introFile, introText, {intro:true, rate:1.18});
+      } else say(introText, {priority:"high", rate:1.12, intro:true});
       /* 구단 특성 음성은 이닝 첫 타자 때만 한 번, 투구 대기에 넣지 않는다 */
       var traitKey = inning + "-" + half + "-" + my().id;
       if(traitKey !== traitSpokenKey){
         traitSpokenKey = traitKey;
-        say(my().trait + "입니다.", {priority:"low", rate:1.05});
+        say(my().trait + "입니다.", {priority:"low", rate:1.05, keep:true});
       }
       var batEl = $("batter");
       batEl.classList.remove("routine","enter"); void batEl.offsetWidth;
@@ -17068,6 +17128,9 @@
     if(!derbyMode && outs >= outLimit())
       delay = Math.min(delay, sceneMs + 2000);
     if(kind === "hr") delay = 2350; /* 점수 음성은 다음 타자 소개와 겹쳐 이어진다 */
+    /* 첫 공 판정 콜은 타자 소개가 끝난 뒤에 이어지므로, 진행 상한을
+       소개 남은 시간만큼 늘려 판정 음성이 다음 소개 뒤로 밀리지 않게 한다 */
+    delay += Math.min(3500, introVoiceRemainMs());
     var prevRunnerNames = baseRunners.slice();
     /* 연출 예외가 나도 아래 판정 종료 타이머 등록까지는 반드시 간다 */
     try{
@@ -17699,7 +17762,8 @@
       html += "<tr class='" + cls + "'><td>" + rankCell + "</td>" +
         "<td>" + countOf(r) + "개</td>" +
         "<td>" + esc(typeof r.mode === "number" ? r.mode + "이닝" : (r.mode || "3이닝")) +
-        "<small class='rank-item'>" + esc({루키:"브론즈 티어",프로:"실버 티어",레전드:"다이아 티어"}[r.diff] || r.diff || "브론즈 티어") + "</small></td>" +
+        "<small class='rank-item'>" + esc({루키:"브론즈 티어",프로:"실버 티어",레전드:"플래티넘 티어"}[r.diff] ||
+          r.diff || "브론즈 티어") + "</small></td>" +
         "<td><b>" + Number(r.score || 0).toLocaleString() + "</b></td>" +
         "<td>" + esc(r.date || "") + "</td></tr>";
     });
@@ -18124,6 +18188,10 @@
     renderBatter();
     showBatterCard();
     renderScoreboard();
+    /* 팀을 바꾸면 새 팀 선수 소개·별명 녹음을 미리 받아 둔다:
+       첫 타자 소개가 그 자리에서 받아 오다 늦게 시작하지 않게 */
+    if(typeof preloadVoices === "function" && voiceUnlocked)
+      preloadVoices();
     if(typeof renderRepUI === "function") renderRepUI();
     if(typeof renderSquad === "function" && $("squad-body")) renderSquad();
   }
@@ -19196,17 +19264,15 @@
       var lp = Math.floor(Number(data.league.points));
       base.league.points = isFinite(lp) ? Math.max(0, Math.min(99999, lp)) : 0;
       base.league.season = String(data.league.season || "").slice(0, 7);
-      /* 티어 5개 개편: 예전 4티어 다이아(3)는 새 다이아(4)로 옮긴다.
-         플래티넘이 골드와 다이아 사이에 새로 생겼다. */
-      var tierShift = Number(data.league.tierV) >= 5 ? 0 : 1;
+      /* 티어는 브론즈·실버·골드·플래티넘·다이아 5개다. */
       var lb = Math.floor(Number(data.league.best));
-      base.league.best = isFinite(lb)
-        ? Math.max(0, Math.min(4, lb + (lb >= 3 ? tierShift : 0))) : 0;
+      base.league.best = isFinite(lb) ? Math.max(0, Math.min(4, lb)) : 0;
       var ldiv = Math.floor(Number(data.league.division));
       /* 예전 승점제 기록은 등급만 이어받고 새 시즌 일정으로 옮긴다 */
       base.league.division = isFinite(ldiv) && data.league.division !== undefined
-        ? Math.max(0, Math.min(4, ldiv + (ldiv >= 3 ? tierShift : 0)))
-        : base.league.points >= 500 ? 4 : base.league.points >= 350 ? 3
+        ? Math.max(0, Math.min(4, ldiv))
+        : base.league.points >= 700 ? 4
+        : base.league.points >= 450 ? 3
         : base.league.points >= 250 ? 2
         : base.league.points >= 100 ? 1 : 0;
       /* 시즌 종료 뒤 승급·강등은 새 시즌을 시작할 때 적용한다.
@@ -19214,7 +19280,7 @@
       var lpd = Math.floor(Number(data.league.pendingDivision));
       base.league.pendingDivision =
         typeof data.league.pendingDivision === "number" && isFinite(lpd)
-          ? Math.max(-1, Math.min(4, lpd + (lpd >= 3 ? tierShift : 0))) : -1;
+          ? Math.max(-1, Math.min(4, lpd)) : -1;
       var lsn = Math.floor(Number(data.league.seasonNo));
       base.league.seasonNo = isFinite(lsn) && lsn > 0 ? Math.min(999, lsn) : 1;
       var lround = Math.floor(Number(data.league.round));
@@ -19392,6 +19458,8 @@
       var frameIds = ["bronze","silver","gold","platinum","diamond"];
       var titleIds = ["firstHr","boss5","conqueror","legendCollector"];
       var badgeIds = ["hr","streak","attend","gacha","stage","rank"];
+      /* 테두리는 티어에 닿으면 열린다(브론즈는 기본). 카드 아래
+         조건 문구는 두지 않고 이름과 잠금 표시만 보여준다. */
       if(cos.unlockedFrames && typeof cos.unlockedFrames === "object")
         frameIds.forEach(function(id){
           if(cos.unlockedFrames[id]) base.cosmetics.unlockedFrames[id] = true;
@@ -19404,8 +19472,8 @@
         badgeIds.forEach(function(id){
           if(cos.unlockedBadges[id]) base.cosmetics.unlockedBadges[id] = true;
         });
-      base.cosmetics.frame = frameIds.indexOf(cos.frame) >= 0 &&
-        base.cosmetics.unlockedFrames[cos.frame] ? cos.frame : "bronze";
+      base.cosmetics.frame = frameIds.indexOf(cos.frame) >= 0 ? cos.frame
+        : "bronze";
       base.cosmetics.title = titleIds.indexOf(cos.title) >= 0 &&
         base.cosmetics.unlockedTitles[cos.title] ? cos.title : "";
       var cosAttend = Math.floor(Number(cos.attendanceTotal));
@@ -19607,12 +19675,12 @@
     {name:"골드", icon:"", min:250, diff:"pro",
      winReward:{coins:130, materials:1}, seasonReward:{coins:550, tickets:2},
      box:{coins:220, tickets:1, materials:2}},
-    {name:"플래티넘", icon:"", min:350, diff:"legend",
-     winReward:{coins:160, materials:2}, seasonReward:{coins:720, tickets:2, materials:3},
-     box:{coins:270, tickets:1, materials:3}},
-    {name:"다이아", icon:"", min:500, diff:"legend",
-     winReward:{coins:210, materials:2}, seasonReward:{coins:1000, tickets:4, materials:5},
-     box:{coins:360, tickets:2, materials:3}}];
+    {name:"플래티넘", icon:"", min:450, diff:"legend",
+     winReward:{coins:170, materials:2}, seasonReward:{coins:800, tickets:3},
+     box:{coins:300, tickets:1, materials:3}},
+    {name:"다이아", icon:"", min:700, diff:"legend",
+     winReward:{coins:220, materials:2}, seasonReward:{coins:1100, tickets:4},
+     box:{coins:400, tickets:2, materials:3}}];
   var leagueMatchActive = false; /* 지금 치르는 경기가 리그 경기인지 */
   var leagueVoicePending = false;
   var activeFormation = "bal"; /* 리그 경기 전술: atk/bal/def */
@@ -20010,8 +20078,7 @@
       var r = Math.random();
       total += r < .12 ? 0 : r < .34 ? 1 : r < .58 ? 2 : r < .78 ? 3 :
         r < .90 ? 4 : r < .97 ? 5 : 6;
-      if(div >= 4 && Math.random() < .45) total++;
-      else if(div === 3 && Math.random() < .32) total++;
+      if(div >= 2 && Math.random() < .45) total++;
       else if(div >= 1 && Math.random() < .22) total++;
       if(style >= 5 && i === 1) total = Math.round(total * 5 / 6);
     }
@@ -22388,15 +22455,17 @@
 
   /* ===== 내 정보 프로필 카드 =====
      테두리·칭호·배지 해금과 장착은 profile.cosmetics에 둔다. profile 자체가 계정별 보관(ACCOUNT_STASH_KEY) 대상이라
-     계정을 바꿔도 다른 계정 선택이 섞이지 않는다. 해금은 실제
-     티어·시즌·스테이지·보유 카드·뽑기·출석·서버 순위만으로 판정하고,
-     한 번 해금된 항목은 기록이 초기화돼도 그대로 남는다. */
+     계정을 바꿔도 다른 계정 선택이 섞이지 않는다. 테두리는
+     브론즈·실버·골드·플래티넘·다이아 5종이 티어에 닿으면 열리고,
+     카드 아래 조건 문구는 두지 않는다(이름과 잠금 표시만).
+     칭호·배지 해금은 실제 시즌·스테이지·보유 카드·뽑기·출석·
+     서버 순위만으로 판정한다. */
   var PROFILE_FRAMES = [
-    {id:"bronze", name:"브론즈", tier:0, cond:"기본 제공"},
-    {id:"silver", name:"실버", tier:1, cond:"티어 달성"},
-    {id:"gold", name:"골드", tier:2, cond:"티어 달성"},
-    {id:"platinum", name:"플래티넘", tier:3, cond:"티어 달성"},
-    {id:"diamond", name:"다이아", tier:4, cond:"티어 달성"}];
+    {id:"bronze", name:"브론즈"},
+    {id:"silver", name:"실버"},
+    {id:"gold", name:"골드"},
+    {id:"platinum", name:"플래티넘"},
+    {id:"diamond", name:"다이아"}];
   var PROFILE_TITLES = [
     {id:"firstHr", name:"첫 홈런", cond:"홈런 1회"},
     {id:"boss5", name:"보스 잡은 팬", cond:"5단계 보스 승리"},
@@ -22434,8 +22503,8 @@
     var tierBest = Math.max(tierNow, profile.league.best || 0,
       profile.league.pendingDivision >= 0
         ? profile.league.pendingDivision : 0);
-    PROFILE_FRAMES.forEach(function(frame){
-      unlock(cos.unlockedFrames, frame.id, tierBest >= frame.tier);
+    PROFILE_FRAMES.forEach(function(frame, i){
+      unlock(cos.unlockedFrames, frame.id, tierBest >= i);
     });
     var stageProg = loadStageProgress(), stageStars = 0;
     for(var n = 1; n <= 10; n++) stageStars += stageProg.stars[n] || 0;
@@ -22569,16 +22638,18 @@
           var unlocked = !!cos.unlockedFrames[frame.id];
           var selected = cos.frame === frame.id;
           return "<button class='profile-choice" + (selected ? " sel" : "") +
+            (unlocked ? "" : " locked") +
             "' type='button' data-profile-frame='" + frame.id + "'" +
-            (unlocked ? "" : " disabled") + " aria-pressed='" + selected +
+            (unlocked ? "" : " disabled") +
+            " aria-pressed='" + selected +
             "' aria-label='" + frame.name + " 테두리 " +
-            (selected ? "장착 중" : unlocked ? "장착하기"
-              : "잠김 · " + frame.name + " 티어 달성") + "'>" +
-            (selected ? "<span class='profile-check' aria-hidden='true'>✓</span>" : "") +
+            (selected ? "장착 중" : unlocked ? "장착하기" : "잠김") + "'>" +
+            (selected ? "<span class='profile-check' aria-hidden='true'>✓</span>"
+              : unlocked ? "" : "<span class='profile-lock-badge' aria-hidden='true'>" +
+                profileLockSVG() + "</span>") +
             "<span class='profile-ring " + frame.id + "' aria-hidden='true'>" +
-            (unlocked ? frame.name.charAt(0) : profileLockSVG()) + "</span>" +
-            "<span class='profile-choice-name'>" + frame.name + "</span>" +
-            "<span class='profile-choice-cond'>" + frame.cond + "</span></button>";
+            frame.name.charAt(0) + "</span>" +
+            "<span class='profile-choice-name'>" + frame.name + "</span></button>";
         }).join("") + "</div></section>" +
       "<section class='profile-sec' aria-label='칭호'>" +
         "<div class='profile-sec-head'><h3>칭호</h3><span>" +
@@ -22734,10 +22805,9 @@
     return hasItem(id)
       ? (base + itemEnhanceBonus(id)) * powerCapScale(batter().name) : 0;
   }
-  /* 현재 전력으로 본 예상 승률: 티어 5단계(브론즈→다이아) 모두
-     숫자가 나오게 표를 5개로 둔다. 예전에는 4개뿐이라 다이아
-     (index 4)에서 undefined가 돼 NaN%로 보였다. 전력 보너스가
-     비정상 값이어도 NaN이 화면에 나가지 않게 가드한다. */
+  /* 현재 전력으로 본 예상 승률: 티어 5단계(브론즈~다이아)
+     표로 둔다. 전력 보너스가 비정상 값이어도 NaN이 화면에
+     나가지 않게 가드한다. */
   function expectedWinPct(){
     /* 대표 한 명이 아니라 시작 9명 전체 전력 보너스 평균으로 본다.
        9명이 안 채워졌으면 내 팀 기본 9명 기준으로 계산한다. */
@@ -22749,8 +22819,8 @@
       return sum + enhanceStackBonus(name) * 100;
     }, 0) / Math.max(1, names.length);
     if(!isFinite(pct)) pct = 0;
-    var base = [48, 16, 12, 8, 5][myTierIndex()];
-    if(!isFinite(base)) base = 5;
+    var base = [48, 16, 12, 9, 7][myTierIndex()];
+    if(!isFinite(base)) base = 12;
     return Math.max(1, Math.min(68, Math.round(base + pct * 1.6)));
   }
   function rollGrade(packId, forceGrade){
@@ -24183,11 +24253,10 @@
       user_id:serverUserId || (b && b.user_id) || "", at:Date.now()}));
     }catch(e){}
   }
-  /* 전체 랭킹 티어: TOP 30 자체가 상위권이라 상위 티어를 넉넉하게 준다.
-     다이아 1~5위 · 플래티넘 6~15위 · 골드 16~24위 · 실버 25~28위 ·
-     브론즈 29~30위(5·10·9·4·2). 절반이 플래티넘 이상, 24위까지 골드
-     이상이다. 배분 띠와 배분 숫자는 화면에 보여주지 않고 각 줄의
-     티어 배지만 보여준다. */
+  /* 전체 랭킹 티어: 브론즈·실버·골드·플래티넘·다이아 5개다.
+     다이아 1~5위 · 플래티넘 6~15위 · 골드 16~24위 ·
+     실버 25~28위 · 브론즈 29~30위로 나누고, 랭킹 각 줄에
+     티어 배지를 붙여 바로 보이게 한다. 내 순위에도 같은 티어다. */
   var RANK_TIER_BANDS = [
     {tier:4, name:"다이아", from:1, to:5},
     {tier:3, name:"플래티넘", from:6, to:15},
@@ -25597,8 +25666,9 @@
       score: Math.max(0, Math.round(Number(lastRecord.score) || 0)),
       mode: serverModeCode(),
       difficulty: lastRecord.diff === "브론즈 티어" || lastRecord.diff === "루키" ? "rookie"
-        : lastRecord.diff === "다이아 티어" || lastRecord.diff === "레전드" ? "legend"
-        : lastRecord.diff && lastRecord.diff.indexOf("플래티넘") === 0 ? "legend"
+        : lastRecord.diff === "레전드" ? "legend"
+        : lastRecord.diff && (lastRecord.diff.indexOf("플래티넘") === 0 ||
+            lastRecord.diff.indexOf("다이아") === 0) ? "legend"
         : lastRecord.diff && (lastRecord.diff.indexOf("실버") === 0 ||
             lastRecord.diff.indexOf("골드") === 0 ||
             lastRecord.diff.indexOf("프로") === 0) ? "pro"
