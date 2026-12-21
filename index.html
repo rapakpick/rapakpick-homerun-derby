@@ -20722,7 +20722,8 @@
         var elItem = $("result-reward");
         if(elItem) elItem.textContent = (elItem.textContent ? elItem.textContent + " " : "★ ") +
           "승리 보상 아이템 " + droppedItem.icon + " " + droppedItem.name + " 획득!";
-        showRewardPop("", "승리 보상 아이템 획득!",
+        /* 제목 폰트 서브셋에 '획'이 없어 그 글자만 다른 폰트로 보였다 */
+        showRewardPop("", "승리 보상 아이템",
           droppedItem.icon + " " + droppedItem.name + " · " + droppedItem.effect +
           "\n경기 준비에서 장착하세요 (보유 " + inventory[droppedItem.id] + "개)");
       }
@@ -20921,8 +20922,10 @@
     var coins = idlePendingCoins();
     if(coins <= 0) return "";
     profile.idle.last = Date.now();
-    return grantReward({coins:coins},
-      "방치 보상 · 자리를 비운 동안 쌓였어요");
+    /* 보상 팝업 제목은 Black Han Sans 서브셋 폰트라 없는 글자(쌓·였 등)가
+       들어가면 그 글자만 다른 폰트로 보인다. 다른 보상 팝업처럼 짧은
+       이름만 제목으로 두고, 금액은 본문(코인 N개 받았어요!)이 말한다 */
+    return grantReward({coins:coins}, "방치 보상");
   }
   function touchIdle(){
     if(!profile.idle) profile.idle = {last:0};
