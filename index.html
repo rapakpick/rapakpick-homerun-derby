@@ -10175,6 +10175,64 @@
       max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
     background:rgba(4,22,58,.96);border-top:1px solid rgba(125,184,255,.35);
     box-shadow:0 -14px 30px rgba(2,11,36,.65);}
+
+  /* ===== 95점 자동화 점검 수정 (2026-12-25) =====
+     직접 눌러 확인한 것만 고친다. 공·링·판정·확률·밸런스는 그대로다.
+     1) 보상 팝업이 랭킹·리그·내 정보·경기 준비 화면 맨 위 제목을
+        가렸다(랭킹에서 실측). 탭 화면에서는 하단 탭 바로 위,
+        결과 화면에서는 고정 버튼 바로 위에 뜨게 옮긴다.
+        로비·로그인은 기존 위쪽 자리와 로고 밀어내기를 유지한다.
+     2) 결과 고정 버튼 바가 화면의 4분의 1 넘게 덮었다. 버튼 높이를
+        줄이고, 리그 버튼까지 보이는 경우(3줄)에도 마지막 안내가
+        가리지 않게 아래 여백을 바 높이에 맞춰 다시 잡는다.
+     3) 랭킹 티어 경계(다이아/플래티넘/골드/실버/브론즈, 25~30위
+        포함)가 여백만으로 갈려 눈에 안 들어왔다. 경계 줄에
+        구분선을 긋고 티어 배지는 한 줄로 고정한다.
+        배분 띠·배분 숫자는 기존 결정대로 보여주지 않는다.
+     4) 닉네임 연필·접기 제목처럼 44px보다 작은 터치 영역을 넓힌다. */
+  body[data-screen="screen-hero"] #reward-pop,
+  body[data-screen="screen-result"] #reward-pop{
+    top:auto !important;
+    bottom:calc(var(--tabbar-h,58px) + 12px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    transform:translate(-50%,18px) scale(.96);}
+  body[data-screen="screen-result"] #reward-pop{
+    bottom:calc(178px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  body[data-screen="screen-hero"] #reward-pop.show,
+  body[data-screen="screen-result"] #reward-pop.show{
+    transform:translate(-50%,0) scale(1);}
+  @media (prefers-reduced-motion:reduce){
+    body[data-screen="screen-hero"] #reward-pop,
+    body[data-screen="screen-result"] #reward-pop{transition:none;}}
+
+  #screen-result{padding-bottom:calc(232px +
+    max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  #screen-result .result-btns{gap:6px;
+    padding:8px 14px calc(8px +
+      max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+  #screen-result .result-btns .btn-main{min-height:50px;font-size:20px;
+    padding:8px 14px;}
+  #screen-result .result-btns .btn-ghost{min-height:44px;
+    padding:6px 8px;white-space:nowrap;}
+  #screen-result .result-guide{scroll-margin-bottom:calc(232px +
+    max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+
+  .server-top-list li.tier-cut{margin-top:16px;}
+  .server-top-list li.tier-cut::before{content:"";position:absolute;
+    left:10px;right:10px;top:-9px;height:1px;
+    background:linear-gradient(90deg,transparent,
+      rgba(255,217,94,.55),transparent);}
+  .server-top-list .s-tier{white-space:nowrap;flex:none;}
+  .server-top-list .s-mode{display:flex;flex-wrap:wrap;gap:4px;
+    align-items:center;}
+
+  .profile-name-row .profile-pencil{position:relative;}
+  .profile-name-row .profile-pencil::after{content:"";position:absolute;
+    inset:-4px;}
+  body[data-tab="my"] #screen-hero details.panel>summary,
+  body[data-tab="my"] #screen-hero details.item-box>summary{
+    min-height:44px;}
 </style>
 
 </head>
@@ -24087,7 +24145,7 @@
       lastRecord ? Math.round(Number(lastRecord.score) || 0) : 0);
     var myBand = rankTierOf(serverMyRank);
     var tierText = myBand ? " · <b>" + myBand.name + " 티어</b>"
-      : serverMyRank ? " · TOP 30까지 " + (serverMyRank - 30) + "위" : "";
+      : serverMyRank ? " · TOP 30까지 " + (serverMyRank - 30) + "계단" : "";
     /* 티어 유지 긴장감: 경계 아래 사람과의 점수 차를 보여준다 */
     var gapText = "";
     if(myBand && Array.isArray(serverTopCacheRows) && best){
